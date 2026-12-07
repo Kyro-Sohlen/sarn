@@ -43,6 +43,14 @@ function ensureStarted() {
   return started;
 }
 
+/**
+ * Start the hook at boot. Starting it lazily inside the hotkey handler loses the
+ * very first synthetic keystroke while the hook thread spins up.
+ */
+function prepare() {
+  return ensureStarted();
+}
+
 function stop() {
   if (!started) return;
   try {
@@ -67,7 +75,10 @@ async function writeClipboardText(value) {
   if (result && typeof result.then === 'function') await result;
 }
 
-/** Ctrl+C as one tap with a modifier. */
+/**
+ * Ctrl tap + C tap as one call. This is the variant that actually copies in a
+ * focused window on this machine (measured against a textarea).
+ */
 function sendCtrlC() {
   if (!ensureStarted()) return false;
   const { uIOhook, UiohookKey } = hook();
@@ -79,11 +90,13 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Copy whatever item the game is hovering, then put the previous clipboard back.
+ * Two attempts: a cold game can miss the first synthetic keystroke after a zone
+ * load or when the client is mid-frame.
  *
  * @param {{pollMs?: number, timeoutMs?: number, restore?: boolean, settleMs?: number}} options
- * @returns {Promise<{ok: boolean, text?: string, reason?: string}>}
+ * @returns {Promise<{ok: boolean, text?: string, reason?: string, attempts?: number}>}
  */
-async function copyHoveredItem({ pollMs = 40, timeoutMs = 1200, restore = true, settleMs = 90 } = {}) {
+async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, settleMs = 90 } = {}) {
   if (!available()) return { ok: false, reason: 'no-input' };
 
   const before = await readClipboardText();
@@ -93,22 +106,36 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 1200, restore = true, 
   if (hadItem) await writeClipboardText('');
   await sleep(settleMs);
 
-  if (!sendCtrlC()) return { ok: false, reason: 'no-input' };
-
-  const deadline = Date.now() + timeoutMs;
   let captured = null;
-  while (Date.now() < deadline) {
-    await sleep(pollMs);
-    const text = await readClipboardText();
-    if (looksLikeItem(text)) {
-      captured = text;
-      break;
+  let attempts = 0;
+
+  for (let attempt = 0; attempt < 2 && !captured; attempt += 1) {
+    attempts += 1;
+    if (!sendCtrlC()) return { ok: false, reason: 'no-input' };
+
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      await sleep(pollMs);
+      const text = await readClipboardText();
+      if (looksLikeItem(text)) {
+        captured = text;
+        break;
+      }
     }
+    if (!captured) await sleep(120);
   }
 
   if (restore && before) await writeClipboardText(before);
-  if (!captured) return { ok: false, reason: 'nothing-copied' };
-  return { ok: true, text: captured };
+  if (!captured) return { ok: false, reason: 'nothing-copied', attempts };
+  return { ok: true, text: captured, attempts };
 }
 
-module.exports = { available, sendCtrlC, copyHoveredItem, looksLikeItem, readClipboardText, stop };
+module.exports = {
+  available,
+  prepare,
+  sendCtrlC,
+  copyHoveredItem,
+  looksLikeItem,
+  readClipboardText,
+  stop
+};

@@ -15,7 +15,7 @@ const path = require('node:path');
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
 const tradeSession = require('./trade/session');
-const { copyHoveredItem, stop: stopInput, available: inputAvailable } = require('./input');
+const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -85,6 +85,20 @@ function reportRendererError(payload) {
 
 /* ---------------- companion ---------------- */
 
+/** Small append-only diagnostic for the auto-copy path. No clipboard contents. */
+function writeCopyDebug(entry) {
+  if (SMOKE) return;
+  try {
+    const file = path.join(app.getPath('userData'), 'copy-debug.log');
+    fs.appendFileSync(file, `${JSON.stringify(entry)}\n`, 'utf8');
+    // Keep the file short.
+    const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+    if (lines.length > 40) fs.writeFileSync(file, `${lines.slice(-40).join('\n')}\n`, 'utf8');
+  } catch {
+    /* diagnostics must never break the app */
+  }
+}
+
 function setClickThrough(value) {
   clickThrough = Boolean(value);
   if (!companionWindow || companionWindow.isDestroyed()) return clickThrough;
@@ -153,9 +167,18 @@ async function openPriceCheck() {
   // Synthesise Ctrl+C only when the game has focus: if one of our windows is
   // focused, the copy would grab our own text. Smoke runs never send input.
   if (settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
+    const started = Date.now();
     const captured = await copyHoveredItem({ restore: settings.trade.restoreClipboard !== false });
     if (captured.ok) itemText = captured.text;
     else copyFailed = true;
+    writeCopyDebug({
+      at: new Date().toISOString(),
+      ok: captured.ok,
+      reason: captured.reason || null,
+      attempts: captured.attempts || 0,
+      elapsedMs: Date.now() - started,
+      itemChars: captured.text ? captured.text.length : 0
+    });
   }
 
   positionNearCursor(win);
@@ -239,6 +262,10 @@ async function start() {
   // Optional POESESSID: encrypted on disk, decrypted only into memory here.
   await tradeSession.init();
   tradeHttp.setSession(tradeSession.getToken());
+
+  // Start the input hook now, not inside the hotkey handler: the first
+  // synthetic keystroke is lost while the hook thread spins up.
+  prepareInput();
 
   registerIpc({
     settings: settingsStore,
