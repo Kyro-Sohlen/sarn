@@ -153,6 +153,14 @@ function registerIpc(ctx) {
           }
         }
       }
+      const maxs = {};
+      if (payload.maxs && typeof payload.maxs === 'object') {
+        for (const [id, value] of Object.entries(payload.maxs).slice(0, 30)) {
+          if (typeof id === 'string' && id.length <= 80 && Number.isFinite(value)) {
+            maxs[id] = Math.round(value);
+          }
+        }
+      }
       return await priceCheck({
         itemText,
         league,
@@ -160,6 +168,7 @@ function registerIpc(ctx) {
         enabledIds,
         widenLevel,
         mins,
+        maxs,
         anyRarity,
         exactBase,
         fracturedOnly,

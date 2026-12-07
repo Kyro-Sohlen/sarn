@@ -15,6 +15,7 @@ const ctx = {
   mins: {},
   openListings: new Set(),
   busy: null,
+  maxs: {},
   compact: true,
   lastItemText: '',
   toast,
@@ -24,6 +25,7 @@ const ctx = {
   toggleFilter,
   toggleListing,
   setMin,
+  setMax,
   toggleRarity,
   toggleBase,
   toggleFractured,
@@ -61,6 +63,7 @@ async function priceCheck(overrides = {}) {
     widenLevel: 0,
     itemText: ctx.lastItemText,
     mins: ctx.mins,
+    maxs: ctx.maxs,
     anyRarity: ctx.anyRarity,
     exactBase: ctx.exactBase,
     fracturedOnly: ctx.fracturedOnly,
@@ -68,8 +71,11 @@ async function priceCheck(overrides = {}) {
     ...overrides
   };
 
-  ctx.enabledIds = Array.isArray(opts.enabledIds) ? opts.enabledIds : [];
+  // undefined means "pick the valuable stats for me"; an array (even empty) is the
+  // user's own choice.
+  ctx.enabledIds = opts.enabledIds === undefined ? undefined : Array.isArray(opts.enabledIds) ? opts.enabledIds : [];
   ctx.mins = opts.mins && typeof opts.mins === 'object' ? opts.mins : {};
+  ctx.maxs = opts.maxs && typeof opts.maxs === 'object' ? opts.maxs : {};
   ctx.anyRarity = Boolean(opts.anyRarity);
   // undefined means "let the main process decide" (magic items default to their
   // exact base); true/false means the user chose.
@@ -97,6 +103,7 @@ async function priceCheck(overrides = {}) {
       widenLevel: opts.widenLevel,
       itemText: opts.itemText || undefined,
       mins: ctx.mins,
+      maxs: ctx.maxs,
       anyRarity: ctx.anyRarity,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
@@ -140,6 +147,14 @@ function setMin(id, value) {
   if (!Number.isFinite(value)) return;
   const level = (ctx.trade && ctx.trade.widenLevel) || 0;
   priceCheck({ mins: { ...ctx.mins, [id]: Math.round(value) }, widenLevel: level, background: true, busyId: id });
+}
+
+function setMax(id, value) {
+  const next = { ...ctx.maxs };
+  if (Number.isFinite(value)) next[id] = Math.round(value);
+  else delete next[id];
+  const level = (ctx.trade && ctx.trade.widenLevel) || 0;
+  priceCheck({ maxs: next, widenLevel: level, background: true, busyId: id });
 }
 
 function toggleRarity() {
@@ -212,14 +227,24 @@ window.sarn.onPriceBegin((payload) => {
   // A failed auto-copy must not leave the previous item's text in place.
   ctx.lastItemText = text;
   ctx.mins = {};
+  ctx.maxs = {};
   ctx.enabledIds = undefined;
+  ctx.exactBase = undefined;
   ctx.tradeStatus = 'idle';
   ctx.tradeStep = '';
   // priceCheck() refuses to start while a check is running; the "copying" state
   // set exactly that, so clear it before handing over.
-  priceCheck(undefined, 0, text, {});
-});
-window.sarn.onState((state) => {
+  priceCheck({ itemText: text, enabledIds: undefined, mins: {}, maxs: {}, widenLevel: 0 });
+  // Tell the main process the first frame is painted so it can show the window
+  // already filled — avoids the empty flash when it appears.
+  requestAnimationFrame(() => {
+    try {
+      window.sarn.priceReady();
+    } catch {
+      /* older preload */
+    }
+  });
+});window.sarn.onState((state) => {
   ctx.state = state;
   draw();
 });

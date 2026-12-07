@@ -18,7 +18,7 @@ const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
 const { categoryFor, isEquipment } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
-const { loadItems, baseFromName } = require('./items-data');
+const { loadItems, baseFromName, loadCurrencyIcons } = require('./items-data');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -94,7 +94,9 @@ function compareMods(listingItem, userModsByText) {
   for (const [type, lines] of groups) {
     if (!Array.isArray(lines)) continue;
     for (const line of lines) {
-      const text = typeof line === 'string' ? line : String(line?.text ?? '');
+      // Modern fetch responses describe mods as objects ({description, hash, …}).
+      const text =
+        typeof line === 'string' ? line : String(line?.description ?? line?.text ?? '');
       if (!text) continue;
       const numbers = [...text.matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
       const value = averageValue(numbers);
@@ -159,7 +161,7 @@ function statWeight(text) {
   return 0.4;
 }
 
-function defaultEnabledIds(grouped, limit = 2) {
+function defaultEnabledIds(grouped, limit = 4) {
   const scored = grouped
     .filter((group) => !group.mods.every((mod) => mod.type === 'implicit'))
     .filter((group) => group.roll > 0 || group.bounds)
@@ -319,7 +321,8 @@ async function priceCheck({
   anyRarity = false,
   exactBase,
   fracturedOnly = false,
-  corruptedOnly = false
+  corruptedOnly = false,
+  maxs = {}
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -405,7 +408,8 @@ async function priceCheck({
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
   const specs = attempt.mods.map((group) => ({
     id: group.id,
-    min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
+    min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
+    max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null
   }));
 
   let search;
@@ -461,6 +465,7 @@ async function priceCheck({
     fractured: group.mods.every((mod) => mod.type === 'fractured'),
     enabled: defaultIds.includes(group.id),
     min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
+    max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
     bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
   }));
 
@@ -507,6 +512,17 @@ async function priceCheck({
   const listings = (fetched.result || [])
     .map((entry) => mapListing(entry, userModsByText))
     .filter(Boolean);
+
+  // Currency icons come from GGG's static data (the same images the trade site
+  // uses); a failure here must not break the price list.
+  try {
+    const icons = await loadCurrencyIcons({ cacheDir });
+    for (const listing of listings) {
+      listing.price.icon = icons[listing.price.currency] || null;
+    }
+  } catch {
+    /* text-only prices are fine */
+  }
 
   return { ...base, cached: Boolean(search.__cached) || cachedFetch, listings };
 }

@@ -8,7 +8,7 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut, BrowserWindow } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow, ipcMain } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -192,8 +192,21 @@ async function openPriceCheck() {
 
   fitPriceWindow(win);
   positionNearCursor(win);
-  win.showInactive();
+
+  // Send the item first and show only after the renderer has painted it, so the
+  // window never appears empty and then re-draws (that read as "opening twice").
+  const painted = new Promise((resolve) => {
+    const done = () => {
+      ipcMain.removeListener('sarn:price-ready', done);
+      resolve();
+    };
+    ipcMain.once('sarn:price-ready', done);
+    setTimeout(done, 600);
+  });
+
   win.webContents.send('sarn:price-begin', { itemText, copyFailed });
+  await painted;
+  win.showInactive();
 }
 
 function closePrice() {

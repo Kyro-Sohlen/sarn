@@ -143,3 +143,23 @@
 .popup-foot .btn[hidden] {
   display: none;
 }
+
+.found-line {
+  margin: 8px 0 0;
+  color: var(--good, #7fbf6a);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.price .coin {
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: -3px;
+}
+
+.stat-range-fields {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}

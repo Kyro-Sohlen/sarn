@@ -39,7 +39,10 @@ function buildQuery(
 ) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
-    if (Number.isFinite(filter.min)) entry.value = { min: filter.min };
+    const value = {};
+    if (Number.isFinite(filter.min)) value.min = filter.min;
+    if (Number.isFinite(filter.max)) value.max = filter.max;
+    if (Object.keys(value).length) entry.value = value;
     return entry;
   });
 

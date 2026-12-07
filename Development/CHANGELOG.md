@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.17.0 — 2026-12-07 — quieter popup, min/max, icons
+
+- **Important stats are ticked automatically** on a rare: up to four, scored by family
+  (life / resistances / attack speed, then damage and crit) and roll quality. That is
+  one search instead of one per manual tick.
+- **No double-open flash**: the window is positioned, given the item, and only shown
+  after the renderer reports its first paint.
+- **Item card header removed** — the "Your item" eyebrow and its row of labels are
+  gone. The functional toggles (rarity, category, fractured, corrupted) moved into the
+  stat-filters header.
+- **MIN/MAX fields** per enabled stat, like the trade site: min defaults to the affix
+  floor, max is empty (no ceiling).
+- The "Nothing ticked" line is replaced by the result count in green
+  (`4,107 buyable now`), with `· cached` when served from memory.
+- **Listing details work again**: fetched mods are objects with `description`, not
+  strings, so the expanded card was always empty. Fixed.
+- **Currency icons** instead of text, using the same images the trade site uses
+  (`web.poecdn.com`, from GGG's static data, cached a day). CSP allows that host.
+
 ## 0.16.0 — 2026-12-07 — no more blank-window refresh
 
 Ticking a stat or dragging a slider used to replace the whole popup with a loading

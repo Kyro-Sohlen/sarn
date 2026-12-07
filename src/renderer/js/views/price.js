@@ -20,7 +20,12 @@ function currency(id) {
 function priceHtml(price) {
   const amount = typeof price.amount === 'number' ? price.amount : Number(price.amount);
   const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(/0$/, '');
-  return `<span class="price"><strong>${esc(rounded)}</strong><em>${esc(currency(price.currency))}</em></span>`;
+  const label = currency(price.currency);
+  const icon = price.icon
+    ? `<img class="coin" src="${esc(price.icon)}" alt="" title="${esc(label)}" />`
+    : '';
+  const text = price.icon ? '' : `<em>${esc(label)}</em>`;
+  return `<span class="price"><strong>${esc(rounded)}</strong>${icon}${text}</span>`;
 }
 
 function deltaClass(delta) {
@@ -82,8 +87,12 @@ function filtersHtml(result, ctx = {}) {
       : '';
 
     const numberInput = enabled
-      ? `<input class="stat-number" type="number" min="0" step="1" value="${value}"
-           data-min="${esc(filter.id)}" title="Type a value; better tiers still match" />`
+      ? `<span class="stat-range-fields">
+           <input class="stat-number" type="number" min="0" step="1" value="${value}"
+             data-min="${esc(filter.id)}" placeholder="min" title="Minimum accepted value" />
+           <input class="stat-number" type="number" min="0" step="1" value="${Number.isFinite(filter.max) ? filter.max : ''}"
+             data-max="${esc(filter.id)}" placeholder="max" title="Maximum accepted value (leave empty for none)" />
+         </span>`
       : '';
 
     const badges = [
@@ -121,12 +130,18 @@ function filtersHtml(result, ctx = {}) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        <span class="chip ${enabledCount ? '' : 'chip-brass'}">${enabledCount}/${result.filters.length}</span>
+        <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
+          ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
+        </button>
+        ${result.item.rarity === 'unique' ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
+          ${result.exactBase ? 'exact base' : 'category'}
+        </button>`}
+        ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
+        ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
+        ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>
       <div class="stat-list">${rows}</div>
-      ${enabledCount === 0
-        ? `<p class="muted small" style="margin:8px 0 0">Nothing ticked — showing the whole category.</p>`
-        : ''}
+      <p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now${result.cached ? ' · cached' : ''}</p>
     </section>`;
 }
 
@@ -142,29 +157,8 @@ function summaryHtml(result, compact = false, ctx = {}) {
 
   return `
     <section class="card">
-      <div class="card-head">
-        <span class="eyebrow">Your item</span>
-        <span class="chip ${enabledStats ? 'chip-brass' : ''}" title="${enabledStats ? 'Searched with ' + enabledStats + ' stat filters' : 'No stat filters'}">
-          ${enabledStats ? `${enabledStats} stats` : 'no stats'}
-        </span>
-        ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
-        <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
-          ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
-        </button>
-        ${result.item.rarity === 'unique' ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
-          ${result.exactBase ? 'exact base' : 'category'}
-        </button>`}
-        <span class="chip" title="Sarn always searches Instant Buyout and In Person">
-          instant + in person
-        </span>
-        ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured only</button>` : ''}
-        ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted only' : 'corrupted only'}</button>` : ''}
-        ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
-        ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
-      </div>
       <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>
       <div class="muted small">${esc(item.baseType)}${flags.length ? ' · ' + esc(flags.join(' · ')) : ''}</div>
-      <p class="muted small" style="margin:8px 0 0">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>
     </section>`;
 }
 
@@ -287,6 +281,14 @@ export function bind(panel, ctx) {
     });
     input.addEventListener('change', () => {
       if (ctx.setMin) ctx.setMin(input.dataset.range, Number(input.value));
+    });
+  });
+
+  panel.querySelectorAll('[data-max]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const raw = input.value.trim();
+      if (!ctx.setMax) return;
+      ctx.setMax(input.dataset.max, raw === '' ? NaN : Number(raw));
     });
   });
 

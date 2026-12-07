@@ -41,5 +41,6 @@ contextBridge.exposeInMainWorld('sarn', {
   onState: listen('sarn:state'),
   onRefresh: listen('sarn:refresh'),
   onPriceBegin: listen('sarn:price-begin'),
+  priceReady: () => ipcRenderer.send('sarn:price-ready'),
   reportError: (payload) => ipcRenderer.send('sarn:renderer-error', payload)
 });

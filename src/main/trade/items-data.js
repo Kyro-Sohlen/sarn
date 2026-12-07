@@ -14,10 +14,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ITEMS_URL = 'https://www.pathofexile.com/api/trade/data/items';
+const STATIC_URL = 'https://www.pathofexile.com/api/trade/data/static';
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const FILE = 'trade-items-poe1.json';
+const STATIC_FILE = 'trade-static-poe1.json';
 
 let memory = null;
+let currencyMemory = null;
 
 function readCache(cacheDir) {
   if (!cacheDir) return null;
@@ -83,4 +86,46 @@ function baseFromName(name, bases) {
   return bases.has(name) ? name : null;
 }
 
-module.exports = { loadItems, baseFromName, ITEMS_URL };
+/**
+ * Currency id → icon URL, from GGG's own static data (the same images the trade
+ * site shows). Cached for a day like the item index.
+ */
+async function loadCurrencyIcons({ cacheDir, force = false } = {}) {
+  if (!force && currencyMemory && Date.now() - currencyMemory.fetchedAt < MAX_AGE_MS) {
+    return currencyMemory.icons;
+  }
+
+  if (!force && cacheDir) {
+    try {
+      const cached = JSON.parse(fs.readFileSync(path.join(cacheDir, STATIC_FILE), 'utf8'));
+      if (cached && cached.icons && Date.now() - cached.at < MAX_AGE_MS) {
+        currencyMemory = { fetchedAt: cached.at, icons: cached.icons };
+        return currencyMemory.icons;
+      }
+    } catch {
+      /* no cache */
+    }
+  }
+
+  const { json } = await request(STATIC_URL, { policy: 'data' });
+  const icons = {};
+  for (const group of json.result || []) {
+    for (const entry of group.entries || []) {
+      if (entry.id && entry.image) icons[entry.id] = `https://web.poecdn.com${entry.image}`;
+    }
+  }
+
+  if (cacheDir) {
+    try {
+      fs.mkdirSync(cacheDir, { recursive: true });
+      fs.writeFileSync(path.join(cacheDir, STATIC_FILE), JSON.stringify({ at: Date.now(), icons }), 'utf8');
+    } catch {
+      /* cache is best effort */
+    }
+  }
+
+  currencyMemory = { fetchedAt: Date.now(), icons };
+  return icons;
+}
+
+module.exports = { loadItems, loadCurrencyIcons, baseFromName, ITEMS_URL, STATIC_URL };
