@@ -27,11 +27,13 @@ contextBridge.exposeInMainWorld('sarn', {
   readClipboard: () => ipcRenderer.invoke('sarn:clipboard:read'),
   openExternal: (url) => ipcRenderer.invoke('sarn:open-external', url),
   hideWindow: () => ipcRenderer.invoke('sarn:window:hide'),
+  toggleCompanion: () => ipcRenderer.invoke('sarn:companion:toggle'),
+  closePrice: () => ipcRenderer.invoke('sarn:price:close'),
   appInfo: () => ipcRenderer.invoke('sarn:app:info'),
   priceCheck: (payload) => ipcRenderer.invoke('sarn:trade:price-check', payload || {}),
   getLeagues: () => ipcRenderer.invoke('sarn:trade:leagues'),
   onState: listen('sarn:state'),
   onRefresh: listen('sarn:refresh'),
-  onPriceCheck: listen('sarn:price-check'),
+  onPriceBegin: listen('sarn:price-begin'),
   reportError: (payload) => ipcRenderer.send('sarn:renderer-error', payload)
 });

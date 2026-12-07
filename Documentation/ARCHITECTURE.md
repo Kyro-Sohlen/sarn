@@ -24,12 +24,25 @@ and nothing else. The preload is 40 lines and exposes `window.sarn`.
 
 ## Window model
 
-- `frame: false`, `transparent: true`, `alwaysOnTop` at level `screen-saver`, `skipTaskbar`.
-- Shown with `showInactive()` so the game keeps focus.
-- Click-through is `setIgnoreMouseEvents(true, { forward: true })`; `forward` keeps mouse-move
-  events flowing so hover affordances remain possible later.
-- Bounds are clamped to the primary display's work area and persisted (debounced 600 ms).
-- `Esc` while the body has focus returns to click-through — the panic hatch.
+Three windows, each with one job:
+
+| Window | Created | Shown | Focus | Position |
+| --- | --- | --- | --- | --- |
+| `icon` | at boot | always | `focusable: false` — never steals focus from the game | `settings.icon`, dragged by the 5px rim |
+| `companion` | at boot, hidden | lens click / `Ctrl+Shift+H` | focused when opened (you need to type) | `settings.window`, clamped to its display |
+| `price` | lazily on first `Alt+D` | price hotkey | `showInactive`, focused on click | at the cursor, flipped to stay on screen |
+
+- All three are `frame: false`, `transparent: true`, `alwaysOnTop` at level `screen-saver`,
+  `skipTaskbar`.
+- The lens uses `focusable: false` (Windows `WS_EX_NOACTIVATE`) so a click does not pull
+  keyboard focus out of Path of Exile. Its drag handle is the 5 px rim; the centre is the
+  button, marked `-webkit-app-region: no-drag`.
+- The price popup closes on `blur` (clicking into the game dismisses it) and on `Esc`.
+  Smoke runs suppress the blur close so screenshots stay deterministic.
+- Companion click-through is `setIgnoreMouseEvents(true, { forward: true })`; the lens and
+  popup are always interactive.
+- Positions are clamped to the work area of the display nearest the stored coordinates, so
+  a window saved on a disconnected monitor comes back on screen instead of off it.
 
 ## The glass
 

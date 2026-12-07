@@ -92,7 +92,7 @@ function filtersHtml(result) {
     </section>`;
 }
 
-function summaryHtml(result) {
+function summaryHtml(result, compact = false) {
   const item = result.item;
   const flags = [
     item.itemLevel ? `ilvl ${item.itemLevel}` : '',
@@ -108,7 +108,7 @@ function summaryHtml(result) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Your item</span>
-        <span class="chip chip-brass">${esc(result.league)}</span>
+        ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
       <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>
       <div class="muted small">${esc(item.baseType)}${flags.length ? ' · ' + esc(flags.join(' · ')) : ''}</div>
@@ -124,11 +124,14 @@ function summaryHtml(result) {
 }
 
 export function render(ctx) {
-  const hotkey = ctx.state.settings.hotkeys.priceCheck;
+  const hotkey = ctx.state ? ctx.state.settings.hotkeys.priceCheck : 'Alt+D';
   const status = ctx.tradeStatus || 'idle';
   const result = ctx.trade;
 
-  const head = `
+  // The popup does not need the hotkey explainer card; the companion does.
+  const head = ctx.compact
+    ? ''
+    : `
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Price check</span>
@@ -193,7 +196,7 @@ export function render(ctx) {
     .join('');
 
   return `<div class="stack">
-    ${summaryHtml(result)}
+    ${summaryHtml(result, Boolean(ctx.compact))}
     ${filtersHtml(result)}
     <section class="card">
       <div class="card-head">

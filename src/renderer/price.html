@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Sarn — Price check</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/components.css" />
+    <link rel="stylesheet" href="./styles/views.css" />
+    <link rel="stylesheet" href="./styles/windows.css" />
+  </head>
+  <body>
+    <div class="shell popup-shell">
+      <header class="popup-head">
+        <span class="eyebrow">Price check</span>
+        <div class="popup-actions">
+          <span class="chip" id="league-chip">—</span>
+          <button class="popup-close" id="btn-close" title="Close (Esc)" aria-label="Close">✕</button>
+        </div>
+      </header>
+      <div class="popup-body" id="price-root"></div>
+    </div>
+    <div class="toast-host" id="toast-host" aria-live="polite"></div>
+    <script type="module" src="./js/price-window.js"></script>
+  </body>
+</html>

@@ -1,5 +1,32 @@
 # Session log
 
+## 2026-12-07 (evening) — repo, three windows, release plumbing
+
+**Built:** public repo + push; lens / companion / price-popup window split; per-display
+position memory for lens and panel; `version.json`, release workflow, electron-builder
+config and `npm run dist`.
+
+**Verified:**
+
+- `npm start -- --smoke` → `SMOKE_OK`, captures for icon (56×56), feed, refreshed,
+  click-through, settings, PoE 2, price popup (400×560), expanded listing.
+- Lens renders as a brass ring with the S mark; popup renders the full price result
+  including expanded mod deltas.
+- Positions are written to `settings.json` on `moved`/`resized`.
+
+**Found:**
+
+- `summaryHtml` in the price view referenced `ctx` from outside its scope — the popup
+  rendered nothing and the smoke harness caught it only after I made `click()` report the
+  missing selector. Reading the file had not caught it.
+- Price window had no `console-message` listener at first, so its renderer errors were
+  invisible; every window now gets `watchRenderer`.
+- `focusable: false` on the lens: programmatic clicks work, a physical click is still
+  untested (KNOWN_ISSUES #15).
+
+**Open:** in-app update checker, data download to userData, app icon, live price run once
+the GGG cooldown clears.
+
 ## 2026-12-07 (later) — price checker, and a lesson about rate limits
 
 **Built:** the PoE 1 price pipeline end to end — item parser, trade stat index with

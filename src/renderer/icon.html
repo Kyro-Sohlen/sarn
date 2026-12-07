@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Sarn</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/windows.css" />
+  </head>
+  <body class="icon-body">
+    <!-- The rim is the drag handle; the lens in the middle is the button. -->
+    <div class="icon-rim" title="Drag to move Sarn"></div>
+    <button class="lens" id="lens" aria-label="Open Sarn companion">
+      <span class="lens-mark">S</span>
+    </button>
+    <script type="module" src="./js/icon.js"></script>
+  </body>
+</html>

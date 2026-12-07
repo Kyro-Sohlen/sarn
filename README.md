@@ -1,62 +1,64 @@
 # Sarn
 
 **Campaign companion & price lens for Path of Exile 1 & 2.** A frameless, always-on-top
-overlay that tells you where you are, what you're missing, and what your item is worth —
-without touching game memory, automating input, or running anything in the background.
+overlay built from three small windows instead of one big one — so the part you always
+need is always there, and the part you only need for a second gets out of the way.
 
-Stats · Acts · Rates · Notes — the four things it does.
+**Repo:** https://github.com/Kyro-Sohlen/sarn · **Licence:** GPL-3.0
 
-![M0 overlay shell](Documentation/media/feed.png)
+<p align="center">
+  <img src="Documentation/media/icon.png" width="56" alt="Sarn lens">
+</p>
 
-## Status: M0 + price checker
+## The three windows
 
-What works right now, verified by launching it:
+| Window | When | Size | Behaviour |
+| --- | --- | --- | --- |
+| **Lens** | always | 56×56 | Sits where you put it, never takes focus from the game. Click the middle to open the companion; drag the rim to move it. |
+| **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
+| **Price check** | on `Alt+D` | 400×560 | Appears at your cursor with the listings, closes when you click away or press `Esc`. |
 
-- Frameless transparent always-on-top window, 420×780, docked right, remembers position/size.
-- Left rail navigation: Companion feed, Price check, Settings.
-- Global hotkeys, registered at launch, conflicts reported instead of silently failing:
-  - `Ctrl+Shift+Space` — toggle click-through
-  - `Ctrl+Shift+H` — show / hide the overlay
-  - `Ctrl+Shift+R` — refresh the log
-  - `Alt+D` — price check
-- One-click **click-through** (`setIgnoreMouseEvents(true, { forward: true })`), plus `Esc` as a
-  panic hatch back to click-through.
-- **Refresh** reads the tail of `Client.txt` exactly once, detects the current zone, and maps it
-  to the loaded campaign act. Nothing watches the file; nothing polls.
-- **Price check**: copy an item in game, press the hotkey. The clipboard is read once, parsed
-  into mods, matched against the official trade stat list, searched online, and the cheapest
-  listings come back as expandable item cards with per-mod deltas against your item.
-  Filter chips can be toggled to widen or narrow the search; "Open in browser" lands on the
-  exact search on the official trade site.
-- Settings persist to `%APPDATA%\Sarn\settings.json`; campaign JSON loads from a userData
-  override first, bundled data second.
-- `npm run smoke` launches the real app, drives every view, captures screenshots, and exits
-  non-zero if the window is blank or the renderer logged an error.
+Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 
-Not implemented yet: real campaign data (M2), PoE 2 campaign data and trade (M4), update
-checker and packaging (M5), gems/currency price checks.
+## Status: M0 + price checker + window model
+
+- Lens, companion and price popup as separate always-on-top windows, positions persisted
+  per display.
+- Companion: zone progress from `Client.txt` (manual refresh only), quest checklist,
+  build notes, settings.
+- Price check: `Ctrl+C` an item in game, press `Alt+D`. One clipboard read, one search,
+  one batched fetch, and the cheapest listings come back as expandable item cards with
+  per-mod deltas against your item. Filter chips let you widen or narrow the search, and
+  "Open in browser" lands on the exact search on the official trade site.
+- `npm run smoke` boots the real app, drives all three windows, captures screenshots, and
+  exits non-zero on a blank window or renderer error.
+
+Not there yet: real campaign data (M2), PoE 2 trade + campaign data (M4), the update
+checker UI (M5), gems/currency price checks, code signing.
 
 ## Run it
 
 ```powershell
 npm install
-npm start            # the overlay
-npm run validate:data
-npm run smoke        # headless-ish verification, writes .smoke/*.png
+npm start              # lens appears, companion hidden
+npm run smoke          # verification run, writes .smoke/*.png
+npm run validate:data  # campaign JSON shape
+npm run dist           # portable + NSIS installer into dist/
 ```
 
-Requires Node 22+ and Windows 10/11. Overlay over the game needs **Windowed Fullscreen** —
-exclusive fullscreen draws above everything and nothing can be done about that.
+Requires Node 22+ on Windows 10/11. Overlaying the game needs **Windowed Fullscreen**;
+exclusive fullscreen draws above everything and no external app can change that.
 
 ## Data
 
-`data/poe1-campaign.json` and `data/poe2-campaign.json` are external, versioned, and validated
-(`npm run validate:data`). League updates mean swapping a JSON file, not touching code.
-The PoE 1 file is currently a **two-quest placeholder** with real Act 1 zone names; the PoE 2
-file is an empty skeleton with a note explaining why its shape differs.
+`data/poe1-campaign.json` and `data/poe2-campaign.json` are external, versioned and
+validated. League updates mean editing JSON and bumping `dataVersion`, not touching code.
+The PoE 1 file is still a two-quest placeholder with real Act 1 zone names.
 
-## Licence
+## Updates
 
-GNU GPL v3 — see [LICENSE](LICENSE).
+`version.json` at the repo root is the manifest (data version, download URLs). Data updates
+replace files in `%APPDATA%\Sarn\data\`; binary updates only ever *notify*. See
+[Documentation/UPDATES.md](Documentation/UPDATES.md).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

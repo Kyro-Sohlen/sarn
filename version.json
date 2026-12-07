@@ -1,0 +1,16 @@
+{
+  "app": "sarn",
+  "latestAppVersion": "0.3.0",
+  "dataVersion": "0.1.0-sample",
+  "released": "2026-12-07",
+  "minSupportedVersion": "0.1.0",
+  "notes": "M0 shell, PoE 1 price checker, lens + companion + price popup window model.",
+  "downloads": {
+    "portable": "https://github.com/Kyro-Sohlen/sarn/releases/latest/download/Sarn-portable.exe",
+    "installer": "https://github.com/Kyro-Sohlen/sarn/releases/latest/download/Sarn-setup.exe"
+  },
+  "data": {
+    "poe1": "https://raw.githubusercontent.com/Kyro-Sohlen/sarn/main/data/poe1-campaign.json",
+    "poe2": "https://raw.githubusercontent.com/Kyro-Sohlen/sarn/main/data/poe2-campaign.json"
+  }
+}

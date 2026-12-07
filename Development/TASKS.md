@@ -15,6 +15,29 @@
 | M0-09 | `validate:data` script | done | `ok 2 file(s) valid, 1 warning(s)` |
 | M0-10 | Smoke harness with blank-window guard | done | `SMOKE_OK`, exit 0 |
 
+## Window model — 0.3.0 — DONE 2026-12-07
+
+| ID | Task | Status | Verified by |
+| --- | --- | --- | --- |
+| W-01 | Always-visible lens window (56×56, draggable rim) | done | smoke capture `sarn-icon.png` |
+| W-02 | Lens never steals game focus (`focusable: false`) | done | window deactivated at creation; **physical click untested** |
+| W-03 | Companion hidden at start, toggled by lens/hotkey | done | smoke `showCompanion()` + captures |
+| W-04 | Position/size memory per display | done | settings written on `moved`/`resized` |
+| W-05 | Price popup at cursor, closes on blur/Esc | done | smoke capture `sarn-price*.png` |
+| W-06 | Repo, manifest, release workflow | done | https://github.com/Kyro-Sohlen/sarn |
+| W-07 | `npm run dist` produces portable + setup | done | see `dist/` after build |
+
+## M5 — distribution — partly done
+
+| ID | Task | Status | Notes |
+| --- | --- | --- | --- |
+| M5-01 | electron-builder config, artifact names | done | portable + NSIS, x64 |
+| M5-02 | Release workflow on `v*` tag | done | untested on CI yet |
+| M5-03 | `version.json` manifest | done | at repo root |
+| M5-04 | In-app update checker UI | open | compares `dataVersion`, notifies only |
+| M5-05 | Data download to userData with rollback | open | directory override already works |
+| M5-06 | App icon / code signing | open | unsigned builds trip SmartScreen |
+
 ## M3 — price check — IN PROGRESS
 
 | ID | Task | Status | Notes |

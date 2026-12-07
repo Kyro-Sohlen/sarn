@@ -12,13 +12,12 @@ const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
 const { priceCheck, getLeagues, resolveLeague } = require('./trade/client');
 
-const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'ui', 'window', 'progress', 'trade']);
+const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'ui', 'window', 'icon', 'progress', 'trade']);
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;
 
   ipcMain.handle('sarn:get-state', () => getState());
-
   ipcMain.handle('sarn:set-click-through', (_event, value) => setClickThrough(Boolean(value)));
 
   ipcMain.handle('sarn:settings:update', (_event, patch) => {
@@ -73,6 +72,16 @@ function registerIpc(ctx) {
   ipcMain.handle('sarn:window:hide', () => {
     const win = getWindow();
     if (win && !win.isDestroyed()) win.hide();
+    return true;
+  });
+
+  ipcMain.handle('sarn:companion:toggle', () => {
+    ctx.toggleCompanion?.();
+    return true;
+  });
+
+  ipcMain.handle('sarn:price:close', () => {
+    ctx.closePrice?.();
     return true;
   });
 

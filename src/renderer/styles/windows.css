@@ -1,0 +1,127 @@
+/* Small always-on-top window styles: the lens button and the price popup. */
+
+/* ---------- lens ---------- */
+
+.icon-body {
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.icon-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-app-region: drag;
+}
+
+.lens {
+  position: absolute;
+  inset: 5px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(224, 196, 141, 0.8);
+  background:
+    radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, 0.14), transparent 55%),
+    radial-gradient(140% 140% at 50% 120%, #33291a, #100e0a 72%);
+  box-shadow:
+    0 0 0 1px rgba(201, 169, 106, 0.18),
+    0 8px 22px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 90ms ease;
+}
+
+.lens:hover {
+  border-color: #f0d9a6;
+  box-shadow:
+    0 0 0 1px rgba(224, 196, 141, 0.4),
+    0 8px 26px rgba(201, 169, 106, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.lens:active {
+  transform: scale(0.94);
+}
+
+.lens-mark {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  color: #f2dcae;
+  text-shadow: 0 1px 8px rgba(201, 169, 106, 0.55);
+}
+
+.lens.is-open {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px rgba(201, 169, 106, 0.4), 0 8px 26px rgba(201, 169, 106, 0.35);
+}
+
+.lens.is-open .lens-mark {
+  color: #fff4dc;
+}
+
+/* ---------- price popup ---------- */
+
+.popup-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  border-radius: 16px;
+}
+
+.popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  -webkit-app-region: drag;
+}
+
+.popup-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.popup-close {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--faint);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.popup-close:hover {
+  color: var(--text);
+  border-color: var(--stroke);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.popup-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 12px 12px;
+}
+
+/* Popup cards are slightly tighter than the companion panel's. */
+.popup-body .card {
+  padding: 10px 11px;
+}
+
+.popup-body .stack {
+  gap: 8px;
+}

@@ -50,12 +50,13 @@ Goal: clipboard → stat filters → live listings → side-by-side item cards.
 - PoE 2 campaign data: separate shape, Sekhemas / Chaos trials, no per-act Labyrinth.
 - Zone detection is already handled (`[SCENE] Set Source`).
 
-## M5 — distribution
+## M5 — distribution (partly done)
 
-- `electron-builder` portable + NSIS, icon, version stamping.
+- `electron-builder` portable + NSIS, icon, version stamping. **Config + artifact names done; icon missing**
 - Update checker: `version.json` on GitHub, compare `dataVersion`, download JSON to userData
-  with sha256 verification and rollback, plus a note when a newer binary exists.
-- First-run wizard: pick game, confirm log path, show the ToS summary once.
+  with sha256 verification and rollback, plus a note when a newer binary exists. **Manifest + workflow done; in-app checker open**
+- First-run wizard: pick game, confirm log path, show the ToS summary once. **Open**
+- Repo: https://github.com/Kyro-Sohlen/sarn — public, GPL-3.0, release workflow on `v*` tags.
 
 ## Deliberately out of scope
 

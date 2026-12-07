@@ -1,44 +1,92 @@
 'use strict';
 
 /**
- * The overlay window.
+ * Window factories.
  *
- * Frameless, transparent, always-on-top, and shown *inactive* so it never steals
- * focus from the game. Mouse behaviour is owned by main.js (click-through), not
- * here — this module only builds and restores the window.
+ * Three separate windows, on purpose:
+ *   icon      always visible, 56×56, never takes focus from the game
+ *   companion the 420×780 panel, hidden until asked for, remembers where it was
+ *   price     appears at the cursor on the price-check hotkey, closes on blur/Esc
+ *
+ * Mouse behaviour (click-through) belongs to main.js; this module only builds
+ * and positions windows.
  */
 
 const { BrowserWindow, screen } = require('electron');
 const path = require('node:path');
 
-const MIN_WIDTH = 360;
-const MIN_HEIGHT = 460;
+const COMPANION = { width: 420, height: 780, minWidth: 360, minHeight: 460 };
+const ICON_SIZE = 56;
+const PRICE = { width: 400, height: 560 };
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-function resolveBounds(settings) {
-  const { workArea } = screen.getPrimaryDisplay();
-  const stored = settings.window || {};
-  const width = clamp(Math.round(stored.width || 420), MIN_WIDTH, workArea.width);
-  const height = clamp(Math.round(stored.height || 780), MIN_HEIGHT, workArea.height);
-
-  const x = Number.isFinite(stored.x)
-    ? clamp(Math.round(stored.x), workArea.x, workArea.x + workArea.width - width)
-    : workArea.x + workArea.width - width - 24;
-  const y = Number.isFinite(stored.y)
-    ? clamp(Math.round(stored.y), workArea.y, workArea.y + workArea.height - height)
-    : workArea.y + 48;
-
-  return { width, height, x, y };
+function webPreferences(preloadPath) {
+  return {
+    preload: preloadPath,
+    contextIsolation: true,
+    nodeIntegration: false,
+    sandbox: true,
+    spellcheck: false,
+    backgroundThrottling: false
+  };
 }
 
-function createOverlayWindow({ preloadPath, settings, onBoundsChange }) {
-  const bounds = resolveBounds(settings);
+/**
+ * Keep a window on the display it belongs to. With no stored position, use the
+ * primary display's work area.
+ */
+function placeOnDisplay({ x, y, width, height, fallback }) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    const { workArea } = screen.getPrimaryDisplay();
+    return {
+      x: Math.round(workArea.x + (fallback ? fallback(workArea).x : 24)),
+      y: Math.round(workArea.y + (fallback ? fallback(workArea).y : 48))
+    };
+  }
 
-  const options = {
-    ...bounds,
-    minWidth: MIN_WIDTH,
-    minHeight: MIN_HEIGHT,
+  const display = screen.getDisplayNearestPoint({ x: Math.round(x), y: Math.round(y) });
+  const { workArea } = display;
+  return {
+    x: clamp(Math.round(x), workArea.x, workArea.x + workArea.width - width),
+    y: clamp(Math.round(y), workArea.y, workArea.y + workArea.height - height)
+  };
+}
+
+function rememberPosition(win, onChange, delay = 600) {
+  let timer = null;
+  const schedule = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (win.isDestroyed()) return;
+      const bounds = win.getBounds();
+      onChange({ x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height });
+    }, delay);
+  };
+  win.on('moved', schedule);
+  win.on('resized', schedule);
+}
+
+/* ---------------- companion ---------------- */
+
+function createCompanionWindow({ preloadPath, settings, onBoundsChange }) {
+  const stored = settings.window || {};
+  const width = clamp(Math.round(stored.width || COMPANION.width), COMPANION.minWidth, 1600);
+  const height = clamp(Math.round(stored.height || COMPANION.height), COMPANION.minHeight, 1600);
+  const position = placeOnDisplay({
+    x: stored.x,
+    y: stored.y,
+    width,
+    height,
+    fallback: (area) => ({ x: area.width - width - 24, y: 48 })
+  });
+
+  const win = new BrowserWindow({
+    ...position,
+    width,
+    height,
+    minWidth: COMPANION.minWidth,
+    minHeight: COMPANION.minHeight,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -49,54 +97,94 @@ function createOverlayWindow({ preloadPath, settings, onBoundsChange }) {
     skipTaskbar: true,
     alwaysOnTop: true,
     show: false,
-    title: 'Sarn',
-    webPreferences: {
-      preload: preloadPath,
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      spellcheck: false,
-      backgroundThrottling: false,
-      devTools: true
-    }
-  };
-
-  let win = null;
-
-  // Native acrylic is opt-in: with transparent:true it may sample the game, or
-  // it may do nothing at all, or it may refuse to construct. Never let the
-  // experiment take the window down with it.
-  if (settings.appearance && settings.appearance.nativeAcrylic) {
-    try {
-      win = new BrowserWindow({ ...options, backgroundMaterial: 'acrylic' });
-    } catch (error) {
-      console.warn('[sarn] native acrylic rejected by this system:', error.message);
-    }
-  }
-  if (!win) win = new BrowserWindow(options);
+    title: 'Sarn — Companion',
+    webPreferences: webPreferences(preloadPath)
+  });
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+  rememberPosition(win, onBoundsChange);
 
-  // Safety net: a transparent window occasionally never emits ready-to-show.
-  const reveal = () => {
-    if (win.isDestroyed() || win.isVisible()) return;
-    win.showInactive();
-  };
-  win.once('ready-to-show', reveal);
-  setTimeout(reveal, 1500).unref?.();
+  return win;
+}
 
-  let boundsTimer = null;
-  const rememberBounds = () => {
-    if (boundsTimer) clearTimeout(boundsTimer);
-    boundsTimer = setTimeout(() => {
-      if (win.isDestroyed()) return;
-      onBoundsChange?.(win.getBounds());
-    }, 600);
-  };
-  win.on('moved', rememberBounds);
-  win.on('resized', rememberBounds);
+/* ---------------- icon ---------------- */
 
+function createIconWindow({ preloadPath, settings, onBoundsChange }) {
+  const stored = settings.icon || {};
+  const position = placeOnDisplay({
+    x: stored.x,
+    y: stored.y,
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    fallback: (area) => ({ x: 18, y: Math.round(area.height / 2 - ICON_SIZE / 2) })
+  });
+
+  const win = new BrowserWindow({
+    ...position,
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    movable: true,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    // WS_EX_NOACTIVATE: clicking the lens must not pull focus away from the game.
+    focusable: false,
+    show: false,
+    title: 'Sarn',
+    webPreferences: webPreferences(preloadPath)
+  });
+
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  rememberPosition(win, (bounds) => onBoundsChange({ x: bounds.x, y: bounds.y }));
+
+  // The lens is the app's only permanent surface — it must appear on its own.
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) win.showInactive();
+  });
+  setTimeout(() => {
+    if (!win.isDestroyed() && !win.isVisible()) win.showInactive();
+  }, 1500).unref?.();
+
+  return win;
+}
+
+/* ---------------- price popup ---------------- */
+
+function createPriceWindow({ preloadPath }) {
+  const win = new BrowserWindow({
+    width: PRICE.width,
+    height: PRICE.height,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    title: 'Sarn — Price check',
+    webPreferences: webPreferences(preloadPath)
+  });
+
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'price.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
@@ -104,4 +192,31 @@ function createOverlayWindow({ preloadPath, settings, onBoundsChange }) {
   return win;
 }
 
-module.exports = { createOverlayWindow, resolveBounds, MIN_WIDTH, MIN_HEIGHT };
+/** Put the popup beside the cursor, flipped if it would leave the screen. */
+function positionNearCursor(win, margin = 24) {
+  const point = screen.getCursorScreenPoint();
+  const { workArea } = screen.getDisplayNearestPoint(point);
+  const [width, height] = win.getSize();
+
+  let x = point.x + margin;
+  let y = point.y + margin;
+
+  if (x + width > workArea.x + workArea.width) x = point.x - width - margin;
+  if (y + height > workArea.y + workArea.height) y = workArea.y + workArea.height - height;
+
+  x = clamp(x, workArea.x, workArea.x + workArea.width - width);
+  y = clamp(y, workArea.y, workArea.y + workArea.height - height);
+
+  win.setPosition(Math.round(x), Math.round(y));
+}
+
+module.exports = {
+  createCompanionWindow,
+  createIconWindow,
+  createPriceWindow,
+  positionNearCursor,
+  placeOnDisplay,
+  COMPANION,
+  PRICE,
+  ICON_SIZE
+};

@@ -28,6 +28,8 @@ const DEFAULTS = {
     nativeAcrylic: false
   },
   window: { width: 420, height: 780, x: null, y: null },
+  // Where the always-visible lens button sits. Per-machine, per-user.
+  icon: { x: null, y: null },
   ui: { notes: '', lastView: 'feed' },
   // Quest ids the player has ticked off, per game. Survives restarts.
   progress: { poe1: {}, poe2: {} },
@@ -142,6 +144,15 @@ function sanitize(patch) {
       if (typeof value === 'number' && Number.isFinite(value)) win[key] = Math.round(value);
     }
     if (Object.keys(win).length) clean.window = win;
+  }
+
+  if (patch.icon && typeof patch.icon === 'object') {
+    const icon = {};
+    for (const key of ['x', 'y']) {
+      const value = patch.icon[key];
+      if (typeof value === 'number' && Number.isFinite(value)) icon[key] = Math.round(value);
+    }
+    if (Object.keys(icon).length) clean.icon = icon;
   }
 
   return clean;

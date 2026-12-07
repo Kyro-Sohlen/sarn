@@ -1,14 +1,12 @@
 import { esc, toast, debounce } from './lib.js';
 import * as feedView from './views/feed.js';
-import * as priceView from './views/price.js';
 import * as settingsView from './views/settings.js';
 
-const VIEWS = { feed: feedView, price: priceView, settings: settingsView };
-const TITLES = { feed: 'Companion', price: 'Price check', settings: 'Settings' };
+const VIEWS = { feed: feedView, settings: settingsView };
+const TITLES = { feed: 'Companion', settings: 'Settings' };
 
 const panels = {
   feed: document.getElementById('view-feed'),
-  price: document.getElementById('view-price'),
   settings: document.getElementById('view-settings')
 };
 
@@ -16,25 +14,15 @@ const ctx = {
   state: null,
   campaign: null,
   log: null,
-  clipboard: null,
   view: 'feed',
-  trade: null,
-  tradeStatus: 'idle',
-  tradeError: '',
-  tradeStep: '',
-  disabledFilters: [],
-  openListings: new Set(),
   toast,
   save,
   refresh,
-  readClipboard,
-  priceCheck,
-  toggleFilter,
-  toggleListing,
   pickLog,
   setGame,
   toggleQuest,
   openExternal,
+  onNotesChanged,
   debouncedSaveNotes
 };
 
@@ -104,7 +92,7 @@ function setView(name, { persist = true } = {}) {
   renderChrome();
   renderActive();
 
-  if (persist && ctx.state.settings.ui.lastView !== name) {
+  if (persist && ctx.state && ctx.state.settings.ui.lastView !== name) {
     window.sarn.updateSettings({ ui: { lastView: name } }).catch(() => {});
   }
 }
@@ -133,7 +121,6 @@ async function refresh() {
     if (result.ok) {
       if (result.lastZone) toast(`Zone: ${result.lastZone}`, 'good');
       else toast('Log read — no zone line in the tail.', 'info');
-      if (ctx.view !== 'price') renderActive();
     } else {
       const reason = {
         'no-path': 'No Client.txt path set — open Settings.',
@@ -142,62 +129,11 @@ async function refresh() {
         'not-a-file': 'That path points at a folder.'
       }[result.reason] || 'Could not read Client.txt.';
       toast(reason, 'error');
-      if (ctx.view !== 'price') renderActive();
     }
+    renderActive();
   } finally {
     if (button) button.disabled = false;
   }
-}
-
-async function readClipboard() {
-  const result = await window.sarn.readClipboard();
-  ctx.clipboard = result;
-  if (ctx.view !== 'price') setView('price');
-  else renderActive();
-
-  if (!result.text.trim()) toast('Clipboard is empty — copy an item in game first.', 'error');
-  else if (/^Item Class:/m.test(result.text)) toast('Item text captured.', 'good');
-  return result;
-}
-
-async function priceCheck(disabledIds = ctx.disabledFilters) {
-  if (ctx.tradeStatus === 'loading') return;
-
-  ctx.disabledFilters = Array.isArray(disabledIds) ? disabledIds : [];
-  ctx.tradeStatus = 'loading';
-  ctx.tradeStep = 'reading clipboard';
-  if (ctx.view !== 'price') setView('price');
-  else renderActive();
-
-  try {
-    const result = await window.sarn.priceCheck({ disabledIds: ctx.disabledFilters });
-    ctx.trade = result;
-    ctx.tradeStatus = 'idle';
-    ctx.openListings.clear();
-
-    if (result.ok) toast(`${result.total} online · ${result.league}`, 'good');
-    else if (result.reason === 'not-an-item') toast('Clipboard is not an item.', 'error');
-    else if (result.reason === 'rate-limited') toast('GGG rate limit — wait before retrying.', 'error');
-    else if (result.reason === 'unsupported-kind') toast('Gems and currency are not priced yet.');
-  } catch (error) {
-    ctx.tradeStatus = 'error';
-    ctx.tradeError = error.message;
-  }
-
-  renderActive();
-}
-
-function toggleFilter(id) {
-  const disabled = new Set(ctx.disabledFilters);
-  if (disabled.has(id)) disabled.delete(id);
-  else disabled.add(id);
-  priceCheck([...disabled]);
-}
-
-function toggleListing(id) {
-  if (ctx.openListings.has(id)) ctx.openListings.delete(id);
-  else ctx.openListings.add(id);
-  renderActive();
 }
 
 async function pickLog() {
@@ -245,6 +181,11 @@ const notesSaver = debounce(async (value) => {
 
 function debouncedSaveNotes() {
   return notesSaver;
+}
+
+function onNotesChanged() {
+  const status = document.getElementById('notes-status');
+  if (status) status.textContent = 'saving…';
 }
 
 /* ---------- boot ---------- */
@@ -309,7 +250,6 @@ window.sarn.onState((next) => {
 });
 
 window.sarn.onRefresh(() => refresh());
-window.sarn.onPriceCheck(() => priceCheck());
 
 boot().catch((error) => {
   document.body.innerHTML = `<div style="padding:24px;color:#d97070;font:13px system-ui">Sarn failed to start: ${esc(error.message)}</div>`;

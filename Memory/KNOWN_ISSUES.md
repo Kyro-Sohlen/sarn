@@ -18,3 +18,9 @@ Status: open / watching / fixed. Keep the list short and honest.
 | 12 | Development probing tripped a 30-minute search lockout | watching | Rate limits are per IP and shared with the user's browser. Never burst-test against the live API; use the `test/fixtures` path |
 | 13 | Gems, currency, maps not priced | open | Parser recognises them and the pipeline refuses them as `unsupported-kind` |
 | 14 | Corrupted items are not filtered | by design | Filtering it hid 128 of 132 listings; listings carry a badge instead |
+| 15 | Lens click never tested with a physical mouse | open | `focusable: false` windows should still receive clicks, but smoke only clicks programmatically. First real-world check: click the lens once. Fallback is `Ctrl+Shift+H` |
+| 16 | Lens drag handle is only the 5 px rim | open | The centre is the button, so there is no other draggable area. Widen the rim if it feels fiddly |
+| 17 | Release workflow untested on GitHub Actions | open | Built locally with `npm run dist`; the `v*` tag path has not run once |
+| 18 | No application icon for the exe/installer | open | Window and lens have art; `build/icon.ico` does not exist yet |
+| 19 | Never build while npm is writing | watching | A background `npm install` rewrote `package.json` mid-pack; the asar shipped a corrupt `package.json` that only failed at launch. `npm run dist` must not overlap dependency changes |
+| 20 | Packaged smoke writes screenshots to `%TEMP%\sarn-smoke` | by design | The asar is read-only; `SMOKE_DIR` falls back to temp when the app dir is not writable |

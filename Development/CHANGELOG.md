@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07 — lens / companion / price popup
+
+**Added**
+
+- Three-window model: an always-visible 56×56 lens, a hidden companion panel, and a price
+  popup that only exists while you are pricing an item.
+- Lens: clickable centre, draggable 5 px rim, `focusable: false` so it does not steal
+  keyboard focus from the game, position persisted per display.
+- Companion position and size persisted; restored on the display it was left on, clamped
+  back on screen if that monitor is gone.
+- Price popup positioned beside the cursor, flipped when it would leave the screen; closes
+  on blur or `Esc`.
+- `version.json` manifest at the repo root, `.github/workflows/release.yml` (tag → portable
+  + NSIS → GitHub release), `npm run dist`, electron-builder configuration with stable
+  artifact names.
+- `Documentation/UPDATES.md`: how data updates and binary notifications differ.
+
+**Changed**
+
+- The price view is no longer a rail tab in the companion; it is a popup. The rail is now
+  Companion + Settings.
+- Hotkey labels: `Ctrl+Shift+H` toggles the companion (the panel starts hidden).
+- The smoke harness drives all three windows and names the failing selector instead of
+  throwing an opaque "script failed to execute".
+
+**Fixed**
+
+- `summaryHtml` referenced `ctx` out of scope in the popup, which broke the first price
+  render (caught by the smoke harness, not by reading the code).
+- Smoke harness captured windows before they were visible; the lens now reveals itself on
+  `ready-to-show` with a timer fallback.
+- Packaged build failed its own smoke run: `test/fixtures/` was excluded from the asar, so
+  the mock price response was missing. Fixtures are now shipped with the build.
+- First `npm run dist` produced an asar whose `package.json` was a truncated mix of two
+  files: a background `npm install` was rewriting `package.json` while electron-builder
+  read it. Rebuilt clean; lesson recorded in `Memory/KNOWN_ISSUES.md`.
+
 ## 0.2.0 — 2026-12-07 — price checker (PoE 1)
 
 **Added**

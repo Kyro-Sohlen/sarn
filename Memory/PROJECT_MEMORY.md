@@ -33,6 +33,15 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - PoE 1 also logs passive tree actions: `Successfully allocated passive skill id: life1116`,
   which is a possible future source for tree tracking (not used yet).
 
+## Repo
+
+- **https://github.com/Kyro-Sohlen/sarn** — public, GPL-3.0, default branch `main`.
+- Created 2026-12-07 with `gh repo create` (account `Kyro-Sohlen`, authenticated in `gh`).
+- `version.json` at the root is the update manifest; `data/*.json` are fetched raw from
+  `main`. Renaming the repo or the branch breaks every user's update path.
+- Release: push a `v*` tag → `.github/workflows/release.yml` builds portable + NSIS on
+  windows-latest and attaches them.
+
 ## Trade API (measured 2026-12-07, see `Documentation/TRADE-API.md`)
 
 - League ids are not display names; current softcore league is `Covens`.
