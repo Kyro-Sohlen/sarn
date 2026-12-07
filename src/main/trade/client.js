@@ -240,8 +240,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category, anyRarity, includeOffline, baseFallback = false) {
-  const body = buildQuery(item, specs, { category, anyRarity, includeOffline, baseFallback });
+async function runSearch(item, specs, league, category, anyRarity, includeOffline) {
+  const body = buildQuery(item, specs, { category, anyRarity, includeOffline });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -337,15 +337,16 @@ async function priceCheck({
   }));
 
   let search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
-  let uniqueByBase = false;
+  let offlineFallback = false;
 
-  // Some uniques are not findable by `name` (new or renamed items return 0 while
-  // their base still lists them). Fall back to base type + unique rarity.
-  if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
-    const fallback = await runSearch(item, specs, league, category, anyRarity, includeOffline, true);
+  // Nothing buyable online? Fall back to "any status" rather than showing zero —
+  // offline listings are still a real price signal (and Faustus' exchange is
+  // asynchronous). The chip then reads "all sellers", never silently.
+  if ((search.total || 0) === 0 && !includeOffline) {
+    const fallback = await runSearch(item, specs, league, category, anyRarity, true);
     if ((fallback.total || 0) > 0) {
       search = fallback;
-      uniqueByBase = true;
+      offlineFallback = true;
     }
   }
   const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
@@ -386,8 +387,8 @@ async function priceCheck({
     league,
     category,
     anyRarity,
-    includeOffline,
-    uniqueByBase,
+    includeOffline: includeOffline || offlineFallback,
+    offlineFallback,
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,

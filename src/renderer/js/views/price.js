@@ -134,9 +134,8 @@ function summaryHtml(result, compact = false) {
         <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
           ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
         </button>
-        ${result.uniqueByBase ? `<span class="chip chip-warn" title="GGG has no trade entry under this unique's name; searched by base type instead">by base</span>` : ''}
-        <button class="chip" data-action="offline" title="Include sellers who are offline (their listings cannot be bought until they return)">
-          ${result.includeOffline ? 'all sellers' : 'online'}
+        <button class="chip ${result.offlineFallback ? 'chip-warn' : ''}" data-action="offline" title="${result.offlineFallback ? 'Nothing was online; these include offline sellers' : 'Include sellers who are offline'}">
+          ${result.includeOffline ? (result.offlineFallback ? 'all sellers' : 'all sellers') : 'online'}
         </button>
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
