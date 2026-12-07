@@ -91,6 +91,11 @@ function registerIpc(ctx) {
   });
 
   ipcMain.handle('sarn:window:hide', () => {
+    // Route through the companion's own hide path so the lens comes back.
+    if (ctx.hideCompanion) {
+      ctx.hideCompanion();
+      return true;
+    }
     const win = getWindow();
     if (win && !win.isDestroyed()) win.hide();
     return true;

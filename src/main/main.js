@@ -401,6 +401,7 @@ async function start() {
     getPriceWindow: () => priceWindow,
     setClickThrough,
     toggleCompanion,
+    hideCompanion,
     closePrice,
     onSettingsChanged: registerHotkeys,
     onRendererError: reportRendererError,
