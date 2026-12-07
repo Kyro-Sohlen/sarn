@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 — 2026-12-07 — dismiss the popup by clicking away
+
+The popup is shown without focus so the game keeps keyboard focus — which also means
+it never received a blur when clicking back into the game. It now watches the global
+mouse: any click outside its rectangle hides it, and a click inside does not.
+
+Settings → Price check → **Hide when you click away** (on by default). Turn it off and
+the popup stays until you press X.
+
 ## 0.14.1 — 2026-12-07 — unique mods are not implicits
 
 Without advanced mod headers, every mod in the first block was marked implicit. For

@@ -17,6 +17,7 @@ const { clipboard } = require('electron');
 let cachedHook;
 let started = false;
 let altHeld = false;
+const mouseHandlers = new Set();
 const ALT_KEYS = new Set(['Alt', 'AltRight']);
 
 function hook() {
@@ -46,6 +47,15 @@ function ensureStarted() {
     });
     uIOhook.on('keyup', (event) => {
       if (isAlt(event)) altHeld = false;
+    });
+    uIOhook.on('mousedown', (event) => {
+      for (const handler of mouseHandlers) {
+        try {
+          handler(event);
+        } catch {
+          /* a bad listener must not kill the hook */
+        }
+      }
     });
     uIOhook.start();
     started = true;
@@ -171,6 +181,14 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, s
   return { ok: true, text: captured, attempts };
 }
 
+/** Register a global mouse-down listener. Returns an unsubscribe function. */
+function onMouseDown(handler) {
+  if (typeof handler !== 'function') return () => {};
+  mouseHandlers.add(handler);
+  ensureStarted();
+  return () => mouseHandlers.delete(handler);
+}
+
 module.exports = {
   available,
   prepare,
@@ -178,5 +196,6 @@ module.exports = {
   copyHoveredItem,
   looksLikeItem,
   readClipboardText,
+  onMouseDown,
   stop
 };

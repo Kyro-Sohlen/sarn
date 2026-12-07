@@ -15,7 +15,7 @@ const path = require('node:path');
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
 const tradeSession = require('./trade/session');
-const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput } = require('./input');
+const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -145,7 +145,9 @@ function ensurePriceWindow() {
 
   priceWindow.on('blur', () => {
     // Smoke runs keep it open so screenshots are deterministic.
-    if (!SMOKE) closePrice();
+    if (SMOKE) return;
+    const { hideOnBlur } = settingsStore.get().trade || {};
+    if (hideOnBlur !== false) closePrice();
   });
   priceWindow.on('closed', () => {
     priceWindow = null;
@@ -276,6 +278,21 @@ async function start() {
   // Start the input hook now, not inside the hotkey handler: the first
   // synthetic keystroke is lost while the hook thread spins up.
   prepareInput();
+
+  // The popup is shown without focus (so the game keeps keyboard focus), which
+  // means it never receives a blur. Watch the global mouse instead: any click
+  // outside its bounds dismisses it, exactly like clicking away from a tooltip.
+  onMouseDown((event) => {
+    if (!priceWindow || priceWindow.isDestroyed() || !priceWindow.isVisible()) return;
+    if (SMOKE) return;
+    const { hideOnBlur } = settingsStore.get().trade || {};
+    if (hideOnBlur === false) return;
+
+    const [x, y] = priceWindow.getPosition();
+    const [width, height] = priceWindow.getSize();
+    const inside = event.x >= x && event.x <= x + width && event.y >= y && event.y <= y + height;
+    if (!inside) closePrice();
+  });
 
   registerIpc({
     settings: settingsStore,

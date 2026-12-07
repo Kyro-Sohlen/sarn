@@ -130,6 +130,16 @@ export function render(ctx) {
             <span class="track"></span>
           </label>
         </div>
+        <div class="row-between" style="margin-top:10px">
+          <div>
+            <div>Hide when you click away</div>
+            <div class="muted small">On: the popup closes as soon as you click outside it. Off: it stays until you press X.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="hide-on-blur" ${settings.trade.hideOnBlur !== false ? 'checked' : ''} />
+            <span class="track"></span>
+          </label>
+        </div>
       </section>
 
       <section class="card">
@@ -249,5 +259,10 @@ export function bind(panel, ctx) {
     restoreClipboard.addEventListener('change', () =>
       ctx.save({ trade: { restoreClipboard: restoreClipboard.checked } })
     );
+  }
+
+  const hideOnBlur = panel.querySelector('#hide-on-blur');
+  if (hideOnBlur) {
+    hideOnBlur.addEventListener('change', () => ctx.save({ trade: { hideOnBlur: hideOnBlur.checked } }));
   }
 }
