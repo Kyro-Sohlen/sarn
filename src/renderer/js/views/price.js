@@ -117,10 +117,15 @@ function summaryHtml(result, compact = false) {
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 
+  const enabledStats = result.filters.filter((filter) => filter.enabled).length;
+
   return `
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Your item</span>
+        <span class="chip ${enabledStats ? 'chip-brass' : ''}" title="${enabledStats ? 'Searched with ' + enabledStats + ' stat filters' : 'Searched by category only'}">
+          ${enabledStats ? `${enabledStats} stats` : 'category'}
+        </span>
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
