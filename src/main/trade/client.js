@@ -240,8 +240,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category, anyRarity, includeOffline) {
-  const body = buildQuery(item, specs, { category, anyRarity, includeOffline });
+async function runSearch(item, specs, league, category, anyRarity, includeOffline, variantFlag = true) {
+  const body = buildQuery(item, specs, { category, anyRarity, includeOffline, variantFlag });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -336,7 +336,14 @@ async function priceCheck({
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
   }));
 
-  let search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
+  let search;
+  try {
+    search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
+  } catch (error) {
+    // A variant flag GGG does not know about must not sink the whole check.
+    if (!item.variant) throw error;
+    search = await runSearch(item, specs, league, category, anyRarity, includeOffline, false);
+  }
   let offlineFallback = false;
 
   // Nothing buyable online? Fall back to "any status" rather than showing zero —

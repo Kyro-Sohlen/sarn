@@ -177,6 +177,18 @@ function parseItem(raw) {
   } else {
     item.baseType = nameLines[0] || '';
   }
+
+  // Variant prefixes are not part of the unique's trade name: "Foulborn Great
+  // Old One's Ward" is listed on the trade site as "Great Old One's Ward" with a
+  // variant flag. Searching the prefixed name returns nothing.
+  if (item.rarity === 'unique' && item.name) {
+    const variant = /^(Foulborn|Vestigial)\s+(.+)$/i.exec(item.name);
+    if (variant) {
+      item.variant = variant[1].toLowerCase();
+      item.name = variant[2];
+    }
+  }
+
   item.typeLine = item.baseType || item.name;
 
   for (const line of lines) {

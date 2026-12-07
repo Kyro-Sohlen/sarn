@@ -16,7 +16,11 @@
  * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
  * @param {{category?: string|null, anyRarity?: boolean}} options
  */
-function buildQuery(item, filters = [], { category = null, anyRarity = false, includeOffline = false } = {}) {
+function buildQuery(
+  item,
+  filters = [],
+  { category = null, anyRarity = false, includeOffline = false, variantFlag = true } = {}
+) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
     if (Number.isFinite(filter.min)) entry.value = { min: filter.min };
@@ -30,6 +34,14 @@ function buildQuery(item, filters = [], { category = null, anyRarity = false, in
 
   if (item.rarity === 'unique') {
     if (item.name) query.name = item.name;
+
+    // A variant's flag lives in misc_filters, not in its name. Only set it for
+    // variant items: adding unknown filters to every unique is a needless risk.
+    if (variantFlag && item.variant === 'foulborn') {
+      query.filters = { misc_filters: { filters: { foulborn_item: { option: 'true' } } } };
+    } else if (variantFlag && item.variant === 'vestigial') {
+      query.filters = { misc_filters: { filters: { vestigial: { option: 'true' } } } };
+    }
   } else if (category) {
     query.filters = { type_filters: { filters: { category: { option: category } } } };
   } else if (item.baseType) {

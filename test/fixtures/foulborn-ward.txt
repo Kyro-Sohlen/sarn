@@ -1,0 +1,31 @@
+Item Class: Shields
+Rarity: Unique
+Foulborn Great Old One's Ward
+Corrugated Buckler
+--------
+Chance to Block: 27%
+Evasion Rating: 228
+--------
+Requirements:
+Level: 46 (unmet)
+Dex: 112
+--------
+Sockets: W-W-W 
+--------
+Item Level: 82
+--------
+{ Implicit Modifier — Speed }
+3% increased Movement Speed
+--------
+{ Unique Modifier — Damage, Physical, Attack }
+Adds 12(8-12) to 19(15-20) Physical Damage to Attacks
+{ Unique Modifier — Attack, Speed }
+9(6-10)% increased Attack Speed
+{ Unique Modifier — Life }
++67(50-70) to maximum Life
+{ Foulborn Unique Modifier — Physical, Attack }
+24(20-40)% chance to Impale Enemies on Hit with Attacks
+(When an Impaled enemy is hit, the Impale reflects 10% of the physical damage of the Impaling hit to that enemy. Impale lasts for 5 hits or 8 seconds)
+--------
+The horrors we've encountered are nothing
+compared to the horrors we haven't.

@@ -1,0 +1,34 @@
+Item Class: Helmets
+Rarity: Unique
+The Three Dragons
+Golden Mask
+--------
+Evasion Rating: 96
+Energy Shield: 20
+--------
+Requirements:
+Level: 35 (unmet)
+Dex: 40
+Int: 40
+--------
+Sockets: W 
+--------
+Item Level: 84
+--------
+{ Unique Modifier — Elemental, Fire, Lightning, Ailment }
+Your Fire Damage can Shock but not Ignite — Unscalable Value
+(Shock increases Damage taken by up to 50%, depending on the amount of Lightning Damage in the hit, for 2 seconds)
+{ Unique Modifier — Elemental, Fire, Cold, Ailment }
+Your Cold Damage can Ignite but not Freeze or Chill — Unscalable Value
+(Ignite deals Fire Damage over time, based on the base Fire Damage of the Skill, for 4 seconds)
+{ Unique Modifier — Elemental, Cold, Lightning, Ailment }
+Your Lightning Damage can Freeze but not Shock — Unscalable Value
+(Freeze lowers Enemy Action Speed to zero, preventing them from acting. Duration is based on the Cold Damage of the Hit)
+{ Unique Modifier — Elemental, Resistance }
++30(26-30)% to all Elemental Resistances
+--------
+"The ice seared his naked feet
+As the lightning stilled his heart,
+But it was the flames upon his lover's face
+That roused him to vengeance."
+- From 'The Three Dragons' by Victario of Sarn
