@@ -10,7 +10,9 @@
   "scripts": {
     "start": "electron .",
     "smoke": "electron . --smoke",
-    "validate:data": "node scripts/validate-data.mjs"
+    "validate:data": "node scripts/validate-data.mjs",
+    "price:test": "node scripts/price-test.mjs",
+    "probe:api": "node scripts/probe-api.mjs"
   },
   "build": {
     "appId": "net.sarn.overlay",

@@ -15,6 +15,6 @@ Status: open / watching / fixed. Keep the list short and honest.
 | 9 | Settings file is written on first launch | fixed | Defaults are materialised so the file is inspectable (`settings.js` `load`) |
 | 10 | Smoke run inherited last view from the previous run | fixed | The harness now clicks the feed rail first; it started as an accidental test of last-view persistence |
 | 11 | Live price check in the app not yet verified | open | Pipeline verified live and UI verified offline; the final app→API→cards run is blocked on GGG's 1800 s lockout. Retry after it clears |
-| 12 | Development probing tripped a 30-minute search lockout | watching | Rate limits are per IP and shared with the user's browser. Never burst-test against the live API; use the `.smoke` fixture path |
+| 12 | Development probing tripped a 30-minute search lockout | watching | Rate limits are per IP and shared with the user's browser. Never burst-test against the live API; use the `test/fixtures` path |
 | 13 | Gems, currency, maps not priced | open | Parser recognises them and the pipeline refuses them as `unsupported-kind` |
 | 14 | Corrupted items are not filtered | by design | Filtering it hid 128 of 132 listings; listings carry a badge instead |

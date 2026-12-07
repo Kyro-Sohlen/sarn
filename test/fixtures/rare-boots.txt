@@ -1,0 +1,27 @@
+Item Class: Boots
+Rarity: Rare
+Doom Pace
+Two-Toned Boots
+--------
+Quality: +20% (augmented)
+Armour: 312 (augmented)
+Evasion Rating: 312 (augmented)
+--------
+Requirements:
+Level: 68
+Str: 72
+Dex: 72
+--------
+Sockets: B-B-G-R
+--------
+Item Level: 86
+--------
++10% to Fire and Cold Resistances (implicit)
+--------
++42% to Fire Resistance
++38% to Cold Resistance
++94 to maximum Life
+30% increased Movement Speed
++15% to Chaos Resistance
+--------
+Corrupted

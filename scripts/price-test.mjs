@@ -23,7 +23,7 @@ const { loadStats, resolveMod, normalizeText } = require('../src/main/trade/stat
 const { buildQuery, tradeUrl } = require('../src/main/trade/query');
 const { priceCheck, resolveLeague } = require('../src/main/trade/client');
 
-const fixture = process.argv[2] || join(ROOT, '.smoke', 'fixtures', 'rare-boots.txt');
+const fixture = process.argv[2] || join(ROOT, 'test', 'fixtures', 'rare-boots.txt');
 const cacheDir = join(ROOT, '.smoke', 'cache');
 
 async function main() {
