@@ -6,10 +6,13 @@
  */
 
 const { app, clipboard, dialog, ipcMain, shell } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
+const { priceCheck, getLeagues, resolveLeague } = require('./trade/client');
 
-const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'ui', 'window', 'progress']);
+const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'ui', 'window', 'progress', 'trade']);
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;
@@ -82,6 +85,48 @@ function registerIpc(ctx) {
 
   ipcMain.on('sarn:renderer-error', (_event, payload) => {
     onRendererError?.(payload);
+  });
+
+  ipcMain.handle('sarn:trade:price-check', async (_event, payload = {}) => {
+    const settings = ctx.settings.get();
+    const itemText = typeof payload.itemText === 'string' ? payload.itemText : clipboard.readText();
+    const disabledIds = Array.isArray(payload.disabledIds)
+      ? payload.disabledIds.filter((id) => typeof id === 'string').slice(0, 20)
+      : [];
+
+    // Smoke runs render a captured API response instead of touching the network.
+    if (ctx.mockPrice) {
+      try {
+        const fixture = path.join(app.getAppPath(), '.smoke', 'fixtures', 'price-result.json');
+        return JSON.parse(fs.readFileSync(fixture, 'utf8'));
+      } catch (error) {
+        return { ok: false, reason: 'mock-missing', message: error.message };
+      }
+    }
+
+    try {
+      const league = await resolveLeague(settings.trade?.league);
+      if (league && league !== settings.trade?.league) {
+        ctx.settings.update({ trade: { league } });
+      }
+      const cacheDir = path.join(app.getPath('userData'), 'cache');
+      return await priceCheck({ itemText, league, cacheDir, disabledIds });
+    } catch (error) {
+      return {
+        ok: false,
+        reason: error.code || 'error',
+        message: error.message,
+        retryAfter: error.retryAfter || 0
+      };
+    }
+  });
+
+  ipcMain.handle('sarn:trade:leagues', async () => {
+    try {
+      return { ok: true, leagues: await getLeagues() };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
   });
 }
 

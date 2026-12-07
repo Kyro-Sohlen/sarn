@@ -33,6 +33,17 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - PoE 1 also logs passive tree actions: `Successfully allocated passive skill id: life1116`,
   which is a possible future source for tree tracking (not used yet).
 
+## Trade API (measured 2026-12-07, see `Documentation/TRADE-API.md`)
+
+- League ids are not display names; current softcore league is `Covens`.
+- Stats: 2.15 MB, 18,680 entries — cache in `%APPDATA%\Sarn\cache\trade-stats-poe1.json`.
+- Search limit `5:10:60,15:60:300,30:300:1800,600:21600:3600`; fetch `12:4:10,…`
+  (12 per 4 seconds — ever). A 429 came back with `Retry-After: 1800`.
+- Rate limits are per IP and shared with the user's browser. Never probe in bursts.
+- Weighted-stat search is rejected unauthenticated ("too complex"); app uses AND
+  with a relaxation ladder.
+- Query shape, constraints and observations live in `Documentation/TRADE-API.md`.
+
 ## Product
 
 - Name: **Sarn** (Welsh for causeway). Backronym for the About screen: Stats · Acts · Rates · Notes.

@@ -29,17 +29,19 @@ Goal: replace the placeholder with something a player can trust.
 - League field, `dataVersion`, and `verified: true` only where checked.
 - A `docs/` note recording where each fact came from, and what was uncertain.
 
-## M3 — price check
+## M3 — price check (core done, live verification pending)
 
 Goal: clipboard → stat filters → live listings → side-by-side item cards.
 
-- Item parser (PoE 1 text format), producing mods, rolls, item class, rarity, ilvl.
-- Stat-ID resolution: fetch `https://www.pathofexile.com/api/trade/data/stats`, cache in
-  userData, fuzzy-match normalised mods, expose unmatched mods as optional filters.
-- Trade client with `X-Rate-Limit-*` parsing, `Retry-After` handling, request coalescing,
-  and a hard cap on filters per query.
-- Results view: item card per listing, exact rolls, delta vs the user's item highlighted.
-- "Open in browser" → `https://www.pathofexile.com/trade/search/<league>/<searchId>`.
+- Item parser (PoE 1 text format), producing mods, rolls, item class, rarity, ilvl. **Done**
+- Stat-ID resolution from `https://www.pathofexile.com/api/trade/data/stats`, cached in
+  userData, exact then fuzzy matching with visible confidence. **Done**
+- Trade client with `X-Rate-Limit-*` parsing, `Retry-After` handling, serialised requests,
+  bounded relaxation ladder. **Done**
+- Results view: item card per listing, exact rolls, delta vs the user's item highlighted. **Done**
+- "Open in browser" → `https://www.pathofexile.com/trade/search/<league>/<searchId>`. **Done**
+- Remaining: live end-to-end run in the app (blocked on a GGG rate-limit cooldown during
+  development), league picker in Settings, gems/currency/maps.
 
 ## M4 — PoE 2 profile
 

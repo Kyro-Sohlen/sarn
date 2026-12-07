@@ -31,6 +31,7 @@ const DEFAULTS = {
   ui: { notes: '', lastView: 'feed' },
   // Quest ids the player has ticked off, per game. Survives restarts.
   progress: { poe1: {}, poe2: {} },
+  trade: { league: '' },
   updates: { manifestUrl: '', checkedAt: null }
 };
 
@@ -126,6 +127,12 @@ function sanitize(patch) {
       progress[game] = clean;
     }
     if (Object.keys(progress).length) clean.progress = progress;
+  }
+
+  if (patch.trade && typeof patch.trade === 'object') {
+    if (typeof patch.trade.league === 'string' && patch.trade.league.length <= 64) {
+      clean.trade = { league: patch.trade.league };
+    }
   }
 
   if (patch.window && typeof patch.window === 'object') {

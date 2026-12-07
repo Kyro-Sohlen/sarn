@@ -1,5 +1,42 @@
 # Session log
 
+## 2026-12-07 (later) — price checker, and a lesson about rate limits
+
+**Built:** the PoE 1 price pipeline end to end — item parser, trade stat index with
+cache, query builder, relaxation ladder, rate-aware HTTP client, results UI with
+expandable item cards and roll deltas, filter chips, open-in-browser, plus
+`scripts/probe-api.mjs`, `scripts/probe-query.mjs`, `scripts/price-test.mjs`.
+
+**Verified live before the lockout:**
+
+- Leagues endpoint: current softcore league id is `Covens`.
+- Stats endpoint: 2,152,851 bytes, 18,680 entries, 14 groups.
+- Search + fetch both work unauthenticated with a plain identifiable User-Agent.
+- All six mods of the test item resolved to correct stat ids (exact after fixing
+  the normaliser, which had been eating the `+` sign).
+- Query accepted by the API; totals measured across filter variations.
+
+**Verified offline:**
+
+- Results UI rendered from a captured API response: summary, filter chips,
+  expandable listings with deltas, 420×780, zero renderer errors.
+
+**Found:**
+
+- Fetch limit is 12 per 4 s, search 5 per 10 s / 15 per 60 s / 30 per 300 s.
+- Breaking the search limit gives `429` with `Retry-After: 1800`. **This happened**
+  — ~30 development requests in five minutes tripped it. The app was not running;
+  my probing was. Consequences: no more probing in bursts, and the app's rate
+  gate now waits on `x-rate-limit-ip-state` instead of only spacing requests.
+- Weighted-stat search is unavailable unauthenticated: `Invalid stat weight type`
+  / `Query is too complex`. The design uses AND + a relaxation ladder instead.
+- A 6-mod AND at a 10% margin returns 0 for a near-perfect rare; dropping one mod
+  returns results. Hence the ladder.
+- Filtering `corrupted: true` cuts a base market from 132 to 4 — not filtered.
+
+**Open:** live end-to-end price check in the running app (blocked on the 1800 s
+cooldown), league picker in Settings, gems/currency.
+
 ## 2026-12-07 — M0: scaffold to a verified overlay
 
 **Built:** Electron 45 app at `C:\AI\Projects\Sarn`. Main/preload/renderer split, frameless

@@ -1,0 +1,159 @@
+'use strict';
+
+/**
+ * Trade stat index.
+ *
+ * The trade API speaks in stat ids ("explicit.stat_3299347043"); the clipboard
+ * speaks in human text ("+94 to maximum Life"). This module downloads the
+ * official stat list once, caches it, and resolves one to the other.
+ *
+ * Nothing here guesses silently: every resolution reports exact / fuzzy / none,
+ * and unmatched mods become optional filters instead of vanishing.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { request } = require('./http');
+
+const STATS_URL = 'https://www.pathofexile.com/api/trade/data/stats';
+const CACHE_FILE = 'trade-stats-poe1.json';
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Types that can appear on an item, in preference order per mod kind. */
+const TYPE_PREFERENCE = {
+  explicit: ['explicit', 'fractured', 'crafted', 'implicit', 'scourge', 'veiled', 'delve'],
+  implicit: ['implicit', 'enchant'],
+  enchant: ['enchant', 'implicit'],
+  fractured: ['fractured', 'explicit', 'crafted'],
+  crafted: ['crafted', 'explicit'],
+  scourge: ['scourge', 'explicit'],
+  veiled: ['veiled', 'explicit'],
+  delve: ['delve', 'explicit']
+};
+
+/** "#" for anything numeric (signs kept), lowercase, single spaces. */
+function normalizeText(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\d+(?:\.\d+)?/g, '#')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([%:])\s*/g, '$1 ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function tokenSet(text) {
+  return new Set(normalizeText(text).split(/[^a-z#%:]+/).filter(Boolean));
+}
+
+function jaccard(a, b) {
+  let shared = 0;
+  for (const token of a) if (b.has(token)) shared += 1;
+  return shared / (a.size + b.size - shared || 1);
+}
+
+function buildIndex(groups) {
+  const byText = new Map();
+  for (const group of groups) {
+    for (const entry of group.entries || []) {
+      const key = normalizeText(entry.text);
+      if (!key) continue;
+      if (!byText.has(key)) byText.set(key, []);
+      byText.get(key).push({ id: entry.id, text: entry.text, type: group.id });
+    }
+  }
+  return byText;
+}
+
+function cachePath(cacheDir) {
+  return path.join(cacheDir, CACHE_FILE);
+}
+
+function readCache(cacheDir) {
+  try {
+    const file = cachePath(cacheDir);
+    if (!fs.existsSync(file)) return null;
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!parsed || !Array.isArray(parsed.groups)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(cacheDir, payload) {
+  try {
+    fs.mkdirSync(cacheDir, { recursive: true });
+    fs.writeFileSync(cachePath(cacheDir), JSON.stringify(payload), 'utf8');
+  } catch (error) {
+    console.warn('[sarn] could not cache trade stats:', error.message);
+  }
+}
+
+/**
+ * @returns {Promise<{groups: object[], fetchedAt: number, index: Map, count: number, fromCache: boolean}>}
+ */
+async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) {
+  const cached = force ? null : readCache(cacheDir);
+  const fresh = cached && Date.now() - cached.fetchedAt < maxAge;
+
+  if (fresh) {
+    const index = buildIndex(cached.groups);
+    return { groups: cached.groups, fetchedAt: cached.fetchedAt, index, count: count(index), fromCache: true };
+  }
+
+  const { json } = await request(STATS_URL, { policy: 'data' });
+  const groups = json.result || [];
+  if (!groups.length) throw new Error('Trade stat list came back empty.');
+  const payload = { fetchedAt: Date.now(), groups };
+  writeCache(cacheDir, payload);
+  const index = buildIndex(groups);
+  return { groups, fetchedAt: payload.fetchedAt, index, count: count(index), fromCache: false };
+}
+
+function count(index) {
+  let total = 0;
+  for (const entries of index.values()) total += entries.length;
+  return total;
+}
+
+/**
+ * Resolve one clipboard mod line to a trade stat.
+ * @param {{text: string, type: string}} mod
+ * @returns {{id: string, text: string, type: string, confidence: 'exact'|'fuzzy'|'none'} | null}
+ */
+function resolveMod(mod, index, prefer = null) {
+  const preferred = TYPE_PREFERENCE[prefer || mod.type] || TYPE_PREFERENCE.explicit;
+  const key = normalizeText(mod.text);
+
+  const candidates = index.get(key) || [];
+  if (candidates.length) {
+    for (const type of preferred) {
+      const hit = candidates.find((entry) => entry.type === type);
+      if (hit) return { ...hit, confidence: 'exact' };
+    }
+    return { ...candidates[0], confidence: 'exact' };
+  }
+
+  // Fuzzy pass: same type family only, best token overlap wins.
+  const tokens = tokenSet(mod.text);
+  let best = null;
+  let bestScore = 0;
+  const allowed = new Set(preferred);
+
+  for (const [text, entries] of index) {
+    for (const entry of entries) {
+      if (!allowed.has(entry.type)) continue;
+      const score = jaccard(tokens, tokenSet(text));
+      if (score > bestScore) {
+        bestScore = score;
+        best = entry;
+      }
+    }
+  }
+
+  if (best && bestScore >= 0.78) return { ...best, confidence: 'fuzzy' };
+  return null;
+}
+
+module.exports = { loadStats, resolveMod, normalizeText, buildIndex, CACHE_FILE, MAX_AGE_MS };

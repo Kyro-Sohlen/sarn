@@ -166,6 +166,10 @@ async function runSmoke() {
       return shot;
     };
 
+    const click = (selector) =>
+      mainWindow.webContents.executeJavaScript(`document.querySelector('${selector}').click(); true;`);
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
     await new Promise((resolve) => setTimeout(resolve, 1200));
 
     // The app deliberately restores the last view; a smoke run must not depend
@@ -191,20 +195,24 @@ async function runSmoke() {
     await mainWindow.webContents.executeJavaScript('window.sarn.setClickThrough(false)');
     await new Promise((resolve) => setTimeout(resolve, 250));
 
-    for (const view of ['price', 'settings']) {
-      await mainWindow.webContents.executeJavaScript(
-        `document.querySelector('[data-view="${view}"]').click(); true;`
-      );
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      await capture(view);
-    }
+    // Price view, driven through the real button. In smoke mode the trade IPC
+    // returns a captured API response, so this exercises the whole render path
+    // without touching GGG's rate limit.
+    await click('[data-view="price"]');
+    await wait(250);
+    await click('[data-action="price-check"]');
+    await wait(1200);
+    await capture('price');
+    await click('[data-listing-toggle]');
+    await wait(250);
+    await capture('price-expanded');
+
+    await click('[data-view="settings"]');
+    await wait(250);
+    await capture('settings');
 
     // Profile switch, end to end: campaign reload, log path re-probe, PoE 2 zone
     // detection through the real [SCENE] parser, empty-data handling.
-    const click = (selector) =>
-      mainWindow.webContents.executeJavaScript(`document.querySelector('${selector}').click(); true;`);
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
     await click('[data-game="poe2"]');
     await wait(700);
     await click('[data-view="feed"]');
@@ -269,7 +277,8 @@ if (!app.requestSingleInstanceLock()) {
         getWindow: () => mainWindow,
         setClickThrough,
         onSettingsChanged: registerHotkeys,
-        onRendererError: reportRendererError
+        onRendererError: reportRendererError,
+        mockPrice: SMOKE
       });
 
       createWindow();

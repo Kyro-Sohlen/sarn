@@ -15,6 +15,21 @@
 | M0-09 | `validate:data` script | done | `ok 2 file(s) valid, 1 warning(s)` |
 | M0-10 | Smoke harness with blank-window guard | done | `SMOKE_OK`, exit 0 |
 
+## M3 — price check — IN PROGRESS
+
+| ID | Task | Status | Notes |
+| --- | --- | --- | --- |
+| M3-01 | Item text parser (PoE 1) | done | mods, types, values, ilvl, quality, corruption; rejects non-items |
+| M3-02 | Stat index from `/api/trade/data/stats`, cached weekly | done | 18,680 entries, exact then fuzzy matching with confidence |
+| M3-03 | Query builder + bounded relaxation ladder | done | 10% → 30% → drop last mod; every step surfaced as a chip |
+| M3-04 | Rate-aware HTTP client | done | serialised, spaced, honours `Retry-After`, waits on reported cooldown |
+| M3-05 | Results UI: expandable item cards, roll deltas | done | verified against a captured API response |
+| M3-06 | Filter chips, toggle and re-search | done | one user-initiated search per toggle |
+| M3-07 | Open in browser with the exact search id | done | `shell.openExternal`, https only |
+| M3-08 | **Live end-to-end verification** | blocked | IP hit GGG's 1800 s search lockout during development probing — retry after cooldown |
+| M3-09 | League selector in Settings | open | league resolves automatically; no picker yet |
+| M3-10 | Gems / currency / maps | open | parser marks them unsupported on purpose |
+
 ## M1 — log depth — open
 
 | ID | Task | Priority | Notes |

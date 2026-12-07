@@ -18,10 +18,19 @@ const ctx = {
   log: null,
   clipboard: null,
   view: 'feed',
+  trade: null,
+  tradeStatus: 'idle',
+  tradeError: '',
+  tradeStep: '',
+  disabledFilters: [],
+  openListings: new Set(),
   toast,
   save,
   refresh,
   readClipboard,
+  priceCheck,
+  toggleFilter,
+  toggleListing,
   pickLog,
   setGame,
   toggleQuest,
@@ -65,9 +74,11 @@ function renderActive() {
   const focusId = active && active.id && panel.contains(active) ? active.id : null;
   const selectionStart = focusId && typeof active.selectionStart === 'number' ? active.selectionStart : null;
   const selectionEnd = focusId && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
+  const scrollTop = panel.scrollTop;
 
   panel.innerHTML = VIEWS[ctx.view].render(ctx);
   VIEWS[ctx.view].bind(panel, ctx);
+  panel.scrollTop = scrollTop;
 
   if (focusId) {
     const restored = panel.querySelector(`#${CSS.escape(focusId)}`);
@@ -147,6 +158,46 @@ async function readClipboard() {
   if (!result.text.trim()) toast('Clipboard is empty — copy an item in game first.', 'error');
   else if (/^Item Class:/m.test(result.text)) toast('Item text captured.', 'good');
   return result;
+}
+
+async function priceCheck(disabledIds = ctx.disabledFilters) {
+  if (ctx.tradeStatus === 'loading') return;
+
+  ctx.disabledFilters = Array.isArray(disabledIds) ? disabledIds : [];
+  ctx.tradeStatus = 'loading';
+  ctx.tradeStep = 'reading clipboard';
+  if (ctx.view !== 'price') setView('price');
+  else renderActive();
+
+  try {
+    const result = await window.sarn.priceCheck({ disabledIds: ctx.disabledFilters });
+    ctx.trade = result;
+    ctx.tradeStatus = 'idle';
+    ctx.openListings.clear();
+
+    if (result.ok) toast(`${result.total} online · ${result.league}`, 'good');
+    else if (result.reason === 'not-an-item') toast('Clipboard is not an item.', 'error');
+    else if (result.reason === 'rate-limited') toast('GGG rate limit — wait before retrying.', 'error');
+    else if (result.reason === 'unsupported-kind') toast('Gems and currency are not priced yet.');
+  } catch (error) {
+    ctx.tradeStatus = 'error';
+    ctx.tradeError = error.message;
+  }
+
+  renderActive();
+}
+
+function toggleFilter(id) {
+  const disabled = new Set(ctx.disabledFilters);
+  if (disabled.has(id)) disabled.delete(id);
+  else disabled.add(id);
+  priceCheck([...disabled]);
+}
+
+function toggleListing(id) {
+  if (ctx.openListings.has(id)) ctx.openListings.delete(id);
+  else ctx.openListings.add(id);
+  renderActive();
 }
 
 async function pickLog() {
@@ -258,7 +309,7 @@ window.sarn.onState((next) => {
 });
 
 window.sarn.onRefresh(() => refresh());
-window.sarn.onPriceCheck(() => readClipboard());
+window.sarn.onPriceCheck(() => priceCheck());
 
 boot().catch((error) => {
   document.body.innerHTML = `<div style="padding:24px;color:#d97070;font:13px system-ui">Sarn failed to start: ${esc(error.message)}</div>`;

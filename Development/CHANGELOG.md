@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.2.0 — 2026-12-07 — price checker (PoE 1)
+
+**Added**
+
+- Clipboard item parser for the PoE 1 text format: item class, rarity, name, base
+  type, ilvl, quality, sockets, corruption, and mods split by type
+  (implicit / explicit / crafted / enchant / fractured).
+- Trade stat index built from `/api/trade/data/stats`, cached in
+  `%APPDATA%\Sarn\cache\`, exact-match first, token-overlap fuzzy fallback, with a
+  per-mod confidence shown in the UI.
+- Query builder: AND stats at a 10% margin, base type + rarity, online only,
+  price ascending. Uniques search by name.
+- Bounded relaxation ladder (10% → 30% → drop last mod) because a perfect rare
+  frequently matches nothing at a strict margin.
+- Rate-aware HTTP client: serialised requests, minimum gaps, parses
+  `x-rate-limit-ip` / state, waits for the reported cooldown, surfaces 429 with
+  its `Retry-After`.
+- Price view: your item summary, stat filter chips (used / dropped / off,
+  click to re-run), listing rows that expand into full item cards with per-mod
+  deltas against your item, and "Open in browser" to the exact search.
+- `--smoke` renders a captured API response instead of calling GGG, so the whole
+  results UI is verifiable without touching the rate limit.
+
+**Changed**
+
+- Settings gained `trade.league` (auto-resolved to the current challenge league).
+- `compareMods` is defensive about non-array / non-string mod entries.
+
+**Verified**
+
+- Live: leagues, stats (18,680 entries), search and fetch all return valid data.
+- Live: all six mods on the test item resolved to the correct stat ids.
+- Live: query accepted, totals returned (0 at strict margin, 1 at relaxed) —
+  which is what produced the ladder.
+- Offline: full results UI rendered from a captured response, 420×780, no errors.
+
 ## 0.1.0 — 2026-12-07 — M0
 
 First runnable build. Not a release; version number exists so the UI and settings have something
