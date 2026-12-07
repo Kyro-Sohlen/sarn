@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.8.0 — 2026-12-07 — category search, pseudo totals, relaxed fallback
+
+The quiver test exposed the real reason other tools find hundreds where we found one.
+
+**Changed**
+
+- Rares and magics search by trade **category** (`armour.quiver`) instead of exact
+  base type. On the test quiver: 2,241 rare quivers online vs 121 of that base.
+- Aggregatable mods search **pseudo totals** (`+# total maximum Life`,
+  `+#% total Attack Speed`, `+#% total Elemental Resistance`) instead of raw local
+  rolls — the same filters Awakened shows as "PSEUDO".
+- When the strict search returns nothing, one **relaxed retry** runs with the pseudo
+  aggregates only (skipped rows show unchecked, item card shows a `relaxed` chip).
+  On the test quiver: 0 → **159 online**.
+- A rare/magic item's **implicit** filter is off by default: it is a property of the
+  base and identical on every copy.
+- Any manual filter change disables automatic relaxation, so results always reflect
+  the selection.
+
+**Fixed**
+
+- Dual-range mods ("Adds 6(5-6) to 9(9-10) Physical Damage") kept the second range in
+  the stat text, breaking exact matching and slider bounds. All ranges are stripped.
+- Multi-value rolls use the average (6–9 → 8), not the maximum.
+
+## 0.7.0 — 2026-12-07 — popup layout
+
+- Popup is 460×840, fitted to the display; item, affixes and ten listings visible,
+  body scrolls for more.
+- "Open in browser" moved to a small pinned footer button; "Search wider" sits beside
+  it only when the result is empty.
+- Magic items no longer use their affixed name as the trade base type.
+- Last query written to `%APPDATA%\Sarn\cache\last-query.json` for diagnosis.
+
+## 0.6.3 — 2026-12-07 — calmer limits indicator
+
+- "IP limits only" is informational, not a red error toast; only an actually rejected
+  session is flagged. The line sits in its own panel instead of overflowing the card.
+
+## 0.6.4 — 2026-12-07 — auto-copy reliability
+
+- Input hook starts at boot; one automatic retry when nothing is copied; the Alt-key
+  wait removed (Awakened does not need it either).
+- `%APPDATA%\Sarn\copy-debug.log` records attempt count and timing, never clipboard text.
+
 ## 0.6.2 — 2026-12-07 — formats from real items
 
 Tested against four real clipboard samples (unique belt, life flask, currency, Viscera).
