@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.3 — 2026-12-07 — hotkey trace, popup above the game, lens tidy-up
+
+- **Price popup and lens are back to the `screen-saver` topmost level.** The lower
+  level left the popup behind a borderless fullscreen game, which reads exactly like
+  "Alt+D does nothing". The companion keeps the default level.
+- **The lens hides while the companion panel is open** and comes back when the panel
+  closes, so it no longer floats over the Start menu / whatever is behind the panel.
+- **`hotkey-debug.log`** records every accelerator registration (ok/fail), each
+  price-check firing, and whether the window was shown and visible. That separates
+  "never registered" from "fired but invisible".
+
 ## 0.17.2 — 2026-12-07 — opaque windows
 
 Transparency is the part of an overlay that leans hardest on DWM and the GPU

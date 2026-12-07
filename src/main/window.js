@@ -145,7 +145,7 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
     webPreferences: webPreferences(preloadPath)
   });
 
-  win.setAlwaysOnTop(true);
+  win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -183,7 +183,7 @@ function createPriceWindow({ preloadPath }) {
     webPreferences: webPreferences(preloadPath)
   });
 
-  win.setAlwaysOnTop(true);
+  win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'price.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());

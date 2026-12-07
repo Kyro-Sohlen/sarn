@@ -170,12 +170,16 @@ function showCompanion() {
     if (clickThrough) companionWindow.showInactive();
     else companionWindow.show();
   }
+  // The lens is the way into the panel; while the panel is open it would only
+  // float over whatever is behind it (including the Windows Start menu).
+  if (iconWindow && !iconWindow.isDestroyed()) iconWindow.hide();
   broadcast();
 }
 
 function hideCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   companionWindow.hide();
+  if (iconWindow && !iconWindow.isDestroyed()) iconWindow.showInactive();
   broadcast();
 }
 
@@ -255,8 +259,17 @@ async function openPriceCheck() {
   });
 
   win.webContents.send('sarn:price-begin', { itemText, copyFailed });
+  writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
   win.showInactive();
+  win.moveTop();
+  writeHotkeyDebug({
+    event: 'shown',
+    visible: win.isVisible(),
+    focused: win.isFocused(),
+    top: win.isAlwaysOnTop(),
+    bounds: win.getBounds()
+  });
 }
 
 function closePrice() {
@@ -265,6 +278,23 @@ function closePrice() {
 }
 
 /* ---------------- hotkeys ---------------- */
+
+/**
+ * Hotkey trace. "Alt+D does nothing" has three very different causes — the shortcut
+ * never registered, it fired but the window failed, or it fired and the window opened
+ * without being visible — and this file tells them apart.
+ */
+function writeHotkeyDebug(entry) {
+  if (SMOKE) return;
+  try {
+    const file = path.join(app.getPath('userData'), 'hotkey-debug.log');
+    fs.appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`, 'utf8');
+    const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+    if (lines.length > 300) fs.writeFileSync(file, `${lines.slice(-300).join('\n')}\n`, 'utf8');
+  } catch {
+    /* diagnostics must never break the app */
+  }
+}
 
 function registerHotkeys() {
   const hotkeys = settingsStore.get().hotkeys;
@@ -283,17 +313,23 @@ function registerHotkeys() {
     toggleClickThrough: () => setClickThrough(!clickThrough),
     toggleVisibility: toggleCompanion,
     refresh: () => companionWindow?.webContents.send('sarn:refresh'),
-    priceCheck: () => openPriceCheck()
+    priceCheck: () => {
+      writeHotkeyDebug({ event: 'fired', action: 'priceCheck' });
+      openPriceCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
+    }
   };
 
   for (const [action, accelerator] of Object.entries(hotkeys)) {
     const run = actions[action];
     if (!run || !accelerator) continue;
     try {
-      if (!globalShortcut.register(accelerator, run)) {
+      const ok = globalShortcut.register(accelerator, run);
+      writeHotkeyDebug({ event: 'register', action, accelerator, ok });
+      if (!ok) {
         hotkeyFailures.push({ action, accelerator, error: 'already in use' });
       }
     } catch (error) {
+      writeHotkeyDebug({ event: 'register', action, accelerator, ok: false, error: error.message });
       hotkeyFailures.push({ action, accelerator, error: error.message });
     }
   }
