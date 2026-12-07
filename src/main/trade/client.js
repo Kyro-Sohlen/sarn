@@ -190,6 +190,9 @@ function mercenaryMods(item, stats) {
 
   const seen = new Set();
   const mods = [];
+  let linkGroup = 0;
+  let currentGroup = null;
+
   for (const line of String(item.rawText || '').split(/\r?\n/)) {
     const text = line.trim();
     if (!text || text.length > 64 || text.includes(':') || text.startsWith('{')) continue;
@@ -217,6 +220,12 @@ function mercenaryMods(item, stats) {
     if (!hit || seen.has(hit.id)) continue;
 
     seen.add(hit.id);
+    // Skills open a link group; the supports that follow belong to it. That is the
+    // "Mercenary Skill Group" the trade site works with.
+    if (hit.kind === 'skill') {
+      linkGroup += 1;
+      currentGroup = linkGroup;
+    }
     mods.push({
       text: hit.text,
       display: hit.text,
@@ -225,13 +234,19 @@ function mercenaryMods(item, stats) {
       bounds: null,
       unscalable: false,
       mercenary: hit.kind,
-      mercenaryId: hit.id
+      mercenaryId: hit.id,
+      linkGroup: currentGroup
     });
   }
 
-  // Keep skills ahead of supports: if GGG rejects the query as too complex, the
-  // reduction keeps the main skills and drops supports first.
-  mods.sort((a, b) => (a.mercenary === b.mercenary ? 0 : a.mercenary === 'skill' ? -1 : 1));
+  // Skills first inside their group, groups in clipboard order.
+  mods.sort((a, b) => {
+    const groupA = a.linkGroup === null ? 999 : a.linkGroup;
+    const groupB = b.linkGroup === null ? 999 : b.linkGroup;
+    if (groupA !== groupB) return groupA - groupB;
+    if (a.mercenary === b.mercenary) return 0;
+    return a.mercenary === 'skill' ? -1 : 1;
+  });
   return mods;
 }
 
@@ -262,6 +277,7 @@ function groupFilters(resolutions, stats) {
         display: usePseudo ? null : mod.display || mod.text,
         tier: usePseudo ? null : mod.tier || null,
         mercenary: mod.mercenary || null,
+        linkGroup: mod.linkGroup === undefined ? null : mod.linkGroup,
         rolls: [],
         bands: [],
         mods: []
@@ -447,7 +463,21 @@ async function priceCheck({
         ? defaultEnabledIds(grouped)
         : []
       : enabledIds;
-  const active = grouped.filter((group) => defaultIds.includes(group.id));
+  // A support only applies when its skill is also selected (Mercenary Skill Group).
+  const enabledSkillGroups = new Set(
+    grouped
+      .filter((group) => group.mercenary === 'skill' && defaultIds.includes(group.id))
+      .map((group) => String(group.linkGroup))
+  );
+  const isSelected = (group) => {
+    if (!defaultIds.includes(group.id)) return false;
+    if (group.mercenary === 'support' && group.linkGroup !== null) {
+      return enabledSkillGroups.has(String(group.linkGroup));
+    }
+    return true;
+  };
+
+  const active = grouped.filter(isSelected);
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
@@ -478,34 +508,31 @@ async function priceCheck({
     implicit: group.mods.every((mod) => mod.type === 'implicit'),
     fractured: group.mods.every((mod) => mod.type === 'fractured'),
     mercenary: group.mercenary || null,
-    enabled: defaultIds.includes(group.id),
+    linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
+    enabled: isSelected(group),
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
     max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
     bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
   }));
 
-  if (rateLimitedSeconds) {
-    return {
-      ok: false,
-      reason: 'rate-limited',
-      retryAfter: rateLimitedSeconds,
-      message: `Rate limited by GGG — ${rateLimitedSeconds}s to go.`,
-      item,
-      league,
-      filters
-    };
-  }
+  const preview = {
+    ok: false,
+    reason: 'rate-limited',
+    retryAfter: rateLimitedSeconds,
+    message: `Rate limited by GGG — ${rateLimitedSeconds}s to go.`,
+    item,
+    league,
+    isWarrant,
+    filters
+  };
 
+  if (rateLimitedSeconds) return preview;
   // Same shape for a 429 that arrives despite the local limiter: keep the parsed
   // item and its filters so the popup can still show them.
   const rateLimitPreview = (error) => ({
-    ok: false,
-    reason: 'rate-limited',
-    retryAfter: error.retryAfter || 0,
-    message: error.message,
-    item,
-    league,
-    filters
+    ...preview,
+    retryAfter: error.retryAfter || preview.retryAfter,
+    message: error.message
   });
 
   // GGG caps how complex a query may be ("too complex" seen around 6–8 stat
@@ -611,6 +638,7 @@ async function priceCheck({
     item,
     league,
     category,
+    isWarrant,
     anyRarity: anyRarity || rarityFallback,
     rarityFallback,
     reducedFrom: appliedSpecs.length < specs.length ? specs.length : null,

@@ -110,7 +110,7 @@ function filtersHtml(result, ctx = {}) {
     const spinner = isBusy ? '<span class="spinner stat-spinner" title="Updating…"></span>' : '';
 
     return `
-      <div class="stat-row ${enabled ? '' : 'is-off'}">
+      <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''}">
         <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display)}">
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
@@ -121,8 +121,20 @@ function filtersHtml(result, ctx = {}) {
       </div>`;
   };
 
-  const implicit = result.filters.filter((filter) => filter.implicit);
-  const explicit = result.filters.filter((filter) => !filter.implicit);
+  const enabledSkillGroups = new Set(
+    result.filters
+      .filter((filter) => filter.enabled && filter.mercenary === 'skill' && filter.linkGroup !== null)
+      .map((filter) => String(filter.linkGroup))
+  );
+  // A support gem only shows once its skill is ticked (Mercenary Skill Group).
+  const visible = (filter) =>
+    filter.mercenary !== 'support' ||
+    filter.linkGroup === null ||
+    filter.linkGroup === undefined ||
+    enabledSkillGroups.has(String(filter.linkGroup));
+
+  const implicit = result.filters.filter((filter) => filter.implicit && visible(filter));
+  const explicit = result.filters.filter((filter) => !filter.implicit && visible(filter));
   const divider = implicit.length && explicit.length ? '<div class="stat-divider"></div>' : '';
   const rows = implicit.map(rowHtml).join('') + divider + explicit.map(rowHtml).join('');
 
@@ -132,10 +144,10 @@ function filtersHtml(result, ctx = {}) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
+        ${!result.isWarrant ? `<button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
           ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
-        </button>
-        ${result.item.rarity === 'unique' ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
+        </button>` : ''}
+        ${result.item.rarity === 'unique' || result.isWarrant ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
           ${result.exactBase ? 'exact base' : 'category'}
         </button>`}
         ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
@@ -144,7 +156,7 @@ function filtersHtml(result, ctx = {}) {
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>
       <div class="stat-list">${rows}</div>
-      <p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now${result.cached ? ' · cached' : ''}</p>
+      <p class="found-line">${Number.isFinite(result.total) ? (result.total >= 10000 ? '10,000+' : esc(result.total)) : '—'} buyable now${result.cached ? ' · cached' : ''}</p>
     </section>`;
 }
 

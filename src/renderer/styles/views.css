@@ -531,3 +531,9 @@
   flex: none;
   opacity: 0.85;
 }
+
+.stat-row-support {
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  margin-left: 9px;
+}

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.21.0 — 2026-12-07 — mercenary skill groups
+
+Supports are what separate a 1-divine warrant from a 20-divine one, so they are now
+attached to their skill instead of floating loose:
+
+- A skill opens a **link group**; the support gems printed after it belong to that
+  group (the trade site calls this a Mercenary Skill Group).
+- Supports are **indented under their skill** and only appear once that skill is
+  ticked. Ticking a skill and two of its supports is a four-filter query — well under
+  GGG's complexity ceiling.
+- Supports belonging to an unticked skill are **excluded from the query**, not sent
+  silently.
+- For warrants, the `normal` rarity chip and the `category` chip are gone — a warrant
+  has no trade rarity and its base is always itself.
+- The `… buyable now` line shows `—` instead of a blank number while rate limited.
+
+Group inference assumes the clipboard prints a skill followed by its supports; if a
+warrant prints them in another order, a raw sample is needed to adjust the parser.
+
 ## 0.20.1 — 2026-12-07 — why the bans were long, and the fix
 
 GGG tracks several buckets at once (5/10 s, 15/60 s, 30/300 s, 600/21 600 s). Violating
