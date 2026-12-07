@@ -44,7 +44,9 @@ const MAX_SLEEP_MS = 90_000;
 
 const limiter = new RateLimiter({ floorMs: 400, safetyMs: 300 });
 
-let statePath = null;
+let statePath = process.env.APPDATA
+  ? path.join(process.env.APPDATA, 'Sarn', 'rate-limit.json')
+  : null;
 let chain = Promise.resolve();
 let session = null;
 const lastRates = new Map();
@@ -83,7 +85,11 @@ class HttpError extends Error {
  * @param {{stateFile?: string}} options
  */
 function configure({ stateFile } = {}) {
-  statePath = stateFile || null;
+  // Scripts and the app must share one limiter history, or a probe run starts with
+  // a clean slate and bursts straight into GGG's long bans.
+  statePath =
+    stateFile ||
+    (process.env.APPDATA ? path.join(process.env.APPDATA, 'Sarn', 'rate-limit.json') : null);
   if (!statePath) return;
   try {
     const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
@@ -314,6 +320,16 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
     }
     return { json, rate };
   });
+}
+
+// Restore the persisted limiter history at load time. Scripts and the app then
+// share the same budget instead of each starting clean and bursting.
+if (statePath) {
+  try {
+    limiter.restore(JSON.parse(fs.readFileSync(statePath, 'utf8')));
+  } catch {
+    /* no history yet */
+  }
 }
 
 module.exports = {

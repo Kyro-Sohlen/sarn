@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.20.1 — 2026-12-07 — why the bans were long, and the fix
+
+GGG tracks several buckets at once (5/10 s, 15/60 s, 30/300 s, 600/21 600 s). Violating
+a small bucket costs ~60 s; violating the big one costs 300 s or 1 800 s. The long bans
+came from **my verification scripts**, not from normal use: they imported the HTTP layer
+without persisted limiter history, so every script run started with an empty budget and
+fired bursts that the app itself would never send.
+
+- The limiter history now loads by default in **every** process that uses the trade
+  client, from `%APPDATA%\Sarn\rate-limit.json` — app and scripts share one budget.
+- Automatic follow-up queries (base retry, rarity retry, offline retry) are skipped when
+  the search budget has less than 2 s of headroom, instead of spending the slot that the
+  next user action needs.
+- Result: one interaction costs one search (plus a retry only when necessary), which is
+  the same shape as Awakened — the worst case becomes its 60 s penalty, not a 30-minute
+  one.
+
 ## 0.20.0 — 2026-12-07 — inspect an item while rate limited
 
 A rate-limited check used to return a bare error card. The item was parsed and its

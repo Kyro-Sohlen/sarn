@@ -542,11 +542,15 @@ async function priceCheck({
   }
 
   // Some items carry no trade rarity at all (mercenary warrants, for one), so a
+  // Automatic follow-up queries are a luxury: when the search budget is nearly
+  // spent, take the first answer instead of burning another slot.
+  const fallbackBudget = () => cooldownFor(SEARCH_POLICY) < 2000;
+
   // rarity filter hides the entire market. Retry once without it.
   let rarityFallback = false;
-  if ((search.total || 0) === 0 && !anyRarity && item.rarity !== 'unique') {
+  if ((search.total || 0) === 0 && !anyRarity && item.rarity !== 'unique' && fallbackBudget()) {
     try {
-      const withoutRarity = await runSearch(item, specs, league, category, true, searchOptions);
+      const withoutRarity = await runSearch(item, appliedSpecs, league, category, true, searchOptions);
       if ((withoutRarity.total || 0) > 0) {
         search = withoutRarity;
         rarityFallback = true;
@@ -559,12 +563,17 @@ async function priceCheck({
 
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
-  if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
-    const withoutBase = await runSearch(item, specs, league, category, anyRarity, {
-      ...searchOptions,
-      withBase: false
-    });
-    if ((withoutBase.total || 0) > 0) search = withoutBase;
+  if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType && fallbackBudget()) {
+    try {
+      const withoutBase = await runSearch(item, appliedSpecs, league, category, anyRarity, {
+        ...searchOptions,
+        withBase: false
+      });
+      if ((withoutBase.total || 0) > 0) search = withoutBase;
+    } catch (error) {
+      if (error.code === 'rate-limited') return rateLimitPreview(error);
+      throw error;
+    }
   }
   // No fallback to "any": Sarn only ever searches Instant Buyout and In Person.
   const offlineFallback = false;
