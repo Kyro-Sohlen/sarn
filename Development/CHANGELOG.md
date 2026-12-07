@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.17.5 — 2026-12-07 — the lens follows the panel by event, not by call site
+
+- The lens is kept in sync through the companion window's own `show` / `hide` events,
+  so **every** path (X, Esc, IPC, hotkey, second instance) hides it while the panel is
+  open and restores it when the panel closes.
+- The smoke test asserts both states and fails if the lens stays visible over the panel
+  or does not come back: `lensHiddenWithPanel`, `lensRestored` in `report.json`.
+
+## 0.17.4 — 2026-12-07 — lens restored on any hide path
+
+- The generic `sarn:window:hide` IPC went through `win.hide()` directly, bypassing the
+  companion hide path that restores the lens. It now routes through `hideCompanion()`.
+
 ## 0.17.3 — 2026-12-07 — hotkey trace, popup above the game, lens tidy-up
 
 - **Price popup and lens are back to the `screen-saver` topmost level.** The lower
