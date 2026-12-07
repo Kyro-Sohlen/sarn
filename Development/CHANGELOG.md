@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.1 — 2026-12-07 — copy before show, and the Foulborn count confirmed
+
+**Regression fixed.** Showing the popup before synthesising Ctrl+C (added in 0.11.2)
+pulled focus off the game for a moment, so the copy silently failed on some items.
+The order is back to copy → show.
+
+- Three copy attempts: fast key-tap, explicit Ctrl-hold/C-press with gaps, fast tap
+  again. The log records which method worked (`method` field).
+- Live check of the Foulborn Berek's Respite: **1,142** under
+  Instant Buyout and In Person — the trade site showed 1,144 for the same query, the
+  difference being two listings of market drift. The earlier 5,684 was the same ring
+  without the Foulborn flag.
+
 ## 0.15.0 — 2026-12-07 — dismiss the popup by clicking away
 
 The popup is shown without focus so the game keeps keyboard focus — which also means

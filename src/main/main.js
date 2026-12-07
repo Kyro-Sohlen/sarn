@@ -167,15 +167,9 @@ async function openPriceCheck() {
   let itemText = null;
   let copyFailed = false;
 
-  // Show the popup immediately in a "copying" state: copying can take a second
-  // on a cold client, and an empty window feels broken.
-  fitPriceWindow(win);
-  positionNearCursor(win);
-  win.showInactive();
-  win.webContents.send('sarn:price-begin', { pending: true });
-
-  // Synthesise Ctrl+C only when the game has focus: if one of our windows is
-  // focused, the copy would grab our own text. Smoke runs never send input.
+  // Copy first, show second. Showing the popup before the copy — even with
+  // showInactive — can pull focus off the game, and the synthetic Ctrl+C then
+  // lands nowhere.
   if (settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
     const started = Date.now();
     // Never leave the popup stuck on "copying": a hung hook becomes a failure.
@@ -190,11 +184,15 @@ async function openPriceCheck() {
       ok: captured.ok,
       reason: captured.reason || null,
       attempts: captured.attempts || 0,
+      method: captured.method === undefined ? null : captured.method,
       elapsedMs: Date.now() - started,
       itemChars: captured.text ? captured.text.length : 0
     });
   }
 
+  fitPriceWindow(win);
+  positionNearCursor(win);
+  win.showInactive();
   win.webContents.send('sarn:price-begin', { itemText, copyFailed });
 }
 

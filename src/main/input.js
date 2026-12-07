@@ -98,12 +98,21 @@ async function writeClipboardText(value) {
 }
 
 /**
- * Ctrl tap + C tap as one call. This is the variant that copies in a focused
- * window on this machine (measured against a textarea).
+ * Two ways to synthesise Ctrl+C. keyTap works most of the time; holding the keys
+ * explicitly with a short gap survives clients that ignore very fast taps.
  */
-function sendCtrlC() {
+function sendCtrlC(method = 0) {
   if (!ensureStarted()) return false;
   const { uIOhook, UiohookKey } = hook();
+
+  if (method === 1) {
+    uIOhook.keyToggle(UiohookKey.Ctrl, 'down');
+    setTimeout(() => uIOhook.keyToggle(UiohookKey.C, 'down'), 30);
+    setTimeout(() => uIOhook.keyToggle(UiohookKey.C, 'up'), 70);
+    setTimeout(() => uIOhook.keyToggle(UiohookKey.Ctrl, 'up'), 100);
+    return true;
+  }
+
   uIOhook.keyTap(UiohookKey.C, [UiohookKey.Ctrl]);
   return true;
 }
@@ -156,9 +165,13 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, s
   let captured = null;
   let attempts = 0;
 
-  for (let attempt = 0; attempt < 2 && !captured; attempt += 1) {
+  const METHODS = [0, 1, 0];
+  let usedMethod = null;
+
+  for (let attempt = 0; attempt < METHODS.length && !captured; attempt += 1) {
     attempts += 1;
-    if (!sendCtrlC()) return { ok: false, reason: 'no-input' };
+    const method = METHODS[attempt];
+    if (!sendCtrlC(method)) return { ok: false, reason: 'no-input' };
 
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
@@ -166,19 +179,21 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, s
       const text = await readClipboardText();
       if (looksLikeItem(text)) {
         captured = text;
+        usedMethod = method;
         break;
       }
     }
     if (!captured) {
-      // Second attempt: if Alt is still down the first Ctrl+C was swallowed.
+      // Retries: if Alt is still down the previous Ctrl+C was swallowed, and the
+      // explicit key-hold variant covers clients that drop fast taps.
       await waitForAltRelease(500);
-      await sleep(60);
+      await sleep(80);
     }
   }
 
   if (restore && before) await writeClipboardText(before);
   if (!captured) return { ok: false, reason: 'nothing-copied', attempts };
-  return { ok: true, text: captured, attempts };
+  return { ok: true, text: captured, attempts, method: usedMethod };
 }
 
 /** Register a global mouse-down listener. Returns an unsubscribe function. */
