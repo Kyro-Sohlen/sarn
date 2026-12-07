@@ -141,8 +141,19 @@ const fixtures = [
   ['foulborn-ward.txt', (item) => item.variant === 'foulborn' && item.name === "Great Old One's Ward"],
   ['fractured-wand.txt', (item) => item.fractured && item.mods.some((mod) => mod.type === 'fractured')],
   ['three-dragons.txt', (item) => item.name === 'The Three Dragons' && item.mods.filter((m) => m.unscalable).length === 3],
-  ['unblinking-eye.txt', (item) => item.name === 'The Unblinking Eye' && item.baseType === 'Harlequin Mask']
+  ['unblinking-eye.txt', (item) => item.name === 'The Unblinking Eye' && item.baseType === 'Harlequin Mask'],
+  ['magic-fractured-dagger.txt', (item) => item.rarity === 'magic' && item.fractured && item.mods.some((m) => m.type === 'fractured')]
 ];
+
+// Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
+const { loadItems, baseFromName } = require('../src/main/trade/items-data');
+const items = await loadItems({ cacheDir: `${process.env.APPDATA}\\Sarn\\cache` });
+if (baseFromName('Flaring Ezomyte Dagger', items.bases) !== 'Ezomyte Dagger') {
+  problems.push('base resolver: Flaring Ezomyte Dagger did not resolve to Ezomyte Dagger');
+}
+if (baseFromName('Rune Dagger', items.bases) !== null) {
+  problems.push('base resolver: "Rune Dagger" was accepted as a base type');
+}
 
 for (const [file, check] of fixtures) {
   const raw = readFileSync(new URL(`../test/fixtures/${file}`, import.meta.url), 'utf8');

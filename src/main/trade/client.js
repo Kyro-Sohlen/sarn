@@ -18,6 +18,7 @@ const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
 const { categoryFor } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
+const { loadItems, baseFromName } = require('./items-data');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -277,7 +278,7 @@ async function priceCheck({
   mins = {},
   anyRarity = false,
   includeOffline = false,
-  exactBase = false
+  exactBase
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -302,6 +303,20 @@ async function priceCheck({
   onProgress('stats');
   debugDir = cacheDir || null;
   const stats = await loadStats({ cacheDir });
+
+  // Magic items print "<prefix> <base>" as their name and sometimes a class-ish
+  // line that is not a base at all. Resolve the real base from GGG's item list.
+  if (item.rarity === 'magic' || item.rarity === 'rare') {
+    try {
+      const items = await loadItems({ cacheDir });
+      if (!items.bases.has(item.baseType)) {
+        const resolved = baseFromName(item.name, items.bases) || baseFromName(item.baseType, items.bases);
+        if (resolved) item.baseType = resolved;
+      }
+    } catch {
+      /* item index is optional; base type stays as parsed */
+    }
+  }
 
   const resolutions = item.mods
     .filter((mod) => !mod.unscalable)
@@ -331,8 +346,11 @@ async function priceCheck({
     };
   }
 
+  // Magic items are identified by their base type on the trade site: the base is
+  // the item. Rares are compared across their category.
+  const useExactBase = exactBase === undefined ? item.rarity === 'magic' : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass);
-  const searchOptions = { exactBase };
+  const searchOptions = { exactBase: useExactBase };
   const specs = attempt.mods.map((group) => ({
     id: group.id,
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
@@ -413,7 +431,7 @@ async function priceCheck({
     anyRarity,
     includeOffline: includeOffline || offlineFallback,
     offlineFallback,
-    exactBase,
+    exactBase: useExactBase,
     fractured: Boolean(item.fractured),
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),

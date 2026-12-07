@@ -66,7 +66,9 @@ async function priceCheck(
   ctx.mins = mins && typeof mins === 'object' ? mins : {};
   ctx.anyRarity = Boolean(anyRarity);
   ctx.includeOffline = Boolean(includeOffline);
-  ctx.exactBase = Boolean(exactBase);
+  // undefined means "let the main process decide" (magic items default to their
+  // exact base); true/false means the user chose.
+  ctx.exactBase = exactBase === undefined || exactBase === null ? undefined : Boolean(exactBase);
   ctx.tradeStatus = 'loading';
   ctx.tradeStep = 'reading clipboard';
   draw();
@@ -124,7 +126,10 @@ function toggleOffline() {
 }
 
 function toggleBase() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, !ctx.exactBase);
+  const current = ctx.exactBase === undefined || ctx.exactBase === null
+    ? Boolean(ctx.trade && ctx.trade.exactBase)
+    : Boolean(ctx.exactBase);
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, !current);
 }
 
 function toggleListing(id) {

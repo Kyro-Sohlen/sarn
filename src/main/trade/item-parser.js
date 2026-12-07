@@ -203,6 +203,7 @@ function parseItem(raw) {
     if (/^Corrupted$/i.test(trimmed)) item.corrupted = true;
     if (/^Mirrored$/i.test(trimmed)) item.mirrored = true;
     if (/^(Split|Unidentified|Synthesised Item|Unmodifiable)$/i.test(trimmed)) item.flags.push(trimmed);
+    if (/^Fractured Item$/i.test(trimmed)) item.fractured = true;
   }
 
   const levelIndex = sections.findIndex((section) => section.some((line) => /^Item Level:/i.test(line.trim())));

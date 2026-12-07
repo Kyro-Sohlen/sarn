@@ -1,0 +1,29 @@
+Item Class: Rune Daggers
+Rarity: Magic
+Flaring Ezomyte Dagger
+--------
+Rune Dagger
+Quality: +21% (augmented)
+Physical Damage: 58-152 (augmented)
+Critical Strike Chance: 8.50%
+Attacks per Second: 1.40
+Weapon Range: 1 metre
+--------
+Requirements:
+Level: 62 (unmet)
+Dex: 95
+Int: 131 (unmet)
+--------
+Sockets: W-W-W 
+--------
+Item Level: 85
+--------
+{ Implicit Modifier — Critical }
+40(40-45)% increased Global Critical Strike Chance
+--------
+{ Fractured Prefix Modifier "Flaring" (Tier: 1) — Damage, Physical, Attack }
+Adds 28(22-29) to 47(45-52) Physical Damage
+--------
+Fractured Item
+--------
+Note: ~b/o 1 divine
