@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0 — 2026-12-07 — one trade status, and the Foulborn answer
+
+The site's 1,144 "matched" was not a hidden status filter: its panel had
+**Foulborn: Yes**, because the item was a Foulborn Berek's Respite. Different query,
+different number.
+
+- Sarn now always searches `status: available` — **Instant Buyout and In Person**.
+  `any` and the online-only modes are gone: no toggle, no fallback, no exceptions.
+  Offline sellers trade through Faustus, so those modes are obsolete.
+- Normal uniques send `foulborn_item: false` (variant items send `true`), matching the
+  site's filter and keeping the two markets apart.
+- The status chip is now a static label; the footer reads "buyable now".
+
 ## 0.13.0 — 2026-12-07 — trade status follows the site's own options
 
 GGG's trade status list, in site order:

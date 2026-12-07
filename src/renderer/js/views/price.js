@@ -17,14 +17,6 @@ function currency(id) {
   return CURRENCY_LABEL[id] || id || '?';
 }
 
-const STATUS_LABELS = {
-  available: 'instant + in person',
-  securable: 'instant only',
-  online: 'in person',
-  onlineleague: 'in league',
-  any: 'any status'
-};
-
 function priceHtml(price) {
   const amount = typeof price.amount === 'number' ? price.amount : Number(price.amount);
   const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(/0$/, '');
@@ -157,9 +149,9 @@ function summaryHtml(result, compact = false) {
         ${result.item.rarity === 'unique' ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
           ${result.exactBase ? 'exact base' : 'category'}
         </button>`}
-        <button class="chip ${result.offlineFallback ? 'chip-warn' : ''}" data-action="status" title="Trade status — instant buyout + in person, in person, or any">
-          ${STATUS_LABELS[result.statusOption] || 'instant + in person'}
-        </button>
+        <span class="chip" title="Sarn always searches Instant Buyout and In Person">
+          instant + in person
+        </span>
         ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured only</button>` : ''}
         ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted only' : 'corrupted only'}</button>` : ''}
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
@@ -167,7 +159,7 @@ function summaryHtml(result, compact = false) {
       </div>
       <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>
       <div class="muted small">${esc(item.baseType)}${flags.length ? ' · ' + esc(flags.join(' · ')) : ''}</div>
-      <p class="muted small" style="margin:8px 0 0">${result.total >= 10000 ? '10,000+' : esc(result.total)} ${result.statusOption === 'any' ? 'listed' : 'buyable now'}</p>
+      <p class="muted small" style="margin:8px 0 0">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>
     </section>`;
 }
 
@@ -269,10 +261,6 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="rarity"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleRarity && ctx.toggleRarity());
-  });
-
-  panel.querySelectorAll('[data-action="status"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.toggleStatus && ctx.toggleStatus());
   });
 
   panel.querySelectorAll('[data-action="base"]').forEach((button) => {

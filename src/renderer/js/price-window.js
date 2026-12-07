@@ -24,7 +24,6 @@ const ctx = {
   toggleListing,
   setMin,
   toggleRarity,
-  toggleStatus,
   toggleBase,
   toggleFractured,
   toggleCorrupted
@@ -53,28 +52,29 @@ function updateFooter() {
   }
 }
 
-async function priceCheck(
-  enabledIds = ctx.enabledIds,
-  widenLevel = 0,
-  itemText = ctx.lastItemText,
-  mins = ctx.mins,
-  anyRarity = ctx.anyRarity,
-  statusOption = ctx.statusOption,
-  exactBase = ctx.exactBase,
-  fracturedOnly = ctx.fracturedOnly,
-  corruptedOnly = ctx.corruptedOnly
-) {
+async function priceCheck(overrides = {}) {
   if (ctx.tradeStatus === 'loading') return;
 
-  ctx.enabledIds = Array.isArray(enabledIds) ? enabledIds : [];
-  ctx.mins = mins && typeof mins === 'object' ? mins : {};
-  ctx.anyRarity = Boolean(anyRarity);
-  ctx.statusOption = typeof statusOption === 'string' ? statusOption : undefined;
+  const opts = {
+    enabledIds: ctx.enabledIds,
+    widenLevel: 0,
+    itemText: ctx.lastItemText,
+    mins: ctx.mins,
+    anyRarity: ctx.anyRarity,
+    exactBase: ctx.exactBase,
+    fracturedOnly: ctx.fracturedOnly,
+    corruptedOnly: ctx.corruptedOnly,
+    ...overrides
+  };
+
+  ctx.enabledIds = Array.isArray(opts.enabledIds) ? opts.enabledIds : [];
+  ctx.mins = opts.mins && typeof opts.mins === 'object' ? opts.mins : {};
+  ctx.anyRarity = Boolean(opts.anyRarity);
   // undefined means "let the main process decide" (magic items default to their
   // exact base); true/false means the user chose.
-  ctx.exactBase = exactBase === undefined || exactBase === null ? undefined : Boolean(exactBase);
-  ctx.fracturedOnly = Boolean(fracturedOnly);
-  ctx.corruptedOnly = Boolean(corruptedOnly);
+  ctx.exactBase = opts.exactBase === undefined || opts.exactBase === null ? undefined : Boolean(opts.exactBase);
+  ctx.fracturedOnly = Boolean(opts.fracturedOnly);
+  ctx.corruptedOnly = Boolean(opts.corruptedOnly);
   ctx.tradeStatus = 'loading';
   ctx.tradeStep = 'reading clipboard';
   draw();
@@ -82,11 +82,10 @@ async function priceCheck(
   try {
     const result = await window.sarn.priceCheck({
       enabledIds: ctx.enabledIds,
-      widenLevel,
-      itemText: itemText || undefined,
+      widenLevel: opts.widenLevel,
+      itemText: opts.itemText || undefined,
       mins: ctx.mins,
       anyRarity: ctx.anyRarity,
-      statusOption: ctx.statusOption,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly
@@ -100,7 +99,7 @@ async function priceCheck(
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
     }
 
-    if (result.ok) toast(`${result.total} online`, 'good');
+    if (result.ok) toast(`${result.total} buyable now`, 'good');
     else if (result.reason === 'not-an-item') toast('Clipboard is not an item.', 'error');
     else if (result.reason === 'rate-limited') toast('GGG rate limit — wait a moment.', 'error');
   } catch (error) {
@@ -113,48 +112,39 @@ async function priceCheck(
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck(ctx.enabledIds, Math.min(4, current + 1), ctx.lastItemText, ctx.mins);
+  priceCheck({ widenLevel: Math.min(4, current + 1) });
 }
 
 function toggleFilter(id) {
   const enabled = new Set(ctx.enabledIds);
   if (enabled.has(id)) enabled.delete(id);
   else enabled.add(id);
-  priceCheck([...enabled], 0, ctx.lastItemText, ctx.mins);
+  priceCheck({ enabledIds: [...enabled], widenLevel: 0 });
 }
 
 function setMin(id, value) {
   if (!Number.isFinite(value)) return;
-  const next = { ...ctx.mins, [id]: Math.round(value) };
   const level = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck(ctx.enabledIds, level, ctx.lastItemText, next);
+  priceCheck({ mins: { ...ctx.mins, [id]: Math.round(value) }, widenLevel: level });
 }
 
 function toggleRarity() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, !ctx.anyRarity, ctx.statusOption);
-}
-
-function toggleStatus() {
-  // The trade site's own order: instant + in person, in person, any.
-  const cycle = ['available', 'online', 'any'];
-  const current = (ctx.trade && ctx.trade.statusOption) || ctx.statusOption || 'available';
-  const next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, next);
+  priceCheck({ anyRarity: !ctx.anyRarity, widenLevel: 0 });
 }
 
 function toggleBase() {
   const current = ctx.exactBase === undefined || ctx.exactBase === null
     ? Boolean(ctx.trade && ctx.trade.exactBase)
     : Boolean(ctx.exactBase);
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.statusOption, !current);
+  priceCheck({ exactBase: !current, widenLevel: 0 });
 }
 
 function toggleFractured() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.statusOption, ctx.exactBase, !ctx.fracturedOnly, ctx.corruptedOnly);
+  priceCheck({ fracturedOnly: !ctx.fracturedOnly, widenLevel: 0 });
 }
 
 function toggleCorrupted() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.statusOption, ctx.exactBase, ctx.fracturedOnly, !ctx.corruptedOnly);
+  priceCheck({ corruptedOnly: !ctx.corruptedOnly, widenLevel: 0 });
 }
 
 function toggleListing(id) {

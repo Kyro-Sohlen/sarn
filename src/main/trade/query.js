@@ -17,14 +17,11 @@
  * @param {{category?: string|null, anyRarity?: boolean}} options
  */
 /**
- * Trade status options, in the order the site lists them:
- *   available     Instant Buyout and In Person
- *   securable     Instant Buyout
- *   online        In Person (Online)
- *   onlineleague  In Person (Online in League)
- *   any           Any
+ * The only status Sarn searches with: the trade site's "Instant Buyout and In
+ * Person". Offline sellers trade through Faustus now, so `any` and the online-only
+ * modes are deliberately not offered.
  */
-const STATUS_OPTIONS = ['available', 'securable', 'online', 'onlineleague', 'any'];
+const STATUS = 'available';
 
 function buildQuery(
   item,
@@ -32,8 +29,6 @@ function buildQuery(
   {
     category = null,
     anyRarity = false,
-    includeOffline = false,
-    statusOption = 'available',
     variantFlag = true,
     withBase = true,
     exactBase = false,
@@ -48,10 +43,8 @@ function buildQuery(
     return entry;
   });
 
-  const status = includeOffline ? 'any' : STATUS_OPTIONS.includes(statusOption) ? statusOption : 'available';
-
   const query = {
-    status: { option: status },
+    status: { option: STATUS },
     stats: [{ type: 'and', filters: stats }]
   };
 
@@ -65,6 +58,7 @@ function buildQuery(
 
     if (variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
     else if (variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
+    else if (variantFlag) misc.foulborn_item = { option: 'false' };
   } else if (exactBase && item.baseType) {
     query.type = item.baseType;
   } else if (category) {
@@ -105,4 +99,4 @@ function tradeUrl(league, searchId) {
   return `https://www.pathofexile.com/trade/search/${encodeURIComponent(league)}/${encodeURIComponent(searchId)}`;
 }
 
-module.exports = { buildQuery, tradeUrl, STATUS_OPTIONS };
+module.exports = { buildQuery, tradeUrl, STATUS };

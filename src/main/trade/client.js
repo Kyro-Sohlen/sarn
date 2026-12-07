@@ -281,8 +281,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category, anyRarity, statusOption, options = {}) {
-  const body = buildQuery(item, specs, { category, anyRarity, statusOption, ...options });
+async function runSearch(item, specs, league, category, anyRarity, options = {}) {
+  const body = buildQuery(item, specs, { category, anyRarity, ...options });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -317,7 +317,6 @@ async function priceCheck({
   widenLevel = 0,
   mins = {},
   anyRarity = false,
-  statusOption = 'available',
   exactBase,
   fracturedOnly = false,
   corruptedOnly = false
@@ -411,10 +410,10 @@ async function priceCheck({
 
   let search;
   try {
-    search = await runSearch(item, specs, league, category, anyRarity, statusOption, searchOptions);
+    search = await runSearch(item, specs, league, category, anyRarity, searchOptions);
   } catch (error) {
     // A filter GGG does not know about must not sink the whole check.
-    search = await runSearch(item, specs, league, category, anyRarity, statusOption, {
+    search = await runSearch(item, specs, league, category, anyRarity, {
       ...searchOptions,
       variantFlag: false,
       miscFilters: false
@@ -424,23 +423,14 @@ async function priceCheck({
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
   if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
-    const withoutBase = await runSearch(item, specs, league, category, anyRarity, statusOption, {
+    const withoutBase = await runSearch(item, specs, league, category, anyRarity, {
       ...searchOptions,
       withBase: false
     });
     if ((withoutBase.total || 0) > 0) search = withoutBase;
   }
-  let offlineFallback = false;
-
-  // Nothing under the chosen status? Fall back to "any" rather than showing zero —
-  // offline listings are still a price signal. The status chip then reads "any".
-  if ((search.total || 0) === 0 && statusOption !== 'any') {
-    const fallback = await runSearch(item, specs, league, category, anyRarity, 'any');
-    if ((fallback.total || 0) > 0) {
-      search = fallback;
-      offlineFallback = true;
-    }
-  }
+  // No fallback to "any": Sarn only ever searches Instant Buyout and In Person.
+  const offlineFallback = false;
   const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
   const chosen = { search, ...attempt };
 
@@ -481,7 +471,7 @@ async function priceCheck({
     league,
     category,
     anyRarity,
-    statusOption: offlineFallback ? 'any' : statusOption,
+    statusOption: 'available',
     offlineFallback,
     exactBase: useExactBase,
     fractured: Boolean(item.fractured),

@@ -142,9 +142,6 @@ function registerIpc(ctx) {
       const cacheDir = path.join(app.getPath('userData'), 'cache');
       const widenLevel = Math.max(0, Math.min(4, Number(payload.widenLevel) || 0));
       const anyRarity = payload.anyRarity === true;
-      const includeOffline = payload.includeOffline === true;
-      const requestedStatus = typeof payload.statusOption === 'string' ? payload.statusOption : null;
-      const statusOption = includeOffline ? 'any' : requestedStatus;
       const exactBase = payload.exactBase === true ? true : payload.exactBase === false ? false : undefined;
       const fracturedOnly = payload.fracturedOnly === true;
       const corruptedOnly = payload.corruptedOnly === true;
@@ -164,7 +161,6 @@ function registerIpc(ctx) {
         widenLevel,
         mins,
         anyRarity,
-        statusOption,
         exactBase,
         fracturedOnly,
         corruptedOnly
