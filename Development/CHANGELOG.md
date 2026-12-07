@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.11.0 — 2026-12-07 — corrupted tiers, magic bases, live verification
+
+**Twice-corrupted is its own market.** `Twice Corrupted` sets `corrupted: true` and
+`twice_corrupted: true`; a corrupted item filters `corrupted: true`; anything else
+filters `corrupted: false`, so a double-corrupted unique never compares against a
+clean one. The popup shows a `twice corrupted` chip.
+
+**Implicit blocks without advanced descriptions.** For uniques printed without
+`{ … Modifier }` headers, the first mod block after Item Level is the implicit group,
+so base implicits stay separate from the unique's own mods.
+
+**Live verification** (`scripts/verify-live.mjs`, paced):
+
+| item | online | first price |
+| --- | --- | --- |
+| Storm Prison (twice corrupted) | 11 | 1 chaos |
+| The Three Dragons | 180 | 5 alch |
+| Foulborn Great Old One's Ward | 22 | 5 chaos |
+| The Unblinking Eye (offline fallback) | 96 | 10 chaos |
+| Flaring Ezomyte Dagger (fractured) | 28 | 10 chaos |
+| Onslaught Brand (rare quiver) | 1,966 | 1 alch |
+
+## 0.10.1 — 2026-12-07 — magic base resolution
+
+- Magic items (`Flaring Ezomyte Dagger`) print a class-ish line (`Rune Dagger`) that is
+  not a base type. The base is resolved from GGG's item index (24 h cache) by longest
+  known suffix, and magic items default to an exact-base search.
+- `Fractured Item` sets the fractured flag even when no mod header says so.
+- Audit grew a fixture check for the resolver (accepts `Ezomyte Dagger`, rejects
+  `Rune Dagger`).
+
 ## 0.10.0 — 2026-12-07 — fractured market, exact base, implicit grouping
 
 **Fractured items are their own market.** A 170% physical wand is chaos; the same
