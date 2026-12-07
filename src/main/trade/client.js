@@ -286,10 +286,12 @@ async function priceCheck({
   onProgress('stats');
   const stats = await loadStats({ cacheDir });
 
-  const resolutions = item.mods.map((mod) => {
-    const stat = resolveMod(mod, stats.index, mod.type);
-    return { mod, stat, include: Boolean(stat) };
-  });
+  const resolutions = item.mods
+    .filter((mod) => !mod.unscalable)
+    .map((mod) => {
+      const stat = resolveMod(mod, stats.index, mod.type);
+      return { mod, stat, include: Boolean(stat) };
+    });
 
   // Every resolved mod is a filter candidate, uniques included: their rolls are
   // what the sliders are for. Hybrid affixes print two stat lines that can share

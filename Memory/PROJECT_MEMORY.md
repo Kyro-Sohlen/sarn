@@ -69,6 +69,14 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - Non-tradeable items (e.g. Golem's Core) make GGG answer "Unknown item base type";
   mapped to `unsupported-base`.
 
+- Unique labels carry no tier: `{ Unique Modifier — Life }` / `{ Implicit Modifier — Attribute }`.
+  The label's kind decides the stat family (implicit vs explicit vs crafted), which
+  matters: the same "+# to Strength" exists as both an implicit and an explicit stat.
+- `— Unscalable Value` mods (e.g. "Enemies within 2.5 metres are Intimidated") exist as
+  trade stats but must not be filtered as if they scaled.
+- Flasks, currency and Viscera samples: flasks parse to zero mods (base-only price),
+  currency is refused as `unsupported-kind`, Viscera hits GGG's unknown base type.
+
 ## Input synthesis
 
 - `uiohook-napi` 1.5.5 loads in Electron 45 via its prebuilt N-API binary. It must be

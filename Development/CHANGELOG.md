@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.2 — 2026-12-07 — formats from real items
+
+Tested against four real clipboard samples (unique belt, life flask, currency, Viscera).
+
+**Fixed**
+
+- In advanced mode only labelled lines are mods. Flavour text ("In battle, virtue
+  matters not."), parenthetical explanations and flask descriptions are no longer
+  parsed as unknown mods.
+- Label type is honoured: `{ Implicit Modifier … }` resolves against implicit stats,
+  `{ Master Crafted … }` as crafted. The belt's `+34 to Strength` now matches
+  `implicit.stat_4080418644`, not the explicit one.
+- Mods marked `— Unscalable Value` (e.g. "Enemies within 2.5 metres are Intimidated")
+  are excluded from filters instead of being searched for.
+- Reversed ranges such as `4(5-4)%` are normalised before becoming slider bounds.
+- Without advanced descriptions, sentence-like lines (no digits, no sign) are skipped so
+  a flask's "Right click to drink…" never becomes a mod.
+- Uniques print no `(Tier: n)`, so their rows correctly show no tier badge.
+
+**Verified live**
+
+- Belt of the Deceiver: all five filterable mods resolve exactly; 17 listings at
+  5–6 chaos.
+- Greater Life Flask: parses with zero mods and is priced by base type.
+
 ## 0.6.1 — 2026-12-07 — real clipboard format, hybrid mods
 
 **Corrected from a real clipboard sample**

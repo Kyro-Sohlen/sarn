@@ -1,0 +1,11 @@
+Item Class: Viscera
+Lesser Chaos Golem's Core
+--------
+Torso
+--------
+Item Level: 62
+--------
+{ Implicit Modifier }
+4(5-4)% reduced Chaos Damage taken over time
+--------
+Take this to the Wickerman in a town or hideout to attach it.

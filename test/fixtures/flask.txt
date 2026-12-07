@@ -1,0 +1,14 @@
+Item Class: Life Flasks
+Rarity: Normal
+Greater Life Flask
+--------
+Recovers 360 Life over 3,50 Seconds
+Consumes 10 of 32 Charges on use
+Currently has 0 Charges
+--------
+Requirements:
+Level: 12
+--------
+Item Level: 15
+--------
+Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.

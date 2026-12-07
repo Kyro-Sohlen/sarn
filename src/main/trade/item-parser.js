@@ -73,9 +73,16 @@ function parseSockets(line) {
 function parseAdvancedHeader(line) {
   const tier = /\(Tier:\s*(\d+)\)/i.exec(line);
   const affix = /Modifier\s+"([^"]+)"/i.exec(line);
+
+  let type = 'explicit';
+  if (/\bimplicit\b/i.test(line)) type = 'implicit';
+  else if (/master crafted/i.test(line)) type = 'crafted';
+  else if (/\benchant\b/i.test(line)) type = 'enchant';
+
   return {
     tier: tier ? Number(tier[1]) : null,
-    affix: affix ? affix[1] : null
+    affix: affix ? affix[1] : null,
+    type
   };
 }
 
@@ -86,9 +93,11 @@ function splitRange(text) {
   const match = RANGE.exec(text);
   if (!match) return { text, bounds: null };
   const clean = `${match[1]}${match[4]}`.trim();
-  const min = Number(match[2]);
-  const max = Number(match[3]);
+  let min = Number(match[2]);
+  let max = Number(match[3]);
   if (!Number.isFinite(min) || !Number.isFinite(max)) return { text, bounds: null };
+  // Some "reduced" stats print their range high-to-low (5-4).
+  if (min > max) [min, max] = [max, min];
   return { text: clean, bounds: { min, max } };
 }
 
@@ -169,33 +178,49 @@ function parseItem(raw) {
   const levelIndex = sections.findIndex((section) => section.some((line) => /^Item Level:/i.test(line.trim())));
   const modStart = levelIndex >= 0 ? levelIndex + 1 : sections.length - 1;
 
-  let currentHeader = null;
+  // If advanced descriptions are present, every mod has a label above it. Then
+  // only labelled lines are mods — flavour text, flask descriptions and the
+  // parenthetical explanations are ignored instead of being searched for.
+  const advanced = sections
+    .slice(modStart)
+    .some((section) => section.some((line) => ADVANCED_HEADER.test(line.trim())));
 
   for (let index = modStart; index < sections.length; index += 1) {
+    let currentHeader = null;
+
     for (const line of sections[index]) {
       const trimmed = line.trim();
       if (!trimmed || isMetadata(trimmed)) continue;
 
       if (ADVANCED_HEADER.test(trimmed)) {
-        // The label sits *above* its mod line(s). A hybrid affix prints one
-        // label and two stat lines (e.g. life + energy shield), so the header
-        // stays in force until the next one.
         currentHeader = parseAdvancedHeader(trimmed);
         continue;
       }
 
+      if (advanced && !currentHeader) continue;
+      if (/^\(.*\)$/.test(trimmed)) continue;
+
+      // Without advanced descriptions there is no reliable way to tell a mod
+      // from a description line ("Right click to drink…", flavour text). Mods
+      // carry a number or a leading sign; sentences do not.
+      if (!advanced && !/\d/.test(trimmed) && !/^[+-]/.test(trimmed)) continue;
+
       const suffixMatch = trimmed.match(MOD_SUFFIX);
-      const type = suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit';
       const withoutSuffix = suffixMatch ? trimmed.replace(MOD_SUFFIX, '').trim() : trimmed;
       if (!withoutSuffix) continue;
 
-      const { text, bounds } = splitRange(withoutSuffix);
+      // "Enemies ... are Intimidated — Unscalable Value" cannot be filtered.
+      const unscalable = /—\s*Unscalable Value\s*$/i.test(withoutSuffix);
+      const cleaned = unscalable ? withoutSuffix.replace(/—\s*Unscalable Value\s*$/i, '').trim() : withoutSuffix;
+
+      const { text, bounds } = splitRange(cleaned);
       item.mods.push({
         text,
-        display: withoutSuffix,
-        type,
-        values: extractValues(text),
+        display: cleaned,
+        type: currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit',
+        values: unscalable ? [] : extractValues(text),
         bounds,
+        unscalable,
         tier: currentHeader ? currentHeader.tier : null,
         affix: currentHeader ? currentHeader.affix : null
       });

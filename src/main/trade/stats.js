@@ -148,6 +148,11 @@ function resolveMod(mod, index, prefer = null) {
     return { ...candidates[0], confidence: 'exact' };
   }
 
+  // Fuzzy matching needs a number to anchor on, otherwise flavour text and
+  // descriptions can drift onto unrelated stats. Exact matches above are enough
+  // for numberless mods like "Cannot be Frozen".
+  if (!/\d/.test(mod.text)) return null;
+
   // Fuzzy pass: same type family only, best token overlap wins.
   const tokens = tokenSet(mod.text);
   let best = null;
