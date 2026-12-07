@@ -1,0 +1,36 @@
+Item Class: Helmets
+Rarity: Unique
+The Unblinking Eye
+Harlequin Mask
+--------
+Quality: +20% (augmented)
+Evasion Rating: 531 (augmented)
+Energy Shield: 109 (augmented)
+--------
+Requirements:
+Level: 57 (unmet)
+Dex: 64
+Int: 64 (unmet)
+--------
+Sockets: W-W-W-W 
+--------
+Item Level: 87
+--------
+{ Unique Modifier }
++15(15-20)% chance to Suppress Spell Damage
+(40% of Damage from Suppressed Hits and Ailments they inflict is prevented)
+{ Unique Modifier — Attribute }
++58(50-100) to Dexterity
+{ Unique Modifier — Defences, Evasion, Energy Shield }
+159(120-160)% increased Evasion and Energy Shield
+{ Unique Modifier — Caster }
+Increases and Reductions to your Evasion Rating also apply to your Spell Damage
+{ Unique Modifier }
+Physical Damage Reduction is zero — Unscalable Value
+--------
+The High Templar sought sight beyond the mortal plane.
+He feared no pain but that of touching greatness,
+only to let it slip through his grasp.
+
+--------
+Shaper Item

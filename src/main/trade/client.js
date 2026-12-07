@@ -200,6 +200,10 @@ function groupMin(group, item, mins, margin, rangeMin) {
   const override = mins && mins[group.id];
   if (Number.isFinite(override)) return Math.round(override);
 
+  // Numberless mods (e.g. "Increases and Reductions to your Evasion Rating …")
+  // are presence filters: no threshold at all.
+  if (!group.roll && !group.bounds) return null;
+
   // "This affix band and better": the lowest roll of the tier the item rolled.
   // Anything worse than the tier's floor is excluded, anything at or above it
   // (same tier or better tiers) is included.
@@ -236,8 +240,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category, anyRarity, includeOffline) {
-  const body = buildQuery(item, specs, { category, anyRarity, includeOffline });
+async function runSearch(item, specs, league, category, anyRarity, includeOffline, baseFallback = false) {
+  const body = buildQuery(item, specs, { category, anyRarity, includeOffline, baseFallback });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -332,7 +336,18 @@ async function priceCheck({
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
   }));
 
-  const search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
+  let search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
+  let uniqueByBase = false;
+
+  // Some uniques are not findable by `name` (new or renamed items return 0 while
+  // their base still lists them). Fall back to base type + unique rarity.
+  if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
+    const fallback = await runSearch(item, specs, league, category, anyRarity, includeOffline, true);
+    if ((fallback.total || 0) > 0) {
+      search = fallback;
+      uniqueByBase = true;
+    }
+  }
   const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
   const chosen = { search, ...attempt };
 
@@ -372,6 +387,7 @@ async function priceCheck({
     category,
     anyRarity,
     includeOffline,
+    uniqueByBase,
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,

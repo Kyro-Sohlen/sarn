@@ -16,7 +16,11 @@
  * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
  * @param {{category?: string|null, anyRarity?: boolean}} options
  */
-function buildQuery(item, filters = [], { category = null, anyRarity = false, includeOffline = false } = {}) {
+function buildQuery(
+  item,
+  filters = [],
+  { category = null, anyRarity = false, includeOffline = false, baseFallback = false } = {}
+) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
     if (Number.isFinite(filter.min)) entry.value = { min: filter.min };
@@ -28,12 +32,20 @@ function buildQuery(item, filters = [], { category = null, anyRarity = false, in
     stats: [{ type: 'and', filters: stats }]
   };
 
-  if (item.rarity === 'unique') {
+  const uniqueByBase = item.rarity === 'unique' && baseFallback && item.baseType;
+
+  if (item.rarity === 'unique' && !uniqueByBase) {
     if (item.name) query.name = item.name;
-  } else if (category) {
+  } else if (category && !uniqueByBase) {
     query.filters = { type_filters: { filters: { category: { option: category } } } };
   } else if (item.baseType) {
     query.type = item.baseType;
+  }
+
+  if (uniqueByBase) {
+    query.filters = query.filters || {};
+    query.filters.type_filters = query.filters.type_filters || { filters: {} };
+    query.filters.type_filters.filters.rarity = { option: 'unique' };
   }
 
   if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic')) {

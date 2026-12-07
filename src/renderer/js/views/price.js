@@ -134,6 +134,7 @@ function summaryHtml(result, compact = false) {
         <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
           ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
         </button>
+        ${result.uniqueByBase ? `<span class="chip chip-warn" title="GGG has no trade entry under this unique's name; searched by base type instead">by base</span>` : ''}
         <button class="chip" data-action="offline" title="Include sellers who are offline (their listings cannot be bought until they return)">
           ${result.includeOffline ? 'all sellers' : 'online'}
         </button>
