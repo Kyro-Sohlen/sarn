@@ -126,6 +126,9 @@ function summaryHtml(result, compact = false) {
         <span class="chip ${enabledStats ? 'chip-brass' : ''}" title="${enabledStats ? 'Searched with ' + enabledStats + ' stat filters' : 'Searched by category only'}">
           ${enabledStats ? `${enabledStats} stats` : 'category'}
         </span>
+        <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
+          ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
+        </button>
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
@@ -229,6 +232,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-filter]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleFilter(button.dataset.filter));
+  });
+
+  panel.querySelectorAll('[data-action="rarity"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleRarity && ctx.toggleRarity());
   });
 
   panel.querySelectorAll('[data-range]').forEach((input) => {

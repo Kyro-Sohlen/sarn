@@ -236,8 +236,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category) {
-  const body = buildQuery(item, specs, { category });
+async function runSearch(item, specs, league, category, anyRarity) {
+  const body = buildQuery(item, specs, { category, anyRarity });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -270,7 +270,8 @@ async function priceCheck({
   onProgress = () => {},
   enabledIds = [],
   widenLevel = 0,
-  mins = {}
+  mins = {},
+  anyRarity = false
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -330,7 +331,7 @@ async function priceCheck({
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
   }));
 
-  const search = await runSearch(item, specs, league, category);
+  const search = await runSearch(item, specs, league, category, anyRarity);
   const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
   const chosen = { search, ...attempt };
 
@@ -368,6 +369,7 @@ async function priceCheck({
     item,
     league,
     category,
+    anyRarity,
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,

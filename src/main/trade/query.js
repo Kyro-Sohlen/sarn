@@ -14,9 +14,9 @@
 /**
  * @param {object} item parsed item
  * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
- * @param {{category?: string|null}} options
+ * @param {{category?: string|null, anyRarity?: boolean}} options
  */
-function buildQuery(item, filters = [], { category = null } = {}) {
+function buildQuery(item, filters = [], { category = null, anyRarity = false } = {}) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
     if (Number.isFinite(filter.min)) entry.value = { min: filter.min };
@@ -36,7 +36,7 @@ function buildQuery(item, filters = [], { category = null } = {}) {
     query.type = item.baseType;
   }
 
-  if (item.rarity === 'rare' || item.rarity === 'magic') {
+  if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic')) {
     query.filters = query.filters || {};
     query.filters.type_filters = query.filters.type_filters || { filters: {} };
     query.filters.type_filters.filters.rarity = { option: item.rarity };
