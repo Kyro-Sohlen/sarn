@@ -153,12 +153,17 @@ function summaryHtml(result, compact = false, ctx = {}) {
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 
-  const enabledStats = result.filters.filter((filter) => filter.enabled).length;
+  // A rare's or magic's name is randomly generated; the base type is the item.
+  // Only uniques have a meaningful name.
+  const named = item.rarity === 'unique';
+  const title = named ? item.name || item.baseType : item.baseType;
+  const kind = named ? item.baseType : item.itemClass;
+  const subtitle = [kind, ...flags].filter(Boolean).join(' · ');
 
   return `
     <section class="card">
-      <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>
-      <div class="muted small">${esc(item.baseType)}${flags.length ? ' · ' + esc(flags.join(' · ')) : ''}</div>
+      <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
+      <div class="muted small">${esc(subtitle)}</div>
     </section>`;
 }
 

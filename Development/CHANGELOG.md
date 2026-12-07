@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0 — 2026-12-07 — the item is the base type, not the affixed name
+
+A rare's or magic's name is generated; the base type is what the market is for.
+
+- **Rares and magic**: the header title is the base type (`Somatic Wand`) and the
+  subtitle is the item class plus flags (`Wands · ilvl 80`). The random name is not
+  shown at all.
+- **Uniques**: unchanged — the unique name is the item, base type stays as subtitle.
+- Search was already by base/category for these rarities; this is the display catching
+  up with it.
+
 ## 0.17.6 — 2026-12-07 — magic names where the base is first
 
 `Somatic Wand of Success` failed with `unsupported-base`. Not the socketed gems — magic
