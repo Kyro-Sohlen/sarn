@@ -63,6 +63,15 @@ function buildQuery(
   // must exclude fractured copies, and fractured items must require the flag.
   if (miscFilters) misc.fractured_item = { option: item.fractured ? 'true' : 'false' };
 
+  // A corrupted item is a different market too, and a twice-corrupted one is a
+  // different market again (double corruptions are the expensive ones).
+  if (item.twiceCorrupted) {
+    misc.corrupted = { option: 'true' };
+    misc.twice_corrupted = { option: 'true' };
+  } else {
+    misc.corrupted = { option: item.corrupted ? 'true' : 'false' };
+  }
+
   if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic' || item.rarity === 'normal')) {
     query.filters = query.filters || {};
     query.filters.type_filters = query.filters.type_filters || { filters: {} };

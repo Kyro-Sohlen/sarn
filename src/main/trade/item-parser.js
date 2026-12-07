@@ -201,6 +201,10 @@ function parseItem(raw) {
     }
     if (/^Sockets:/i.test(trimmed)) item.sockets = parseSockets(trimmed);
     if (/^Corrupted$/i.test(trimmed)) item.corrupted = true;
+    if (/^Twice Corrupted$/i.test(trimmed)) {
+      item.corrupted = true;
+      item.twiceCorrupted = true;
+    }
     if (/^Mirrored$/i.test(trimmed)) item.mirrored = true;
     if (/^(Split|Unidentified|Synthesised Item|Unmodifiable)$/i.test(trimmed)) item.flags.push(trimmed);
     if (/^Fractured Item$/i.test(trimmed)) item.fractured = true;
@@ -215,6 +219,22 @@ function parseItem(raw) {
   const advanced = sections
     .slice(modStart)
     .some((section) => section.some((line) => ADVANCED_HEADER.test(line.trim())));
+
+  // Without advanced headers PoE still prints the implicit mods as their own
+  // first block. Find that block (sections may be separated by empty ones).
+  let firstModSection = -1;
+  if (!advanced) {
+    for (let index = modStart; index < sections.length; index += 1) {
+      const hasMod = sections[index].some((line) => {
+        const trimmed = line.trim();
+        return trimmed && !isMetadata(trimmed) && !/^[{}]/.test(trimmed);
+      });
+      if (hasMod) {
+        firstModSection = index;
+        break;
+      }
+    }
+  }
 
   for (let index = modStart; index < sections.length; index += 1) {
     let currentHeader = null;
@@ -245,10 +265,14 @@ function parseItem(raw) {
       const cleaned = unscalable ? withoutSuffix.replace(/—\s*Unscalable Value\s*$/i, '').trim() : withoutSuffix;
 
       const { text, bounds } = splitRange(cleaned);
+      // Without advanced headers, PoE still prints implicit mods as their own
+      // first block after Item Level. For uniques that block is always implicit.
+      const sectionType =
+        item.rarity === 'unique' && index === firstModSection ? 'implicit' : null;
       item.mods.push({
         text,
         display: cleaned,
-        type: currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit',
+        type: sectionType || (currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit'),
         values: unscalable ? [] : extractValues(text),
         bounds,
         unscalable,

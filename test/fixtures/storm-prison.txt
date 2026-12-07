@@ -1,0 +1,33 @@
+Item Class: Wands
+Rarity: Unique
+Storm Prison
+Spiraled Wand
+--------
+Wand
+Physical Damage: 18-51 (augmented)
+Elemental Damage: 5-118 (augmented)
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.45
+--------
+Requirements:
+Level: 67
+Int: 83
+--------
+Sockets: W-W B 
+--------
+Item Level: 84
+--------
+Adds 4 to 73 Lightning Damage
+Damage Penetrates 10% Elemental Resistances
+--------
+60% increased Physical Damage
+Adds 1 to 45 Lightning Damage
+17% increased Mana Regeneration Rate
++1 to Maximum Power Charges
+33% chance to gain a Power Charge on Kill
+--------
+You can never truly tame the tempest.
+You can barely even leash it.
+--------
+Twice Corrupted
+--------

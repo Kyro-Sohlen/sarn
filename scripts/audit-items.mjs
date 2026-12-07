@@ -142,7 +142,8 @@ const fixtures = [
   ['fractured-wand.txt', (item) => item.fractured && item.mods.some((mod) => mod.type === 'fractured')],
   ['three-dragons.txt', (item) => item.name === 'The Three Dragons' && item.mods.filter((m) => m.unscalable).length === 3],
   ['unblinking-eye.txt', (item) => item.name === 'The Unblinking Eye' && item.baseType === 'Harlequin Mask'],
-  ['magic-fractured-dagger.txt', (item) => item.rarity === 'magic' && item.fractured && item.mods.some((m) => m.type === 'fractured')]
+  ['magic-fractured-dagger.txt', (item) => item.rarity === 'magic' && item.fractured && item.mods.some((m) => m.type === 'fractured')],
+  ['storm-prison.txt', (item) => item.twiceCorrupted && item.mods.filter((m) => m.type === 'implicit').length === 2]
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.

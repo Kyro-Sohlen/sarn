@@ -153,6 +153,7 @@ function summaryHtml(result, compact = false) {
           ${result.includeOffline ? 'all sellers' : 'online'}
         </button>
         ${result.fractured ? `<span class="chip chip-warn" title="Fractured items trade in their own market">fractured</span>` : ''}
+        ${item.twiceCorrupted ? `<span class="chip chip-warn" title="Twice-corrupted items trade in their own market">twice corrupted</span>` : ''}
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
