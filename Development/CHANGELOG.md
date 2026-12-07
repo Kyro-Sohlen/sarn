@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.10.0 — 2026-12-07 — fractured market, exact base, implicit grouping
+
+**Fractured items are their own market.** A 170% physical wand is chaos; the same
+roll fractured is divines. The parser now recognises `{ Fractured Prefix/Suffix
+Modifier … }` and the query carries `misc_filters.filters.fractured_item` — `true`
+for fractured items, `false` for everything else, so the two markets never mix. The
+popup shows a `fractured` chip and marks the fractured rows.
+
+**Exact base toggle.** A chip switches the search between the whole category and the
+item's exact base type (Sharktooth Arrow Quiver) — the base-type search other tools
+have.
+
+**Implicit mods are grouped.** They render at the top with an `implicit` badge and a
+hairline divider before the explicit affixes; rows also carry `fractured` and `Σ`
+(pseudo) badges.
+
+**White items work.** Normal-rarity items (no mods) now parse and search by base
+type or category instead of being rejected with `no-mods`.
+
+**Safety net.** If GGG rejects a misc filter, the search retries without it instead
+of failing the check.
+
+**Audit.** `scripts/audit-items.mjs` parses and builds queries for all 1,572 uniques
+and 4,152 base types from GGG's item data, plus five fixture regressions.
+
+## 0.9.9 — 2026-12-07 — bulk item audit
+
+**Uniques query name + base type.** The audit found 77 unique names that exist on
+several bases (`Precursor's Emblem` on five rings); a name-only search mixes their
+markets. Falls back to name-only when the pairing has no listings.
+
+**Bulk audit script.** Every unique and base type from GGG's item data is parsed and
+turned into a query, with no search budget spent.
+
+## 0.9.8 — 2026-12-07 — unique variants
+
+- `Foulborn` / `Vestigial` prefixes are stripped from unique names (they are not part
+  of the trade name) and sent as `foulborn_item` / `vestigial` flags, with a fallback
+  if GGG rejects the flag.
+- Uniques with no online listings retry with offline sellers included.
+
 ## 0.9.0 — 2026-12-07 — unfiltered default, opt-in stats
 
 Recall was still wrong: six stats at *any* threshold (even each affix's band floor)
