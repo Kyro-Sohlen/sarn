@@ -146,8 +146,8 @@ const fixtures = [
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
-const { loadItems, baseFromName } = require('../src/main/trade/items-data');
-const items = await loadItems({ cacheDir: `${process.env.APPDATA}\\Sarn\\cache` });
+const { loadItems: loadItemIndex, baseFromName } = require('../src/main/trade/items-data');
+const items = await loadItemIndex({ cacheDir: `${process.env.APPDATA}\\Sarn\\cache` });
 if (baseFromName('Flaring Ezomyte Dagger', items.bases) !== 'Ezomyte Dagger') {
   problems.push('base resolver: Flaring Ezomyte Dagger did not resolve to Ezomyte Dagger');
 }
