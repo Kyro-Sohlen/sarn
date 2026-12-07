@@ -144,7 +144,8 @@ const fixtures = [
   ['unblinking-eye.txt', (item) => item.name === 'The Unblinking Eye' && item.baseType === 'Harlequin Mask'],
   ['magic-fractured-dagger.txt', (item) => item.rarity === 'magic' && item.fractured && item.mods.some((m) => m.type === 'fractured')],
   ['storm-prison.txt', (item) => item.twiceCorrupted && item.mods.filter((m) => m.type === 'implicit').length === 1],
-  ['foulborn-bereks.txt', (item) => item.variant === 'foulborn' && item.mods.filter((m) => m.type === 'explicit').length === 5]
+  ['foulborn-bereks.txt', (item) => item.variant === 'foulborn' && item.mods.filter((m) => m.type === 'explicit').length === 5],
+  ['somatic-wand.txt', (item) => item.rarity === 'magic']
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -155,6 +156,10 @@ if (baseFromName('Flaring Ezomyte Dagger', items.bases) !== 'Ezomyte Dagger') {
 }
 if (baseFromName('Rune Dagger', items.bases) !== null) {
   problems.push('base resolver: "Rune Dagger" was accepted as a base type');
+}
+// Suffix-only magic names put the base first, not last.
+if (baseFromName('Somatic Wand of Success', items.bases) !== 'Somatic Wand') {
+  problems.push('base resolver: Somatic Wand of Success did not resolve to Somatic Wand');
 }
 
 for (const [file, check] of fixtures) {

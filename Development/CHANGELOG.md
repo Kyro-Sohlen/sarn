@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.17.6 — 2026-12-07 — magic names where the base is first
+
+`Somatic Wand of Success` failed with `unsupported-base`. Not the socketed gems — magic
+names put the base wherever the affixes leave it:
+
+```
+Flaring Ezomyte Dagger     base at the end   (prefix present)
+Somatic Wand of Success    base at the start (suffix only)
+```
+
+The resolver only tried suffixes, so it sent `type: "Wand of Success"` and GGG answered
+"unknown item base type". It now matches the **longest contiguous run of words** that
+is a known base, and if an exact-base search is rejected anyway, the check retries the
+category instead of failing.
+
+Live: the wand resolves to `Somatic Wand`, 6 listings, no error. Audit gained a
+regression for this name shape.
+
 ## 0.17.5 — 2026-12-07 — the lens follows the panel by event, not by call site
 
 - The lens is kept in sync through the companion window's own `show` / `hide` events,

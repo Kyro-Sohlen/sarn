@@ -73,17 +73,23 @@ function build(groups, fetchedAt) {
 }
 
 /**
- * The base type hidden inside a magic item's name: the longest suffix of the
- * name that GGG lists as a base. "Flaring Ezomyte Dagger" → "Ezomyte Dagger".
+ * The base type hidden inside a magic item's name. The base is not always a
+ * suffix — "Somatic Wand of Success" has it first, "Flaring Ezomyte Dagger" has it
+ * last — so take the longest contiguous run of words that GGG lists as a base.
  */
 function baseFromName(name, bases) {
   if (!name) return null;
+  if (bases.has(name)) return name;
+
   const words = String(name).split(/\s+/);
-  for (let start = 1; start < words.length; start += 1) {
-    const candidate = words.slice(start).join(' ');
-    if (bases.has(candidate)) return candidate;
+  let best = null;
+  for (let start = 0; start < words.length; start += 1) {
+    for (let end = start + 1; end <= words.length; end += 1) {
+      const candidate = words.slice(start, end).join(' ');
+      if (bases.has(candidate) && (!best || candidate.length > best.length)) best = candidate;
+    }
   }
-  return bases.has(name) ? name : null;
+  return best;
 }
 
 /**

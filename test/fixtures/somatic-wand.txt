@@ -1,0 +1,20 @@
+Item Class: Wands
+Rarity: Magic
+Somatic Wand of Success
+--------
+Wand
+Physical Damage: 18-32
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.30
+--------
+Requirements:
+Level: 24
+Int: 71
+--------
+Sockets: B-B-B
+--------
+Item Level: 80
+--------
+Cannot roll Caster Modifiers
+--------
+Gain 9 Life per Enemy Hit with Attacks

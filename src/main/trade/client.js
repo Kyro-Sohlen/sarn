@@ -416,9 +416,11 @@ async function priceCheck({
   try {
     search = await runSearch(item, specs, league, category, anyRarity, searchOptions);
   } catch (error) {
-    // A filter GGG does not know about must not sink the whole check.
+    // A filter or base GGG does not know must not sink the whole check: retry with
+    // the plain category query and no optional filters.
     search = await runSearch(item, specs, league, category, anyRarity, {
       ...searchOptions,
+      exactBase: false,
       variantFlag: false,
       miscFilters: false
     });
