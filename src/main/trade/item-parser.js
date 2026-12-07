@@ -220,21 +220,11 @@ function parseItem(raw) {
     .slice(modStart)
     .some((section) => section.some((line) => ADVANCED_HEADER.test(line.trim())));
 
-  // Without advanced headers PoE still prints the implicit mods as their own
-  // first block. Find that block (sections may be separated by empty ones).
-  let firstModSection = -1;
-  if (!advanced) {
-    for (let index = modStart; index < sections.length; index += 1) {
-      const hasMod = sections[index].some((line) => {
-        const trimmed = line.trim();
-        return trimmed && !isMetadata(trimmed) && !/^[{}]/.test(trimmed);
-      });
-      if (hasMod) {
-        firstModSection = index;
-        break;
-      }
-    }
-  }
+  // Without advanced headers PoE still prints the base implicit as the very first
+  // mod line. Everything after it is the unique's or the rare's own modifier —
+  // marking the whole first block implicit (as an earlier version did) turned
+  // unique mods into implicit stats the trade site does not have.
+  let firstModLine = !advanced;
 
   for (let index = modStart; index < sections.length; index += 1) {
     let currentHeader = null;
@@ -265,10 +255,8 @@ function parseItem(raw) {
       const cleaned = unscalable ? withoutSuffix.replace(/—\s*Unscalable Value\s*$/i, '').trim() : withoutSuffix;
 
       const { text, bounds } = splitRange(cleaned);
-      // Without advanced headers, PoE still prints implicit mods as their own
-      // first block after Item Level. For uniques that block is always implicit.
-      const sectionType =
-        item.rarity === 'unique' && index === firstModSection ? 'implicit' : null;
+      const sectionType = firstModLine ? 'implicit' : null;
+      if (firstModLine) firstModLine = false;
       item.mods.push({
         text,
         display: cleaned,

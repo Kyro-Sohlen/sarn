@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.14.1 — 2026-12-07 — unique mods are not implicits
+
+Without advanced mod headers, every mod in the first block was marked implicit. For
+uniques that is wrong: only the **first line** is the base implicit, and the unique's
+own modifiers are explicit. Berek's Respite's mods were being resolved to
+`implicit.stat_…` ids the trade site does not list for it, so the Foulborn ring's
+stats matched nothing.
+
+Examples after the fix:
+
+```
+Berek's Respite   implicit.res  + explicit.stat_3964634628  Adds # to # Fire Damage to Spells and Attacks
+                  explicit.stat_2638352064  When you Kill an Ignited Enemy …
+Storm Prison      implicit.stat_3336890334  Adds # to # Lightning Damage (Local)
+                  explicit.stat_2101383955  Damage Penetrates #% Elemental Resistances
+```
+
 ## 0.14.0 — 2026-12-07 — one trade status, and the Foulborn answer
 
 The site's 1,144 "matched" was not a hidden status filter: its panel had

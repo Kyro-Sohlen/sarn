@@ -1,0 +1,13 @@
+Item Class: Rings
+Rarity: Unique
+Foulborn Berek's Respite
+Two-Stone Ring
+--------
+Item Level: 83
+--------
++16% to Fire and Lightning Resistances
+Adds 25 to 41 Fire Damage to Spells and Attacks
+29% increased Lightning Damage
++35 to maximum Mana
+When you Kill an Ignited Enemy, inflict an equivalent Ignite on each Enemy within 2 metres
+Shocked Enemies you Kill Explode, dealing 5% of their Life as Lightning Damage which cannot Shock
