@@ -17,7 +17,7 @@ const path = require('node:path');
 
 const COMPANION = { width: 420, height: 780, minWidth: 360, minHeight: 460 };
 const ICON_SIZE = 56;
-const PRICE = { width: 400, height: 560 };
+const PRICE = { width: 460, height: 840, minHeight: 560 };
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -210,11 +210,23 @@ function positionNearCursor(win, margin = 24) {
   win.setPosition(Math.round(x), Math.round(y));
 }
 
+/**
+ * Size the popup to the display under the cursor: tall enough for the item, its
+ * affixes and a screenful of listings, never taller than the screen allows.
+ */
+function fitPriceWindow(win) {
+  const point = screen.getCursorScreenPoint();
+  const { workArea } = screen.getDisplayNearestPoint(point);
+  const height = clamp(workArea.height - 72, PRICE.minHeight, PRICE.height);
+  win.setSize(PRICE.width, Math.round(height));
+}
+
 module.exports = {
   createCompanionWindow,
   createIconWindow,
   createPriceWindow,
   positionNearCursor,
+  fitPriceWindow,
   placeOnDisplay,
   COMPANION,
   PRICE,

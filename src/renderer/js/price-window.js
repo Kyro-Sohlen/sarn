@@ -33,6 +33,18 @@ function draw() {
   root.innerHTML = render(ctx);
   bind(root, ctx);
   root.scrollTop = scroll;
+  updateFooter();
+}
+
+function updateFooter() {
+  const trade = ctx.trade;
+  const openButton = document.getElementById('btn-open-trade');
+  const widenButton = document.getElementById('btn-widen');
+
+  if (openButton) openButton.disabled = !(trade && trade.ok && trade.url);
+  if (widenButton) {
+    widenButton.hidden = !(trade && trade.ok && trade.total === 0 && trade.canWiden);
+  }
 }
 
 async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0, itemText = ctx.lastItemText, mins = ctx.mins) {
@@ -96,6 +108,12 @@ function close() {
 }
 
 document.getElementById('btn-close').addEventListener('click', close);
+
+document.getElementById('btn-open-trade').addEventListener('click', () => {
+  if (ctx.trade && ctx.trade.url) window.sarn.openExternal(ctx.trade.url);
+});
+
+document.getElementById('btn-widen').addEventListener('click', () => widen());
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') close();

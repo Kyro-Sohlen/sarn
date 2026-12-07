@@ -154,7 +154,9 @@ function parseItem(raw) {
     else nameLines.push(trimmed);
   }
 
-  if (item.rarity === 'rare' || item.rarity === 'unique') {
+  if (item.rarity === 'rare' || item.rarity === 'unique' || item.rarity === 'magic') {
+    // Magic items print the affixed name and then the base type, exactly like
+    // rares. Using the magic name as a trade base type is always wrong.
     item.name = nameLines[0] || '';
     item.baseType = nameLines[1] || item.name;
   } else {

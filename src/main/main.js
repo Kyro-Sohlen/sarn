@@ -20,7 +20,8 @@ const {
   createCompanionWindow,
   createIconWindow,
   createPriceWindow,
-  positionNearCursor
+  positionNearCursor,
+  fitPriceWindow
 } = require('./window');
 const { registerIpc } = require('./ipc');
 
@@ -181,6 +182,7 @@ async function openPriceCheck() {
     });
   }
 
+  fitPriceWindow(win);
   positionNearCursor(win);
   win.showInactive();
   win.webContents.send('sarn:price-begin', { itemText, copyFailed });

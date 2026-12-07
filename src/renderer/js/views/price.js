@@ -108,13 +108,6 @@ function summaryHtml(result, compact = false) {
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 
-  const widen = result.canWiden && result.total === 0
-    ? `<button class="btn" data-action="widen" title="One more search request">
-         <svg class="icon"><use href="#i-spark" /></svg>
-         Search wider
-       </button>`
-    : '';
-
   return `
     <section class="card">
       <div class="card-head">
@@ -124,14 +117,7 @@ function summaryHtml(result, compact = false) {
       </div>
       <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>
       <div class="muted small">${esc(item.baseType)}${flags.length ? ' · ' + esc(flags.join(' · ')) : ''}</div>
-      <div class="hero-actions">
-        <button class="btn btn-primary" data-action="open-trade">
-          <svg class="icon"><use href="#i-external" /></svg>
-          Open in browser
-        </button>
-        ${widen}
-      </div>
-      <p class="muted small" style="margin:10px 0 0">${esc(result.total)} online</p>
+      <p class="muted small" style="margin:8px 0 0">${esc(result.total)} online</p>
     </section>`;
 }
 
@@ -225,16 +211,6 @@ export function render(ctx) {
 export function bind(panel, ctx) {
   panel.querySelectorAll('[data-action="price-check"]').forEach((button) => {
     button.addEventListener('click', () => ctx.priceCheck());
-  });
-
-  panel.querySelectorAll('[data-action="widen"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.widen && ctx.widen());
-  });
-
-  panel.querySelectorAll('[data-action="open-trade"]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (ctx.trade && ctx.trade.url) ctx.openExternal(ctx.trade.url);
-    });
   });
 
   panel.querySelectorAll('[data-filter]').forEach((button) => {

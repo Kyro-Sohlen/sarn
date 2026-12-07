@@ -29,6 +29,10 @@ const SEARCH_TTL_MS = 300_000;
 const searchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
 const fetchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
 
+/** Last query sent, for diagnosing unexpected result counts. No clipboard data. */
+let debugDir = null;
+let lastBody = null;
+
 async function getLeagues() {
   if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
   const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
@@ -199,6 +203,7 @@ function boundsFor(mod, roll) {
 
 async function runSearch(item, specs, league) {
   const body = buildQuery(item, specs);
+  lastBody = body;
   const key = TtlCache.key('search', league, body);
   const cached = searchCache.get(key);
   if (cached) return { ...cached, __cached: true };
@@ -284,6 +289,7 @@ async function priceCheck({
   }
 
   onProgress('stats');
+  debugDir = cacheDir || null;
   const stats = await loadStats({ cacheDir });
 
   const resolutions = item.mods
@@ -334,6 +340,21 @@ async function priceCheck({
 
   const search = await runSearch(item, specs, league);
   const chosen = { search, ...attempt };
+
+  if (debugDir) {
+    try {
+      const fs = require('node:fs');
+      const path = require('node:path');
+      fs.mkdirSync(debugDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(debugDir, 'last-query.json'),
+        JSON.stringify({ at: new Date().toISOString(), total: search.total, body: lastBody }, null, 2),
+        'utf8'
+      );
+    } catch {
+      /* diagnostics only */
+    }
+  }
 
   const usedIds = new Set((chosen.mods || []).map((entry) => entry.stat.id));
   const url = tradeUrl(league, search.id);
