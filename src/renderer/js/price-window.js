@@ -23,7 +23,8 @@ const ctx = {
   toggleFilter,
   toggleListing,
   setMin,
-  toggleRarity
+  toggleRarity,
+  toggleOffline
 };
 
 function draw() {
@@ -54,13 +55,15 @@ async function priceCheck(
   widenLevel = 0,
   itemText = ctx.lastItemText,
   mins = ctx.mins,
-  anyRarity = ctx.anyRarity
+  anyRarity = ctx.anyRarity,
+  includeOffline = ctx.includeOffline
 ) {
   if (ctx.tradeStatus === 'loading') return;
 
   ctx.enabledIds = Array.isArray(enabledIds) ? enabledIds : [];
   ctx.mins = mins && typeof mins === 'object' ? mins : {};
   ctx.anyRarity = Boolean(anyRarity);
+  ctx.includeOffline = Boolean(includeOffline);
   ctx.tradeStatus = 'loading';
   ctx.tradeStep = 'reading clipboard';
   draw();
@@ -71,7 +74,8 @@ async function priceCheck(
       widenLevel,
       itemText: itemText || undefined,
       mins: ctx.mins,
-      anyRarity: ctx.anyRarity
+      anyRarity: ctx.anyRarity,
+      includeOffline: ctx.includeOffline
     });
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
@@ -108,7 +112,11 @@ function setMin(id, value) {
 }
 
 function toggleRarity() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, !ctx.anyRarity);
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, !ctx.anyRarity, ctx.includeOffline);
+}
+
+function toggleOffline() {
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, !ctx.includeOffline);
 }
 
 function toggleListing(id) {

@@ -129,12 +129,15 @@ function summaryHtml(result, compact = false) {
         <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
           ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
         </button>
+        <button class="chip" data-action="offline" title="Include sellers who are offline (their listings cannot be bought until they return)">
+          ${result.includeOffline ? 'all sellers' : 'online'}
+        </button>
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
       <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>
       <div class="muted small">${esc(item.baseType)}${flags.length ? ' · ' + esc(flags.join(' · ')) : ''}</div>
-      <p class="muted small" style="margin:8px 0 0">${esc(result.total)} online</p>
+      <p class="muted small" style="margin:8px 0 0">${result.total >= 10000 ? '10,000+' : esc(result.total)} ${result.includeOffline ? 'listed' : 'online'}</p>
     </section>`;
 }
 
@@ -236,6 +239,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="rarity"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleRarity && ctx.toggleRarity());
+  });
+
+  panel.querySelectorAll('[data-action="offline"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleOffline && ctx.toggleOffline());
   });
 
   panel.querySelectorAll('[data-range]').forEach((input) => {

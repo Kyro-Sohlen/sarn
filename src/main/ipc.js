@@ -142,6 +142,7 @@ function registerIpc(ctx) {
       const cacheDir = path.join(app.getPath('userData'), 'cache');
       const widenLevel = Math.max(0, Math.min(4, Number(payload.widenLevel) || 0));
       const anyRarity = payload.anyRarity === true;
+      const includeOffline = payload.includeOffline === true;
       const mins = {};
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
@@ -150,7 +151,7 @@ function registerIpc(ctx) {
           }
         }
       }
-      return await priceCheck({ itemText, league, cacheDir, enabledIds, widenLevel, mins, anyRarity });
+      return await priceCheck({ itemText, league, cacheDir, enabledIds, widenLevel, mins, anyRarity, includeOffline });
     } catch (error) {
       return {
         ok: false,

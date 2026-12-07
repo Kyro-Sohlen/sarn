@@ -16,7 +16,7 @@
  * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
  * @param {{category?: string|null, anyRarity?: boolean}} options
  */
-function buildQuery(item, filters = [], { category = null, anyRarity = false } = {}) {
+function buildQuery(item, filters = [], { category = null, anyRarity = false, includeOffline = false } = {}) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
     if (Number.isFinite(filter.min)) entry.value = { min: filter.min };
@@ -24,7 +24,7 @@ function buildQuery(item, filters = [], { category = null, anyRarity = false } =
   });
 
   const query = {
-    status: { option: 'online' },
+    status: { option: includeOffline ? 'any' : 'online' },
     stats: [{ type: 'and', filters: stats }]
   };
 
