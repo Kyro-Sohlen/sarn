@@ -27,3 +27,5 @@ Status: open / watching / fixed. Keep the list short and honest.
 | 21 | Electron 45 clipboard is async | fixed | `readText()` returns a Promise; `readClipboardText()` awaits either shape |
 | 22 | `executeJavaScript` polling can starve a pending IPC invoke | fixed | Smoke harness no longer polls while price-check is in flight |
 | 23 | Global fetch POST stalls inside the app | fixed | Transport switched to `net.request`; see D-015 |
+| 24 | Packaged build with a native module untested | open | `uiohook-napi` ships a prebuilt `.node`; electron-builder must unpack it. Verify `npm run dist` + launch before releasing 0.5.0 |
+| 25 | Sign-less clipboard mods fell through to fuzzy | fixed | "37 to maximum Life" now matches "+# to maximum Life" exactly |

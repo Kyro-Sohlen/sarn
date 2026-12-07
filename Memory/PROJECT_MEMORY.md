@@ -51,6 +51,16 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - With a session GGG reports `Ip,Account`; the limiter keeps a bucket per scope and waits on
   the stricter one. Not yet observed with a real token — first user confirms it.
 
+## Input synthesis
+
+- `uiohook-napi` 1.5.5 loads in Electron 45 via its prebuilt N-API binary. It must be
+  `start()`ed before `keyTap` works — a bare `keyToggle` without `start()` silently does
+  nothing.
+- `keyTap(UiohookKey.C, [UiohookKey.Ctrl])` is the working Ctrl+C. Verified with a focused
+  textarea: clipboard changed from BEFORE-VALUE to the selected text.
+- Stop the hook on `will-quit`, or stray Electron processes linger and block the next
+  launch with "Unable to move the cache: Access is denied".
+
 ## Electron 45 traps (each cost real time)
 
 - `clipboard.readText()` returns a **Promise**. Reading it synchronously yields

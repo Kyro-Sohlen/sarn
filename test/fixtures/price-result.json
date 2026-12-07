@@ -71,7 +71,13 @@
       "confidence": "exact",
       "mod": "+10% to Fire and Cold Resistances",
       "used": true,
-      "disabled": false
+      "disabled": false,
+      "min": 9,
+      "bounds": {
+        "roll": 10,
+        "min": 5,
+        "max": 13
+      }
     },
     {
       "id": "explicit.stat_3372524247",
@@ -80,7 +86,13 @@
       "confidence": "exact",
       "mod": "+42% to Fire Resistance",
       "used": true,
-      "disabled": false
+      "disabled": false,
+      "min": 37,
+      "bounds": {
+        "roll": 42,
+        "min": 21,
+        "max": 53
+      }
     },
     {
       "id": "explicit.stat_4220027924",
@@ -89,7 +101,13 @@
       "confidence": "exact",
       "mod": "+38% to Cold Resistance",
       "used": true,
-      "disabled": false
+      "disabled": false,
+      "min": 34,
+      "bounds": {
+        "roll": 38,
+        "min": 19,
+        "max": 48
+      }
     },
     {
       "id": "explicit.stat_3299347043",
@@ -98,7 +116,13 @@
       "confidence": "exact",
       "mod": "+94 to maximum Life",
       "used": true,
-      "disabled": false
+      "disabled": false,
+      "min": 84,
+      "bounds": {
+        "roll": 94,
+        "min": 47,
+        "max": 118
+      }
     },
     {
       "id": "explicit.stat_2250533757",
@@ -107,7 +131,13 @@
       "confidence": "exact",
       "mod": "30% increased Movement Speed",
       "used": true,
-      "disabled": false
+      "disabled": false,
+      "min": 27,
+      "bounds": {
+        "roll": 30,
+        "min": 15,
+        "max": 38
+      }
     },
     {
       "id": "explicit.stat_2923486259",
@@ -116,7 +146,13 @@
       "confidence": "exact",
       "mod": "+15% to Chaos Resistance",
       "used": false,
-      "disabled": false
+      "disabled": false,
+      "min": 13,
+      "bounds": {
+        "roll": 15,
+        "min": 7,
+        "max": 19
+      }
     }
   ],
   "unmatched": [],

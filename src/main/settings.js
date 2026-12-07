@@ -33,7 +33,7 @@ const DEFAULTS = {
   ui: { notes: '', lastView: 'feed' },
   // Quest ids the player has ticked off, per game. Survives restarts.
   progress: { poe1: {}, poe2: {} },
-  trade: { league: '' },
+  trade: { league: '', autoCopy: true, restoreClipboard: true },
   updates: { manifestUrl: '', checkedAt: null }
 };
 
@@ -132,9 +132,11 @@ function sanitize(patch) {
   }
 
   if (patch.trade && typeof patch.trade === 'object') {
-    if (typeof patch.trade.league === 'string' && patch.trade.league.length <= 64) {
-      clean.trade = { league: patch.trade.league };
-    }
+    const trade = {};
+    if (typeof patch.trade.league === 'string' && patch.trade.league.length <= 64) trade.league = patch.trade.league;
+    if (typeof patch.trade.autoCopy === 'boolean') trade.autoCopy = patch.trade.autoCopy;
+    if (typeof patch.trade.restoreClipboard === 'boolean') trade.restoreClipboard = patch.trade.restoreClipboard;
+    if (Object.keys(trade).length) clean.trade = trade;
   }
 
   if (patch.window && typeof patch.window === 'object') {

@@ -1,0 +1,14 @@
+Item Class: Belts
+Rarity: Unique
+Belt of the Deceiver
+Heavy Belt
+--------
+Requires Level: 41
+--------
+Item Level: 63
+--------
++25 to Strength (implicit)
+--------
+18% increased Global Physical Damage
+37 to maximum Life
+12% to all Elemental Resistances

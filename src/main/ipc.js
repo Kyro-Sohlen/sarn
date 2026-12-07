@@ -141,7 +141,15 @@ function registerIpc(ctx) {
       }
       const cacheDir = path.join(app.getPath('userData'), 'cache');
       const widenLevel = Math.max(0, Math.min(2, Number(payload.widenLevel) || 0));
-      return await priceCheck({ itemText, league, cacheDir, disabledIds, widenLevel });
+      const mins = {};
+      if (payload.mins && typeof payload.mins === 'object') {
+        for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
+          if (typeof id === 'string' && id.length <= 80 && Number.isFinite(value)) {
+            mins[id] = Math.round(value);
+          }
+        }
+      }
+      return await priceCheck({ itemText, league, cacheDir, disabledIds, widenLevel, mins });
     } catch (error) {
       return {
         ok: false,

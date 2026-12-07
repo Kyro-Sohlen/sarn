@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07 — one-key price check, stat sliders
+
+**Added**
+
+- **Auto-copy on hotkey**: `Alt+D` synthesises one Ctrl+C (uiohook-napi), polls the
+  clipboard for item text, then opens the popup. Previous clipboard contents are restored
+  afterwards. Only fires when the game has focus; toggleable in Settings.
+- **Per-stat sliders**: every resolved mod gets an enable checkbox, a range slider for the
+  minimum accepted value, and its current value. Releasing the slider runs one search.
+- Uniques are now filtered by their rolls too (previously name-only), so a Belt of the
+  Deceiver can be checked "at least as good as mine" — verified live: 106 listings.
+- Settings card for price-check behaviour (auto-copy, restore clipboard).
+
+**Fixed**
+
+- Clipboard text often omits the leading `+` ("37 to maximum Life" vs "+# to maximum
+  Life"); resolution now tries both sign variants before falling back to fuzzy matching.
+  All four mods on the test unique now resolve exactly.
+- The price popup had no SVG sprite, so every icon in it (checkmarks, external link,
+  widen) rendered blank.
+
 ## 0.4.1 — 2026-12-07 — result cache, and a correction
 
 **Corrected**

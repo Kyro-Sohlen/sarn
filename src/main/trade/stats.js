@@ -118,16 +118,29 @@ function count(index) {
 }
 
 /**
+ * Clipboard text and trade stat text disagree about leading "+" all the time:
+ * the game writes "37 to maximum Life" where the trade site says "+# to maximum
+ * Life". Both variants are tried before falling back to fuzzy matching.
+ */
+function signVariants(text) {
+  const key = normalizeText(text);
+  const variants = [key];
+  if (key.startsWith('+')) variants.push(key.slice(1).trim());
+  else variants.push(`+${key}`);
+  return variants;
+}
+
+/**
  * Resolve one clipboard mod line to a trade stat.
  * @param {{text: string, type: string}} mod
  * @returns {{id: string, text: string, type: string, confidence: 'exact'|'fuzzy'|'none'} | null}
  */
 function resolveMod(mod, index, prefer = null) {
   const preferred = TYPE_PREFERENCE[prefer || mod.type] || TYPE_PREFERENCE.explicit;
-  const key = normalizeText(mod.text);
 
-  const candidates = index.get(key) || [];
-  if (candidates.length) {
+  for (const key of signVariants(mod.text)) {
+    const candidates = index.get(key) || [];
+    if (!candidates.length) continue;
     for (const type of preferred) {
       const hit = candidates.find((entry) => entry.type === type);
       if (hit) return { ...hit, confidence: 'exact' };

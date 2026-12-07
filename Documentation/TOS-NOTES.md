@@ -47,6 +47,35 @@ That is better anyway — no chat command, no extra user step, and it is timesta
 so reward acquisition can be aligned against campaign order. Quest tracking therefore keys off
 these lines plus zone transitions, not `/passives`.
 
+## Auto-copy on hotkey (0.5.0)
+
+Pressing `Alt+D` sends **one** synthetic `Ctrl+C` to the game, then reads the clipboard
+once. That is the only input Sarn ever sends.
+
+Why this is acceptable under the overlay rules:
+
+- The user initiates it with a manual key press; nothing is timed, scheduled or looped.
+- It performs PoE's own copy action and reads the text the client itself produced — the
+  same mechanism the game uses when a human presses Ctrl+C.
+- It is the pattern Awakened PoE Trade has used for years (`uiohook-napi` keyTap), which
+  is the de facto reference for tolerated tools.
+- It is one keystroke pair per press, not a macro.
+- Toggleable in Settings; with it off, Sarn only reads a clipboard the user filled.
+
+Guard rails in the implementation (`src/main/input.js`):
+
+- Only when the game has focus — never when one of Sarn's own windows is focused.
+- Polls for item text for at most 800 ms, then gives up.
+- Restores the previous clipboard afterwards (optional), so a password is not left
+  sitting in the clipboard.
+- Disabled in automated test runs.
+
+## What Sarn still never does
+
+- Read game memory, process state, or any file other than `logs/Client.txt`.
+- Send anything other than that single Ctrl+C: no movement, no clicks, no chat, no macros.
+- Read the screen, run in the background, or touch the trade site's HTML.
+
 ## Zone line formats (verified on real logs)
 
 | Game | Line |

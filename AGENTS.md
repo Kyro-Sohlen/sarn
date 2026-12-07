@@ -13,9 +13,10 @@ framework, no build step.
 
 1. **No background reading.** `Client.txt` is read only when the user presses Refresh or the
    refresh hotkey. No `fs.watch`, no timers, no polling. This is the whole ToS argument.
-2. **No input injection.** Sarn never sends keystrokes to the game in the current design.
-   Any future "auto-copy on hotkey" must be opt-in, off by default, and documented in
-   `Documentation/TOS-NOTES.md` before it ships.
+2. **Exactly one synthetic keystroke per manual hotkey press.** Auto-copy sends Ctrl+C
+   once, only when the game has focus, only after the user pressed the hotkey, and never
+   in a loop. It is toggleable in Settings and documented in `Documentation/TOS-NOTES.md`.
+   Nothing else is ever sent to the game.
 3. **Logs and clipboard only.** Never read game memory, game files, `Content.ggpk`, or process
    state. Never scrape the trade website.
 4. **Settings and downloaded data live in `%APPDATA%\Sarn`.** Never write next to the

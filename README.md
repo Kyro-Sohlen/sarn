@@ -26,10 +26,11 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   per display.
 - Companion: zone progress from `Client.txt` (manual refresh only), quest checklist,
   build notes, settings.
-- Price check: `Ctrl+C` an item in game, press `Alt+D`. One clipboard read, one search,
-  one batched fetch, and the cheapest listings come back as expandable item cards with
-  per-mod deltas against your item. Filter chips let you widen or narrow the search, and
-  "Open in browser" lands on the exact search on the official trade site.
+- Price check: hover an item, press `Alt+D`. Sarn sends the game's own copy shortcut, reads
+  the clipboard once, searches, and returns the cheapest listings as expandable item cards
+  with per-mod deltas against your item. Every stat has a **slider** for the minimum value
+  you will accept; releasing it runs one search. "Open in browser" lands on the exact search
+  on the official trade site.
 - Requests are paced by a sliding-window limiter that tracks GGG's published buckets
   (5/10s, 15/60s, 30/300s for search; 12/4s for fetch) and remembers a 429 block across
   restarts, so the tool does not get you rate limited. `npm run rate:test` proves it.

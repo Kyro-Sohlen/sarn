@@ -11,14 +11,17 @@ const ctx = {
   tradeError: '',
   tradeStep: '',
   disabledFilters: [],
+  mins: {},
   openListings: new Set(),
   compact: true,
+  lastItemText: '',
   toast,
   openExternal: (url) => window.sarn.openExternal(url),
   priceCheck,
   widen,
   toggleFilter,
-  toggleListing
+  toggleListing,
+  setMin
 };
 
 function draw() {
@@ -32,16 +35,22 @@ function draw() {
   root.scrollTop = scroll;
 }
 
-async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0) {
+async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0, itemText = ctx.lastItemText, mins = ctx.mins) {
   if (ctx.tradeStatus === 'loading') return;
 
   ctx.disabledFilters = Array.isArray(disabledIds) ? disabledIds : [];
+  ctx.mins = mins && typeof mins === 'object' ? mins : {};
   ctx.tradeStatus = 'loading';
   ctx.tradeStep = 'reading clipboard';
   draw();
 
   try {
-    const result = await window.sarn.priceCheck({ disabledIds: ctx.disabledFilters, widenLevel });
+    const result = await window.sarn.priceCheck({
+      disabledIds: ctx.disabledFilters,
+      widenLevel,
+      itemText: itemText || undefined,
+      mins: ctx.mins
+    });
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();
@@ -59,14 +68,21 @@ async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0) {
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck(ctx.disabledFilters, Math.min(2, current + 1));
+  priceCheck(ctx.disabledFilters, Math.min(2, current + 1), ctx.lastItemText);
 }
 
 function toggleFilter(id) {
   const disabled = new Set(ctx.disabledFilters);
   if (disabled.has(id)) disabled.delete(id);
   else disabled.add(id);
-  priceCheck([...disabled], 0);
+  priceCheck([...disabled], 0, ctx.lastItemText, ctx.mins);
+}
+
+function setMin(id, value) {
+  if (!Number.isFinite(value)) return;
+  const next = { ...ctx.mins, [id]: Math.round(value) };
+  const level = (ctx.trade && ctx.trade.widenLevel) || 0;
+  priceCheck(ctx.disabledFilters, level, ctx.lastItemText, next);
 }
 
 function toggleListing(id) {
@@ -89,7 +105,14 @@ window.addEventListener('error', (event) => {
   window.sarn.reportError({ type: 'price-window', message: event.message, stack: event.error && event.error.stack });
 });
 
-window.sarn.onPriceBegin(() => priceCheck());
+window.sarn.onPriceBegin((payload) => {
+  const text = payload && typeof payload.itemText === 'string' ? payload.itemText : '';
+  // A failed auto-copy must not leave the previous item's text in place.
+  ctx.lastItemText = text;
+  ctx.mins = {};
+  ctx.disabledFilters = [];
+  priceCheck(ctx.disabledFilters, 0, text, {});
+});
 window.sarn.onState((state) => {
   ctx.state = state;
   draw();

@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-020 — Uniques are filtered by rolls, not just by name
+
+A unique's price depends on its rolls, so the stat filters apply to uniques too and the
+slider starts at the user's own roll. A name-only search looked tidy but answered the
+wrong question ("what does this cost?" instead of "what is *mine* worth?").
+
+## D-019 — Auto-copy: one synthetic Ctrl+C per hotkey press
+
+Users should not have to press Ctrl+C and then a hotkey. The app now sends one Ctrl+C
+itself, exactly like Awakened, then reads the clipboard once. Only when the game has
+focus, never in a loop, toggleable in Settings, and documented in TOS-NOTES.
+**Cost:** Sarn now synthesises input; that is a real (small) escalation of what the app
+does and must stay limited to this one keystroke pair.
+
 ## D-018 — Cache trade responses for 300 s
 
 Re-checking the same item, or re-running the same query after a filter toggle, should not

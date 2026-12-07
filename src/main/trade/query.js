@@ -8,33 +8,19 @@
  */
 
 /**
- * A filter value from the mod's rolled numbers. The margin is how much worse
- * than the user's roll still counts as comparable (0.9 = within 10%).
- */
-function numericFilter(values, margin = 0.9) {
-  if (!Array.isArray(values) || !values.length) return null;
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  if (!Number.isFinite(average) || average === 0) return null;
-  if (average > 0) return { min: Math.max(1, Math.floor(average * margin)) };
-  return { max: Math.ceil(average * margin) };
-}
-
-/**
  * @param {object} item parsed item
- * @param {{mod: object, stat: object}[]} active resolved stats to filter on
- * @param {{margin?: number}} options
+ * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
  */
-function buildQuery(item, active, { margin = 0.9 } = {}) {
-  const filters = active.map(({ mod, stat }) => {
-    const filter = { id: stat.id, disabled: false, hide: false };
-    const value = numericFilter(mod.values, margin);
-    if (value) filter.value = value;
-    return filter;
+function buildQuery(item, filters = []) {
+  const stats = filters.map((filter) => {
+    const entry = { id: filter.id, disabled: false, hide: false };
+    if (Number.isFinite(filter.min)) entry.value = { min: filter.min };
+    return entry;
   });
 
   const query = {
     status: { option: 'online' },
-    stats: [{ type: 'and', filters }]
+    stats: [{ type: 'and', filters: stats }]
   };
 
   if (item.rarity === 'unique') {
@@ -48,8 +34,7 @@ function buildQuery(item, active, { margin = 0.9 } = {}) {
   }
 
   // Corruption is deliberately NOT filtered: it would hide most of the market.
-  // Listings carry a corrupted badge instead, and the UI warns when it differs
-  // from the user's item.
+  // Listings carry a corrupted badge instead.
 
   return { query, sort: { price: 'asc' } };
 }
@@ -58,4 +43,4 @@ function tradeUrl(league, searchId) {
   return `https://www.pathofexile.com/trade/search/${encodeURIComponent(league)}/${encodeURIComponent(searchId)}`;
 }
 
-module.exports = { buildQuery, tradeUrl, numericFilter };
+module.exports = { buildQuery, tradeUrl };

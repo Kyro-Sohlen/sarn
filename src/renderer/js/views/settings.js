@@ -104,6 +104,32 @@ export function render(ctx) {
 
       <section class="card">
         <div class="card-head">
+          <span class="eyebrow">Price check</span>
+        </div>
+        <div class="row-between">
+          <div>
+            <div>Copy item on hotkey</div>
+            <div class="muted small">Sends Ctrl+C to the game, then reads the clipboard once. Off = copy the item yourself first.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="auto-copy" ${settings.trade.autoCopy ? 'checked' : ''} />
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="row-between" style="margin-top:10px">
+          <div>
+            <div>Restore clipboard afterwards</div>
+            <div class="muted small">Puts your previous clipboard text back once the item has been read.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="restore-clipboard" ${settings.trade.restoreClipboard ? 'checked' : ''} />
+            <span class="track"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
           <span class="eyebrow">Trade session</span>
           <span class="chip ${state.session && state.session.configured ? 'chip-good' : ''}">${state.session && state.session.configured ? 'set' : 'not set'}</span>
         </div>
@@ -203,5 +229,17 @@ export function bind(panel, ctx) {
       ctx.save({ appearance: { nativeAcrylic: acrylic.checked } });
       ctx.toast('Restart Sarn to apply the acrylic change.');
     });
+  }
+
+  const autoCopy = panel.querySelector('#auto-copy');
+  if (autoCopy) {
+    autoCopy.addEventListener('change', () => ctx.save({ trade: { autoCopy: autoCopy.checked } }));
+  }
+
+  const restoreClipboard = panel.querySelector('#restore-clipboard');
+  if (restoreClipboard) {
+    restoreClipboard.addEventListener('change', () =>
+      ctx.save({ trade: { restoreClipboard: restoreClipboard.checked } })
+    );
   }
 }

@@ -64,18 +64,29 @@ function listingHtml(listing, openSet) {
 
 function filtersHtml(result) {
   if (!result.filters.length) return '';
-  const chips = result.filters
+
+  const rows = result.filters
     .map((filter) => {
-      const state = filter.disabled ? 'is-off' : filter.used ? 'is-used' : 'is-dropped';
-      const title = filter.disabled
-        ? 'Filter is off — click to use it again'
-        : filter.used
-          ? 'Filter is on — click to switch it off'
-          : 'Not used in the fallback search — click to force it on';
-      return `<button class="filter ${state}" data-filter="${esc(filter.id)}" title="${esc(title)}">
-        <span class="filter-dot"></span>
-        <span class="filter-text">${esc(filter.mod)}</span>
-      </button>`;
+      const disabled = Boolean(filter.disabled);
+      const hasSlider = filter.bounds && Number.isFinite(filter.min);
+      const slider = hasSlider
+        ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
+             value="${filter.min}" data-min="${esc(filter.id)}" title="Minimum accepted value" />`
+        : '';
+
+      return `
+        <div class="stat-row ${disabled ? 'is-off' : ''}">
+          <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${!disabled}" aria-label="Toggle ${esc(filter.mod)}">
+            <svg class="icon"><use href="#i-check" /></svg>
+          </button>
+          <div class="stat-body">
+            <div class="stat-label">${esc(filter.mod)}</div>
+            <div class="stat-controls">
+              ${slider}
+              <span class="stat-value" id="min-${esc(filter.id)}">${hasSlider ? esc(filter.min) : '—'}</span>
+            </div>
+          </div>
+        </div>`;
     })
     .join('');
 
@@ -83,9 +94,9 @@ function filtersHtml(result) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        <span class="chip">${result.filters.filter((filter) => filter.used).length}/${result.filters.length}</span>
+        <span class="chip">${result.filters.filter((filter) => !filter.disabled).length}/${result.filters.length}</span>
       </div>
-      <div class="filter-list">${chips}</div>
+      <div class="stat-list">${rows}</div>
       ${result.unmatched.length
         ? `<p class="muted small" style="margin:8px 0 0">Unmatched mods (searched without): ${esc(result.unmatched.join(', '))}</p>`
         : ''}
@@ -240,6 +251,17 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-filter]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleFilter(button.dataset.filter));
+  });
+
+  panel.querySelectorAll('[data-min]').forEach((input) => {
+    // Live label while dragging, one search on release.
+    input.addEventListener('input', () => {
+      const label = panel.querySelector(`#min-${CSS.escape(input.dataset.min)}`);
+      if (label) label.textContent = input.value;
+    });
+    input.addEventListener('change', () => {
+      if (ctx.setMin) ctx.setMin(input.dataset.min, Number(input.value));
+    });
   });
 
   panel.querySelectorAll('[data-listing-toggle]').forEach((button) => {

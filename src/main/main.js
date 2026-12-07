@@ -8,13 +8,14 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
 const tradeSession = require('./trade/session');
+const { copyHoveredItem, stop: stopInput } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -144,9 +145,19 @@ async function openPriceCheck() {
   const win = await ensurePriceWindow();
   if (!win || win.isDestroyed()) return;
 
+  const settings = settingsStore.get();
+  let itemText = null;
+
+  // Synthesise Ctrl+C only when the game has focus: if one of our windows is
+  // focused, the copy would grab our own text. Smoke runs never send input.
+  if (settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
+    const captured = await copyHoveredItem({ restore: settings.trade.restoreClipboard !== false });
+    if (captured.ok) itemText = captured.text;
+  }
+
   positionNearCursor(win);
   win.showInactive();
-  win.webContents.send('sarn:price-begin');
+  win.webContents.send('sarn:price-begin', { itemText });
 }
 
 function closePrice() {
@@ -416,7 +427,10 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit', () => globalShortcut.unregisterAll());
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
+    stopInput();
+  });
 
   app.whenReady().then(start).catch((error) => {
     console.error('[sarn] fatal startup error:', error);

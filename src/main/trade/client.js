@@ -56,6 +56,17 @@ async function resolveLeague(preferred) {
   }
 }
 
+function filterBounds(values) {
+  if (!Array.isArray(values) || !values.length) return null;
+  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+  if (!Number.isFinite(average) || average <= 0) return null;
+  return {
+    roll: Math.round(average),
+    min: Math.max(1, Math.floor(average * 0.5)),
+    max: Math.max(Math.ceil(average * 1.25), Math.floor(average) + 1)
+  };
+}
+
 function averageValue(values) {
   if (!Array.isArray(values) || !values.length) return null;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -145,8 +156,28 @@ function widenSteps(item, active) {
   return steps;
 }
 
-async function runSearch(item, mods, league, margin) {
-  const body = buildQuery(item, mods, { margin });
+/**
+ * The minimum a stat filter should demand.
+ *
+ * Uniques are compared roll-for-roll: the slider starts at your own roll, so a
+ * listing must be at least as good. Rares use a 10% margin so comparable items
+ * appear instead of nothing. An explicit slider value always wins.
+ */
+function resolveMin(mod, item, mins, margin) {
+  const values = mod.values || [];
+  if (!values.length) return null;
+
+  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+  if (!Number.isFinite(average) || average === 0) return null;
+
+  const override = mins && mins[mod.statId];
+  if (Number.isFinite(override)) return Math.round(override);
+  if (item.rarity === 'unique') return Math.floor(average);
+  return Math.max(1, Math.floor(average * margin));
+}
+
+async function runSearch(item, specs, league) {
+  const body = buildQuery(item, specs);
   const key = TtlCache.key('search', league, body);
   const cached = searchCache.get(key);
   if (cached) return { ...cached, __cached: true };
@@ -190,7 +221,15 @@ async function probeScopes(league = 'Standard') {
  * @param {{itemText: string, league: string, cacheDir: string, onProgress?: (step: string) => void,
  *          disabledIds?: string[]}} options
  */
-async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, disabledIds = [], widenLevel = 0 }) {
+async function priceCheck({
+  itemText,
+  league,
+  cacheDir,
+  onProgress = () => {},
+  disabledIds = [],
+  widenLevel = 0,
+  mins = {}
+}) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
@@ -221,9 +260,9 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
     return { mod, stat, include: Boolean(stat) };
   });
 
-  // Uniques are compared by name: filtering on their fixed mods hides the
-  // listings that actually differ in rolls.
-  const resolved = item.rarity === 'unique' ? [] : resolutions.filter((entry) => entry.stat);
+  // Every resolved mod is a filter candidate, uniques included: their rolls are
+  // what the sliders are for.
+  const resolved = resolutions.filter((entry) => entry.stat);
   const active = resolved.filter((entry) => !disabledIds.includes(entry.stat.id));
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
@@ -244,20 +283,29 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
     };
   }
 
-  const search = await runSearch(item, attempt.mods, league, attempt.margin);
+  const search = await runSearch(
+    item,
+    attempt.mods.map(({ mod, stat }) => ({ id: stat.id, min: resolveMin(mod, item, mins, attempt.margin) })),
+    league
+  );
   const chosen = { search, ...attempt };
 
   const usedIds = new Set((chosen.mods || []).map((entry) => entry.stat.id));
   const url = tradeUrl(league, search.id);
-  const filters = resolved.map(({ mod, stat }) => ({
-    id: stat.id,
-    text: stat.text,
-    type: stat.type,
-    confidence: stat.confidence,
-    mod: mod.text,
-    used: usedIds.has(stat.id),
-    disabled: disabledIds.includes(stat.id)
-  }));
+  const filters = resolved.map(({ mod, stat }) => {
+    const min = resolveMin(mod, item, mins, chosen.margin);
+    return {
+      id: stat.id,
+      text: stat.text,
+      type: stat.type,
+      confidence: stat.confidence,
+      mod: mod.text,
+      used: usedIds.has(stat.id),
+      disabled: disabledIds.includes(stat.id),
+      min: Number.isFinite(min) ? min : null,
+      bounds: filterBounds(mod.values)
+    };
+  });
   const dropped = resolved
     .filter((entry) => !usedIds.has(entry.stat.id) && !disabledIds.includes(entry.stat.id))
     .map((entry) => entry.mod.text);
