@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.19.0 — 2026-12-07 — mercenary skills as filters
+
+A Mercenary Warrant has no affixes; its skills and support gems are the thing being
+bought and sold. Sarn now reads them out of the clipboard and offers them as filter
+rows:
+
+```
+skill    Flame Wall              mercenary.skill_57450
+skill    Flammability           mercenary.skill_40521
+skill    Fireball of Impact     mercenary.skill_37821
+support  Faster Casting (Tier 2)  mercenary.support_38851
+```
+
+- Rows match GGG's `mercenary.skill_*` / `mercenary.support_*` stats by printed name,
+  including `… Support` and `(Tier N)` spellings.
+- Nothing is sent automatically — that is what makes other tools answer "search is too
+  complex". Tick one or two skills and the search narrows: two skills took the warrant
+  market from 10,000+ to **2,412** (measured live before the rate limit).
+- Warrants also skip the affix pipeline entirely, since they have none.
+
+Note: I burned GGG's limit again verifying this, so the final live pass on the support
+rows is pending — the parsing and query construction are covered offline.
+
 ## 0.18.1 — 2026-12-07 — mercenary warrants, and why "too complex" happens
 
 **The zero was ours.** Mercenary Warrants carry no trade rarity at all, so the

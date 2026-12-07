@@ -52,6 +52,25 @@ function jaccard(a, b) {
   return shared / (a.size + b.size - shared || 1);
 }
 
+
+/** Mercenary skills and support gems, matched by their printed name. */
+function buildMercenaryIndex(groups) {
+  const byName = new Map();
+  const byBase = new Map();
+  for (const group of groups) {
+    if (group.id !== 'mercenary') continue;
+    for (const entry of group.entries || []) {
+      const kind = String(entry.id).includes('.support_') ? 'support' : 'skill';
+      const item = { id: entry.id, text: entry.text, kind };
+      byName.set(item.text.toLowerCase(), item);
+      const base = item.text.replace(/\s*\(Tier \d+\)$/i, '').toLowerCase();
+      if (!byBase.has(base)) byBase.set(base, []);
+      byBase.get(base).push(item);
+    }
+  }
+  return { byName, byBase };
+}
+
 function buildIndex(groups) {
   const byText = new Map();
   const byId = new Map();
@@ -64,7 +83,7 @@ function buildIndex(groups) {
       byText.get(key).push({ id: entry.id, text: entry.text, type: group.id });
     }
   }
-  return { byText, byId };
+  return { byText, byId, mercenary: buildMercenaryIndex(groups) };
 }
 
 function cachePath(cacheDir) {
@@ -106,6 +125,7 @@ async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) 
       fetchedAt: cached.fetchedAt,
       index: index.byText,
       byId: index.byId,
+      mercenary: index.mercenary,
       count: count(index.byText),
       fromCache: true
     };
@@ -122,6 +142,7 @@ async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) 
     fetchedAt: payload.fetchedAt,
     index: index.byText,
     byId: index.byId,
+    mercenary: index.mercenary,
     count: count(index.byText),
     fromCache: false
   };

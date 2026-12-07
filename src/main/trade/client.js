@@ -176,6 +176,61 @@ function defaultEnabledIds(grouped, limit = 4) {
   return scored.slice(0, limit).filter((entry) => entry.score >= 0.45).map((entry) => entry.id);
 }
 
+/* ---------------- mercenaries ---------------- */
+
+/**
+ * A Mercenary Warrant prints its skills and support gems as plain lines. They are
+ * not affixes, but the trade site indexes each one (mercenary.skill_* /
+ * mercenary.support_*), so they become normal filter rows — tick the ones that
+ * matter and the search narrows.
+ */
+function mercenaryMods(item, stats) {
+  const mercenary = stats.mercenary;
+  if (!mercenary || !mercenary.byName.size) return [];
+
+  const seen = new Set();
+  const mods = [];
+  for (const line of String(item.rawText || '').split(/\r?\n/)) {
+    const text = line.trim();
+    if (!text || text.length > 64 || text.includes(':') || text.startsWith('{')) continue;
+
+    const key = text.toLowerCase();
+    // Printed names vary: "Faster Casting", "Faster Casting Support",
+    // "Faster Casting (Tier 2)".
+    const variants = new Set([
+      key,
+      key.replace(/\s+support$/i, ''),
+      key.replace(/^support:\s*/i, ''),
+      key.replace(/\s*\(tier \d+\)$/i, '')
+    ]);
+
+    let hit = null;
+    for (const variant of variants) {
+      hit = mercenary.byName.get(variant) || null;
+      if (hit) break;
+      const candidates = mercenary.byBase.get(variant);
+      if (candidates && candidates.length === 1) {
+        hit = candidates[0];
+        break;
+      }
+    }
+    if (!hit || seen.has(hit.id)) continue;
+
+    seen.add(hit.id);
+    mods.push({
+      text: hit.text,
+      display: hit.text,
+      type: 'explicit',
+      values: [],
+      bounds: null,
+      unscalable: false,
+      mercenary: hit.kind,
+      mercenaryId: hit.id
+    });
+  }
+  return mods;
+}
+
 /* ---------------- filters ---------------- */
 
 /**
@@ -202,6 +257,7 @@ function groupFilters(resolutions, stats) {
         text: usePseudo ? stats.byId.get(pseudoId).text : stat.text,
         display: usePseudo ? null : mod.display || mod.text,
         tier: usePseudo ? null : mod.tier || null,
+        mercenary: mod.mercenary || null,
         rolls: [],
         bands: [],
         mods: []
@@ -362,12 +418,27 @@ async function priceCheck({
     }
   }
 
-  const resolutions = item.mods
-    .filter((mod) => !mod.unscalable)
-    .map((mod) => ({
-      mod,
-      stat: resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
-    }));
+  // A Mercenary Warrant has no affixes at all: its skills and support gems are the
+  // only meaningful lines, so skip the affix pipeline entirely for it.
+  const isWarrant = /mercenary warrant/i.test(item.baseType || '');
+
+  const resolutions = isWarrant
+    ? []
+    : item.mods
+        .filter((mod) => !mod.unscalable)
+        .map((mod) => ({
+          mod,
+          stat: resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
+        }));
+
+  if (isWarrant) {
+    for (const mod of mercenaryMods(item, stats)) {
+      resolutions.push({
+        mod,
+        stat: { id: mod.mercenaryId, text: mod.text, type: 'mercenary', confidence: 'exact' }
+      });
+    }
+  }
 
   const grouped = groupFilters(resolutions, stats);
 
@@ -476,6 +547,7 @@ async function priceCheck({
     pseudo: group.pseudo,
     implicit: group.mods.every((mod) => mod.type === 'implicit'),
     fractured: group.mods.every((mod) => mod.type === 'fractured'),
+    mercenary: group.mercenary || null,
     enabled: defaultIds.includes(group.id),
     min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
     max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
@@ -574,5 +646,6 @@ module.exports = {
   mapListing,
   widenSteps,
   probeScopes,
-  groupFilters
+  groupFilters,
+  mercenaryMods
 };

@@ -98,6 +98,8 @@ function filtersHtml(result, ctx = {}) {
     const badges = [
       filter.implicit ? '<span class="stat-tier">implicit</span>' : '',
       filter.fractured ? '<span class="stat-tier stat-tier-warn">fractured</span>' : '',
+      filter.mercenary === 'skill' ? '<span class="stat-tier">skill</span>' : '',
+      filter.mercenary === 'support' ? '<span class="stat-tier">support</span>' : '',
       filter.pseudo ? '<span class="stat-tier">Σ</span>' : '',
       filter.tier ? `<span class="stat-tier">T${esc(filter.tier)}</span>` : ''
     ]

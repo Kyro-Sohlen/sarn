@@ -280,6 +280,7 @@ function parseItem(raw) {
     return { ok: false, reason: 'no-mods', item };
   }
 
+  item.rawText = raw;
   return { ok: true, item };
 }
 
