@@ -148,17 +148,21 @@ function mapListing(entry, userModsByText) {
  */
 function widenSteps(item, active) {
   const ranged = active.some((entry) => entry.mod.bounds);
-  const steps = [{ margin: 0.9, mods: active }];
+  const steps = [{ margin: 0.9, mods: active, rangeMin: false }];
 
   if (ranged) {
-    if (active.length > 2) steps.push({ margin: 0.9, mods: active.slice(0, -1) });
-    if (active.length > 3) steps.push({ margin: 0.9, mods: active.slice(0, -2) });
+    // With real affix ranges, widening means accepting the whole affix band,
+    // then dropping the least significant mods, then showing the base market.
+    steps.push({ margin: 0.9, mods: active, rangeMin: true });
+    if (active.length > 2) steps.push({ margin: 0.9, mods: active.slice(0, -1), rangeMin: true });
+    if (active.length > 3) steps.push({ margin: 0.9, mods: active.slice(0, -2), rangeMin: true });
+    steps.push({ margin: 0.9, mods: [], rangeMin: true, baseOnly: true });
     return steps;
   }
 
   if (item.rarity !== 'unique' && active.length) {
-    steps.push({ margin: 0.7, mods: active });
-    if (active.length > 2) steps.push({ margin: 0.7, mods: active.slice(0, -1) });
+    steps.push({ margin: 0.7, mods: active, rangeMin: false });
+    if (active.length > 2) steps.push({ margin: 0.7, mods: active.slice(0, -1), rangeMin: false });
   }
   return steps;
 }
@@ -288,8 +292,18 @@ async function priceCheck({
   });
 
   // Every resolved mod is a filter candidate, uniques included: their rolls are
-  // what the sliders are for.
-  const resolved = resolutions.filter((entry) => entry.stat);
+  // what the sliders are for. Hybrid affixes print two stat lines that can share
+  // one trade stat id (two life mods, two energy shield mods); the trade API
+  // cannot take the same id twice, so keep the stronger roll and drop the other.
+  const byStat = new Map();
+  for (const entry of resolutions) {
+    if (!entry.stat) continue;
+    const roll = entry.mod.values.length ? Math.max(...entry.mod.values) : 0;
+    const existing = byStat.get(entry.stat.id);
+    if (!existing || roll > existing.roll) byStat.set(entry.stat.id, { ...entry, roll });
+  }
+
+  const resolved = [...byStat.values()];
   const active = resolved.filter((entry) => !disabledIds.includes(entry.stat.id));
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
@@ -310,20 +324,18 @@ async function priceCheck({
     };
   }
 
-  const search = await runSearch(
-    item,
-    attempt.mods.map(({ mod, stat }) => ({
-      id: stat.id,
-      min: resolveMin(mod, stat, item, mins, attempt.margin)
-    })),
-    league
-  );
+  const specs = attempt.mods.map(({ mod, stat }) => ({
+    id: stat.id,
+    min: attempt.rangeMin && mod.bounds ? mod.bounds.min : resolveMin(mod, stat, item, mins, attempt.margin)
+  }));
+  const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
+
+  const search = await runSearch(item, specs, league);
   const chosen = { search, ...attempt };
 
   const usedIds = new Set((chosen.mods || []).map((entry) => entry.stat.id));
   const url = tradeUrl(league, search.id);
   const filters = resolved.map(({ mod, stat }) => {
-    const min = resolveMin(mod, stat, item, mins, chosen.margin);
     const roll = mod.values.length
       ? Math.round(mod.values.reduce((sum, value) => sum + value, 0) / mod.values.length)
       : null;
@@ -337,7 +349,7 @@ async function priceCheck({
       tier: mod.tier || null,
       used: usedIds.has(stat.id),
       disabled: disabledIds.includes(stat.id),
-      min: Number.isFinite(min) ? min : null,
+      min: usedMins.has(stat.id) ? usedMins.get(stat.id) : null,
       bounds: boundsFor(mod, roll)
     };
   });

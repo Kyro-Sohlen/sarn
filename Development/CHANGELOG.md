@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.6.1 — 2026-12-07 — real clipboard format, hybrid mods
+
+**Corrected from a real clipboard sample**
+
+- The affix label comes **before** its mod line, and one label can cover **two** stat
+  lines (hybrid affixes: life + energy shield, armour + energy shield). The 0.6.0 guess
+  (label after the mod) attached tiers to the wrong stats; now a label stays in force
+  until the next one.
+- Verified on the sample: 8 stat lines → correct tiers (Fecund T4, Monk's T4 ×2,
+  Beatified T4 ×2, of the Magma T2, of the Titan T2, of Craft Rank 3).
+
+**Added**
+
+- Duplicate trade-stat deduplication: two life mods (+137, +22) collapse to one filter
+  with the stronger roll, because the trade API cannot take the same stat id twice.
+- Widening ladder now ends at the **base market** (122 listings for the sample base), so
+  a one-of-a-kind item still shows what the base sells for.
+
+**Fixed**
+
+- Request history is persisted, not just 429 blocks. Restarting the app no longer forgets
+  the open rate-limit windows — which is exactly how a fresh process could previously
+  walk into a lockout.
+
 ## 0.6.0 — 2026-12-07 — advanced mod descriptions
 
 **Added**

@@ -192,6 +192,17 @@ test('a restricted account state blocks the policy', () => {
   assert.equal(limiter.remaining('search'), 600_000);
 });
 
+test('restored request history keeps the window warm across restarts', () => {
+  const limiter = make({ search: '5:10:60' });
+  for (let index = 0; index < 5; index += 1) limiter.record('search');
+
+  const state = limiter.snapshotState();
+  const revived = make({ search: '5:10:60' });
+  revived.restore(state);
+
+  assert.ok(revived.waitFor('search') > 0, 'a restart must not forget the last five requests');
+});
+
 /* ---------- run ---------- */
 
 let failed = 0;

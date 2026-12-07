@@ -87,7 +87,7 @@ function configure({ stateFile } = {}) {
   if (!statePath) return;
   try {
     const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-    limiter.restore(saved.blocks);
+    limiter.restore(saved);
   } catch {
     /* no saved state yet */
   }
@@ -99,7 +99,7 @@ function persist() {
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     fs.writeFileSync(
       statePath,
-      JSON.stringify({ blocks: limiter.snapshotBlocks(), savedAt: Date.now() }, null, 2),
+      JSON.stringify({ ...limiter.snapshotState(), savedAt: Date.now() }, null, 2),
       'utf8'
     );
   } catch {

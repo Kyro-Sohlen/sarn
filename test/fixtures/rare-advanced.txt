@@ -3,26 +3,29 @@ Rarity: Rare
 Vengeance Ward
 Saint's Hauberk
 --------
-Armour: 608
-Energy Shield: 135
+Armour: 608 (augmented)
+Energy Shield: 135 (augmented)
 --------
 Requirements:
-Level: 67
-Str: 109
-Int: 94
+Level: 67 (unmet)
+Str: 109 (unmet)
+Int: 94 (unmet)
 --------
-Sockets: B-B-B-B
+Sockets: W-W-W-W-W-W 
 --------
 Item Level: 84
 --------
+{ Prefix Modifier "Fecund" (Tier: 4) — Life }
 +137(130-144) to maximum Life
 { Prefix Modifier "Monk's" (Tier: 4) — Life, Defences, Energy Shield }
 +8(8-10) to maximum Energy Shield
-{ Prefix Modifier "Beatified" (Tier: 4) — Life, Defences, Armour, Energy Shield }
++22(18-23) to maximum Life
+{ Prefix Modifier "Beatified" (Tier: 4) — Defences, Armour, Energy Shield }
 +122(86-145) to Armour
-{ Prefix Modifier "of the Titan" (Tier: 2) — Attribute }
-+49(43-50) to Strength
++44(29-48) to maximum Energy Shield
 { Suffix Modifier "of the Magma" (Tier: 2) — Elemental, Fire, Resistance }
 +44(42-45)% to Fire Resistance
+{ Suffix Modifier "of the Titan" (Tier: 2) — Attribute }
++49(43-50) to Strength
 { Master Crafted Suffix Modifier "of Craft" (Rank: 3) — Elemental, Lightning, Resistance }
 +30(29-35)% to Lightning Resistance

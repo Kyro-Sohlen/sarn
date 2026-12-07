@@ -169,7 +169,7 @@ function parseItem(raw) {
   const levelIndex = sections.findIndex((section) => section.some((line) => /^Item Level:/i.test(line.trim())));
   const modStart = levelIndex >= 0 ? levelIndex + 1 : sections.length - 1;
 
-  let pendingHeader = null;
+  let currentHeader = null;
 
   for (let index = modStart; index < sections.length; index += 1) {
     for (const line of sections[index]) {
@@ -177,16 +177,10 @@ function parseItem(raw) {
       if (!trimmed || isMetadata(trimmed)) continue;
 
       if (ADVANCED_HEADER.test(trimmed)) {
-        const meta = parseAdvancedHeader(trimmed);
-        const last = item.mods[item.mods.length - 1];
-        // PoE prints the affix label *below* its mod line; older captures put it
-        // above. Support both: attach to the previous unlabelled mod, else hold.
-        if (last && last.tier == null && last.affix == null) {
-          last.tier = meta.tier;
-          last.affix = meta.affix;
-        } else {
-          pendingHeader = meta;
-        }
+        // The label sits *above* its mod line(s). A hybrid affix prints one
+        // label and two stat lines (e.g. life + energy shield), so the header
+        // stays in force until the next one.
+        currentHeader = parseAdvancedHeader(trimmed);
         continue;
       }
 
@@ -202,10 +196,9 @@ function parseItem(raw) {
         type,
         values: extractValues(text),
         bounds,
-        tier: pendingHeader ? pendingHeader.tier : null,
-        affix: pendingHeader ? pendingHeader.affix : null
+        tier: currentHeader ? currentHeader.tier : null,
+        affix: currentHeader ? currentHeader.affix : null
       });
-      pendingHeader = null;
     }
   }
 

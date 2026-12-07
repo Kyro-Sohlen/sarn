@@ -169,12 +169,23 @@ class RateLimiter {
     return Math.max(0, ...this.bucketsFor(policy).map((bucket) => bucket.blockedUntil - now), 0);
   }
 
-  /** Restore blocks persisted from a previous run. */
-  restore(blocks) {
-    if (!blocks || typeof blocks !== 'object') return;
+  /** Restore blocks and request history persisted from a previous run. */
+  restore(state) {
+    if (!state || typeof state !== 'object') return;
     const now = this.clock();
+
+    // Backwards compatible: a bare { policy: until } map is treated as blocks.
+    const blocks = state.blocks && typeof state.blocks === 'object' ? state.blocks : state;
     for (const [policy, until] of Object.entries(blocks)) {
       if (Number.isFinite(until) && until > now) this.block(policy, until - now);
+    }
+
+    if (state.history && typeof state.history === 'object') {
+      for (const [policy, times] of Object.entries(state.history)) {
+        if (!Array.isArray(times)) continue;
+        const recent = times.filter((timestamp) => Number.isFinite(timestamp) && timestamp <= now);
+        for (const bucket of this.bucketsFor(policy)) bucket.times = [...recent];
+      }
     }
   }
 
@@ -188,6 +199,20 @@ class RateLimiter {
       if (latest > now) out[policy] = latest;
     }
     return out;
+  }
+
+  /** Recent request timestamps, so a restart does not forget the open windows. */
+  snapshotHistory(limit = 400) {
+    const out = {};
+    for (const [policy, byRule] of this.buckets) {
+      const first = byRule.values().next().value;
+      if (first && first.times.length) out[policy] = first.times.slice(-limit);
+    }
+    return out;
+  }
+
+  snapshotState() {
+    return { blocks: this.snapshotBlocks(), history: this.snapshotHistory() };
   }
 }
 
