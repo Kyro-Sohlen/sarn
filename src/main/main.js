@@ -8,9 +8,15 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut, BrowserWindow, ipcMain } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow, ipcMain, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+
+// Overlays over a fullscreen game should not run through the GPU compositor:
+// transparent always-on-top windows plus D3D swap chains can make the display
+// driver flip modes, which shows up as both monitors blanking for a moment.
+// Sarn has no GPU-heavy content, so software compositing costs nothing.
+app.disableHardwareAcceleration();
 
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
@@ -100,8 +106,52 @@ function writeCopyDebug(entry) {
   }
 }
 
-function setClickThrough(value) {
-  clickThrough = Boolean(value);
+/**
+ * Display reconfiguration log. A monitor blanking for a second is either a driver
+ * reset (visible in Event Viewer) or the OS re-arranging displays — this records
+ * the second case, with timestamps to compare against what the user saw.
+ */
+function writeDisplayDebug(entry) {
+  if (SMOKE) return;
+  try {
+    const file = path.join(app.getPath('userData'), 'display-debug.log');
+    fs.appendFileSync(file, `${JSON.stringify(entry)}\n`, 'utf8');
+    const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+    if (lines.length > 200) fs.writeFileSync(file, `${lines.slice(-200).join('\n')}\n`, 'utf8');
+  } catch {
+    /* diagnostics must never break the app */
+  }
+}
+
+function watchDisplays() {
+  const snapshot = () =>
+    screen.getAllDisplays().map((display) => ({
+      id: display.id,
+      bounds: display.bounds,
+      scale: display.scaleFactor,
+      refresh: display.displayFrequency || null
+    }));
+
+  writeDisplayDebug({ at: new Date().toISOString(), event: 'start', displays: snapshot() });
+
+  screen.on('display-metrics-changed', (_event, display, changedMetrics) => {
+    writeDisplayDebug({
+      at: new Date().toISOString(),
+      event: 'metrics-changed',
+      display: display.id,
+      changed: changedMetrics,
+      displays: snapshot()
+    });
+  });
+  screen.on('display-added', (_event, display) => {
+    writeDisplayDebug({ at: new Date().toISOString(), event: 'display-added', display: display.id });
+  });
+  screen.on('display-removed', (_event, display) => {
+    writeDisplayDebug({ at: new Date().toISOString(), event: 'display-removed', display: display.id });
+  });
+}
+
+function setClickThrough(value) {  clickThrough = Boolean(value);
   if (!companionWindow || companionWindow.isDestroyed()) return clickThrough;
 
   // forward:true keeps mouse move events flowing while click-through is on.
@@ -289,6 +339,9 @@ async function start() {
   // Start the input hook now, not inside the hotkey handler: the first
   // synthetic keystroke is lost while the hook thread spins up.
   prepareInput();
+
+  // Record display reconfigurations so a "monitors blink" report has evidence.
+  watchDisplays();
 
   // The popup is shown without focus (so the game keeps keyboard focus), which
   // means it never receives a blur. Watch the global mouse instead: any click

@@ -101,7 +101,7 @@ function createCompanionWindow({ preloadPath, settings, onBoundsChange }) {
     webPreferences: webPreferences(preloadPath)
   });
 
-  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setAlwaysOnTop(true);
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -145,7 +145,7 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
     webPreferences: webPreferences(preloadPath)
   });
 
-  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setAlwaysOnTop(true);
   win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -183,7 +183,7 @@ function createPriceWindow({ preloadPath }) {
     webPreferences: webPreferences(preloadPath)
   });
 
-  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setAlwaysOnTop(true);
   win.loadFile(path.join(__dirname, '..', 'renderer', 'price.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -217,8 +217,11 @@ function positionNearCursor(win, margin = 24) {
 function fitPriceWindow(win) {
   const point = screen.getCursorScreenPoint();
   const { workArea } = screen.getDisplayNearestPoint(point);
-  const height = clamp(workArea.height - 72, PRICE.minHeight, PRICE.height);
-  win.setSize(PRICE.width, Math.round(height));
+  const height = Math.round(clamp(workArea.height - 72, PRICE.minHeight, PRICE.height));
+  const [width, currentHeight] = win.getSize();
+  // Only resize when it actually changes: a setSize on every hotkey forces the
+  // compositor to rebuild the window surface.
+  if (width !== PRICE.width || currentHeight !== height) win.setSize(PRICE.width, height);
 }
 
 module.exports = {

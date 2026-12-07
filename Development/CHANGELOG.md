@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.17.1 — 2026-12-07 — display stability work
+
+Both monitors blinking off for a second is not a normal app bug, so it was measured
+first: Windows' System log shows **no display driver reset** (no 4101 / nvlddmkm
+events) in the surrounding hours. That points at compositing or the OS rearranging
+displays, not a driver crash.
+
+- **Hardware acceleration disabled.** Transparent always-on-top windows plus D3D swap
+  chains are the classic way to make a fullscreen game flip display modes; Sarn has no
+  GPU-heavy content.
+- **Always-on-top level lowered** from `screen-saver` to the default floating level —
+  the highest level can push a fullscreen-exclusive game out of its mode.
+- **No resize on every hotkey.** The popup resizes only when the target size actually
+  changes, instead of rebuilding its surface each press.
+- **`display-debug.log`** records display-metrics-changed / display-added/removed with
+  timestamps, so the next blink can be compared against OS events.
+
 ## 0.17.0 — 2026-12-07 — quieter popup, min/max, icons
 
 - **Important stats are ticked automatically** on a rare: up to four, scored by family
