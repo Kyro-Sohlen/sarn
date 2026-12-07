@@ -67,9 +67,10 @@ function listingHtml(listing, openSet) {
     </article>`;
 }
 
-function filtersHtml(result) {
+function filtersHtml(result, ctx = {}) {
   if (!result.filters.length) return '';
 
+  const busy = ctx.busy || null;
   const rowHtml = (filter) => {
     const enabled = Boolean(filter.enabled);
     const hasSlider = enabled && filter.bounds && Number.isFinite(filter.min);
@@ -94,6 +95,9 @@ function filtersHtml(result) {
       .filter(Boolean)
       .join(' ');
 
+    const isBusy = Boolean(busy && (busy.all || busy.id === filter.id));
+    const spinner = isBusy ? '<span class="spinner stat-spinner" title="Updating…"></span>' : '';
+
     return `
       <div class="stat-row ${enabled ? '' : 'is-off'}">
         <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display)}">
@@ -101,7 +105,7 @@ function filtersHtml(result) {
         </button>
         <div class="stat-body">
           <div class="stat-label">${esc(filter.display || filter.mod)} ${badges}</div>
-          <div class="stat-controls">${slider}${numberInput}</div>
+          <div class="stat-controls">${slider}${numberInput}${spinner}</div>
         </div>
       </div>`;
   };
@@ -126,7 +130,7 @@ function filtersHtml(result) {
     </section>`;
 }
 
-function summaryHtml(result, compact = false) {
+function summaryHtml(result, compact = false, ctx = {}) {
   const item = result.item;
   const flags = [
     item.itemLevel ? `ilvl ${item.itemLevel}` : '',
@@ -143,6 +147,7 @@ function summaryHtml(result, compact = false) {
         <span class="chip ${enabledStats ? 'chip-brass' : ''}" title="${enabledStats ? 'Searched with ' + enabledStats + ' stat filters' : 'No stat filters'}">
           ${enabledStats ? `${enabledStats} stats` : 'no stats'}
         </span>
+        ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
         <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
           ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
         </button>
@@ -237,8 +242,8 @@ export function render(ctx) {
     .join('');
 
   return `<div class="stack">
-    ${summaryHtml(result, Boolean(ctx.compact))}
-    ${filtersHtml(result)}
+    ${summaryHtml(result, Boolean(ctx.compact), ctx)}
+    ${filtersHtml(result, ctx)}
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Listings</span>

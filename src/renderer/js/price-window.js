@@ -14,6 +14,7 @@ const ctx = {
   enabledIds: [],
   mins: {},
   openListings: new Set(),
+  busy: null,
   compact: true,
   lastItemText: '',
   toast,
@@ -53,7 +54,7 @@ function updateFooter() {
 }
 
 async function priceCheck(overrides = {}) {
-  if (ctx.tradeStatus === 'loading') return;
+  if (ctx.tradeStatus === 'loading' || ctx.busy) return;
 
   const opts = {
     enabledIds: ctx.enabledIds,
@@ -75,9 +76,20 @@ async function priceCheck(overrides = {}) {
   ctx.exactBase = opts.exactBase === undefined || opts.exactBase === null ? undefined : Boolean(opts.exactBase);
   ctx.fracturedOnly = Boolean(opts.fracturedOnly);
   ctx.corruptedOnly = Boolean(opts.corruptedOnly);
-  ctx.tradeStatus = 'loading';
-  ctx.tradeStep = 'reading clipboard';
-  draw();
+
+  // A change to the filters refreshes behind the existing result: only a small
+  // spinner appears, the item card and listings stay put. A new item still gets
+  // the full loading state.
+  const background = Boolean(opts.background) && ctx.trade && ctx.trade.ok;
+  if (background) {
+    ctx.busy = opts.busyId ? { id: opts.busyId } : { all: true };
+    draw();
+  } else {
+    ctx.busy = null;
+    ctx.tradeStatus = 'loading';
+    ctx.tradeStep = 'reading clipboard';
+    draw();
+  }
 
   try {
     const result = await window.sarn.priceCheck({
@@ -105,6 +117,8 @@ async function priceCheck(overrides = {}) {
   } catch (error) {
     ctx.tradeStatus = 'error';
     ctx.tradeError = error.message;
+  } finally {
+    ctx.busy = null;
   }
 
   draw();
@@ -112,39 +126,39 @@ async function priceCheck(overrides = {}) {
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck({ widenLevel: Math.min(4, current + 1) });
+  priceCheck({ widenLevel: Math.min(4, current + 1), background: true });
 }
 
 function toggleFilter(id) {
   const enabled = new Set(ctx.enabledIds);
   if (enabled.has(id)) enabled.delete(id);
   else enabled.add(id);
-  priceCheck({ enabledIds: [...enabled], widenLevel: 0 });
+  priceCheck({ enabledIds: [...enabled], widenLevel: 0, background: true, busyId: id });
 }
 
 function setMin(id, value) {
   if (!Number.isFinite(value)) return;
   const level = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck({ mins: { ...ctx.mins, [id]: Math.round(value) }, widenLevel: level });
+  priceCheck({ mins: { ...ctx.mins, [id]: Math.round(value) }, widenLevel: level, background: true, busyId: id });
 }
 
 function toggleRarity() {
-  priceCheck({ anyRarity: !ctx.anyRarity, widenLevel: 0 });
+  priceCheck({ anyRarity: !ctx.anyRarity, widenLevel: 0, background: true });
 }
 
 function toggleBase() {
   const current = ctx.exactBase === undefined || ctx.exactBase === null
     ? Boolean(ctx.trade && ctx.trade.exactBase)
     : Boolean(ctx.exactBase);
-  priceCheck({ exactBase: !current, widenLevel: 0 });
+  priceCheck({ exactBase: !current, widenLevel: 0, background: true });
 }
 
 function toggleFractured() {
-  priceCheck({ fracturedOnly: !ctx.fracturedOnly, widenLevel: 0 });
+  priceCheck({ fracturedOnly: !ctx.fracturedOnly, widenLevel: 0, background: true });
 }
 
 function toggleCorrupted() {
-  priceCheck({ corruptedOnly: !ctx.corruptedOnly, widenLevel: 0 });
+  priceCheck({ corruptedOnly: !ctx.corruptedOnly, widenLevel: 0, background: true });
 }
 
 function toggleListing(id) {

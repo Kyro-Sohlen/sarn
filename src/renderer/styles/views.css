@@ -525,3 +525,9 @@
   color: var(--warn, #e0a44c);
   border-color: rgba(224, 164, 76, 0.4);
 }
+
+.stat-spinner {
+  margin-left: 6px;
+  flex: none;
+  opacity: 0.85;
+}

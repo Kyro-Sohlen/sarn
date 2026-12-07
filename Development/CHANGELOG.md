@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.0 — 2026-12-07 — no more blank-window refresh
+
+Ticking a stat or dragging a slider used to replace the whole popup with a loading
+card. Now the refresh happens behind the existing result:
+
+- the item card, filters and listings stay on screen,
+- a small spinner appears at the end of the row being changed (or in the header for
+  rarity / base / fractured / corrupted toggles),
+- only the numbers and the listing list are swapped when the response arrives.
+
+A fresh item from the hotkey still gets the normal full loading state, because there
+is nothing to keep on screen yet.
+
 ## 0.15.1 — 2026-12-07 — copy before show, and the Foulborn count confirmed
 
 **Regression fixed.** Showing the popup before synthesising Ctrl+C (added in 0.11.2)
