@@ -486,3 +486,14 @@
   color: var(--brass);
   vertical-align: 1px;
 }
+
+.session-test {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--stroke);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--muted);
+  line-height: 1.5;
+  word-break: break-word;
+}

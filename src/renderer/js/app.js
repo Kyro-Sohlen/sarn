@@ -213,7 +213,7 @@ async function testSession() {
 
   if (!result.ok) toast('Could not reach the trade API.', 'error');
   else if ((result.scopes || []).includes('Account')) toast('Account limits active', 'good');
-  else toast('IP limits only — no session accepted', 'error');
+  // No toast for the ordinary "IP limits" case — the line in the card already says it.
 }
 
 const notesSaver = debounce(async (value) => {

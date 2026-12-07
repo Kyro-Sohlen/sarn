@@ -42,7 +42,7 @@ function hotkeyRow(action, accelerator, failures, capturing) {
 
 function sessionTestLine(ctx) {
   const test = ctx.sessionTest;
-  if (!test) return `<span class="faint">Not tested yet.</span>`;
+  if (!test) return `<span class="faint">Not checked yet.</span>`;
   if (!test.ok) return `<span data-tone="error">${esc(test.message || 'Could not reach the trade API.')}</span>`;
 
   const detail = Object.entries(test.limits || {})
@@ -58,12 +58,12 @@ function sessionTestLine(ctx) {
   const configured = Boolean(ctx.state && ctx.state.session && ctx.state.session.configured);
 
   if (account) {
-    return `<span data-tone="good">Scopes: ${esc(scopes)} — account limits active (${esc(detail)}).</span>`;
+    return `<span data-tone="good">${esc(scopes)} — account limits active (${esc(detail)}).</span>`;
   }
 
-  return `<span data-tone="warn">Scopes: ${esc(scopes)} — IP bucket only (${esc(detail)}). ${
-    configured ? 'The token was not accepted — it may be expired.' : 'No session is set.'
-  }</span>`;
+  return configured
+    ? `<span data-tone="error">${esc(scopes)} — the session was not accepted; it may be expired.</span>`
+    : `<span>${esc(scopes)} — IP limits (${esc(detail)}). A session is optional.</span>`;
 }
 
 export function render(ctx) {
@@ -156,8 +156,8 @@ export function render(ctx) {
           <button class="btn" data-action="test-session" title="Makes one real trade search to read GGG's rate-limit headers">
             Check limits (1 search)
           </button>
-          <span class="log-result small" id="session-test-line">${sessionTestLine(ctx)}</span>
         </div>
+        <div class="session-test small" id="session-test-line">${sessionTestLine(ctx)}</div>
       </section>
 
       <section class="card">
