@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.19.1 — 2026-12-07 — surviving GGG's "too complex"
+
+GGG caps query complexity; the trade site itself works around it by grouping each
+mercenary skill with its supports ("Mercenary Skill Group"). Sarn now degrades instead
+of failing:
+
+- The full filter set is tried first. If GGG answers "too complex", the query is
+  halved and retried until it is accepted.
+- Skills are kept ahead of supports, so a reduction drops support gems first.
+- The header shows a `reduced` chip, and only the filters that actually applied stay
+  ticked — no pretending the dropped ones were used.
+
+No API calls were made while building this (the previous block is still running).
+
 ## 0.19.0 — 2026-12-07 — mercenary skills as filters
 
 A Mercenary Warrant has no affixes; its skills and support gems are the thing being

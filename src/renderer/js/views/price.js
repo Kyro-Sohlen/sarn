@@ -140,6 +140,7 @@ function filtersHtml(result, ctx = {}) {
         </button>`}
         ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
         ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
+        ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>
       <div class="stat-list">${rows}</div>

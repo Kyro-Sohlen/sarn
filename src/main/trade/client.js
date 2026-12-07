@@ -228,6 +228,10 @@ function mercenaryMods(item, stats) {
       mercenaryId: hit.id
     });
   }
+
+  // Keep skills ahead of supports: if GGG rejects the query as too complex, the
+  // reduction keeps the main skills and drops supports first.
+  mods.sort((a, b) => (a.mercenary === b.mercenary ? 0 : a.mercenary === 'skill' ? -1 : 1));
   return mods;
 }
 
@@ -483,18 +487,36 @@ async function priceCheck({
     max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null
   }));
 
+  // GGG caps how complex a query may be ("too complex" seen around 6–8 stat
+  // filters). Try the full set first; if GGG refuses, halve until it accepts and
+  // report how many filters actually applied.
+  let appliedSpecs = specs;
   let search;
   try {
-    search = await runSearch(item, specs, league, category, anyRarity, searchOptions);
+    search = await runSearch(item, appliedSpecs, league, category, anyRarity, searchOptions);
   } catch (error) {
-    // A filter or base GGG does not know must not sink the whole check: retry with
-    // the plain category query and no optional filters.
-    search = await runSearch(item, specs, league, category, anyRarity, {
-      ...searchOptions,
-      exactBase: false,
-      variantFlag: false,
-      miscFilters: false
-    });
+    if (/too complex|complexity/i.test(error.message || '')) {
+      let reduced = appliedSpecs.slice();
+      while (!search && reduced.length > 1) {
+        reduced = reduced.slice(0, Math.max(1, Math.ceil(reduced.length / 2)));
+        try {
+          search = await runSearch(item, reduced, league, category, anyRarity, searchOptions);
+          appliedSpecs = reduced;
+        } catch (retryError) {
+          if (!/too complex|complexity/i.test(retryError.message || '')) throw retryError;
+        }
+      }
+      if (!search) throw error;
+    } else {
+      // A filter or base GGG does not know must not sink the whole check: retry
+      // with the plain category query and no optional filters.
+      search = await runSearch(item, appliedSpecs, league, category, anyRarity, {
+        ...searchOptions,
+        exactBase: false,
+        variantFlag: false,
+        miscFilters: false
+      });
+    }
   }
 
   // Some items carry no trade rarity at all (mercenary warrants, for one), so a
@@ -538,6 +560,7 @@ async function priceCheck({
   }
 
   const usedIds = new Set((chosen.mods || []).map((group) => group.id));
+  const appliedIds = new Set(appliedSpecs.map((spec) => spec.id));
   const url = tradeUrl(league, search.id);
   const filters = grouped.map((group) => ({
     id: group.id,
@@ -548,7 +571,7 @@ async function priceCheck({
     implicit: group.mods.every((mod) => mod.type === 'implicit'),
     fractured: group.mods.every((mod) => mod.type === 'fractured'),
     mercenary: group.mercenary || null,
-    enabled: defaultIds.includes(group.id),
+    enabled: defaultIds.includes(group.id) && appliedIds.has(group.id),
     min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
     max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
     bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
@@ -562,6 +585,7 @@ async function priceCheck({
     category,
     anyRarity: anyRarity || rarityFallback,
     rarityFallback,
+    reducedFrom: appliedSpecs.length < specs.length ? specs.length : null,
     statusOption: 'available',
     offlineFallback,
     exactBase: useExactBase,
