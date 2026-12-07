@@ -1,0 +1,13 @@
+Item Class: Wands
+Rarity: Rare
+Doom Song
+Prophecy Wand
+--------
+Item Level: 85
+--------
+{ Prefix Modifier "Merciless" (Tier: 1) — Damage, Physical }
+170(150-170)% increased Physical Damage
+{ Fractured Prefix Modifier "Tempered" (Tier: 2) — Damage, Physical }
++35(30-40)% to Critical Strike Multiplier
+--------
+Corrupted

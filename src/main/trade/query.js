@@ -19,7 +19,15 @@
 function buildQuery(
   item,
   filters = [],
-  { category = null, anyRarity = false, includeOffline = false, variantFlag = true, withBase = true } = {}
+  {
+    category = null,
+    anyRarity = false,
+    includeOffline = false,
+    variantFlag = true,
+    withBase = true,
+    exactBase = false,
+    miscFilters = true
+  } = {}
 ) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
@@ -32,29 +40,38 @@ function buildQuery(
     stats: [{ type: 'and', filters: stats }]
   };
 
+  const misc = {};
+
   if (item.rarity === 'unique') {
     if (item.name) query.name = item.name;
-    // 78 unique names exist on more than one base (Precursor's Emblem on five
+    // 77 unique names exist on more than one base (Precursor's Emblem on five
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
     if (withBase && item.baseType) query.type = item.baseType;
 
-    // A variant's flag lives in misc_filters, not in its name. Only set it for
-    // variant items: adding unknown filters to every unique is a needless risk.
-    if (variantFlag && item.variant === 'foulborn') {
-      query.filters = { misc_filters: { filters: { foulborn_item: { option: 'true' } } } };
-    } else if (variantFlag && item.variant === 'vestigial') {
-      query.filters = { misc_filters: { filters: { vestigial: { option: 'true' } } } };
-    }
+    if (variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
+    else if (variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
+  } else if (exactBase && item.baseType) {
+    query.type = item.baseType;
   } else if (category) {
     query.filters = { type_filters: { filters: { category: { option: category } } } };
   } else if (item.baseType) {
     query.type = item.baseType;
   }
 
-  if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic')) {
+  // Fractured items are a separate market: a fractured 170% physical wand is worth
+  // divines where the same roll unfractured is worth chaos. Non-fractured items
+  // must exclude fractured copies, and fractured items must require the flag.
+  if (miscFilters) misc.fractured_item = { option: item.fractured ? 'true' : 'false' };
+
+  if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic' || item.rarity === 'normal')) {
     query.filters = query.filters || {};
     query.filters.type_filters = query.filters.type_filters || { filters: {} };
     query.filters.type_filters.filters.rarity = { option: item.rarity };
+  }
+
+  if (Object.keys(misc).length) {
+    query.filters = query.filters || {};
+    query.filters.misc_filters = { filters: misc };
   }
 
   // Corruption is deliberately NOT filtered: it would hide most of the market.

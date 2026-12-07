@@ -78,7 +78,8 @@
       },
       "display": "+10(6-10)% to Fire and Cold Resistances",
       "tier": 1,
-      "enabled": true
+      "enabled": true,
+      "implicit": true
     },
     {
       "id": "explicit.stat_3372524247",
@@ -94,7 +95,8 @@
       },
       "display": "+42(35-45)% to Fire Resistance",
       "tier": 2,
-      "enabled": true
+      "enabled": true,
+      "implicit": false
     },
     {
       "id": "explicit.stat_4220027924",
@@ -110,7 +112,8 @@
       },
       "display": "+38(35-45)% to Cold Resistance",
       "tier": 2,
-      "enabled": true
+      "enabled": true,
+      "implicit": false
     },
     {
       "id": "explicit.stat_3299347043",
@@ -126,7 +129,8 @@
       },
       "display": "+94(90-99) to maximum Life",
       "tier": 3,
-      "enabled": false
+      "enabled": false,
+      "implicit": false
     },
     {
       "id": "explicit.stat_2250533757",
@@ -142,7 +146,8 @@
       },
       "display": "30(25-30)% increased Movement Speed",
       "tier": 2,
-      "enabled": false
+      "enabled": false,
+      "implicit": false
     },
     {
       "id": "explicit.stat_2923486259",
@@ -158,7 +163,8 @@
       },
       "display": "+15(11-16)% to Chaos Resistance",
       "tier": 2,
-      "enabled": false
+      "enabled": false,
+      "implicit": false
     }
   ],
   "unmatched": [],

@@ -69,13 +69,14 @@ function parseSockets(line) {
   return body.split(/[\s-]+/).filter(Boolean);
 }
 
-/** "{ Prefix Modifier "of the Titan" (Tier: 2) — Attribute }" */
+/** "{ Fractured Prefix Modifier "of the Titan" (Tier: 2) — Attribute }" */
 function parseAdvancedHeader(line) {
   const tier = /\(Tier:\s*(\d+)\)/i.exec(line);
   const affix = /Modifier\s+"([^"]+)"/i.exec(line);
 
   let type = 'explicit';
   if (/\bimplicit\b/i.test(line)) type = 'implicit';
+  else if (/\bfractured\b/i.test(line)) type = 'fractured';
   else if (/master crafted/i.test(line)) type = 'crafted';
   else if (/\benchant\b/i.test(line)) type = 'enchant';
 
@@ -255,6 +256,8 @@ function parseItem(raw) {
       });
     }
   }
+
+  item.fractured = item.mods.some((mod) => mod.type === 'fractured');
 
   if (!item.mods.length && item.rarity !== 'unique' && item.rarity !== 'normal') {
     return { ok: false, reason: 'no-mods', item };

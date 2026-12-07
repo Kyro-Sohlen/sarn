@@ -134,7 +134,26 @@ for (const [base, group] of bases) {
 
 /* ---------------- anomalies ---------------- */
 
+/* ---------------- fixture regressions ---------------- */
+
+const fixtures = [
+  ['quiver-real.txt', (item) => item.baseType === 'Sharktooth Arrow Quiver' && !item.fractured],
+  ['foulborn-ward.txt', (item) => item.variant === 'foulborn' && item.name === "Great Old One's Ward"],
+  ['fractured-wand.txt', (item) => item.fractured && item.mods.some((mod) => mod.type === 'fractured')],
+  ['three-dragons.txt', (item) => item.name === 'The Three Dragons' && item.mods.filter((m) => m.unscalable).length === 3],
+  ['unblinking-eye.txt', (item) => item.name === 'The Unblinking Eye' && item.baseType === 'Harlequin Mask']
+];
+
+for (const [file, check] of fixtures) {
+  const raw = readFileSync(new URL(`../test/fixtures/${file}`, import.meta.url), 'utf8');
+  const result = parseItem(raw);
+  if (!result.ok || !check(result.item)) problems.push(`fixture regression: ${file}`);
+}
+
+console.log(`fixtures:   ${fixtures.length}`);
+
 const byName = new Map();
+
 for (const unique of uniques) {
   const list = byName.get(unique.name) || [];
   list.push(unique.type);

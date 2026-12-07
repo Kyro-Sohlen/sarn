@@ -70,34 +70,46 @@ function listingHtml(listing, openSet) {
 function filtersHtml(result) {
   if (!result.filters.length) return '';
 
-  const rows = result.filters
-    .map((filter) => {
-      const enabled = Boolean(filter.enabled);
-      const hasSlider = enabled && filter.bounds && Number.isFinite(filter.min);
-      const value = Number.isFinite(filter.min) ? filter.min : 0;
+  const rowHtml = (filter) => {
+    const enabled = Boolean(filter.enabled);
+    const hasSlider = enabled && filter.bounds && Number.isFinite(filter.min);
+    const value = Number.isFinite(filter.min) ? filter.min : 0;
 
-      const slider = hasSlider
-        ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
-             value="${value}" data-range="${esc(filter.id)}" title="Minimum accepted value" />`
-        : '';
+    const slider = hasSlider
+      ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
+           value="${value}" data-range="${esc(filter.id)}" title="Minimum accepted value" />`
+      : '';
 
-      const numberInput = enabled
-        ? `<input class="stat-number" type="number" min="0" step="1" value="${value}"
-             data-min="${esc(filter.id)}" title="Type a value; better tiers still match" />`
-        : '';
+    const numberInput = enabled
+      ? `<input class="stat-number" type="number" min="0" step="1" value="${value}"
+           data-min="${esc(filter.id)}" title="Type a value; better tiers still match" />`
+      : '';
 
-      return `
-        <div class="stat-row ${enabled ? '' : 'is-off'}">
-          <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display || filter.mod)}">
-            <svg class="icon"><use href="#i-check" /></svg>
-          </button>
-          <div class="stat-body">
-            <div class="stat-label">${esc(filter.display || filter.mod)}${filter.tier ? ` <span class="stat-tier">T${esc(filter.tier)}</span>` : ''}${filter.pseudo ? ' <span class="stat-tier">Σ</span>' : ''}</div>
-            <div class="stat-controls">${slider}${numberInput}</div>
-          </div>
-        </div>`;
-    })
-    .join('');
+    const badges = [
+      filter.implicit ? '<span class="stat-tier">implicit</span>' : '',
+      filter.fractured ? '<span class="stat-tier stat-tier-warn">fractured</span>' : '',
+      filter.pseudo ? '<span class="stat-tier">Σ</span>' : '',
+      filter.tier ? `<span class="stat-tier">T${esc(filter.tier)}</span>` : ''
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    return `
+      <div class="stat-row ${enabled ? '' : 'is-off'}">
+        <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display)}">
+          <svg class="icon"><use href="#i-check" /></svg>
+        </button>
+        <div class="stat-body">
+          <div class="stat-label">${esc(filter.display || filter.mod)} ${badges}</div>
+          <div class="stat-controls">${slider}${numberInput}</div>
+        </div>
+      </div>`;
+  };
+
+  const implicit = result.filters.filter((filter) => filter.implicit);
+  const explicit = result.filters.filter((filter) => !filter.implicit);
+  const divider = implicit.length && explicit.length ? '<div class="stat-divider"></div>' : '';
+  const rows = implicit.map(rowHtml).join('') + divider + explicit.map(rowHtml).join('');
 
   const enabledCount = result.filters.filter((filter) => filter.enabled).length;
 
@@ -128,15 +140,19 @@ function summaryHtml(result, compact = false) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Your item</span>
-        <span class="chip ${enabledStats ? 'chip-brass' : ''}" title="${enabledStats ? 'Searched with ' + enabledStats + ' stat filters' : 'Searched by category only'}">
-          ${enabledStats ? `${enabledStats} stats` : 'category'}
+        <span class="chip ${enabledStats ? 'chip-brass' : ''}" title="${enabledStats ? 'Searched with ' + enabledStats + ' stat filters' : 'No stat filters'}">
+          ${enabledStats ? `${enabledStats} stats` : 'no stats'}
         </span>
         <button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
           ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
         </button>
+        ${result.item.rarity === 'unique' ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
+          ${result.exactBase ? 'exact base' : 'category'}
+        </button>`}
         <button class="chip ${result.offlineFallback ? 'chip-warn' : ''}" data-action="offline" title="${result.offlineFallback ? 'Nothing was online; these include offline sellers' : 'Include sellers who are offline'}">
-          ${result.includeOffline ? (result.offlineFallback ? 'all sellers' : 'all sellers') : 'online'}
+          ${result.includeOffline ? 'all sellers' : 'online'}
         </button>
+        ${result.fractured ? `<span class="chip chip-warn" title="Fractured items trade in their own market">fractured</span>` : ''}
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
@@ -248,6 +264,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="offline"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleOffline && ctx.toggleOffline());
+  });
+
+  panel.querySelectorAll('[data-action="base"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleBase && ctx.toggleBase());
   });
 
   panel.querySelectorAll('[data-range]').forEach((input) => {

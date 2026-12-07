@@ -514,3 +514,14 @@
 .stat-number::-webkit-inner-spin-button {
   opacity: 0.4;
 }
+
+.stat-divider {
+  height: 1px;
+  margin: 6px 2px;
+  background: linear-gradient(90deg, transparent, var(--stroke), transparent);
+}
+
+.stat-tier-warn {
+  color: var(--warn, #e0a44c);
+  border-color: rgba(224, 164, 76, 0.4);
+}

@@ -276,7 +276,8 @@ async function priceCheck({
   widenLevel = 0,
   mins = {},
   anyRarity = false,
-  includeOffline = false
+  includeOffline = false,
+  exactBase = false
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -331,6 +332,7 @@ async function priceCheck({
   }
 
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass);
+  const searchOptions = { exactBase };
   const specs = attempt.mods.map((group) => ({
     id: group.id,
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
@@ -338,17 +340,21 @@ async function priceCheck({
 
   let search;
   try {
-    search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
+    search = await runSearch(item, specs, league, category, anyRarity, includeOffline, searchOptions);
   } catch (error) {
     // A filter GGG does not know about must not sink the whole check.
-    if (item.rarity !== 'unique') throw error;
-    search = await runSearch(item, specs, league, category, anyRarity, includeOffline, { variantFlag: false });
+    search = await runSearch(item, specs, league, category, anyRarity, includeOffline, {
+      ...searchOptions,
+      variantFlag: false,
+      miscFilters: false
+    });
   }
 
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
   if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
     const withoutBase = await runSearch(item, specs, league, category, anyRarity, includeOffline, {
+      ...searchOptions,
       withBase: false
     });
     if ((withoutBase.total || 0) > 0) search = withoutBase;
@@ -391,6 +397,8 @@ async function priceCheck({
     display: group.display,
     tier: group.tier,
     pseudo: group.pseudo,
+    implicit: group.mods.every((mod) => mod.type === 'implicit'),
+    fractured: group.mods.every((mod) => mod.type === 'fractured'),
     enabled: enabledIds.includes(group.id),
     min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
     bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
@@ -405,6 +413,8 @@ async function priceCheck({
     anyRarity,
     includeOffline: includeOffline || offlineFallback,
     offlineFallback,
+    exactBase,
+    fractured: Boolean(item.fractured),
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,
