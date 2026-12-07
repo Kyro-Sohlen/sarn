@@ -11,6 +11,16 @@ const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
 const { priceCheck, getLeagues, resolveLeague } = require('./trade/client');
+const { cooldownFor } = require('./trade/http');
+
+/**
+ * Electron 45 returns a Promise from clipboard.readText(). Older versions return
+ * the string directly. Handle both so the app works either way.
+ */
+async function readClipboardText() {
+  const value = clipboard.readText();
+  return typeof value === 'string' ? value : await value;
+}
 
 const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'ui', 'window', 'icon', 'progress', 'trade']);
 
@@ -58,8 +68,8 @@ function registerIpc(ctx) {
     return campaigns.load(target);
   });
 
-  ipcMain.handle('sarn:clipboard:read', () => {
-    const text = clipboard.readText();
+  ipcMain.handle('sarn:clipboard:read', async () => {
+    const text = await readClipboardText();
     return { ok: true, text, length: text.length };
   });
 
@@ -98,7 +108,7 @@ function registerIpc(ctx) {
 
   ipcMain.handle('sarn:trade:price-check', async (_event, payload = {}) => {
     const settings = ctx.settings.get();
-    const itemText = typeof payload.itemText === 'string' ? payload.itemText : clipboard.readText();
+    const itemText = typeof payload.itemText === 'string' ? payload.itemText : await readClipboardText();
     const disabledIds = Array.isArray(payload.disabledIds)
       ? payload.disabledIds.filter((id) => typeof id === 'string').slice(0, 20)
       : [];
@@ -119,7 +129,8 @@ function registerIpc(ctx) {
         ctx.settings.update({ trade: { league } });
       }
       const cacheDir = path.join(app.getPath('userData'), 'cache');
-      return await priceCheck({ itemText, league, cacheDir, disabledIds });
+      const result = await priceCheck({ itemText, league, cacheDir, disabledIds });
+      return result;
     } catch (error) {
       return {
         ok: false,
@@ -137,6 +148,11 @@ function registerIpc(ctx) {
       return { ok: false, message: error.message };
     }
   });
+
+  ipcMain.handle('sarn:trade:cooldown', () => ({
+    search: cooldownFor('search'),
+    fetch: cooldownFor('fetch')
+  }));
 }
 
 module.exports = { registerIpc };

@@ -33,6 +33,18 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - PoE 1 also logs passive tree actions: `Successfully allocated passive skill id: life1116`,
   which is a possible future source for tree tracking (not used yet).
 
+## Electron 45 traps (each cost real time)
+
+- `clipboard.readText()` returns a **Promise**. Reading it synchronously yields
+  `[object Promise]`, which parses as "not an item / empty". Always await it (helper:
+  `readClipboardText()` in `ipc.js`).
+- Global `fetch` in the main process stalled on JSON POSTs to pathofexile.com while
+  GETs worked — and the identical request succeeds from a bare Electron app and from
+  Node. The app now uses `net.request`; scripts use `node:https`.
+- Never poll a window with `executeJavaScript` while that renderer is awaiting
+  `ipcRenderer.invoke`. The reply can starve and the pending call looks like a hung
+  request. The smoke harness waits a fixed interval instead.
+
 ## Repo
 
 - **https://github.com/Kyro-Sohlen/sarn** — public, GPL-3.0, default branch `main`.

@@ -40,7 +40,9 @@ async function priceCheck(disabledIds = ctx.disabledFilters) {
   draw();
 
   try {
+    console.log('[price] invoke priceCheck');
     const result = await window.sarn.priceCheck({ disabledIds: ctx.disabledFilters });
+    console.log('[price] result', result && result.ok, result && result.reason, result && result.total);
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();

@@ -9,7 +9,7 @@
  * beyond the bounded ladder below, no background refresh.
  */
 
-const { request } = require('./http');
+const { request, cooldownFor } = require('./http');
 const { parseItem } = require('./item-parser');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
@@ -167,6 +167,20 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
     return { ok: false, reason: 'unsupported-kind', item };
   }
 
+  // Don't start work that would sit in a queue for minutes. The limiter knows
+  // exactly when the next search is legal, so answer immediately instead.
+  const waitBeforeStart = cooldownFor(SEARCH_POLICY);
+  if (waitBeforeStart > 5000) {
+    const seconds = Math.ceil(waitBeforeStart / 1000);
+    return {
+      ok: false,
+      reason: 'rate-limited',
+      retryAfter: seconds,
+      message: `Rate limited by GGG — ${seconds}s to go.`,
+      item
+    };
+  }
+
   onProgress('stats');
   const stats = await loadStats({ cacheDir });
 
@@ -186,12 +200,26 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
   let fallback = null;
 
   for (const attempt of buildAttempts(item, active)) {
+    // A relaxation ladder is not worth a two-minute wait; stop while it is still
+    // quick and let the user see what did come back.
+    if (cooldownFor(SEARCH_POLICY) > 8000) break;
     const search = await runSearch(item, attempt.mods, league, attempt.margin);
     if (!fallback) fallback = search;
     if ((search.total || 0) > 0) {
       chosen = { search, ...attempt };
       break;
     }
+  }
+
+  if (!fallback) {
+    const seconds = Math.ceil(cooldownFor(SEARCH_POLICY) / 1000);
+    return {
+      ok: false,
+      reason: 'rate-limited',
+      retryAfter: seconds,
+      message: `Rate limited by GGG — ${seconds}s to go.`,
+      item
+    };
   }
 
   const search = chosen?.search || fallback;

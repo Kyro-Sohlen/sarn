@@ -24,3 +24,6 @@ Status: open / watching / fixed. Keep the list short and honest.
 | 18 | No application icon for the exe/installer | open | Window and lens have art; `build/icon.ico` does not exist yet |
 | 19 | Never build while npm is writing | watching | A background `npm install` rewrote `package.json` mid-pack; the asar shipped a corrupt `package.json` that only failed at launch. `npm run dist` must not overlap dependency changes |
 | 20 | Packaged smoke writes screenshots to `%TEMP%\sarn-smoke` | by design | The asar is read-only; `SMOKE_DIR` falls back to temp when the app dir is not writable |
+| 21 | Electron 45 clipboard is async | fixed | `readText()` returns a Promise; `readClipboardText()` awaits either shape |
+| 22 | `executeJavaScript` polling can starve a pending IPC invoke | fixed | Smoke harness no longer polls while price-check is in flight |
+| 23 | Global fetch POST stalls inside the app | fixed | Transport switched to `net.request`; see D-015 |

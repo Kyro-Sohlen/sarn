@@ -1,18 +1,53 @@
 'use strict';
 
 /**
- * Minimal HTTP client for the public Path of Exile trade API.
+ * HTTP client for the public Path of Exile trade API.
  *
- * Three jobs: identify ourselves, never hammer, and turn failures into messages
- * a player can act on. Requests are serialised and spaced out client-side, on
- * top of whatever the server reports.
+ * Uses Node's https module rather than fetch on purpose: inside Electron the
+ * global fetch runs on Chromium's network stack, where a cross-origin JSON POST
+ * went unanswered indefinitely (GETs were fine). Node's stack has no CORS or
+ * preflight semantics, so the same code path works in the app and in scripts.
+ *
+ * Every request goes through the sliding-window limiter (see limiter.js). If the
+ * next legal slot is too far away the call fails fast with `rate-limited`
+ * instead of parking a promise for minutes.
  */
 
-const USER_AGENT = 'Sarn/0.1.0 (PoE1 trade overlay; contact: local)';
-const TIMEOUT_MS = 20_000;
+const fs = require('node:fs');
+const https = require('node:https');
+const path = require('node:path');
+const { URL } = require('node:url');
+const { RateLimiter } = require('./limiter');
 
-/** Conservative client-side spacing, in ms, per policy. */
-const MIN_GAP = { search: 2500, fetch: 1000, data: 250, leagues: 250 };
+/**
+ * Inside Electron, use net.request: it runs on Chromium's network service, which
+ * has its own threads and proxy/cert handling. Node's https in the Electron main
+ * process stalled indefinitely on requests that a plain Node process completed in
+ * 200 ms, which is exactly the kind of environment-specific failure this switch
+ * exists to avoid.
+ */
+function electronNet() {
+  try {
+    const electron = require('electron');
+    return electron.net && typeof electron.net.request === 'function' ? electron.net : null;
+  } catch {
+    return null;
+  }
+}
+
+const USER_AGENT = 'Sarn/0.3.0 (PoE1 trade overlay; contact: local)';
+const TIMEOUT_MS = 20_000;
+const MAX_REDIRECTS = 3;
+
+/** Beyond this, do not hold the request open — tell the user how long it is. */
+const MAX_SLEEP_MS = 90_000;
+
+const limiter = new RateLimiter({ floorMs: 400, safetyMs: 300 });
+
+let statePath = null;
+let chain = Promise.resolve();
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 class HttpError extends Error {
   constructor(message, { status = 0, code = 'http', retryAfter = 0 } = {}) {
@@ -24,11 +59,39 @@ class HttpError extends Error {
   }
 }
 
-const lastAt = new Map();
-const blockedUntil = new Map();
-let chain = Promise.resolve();
+/**
+ * Optional persistence: a 30-minute block survived a restart is still true.
+ * @param {{stateFile?: string}} options
+ */
+function configure({ stateFile } = {}) {
+  statePath = stateFile || null;
+  if (!statePath) return;
+  try {
+    const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+    limiter.restore(saved.blocks);
+  } catch {
+    /* no saved state yet */
+  }
+}
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function persist() {
+  if (!statePath) return;
+  try {
+    fs.mkdirSync(path.dirname(statePath), { recursive: true });
+    fs.writeFileSync(
+      statePath,
+      JSON.stringify({ blocks: limiter.snapshotBlocks(), savedAt: Date.now() }, null, 2),
+      'utf8'
+    );
+  } catch {
+    /* persistence is best effort */
+  }
+}
+
+/** Milliseconds until the next request on this policy would be legal. */
+function cooldownFor(policy) {
+  return limiter.waitFor(policy);
+}
 
 function serialize(task) {
   const run = chain.then(task, task);
@@ -40,83 +103,148 @@ function serialize(task) {
 }
 
 function readRateHeaders(headers) {
+  const get = (name) => headers[name] || headers[name.toLowerCase()] || '';
   return {
-    policy: headers.get('x-rate-limit-policy') || '',
-    rules: headers.get('x-rate-limit-rules') || '',
-    limits: headers.get('x-rate-limit-ip') || headers.get('x-rate-limit-client') || '',
-    state: headers.get('x-rate-limit-ip-state') || headers.get('x-rate-limit-client-state') || ''
+    policy: get('x-rate-limit-policy'),
+    rules: get('x-rate-limit-rules'),
+    limits: get('x-rate-limit-ip') || get('x-rate-limit-client'),
+    state: get('x-rate-limit-ip-state') || get('x-rate-limit-client-state')
   };
 }
 
-/** "5:10:60,15:60:300" → [{ hits, period, penalty }] */
-function parseLimit(value) {
-  return String(value || '')
-    .split(',')
-    .map((part) => part.split(':').map(Number))
-    .filter((parts) => parts.length >= 3 && parts.every((n) => Number.isFinite(n)))
-    .map(([hits, period, penalty]) => ({ hits, period, penalty }));
+/** One HTTPS round trip. Resolves with status, headers and decoded text. */
+function send(url, { method, headers, body }) {
+  const net = electronNet();
+  return net ? netSend(net, url, { method, headers, body }) : nodeSend(url, { method, headers, body });
 }
 
-function parseState(value) {
-  return String(value || '')
-    .split(',')
-    .map((part) => part.split(':').map(Number))
-    .filter((parts) => parts.length >= 3 && parts.every((n) => Number.isFinite(n)));
-}
+function netSend(net, url, { method, headers, body }) {
+  return new Promise((resolve, reject) => {
+    const request = net.request({ method, url, redirect: 'follow' });
+    for (const [name, value] of Object.entries(headers)) {
+      try {
+        request.setHeader(name, value);
+      } catch {
+        /* restricted header in Chromium's stack; leave it out */
+      }
+    }
 
-/**
- * How long until this IP's slowest bucket has room again. A little pessimistic:
- * if a bucket is at its limit, wait one full period.
- */
-function cooldownFromHeaders(rate, now) {
-  const limits = parseLimit(rate.limits);
-  const states = parseState(rate.state);
-  let wait = 0;
+    const timer = setTimeout(() => {
+      request.abort();
+      reject(new HttpError('The trade API did not answer in time.', { code: 'network' }));
+    }, TIMEOUT_MS);
 
-  limits.forEach((limit, index) => {
-    const state = states[index];
-    if (!state) return;
-    const [hits] = state;
-    if (hits >= limit.hits) wait = Math.max(wait, limit.period * 1000);
+    request.on('response', (response) => {
+      const chunks = [];
+      response.on('data', (chunk) => chunks.push(chunk));
+      response.on('end', () => {
+        clearTimeout(timer);
+        resolve({
+          status: response.statusCode,
+          headers: response.headers,
+          text: Buffer.concat(chunks).toString('utf8')
+        });
+      });
+      response.on('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
+
+    request.on('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+
+    if (body) request.write(body);
+    request.end();
   });
+}
 
-  return Math.max(0, wait);
+function nodeSend(url, { method, headers, body, redirects = 0 }) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const request = https.request(
+      {
+        method,
+        hostname: target.hostname,
+        path: `${target.pathname}${target.search}`,
+        port: target.port || 443,
+        headers: {
+          ...headers,
+          ...(body ? { 'Content-Length': Buffer.byteLength(body) } : {})
+        }
+      },
+      (response) => {
+        const status = response.statusCode || 0;
+        const location = response.headers.location;
+
+        if (status >= 300 && status < 400 && location && redirects < MAX_REDIRECTS) {
+          response.resume();
+          const next = new URL(location, url).toString();
+          nodeSend(next, { method, headers, body, redirects: redirects + 1 }).then(resolve, reject);
+          return;
+        }
+
+        const chunks = [];
+        response.on('data', (chunk) => chunks.push(chunk));
+        response.on('end', () => {
+          resolve({
+            status,
+            headers: response.headers,
+            text: Buffer.concat(chunks).toString('utf8')
+          });
+        });
+        response.on('error', reject);
+      }
+    );
+
+    request.setTimeout(TIMEOUT_MS, () => {
+      request.destroy(new HttpError('The trade API did not answer in time.', { code: 'network' }));
+    });
+    request.on('error', reject);
+    if (body) request.write(body);
+    request.end();
+  });
 }
 
 /**
  * @param {string} url
- * @param {{method?: string, body?: object, policy?: keyof MIN_GAP}} options
+ * @param {{method?: string, body?: object, policy?: 'search'|'fetch'|'data'|'leagues'}} options
  */
 function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
   return serialize(async () => {
-    const gap = MIN_GAP[policy] ?? 250;
-    const sinceLast = Date.now() - (lastAt.get(policy) || 0);
-    const untilFree = (blockedUntil.get(policy) || 0) - Date.now();
-    const wait = Math.max(0, gap - sinceLast, untilFree);
+    const wait = cooldownFor(policy);
+    if (wait > MAX_SLEEP_MS) {
+      const seconds = Math.ceil(wait / 1000);
+      throw new HttpError(`Rate limited by GGG — ${seconds}s to go.`, {
+        code: 'rate-limited',
+        retryAfter: seconds
+      });
+    }
     if (wait > 0) await sleep(wait);
 
     const headers = { 'User-Agent': USER_AGENT, Accept: 'application/json' };
-    if (body) headers['Content-Type'] = 'application/json';
+    const payload = body ? JSON.stringify(body) : null;
+    if (payload) headers['Content-Type'] = 'application/json';
+
+    limiter.record(policy);
 
     let response;
     try {
-      response = await fetch(url, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(TIMEOUT_MS)
-      });
+      response = await send(url, { method, headers, body: payload });
     } catch (error) {
-      const message = error.name === 'TimeoutError' ? 'The trade API did not answer in time.' : 'Could not reach pathofexile.com.';
-      throw new HttpError(message, { code: 'network' });
+      if (error instanceof HttpError) throw error;
+      throw new HttpError('Could not reach pathofexile.com.', { code: 'network' });
     }
 
-    lastAt.set(policy, Date.now());
-
     const rate = readRateHeaders(response.headers);
+    limiter.adoptRules(policy, rate);
 
     if (response.status === 429) {
-      const retryAfter = Number(response.headers.get('retry-after')) || 10;
+      const retryAfter = Number(response.headers['retry-after']) || 10;
+      limiter.block(policy, retryAfter * 1000);
+      persist();
       throw new HttpError(`Rate limited by GGG — try again in ${retryAfter}s.`, {
         status: 429,
         code: 'rate-limited',
@@ -124,13 +252,16 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
       });
     }
 
-    if (!response.ok) {
+    limiter.adoptState(policy, rate);
+    persist();
+
+    if (response.status < 200 || response.status >= 300) {
       let detail = '';
       try {
-        const parsed = await response.json();
+        const parsed = JSON.parse(response.text);
         detail = parsed?.error?.message || '';
       } catch {
-        /* not JSON, ignore */
+        /* not JSON */
       }
       throw new HttpError(detail || `Trade API returned ${response.status}.`, {
         status: response.status,
@@ -138,14 +269,16 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
       });
     }
 
-    const text = await response.text();
-    const json = text ? JSON.parse(text) : {};
-    const cooldown = cooldownFromHeaders(rate, Date.now());
-    // If GGG's own counters say this IP is at the wall, sit the next request out
-    // instead of walking into a 429.
-    if (cooldown > 0) blockedUntil.set(policy, Date.now() + cooldown);
-    return { json, rate, cooldown };
+    let json = {};
+    if (response.text) {
+      try {
+        json = JSON.parse(response.text);
+      } catch {
+        throw new HttpError('Trade API returned a response that is not JSON.', { code: 'parse' });
+      }
+    }
+    return { json, rate };
   });
 }
 
-module.exports = { request, HttpError, USER_AGENT, MIN_GAP, parseLimit, parseState };
+module.exports = { request, configure, cooldownFor, HttpError, USER_AGENT, MAX_SLEEP_MS };

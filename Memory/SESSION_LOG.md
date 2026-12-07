@@ -1,5 +1,24 @@
 # Session log
 
+## 2026-12-07 (night) — rate limiter, and the first real price check
+
+**Built:** `RateLimiter` + 11 unit tests, block persistence, fast-fail behaviour, transport
+switch to `net.request`, version 0.3.1.
+
+**Verified live, through the running app:** Tabula Rasa → 233 online, 10 fetched, item
+card expanded with rolls. Screenshot: `Documentation/media/price-live.png`.
+
+**Found (all cost real time):**
+
+- Electron 45's `clipboard.readText()` returns a Promise. The app was parsing
+  `[object Promise]` and reporting an empty clipboard — which looked like a network bug.
+- Global `fetch` POSTs hung inside the app but worked from a bare Electron app and from
+  Node. Switched to `net.request`; scripts keep `node:https`.
+- The smoke harness's `executeJavaScript` polling starved the pending IPC reply, so a
+  perfectly good request looked hung. Fixed-interval wait instead.
+- Spacing-only rate limiting allowed 24 searches/min against a 15/min bucket; the new
+  limiter enforces the real windows and persists 429 blocks.
+
 ## 2026-12-07 (evening) — repo, three windows, release plumbing
 
 **Built:** public repo + push; lens / companion / price-popup window split; per-display

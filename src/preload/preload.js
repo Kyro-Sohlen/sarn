@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('sarn', {
   appInfo: () => ipcRenderer.invoke('sarn:app:info'),
   priceCheck: (payload) => ipcRenderer.invoke('sarn:trade:price-check', payload || {}),
   getLeagues: () => ipcRenderer.invoke('sarn:trade:leagues'),
+  tradeCooldown: () => ipcRenderer.invoke('sarn:trade:cooldown'),
   onState: listen('sarn:state'),
   onRefresh: listen('sarn:refresh'),
   onPriceBegin: listen('sarn:price-begin'),

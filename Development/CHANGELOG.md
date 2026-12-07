@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.1 — 2026-12-07 — real rate limiting, live price check verified
+
+**Added**
+
+- `RateLimiter` (`src/main/trade/limiter.js`): sliding-window accounting against GGG's
+  published buckets, corrected from response headers on every call, with a politeness
+  floor, hard blocks from `x-rate-limit-ip-state` / 429, and block persistence to
+  `%APPDATA%\Sarn\rate-limit.json`.
+- `npm run rate:test` — 11 unit tests with a simulated clock (window drain, the
+  15-per-60s bucket, floors, 429 blocks, restart persistence, policy isolation).
+- Price check refuses to start when the next legal search is more than 5 s away, and
+  the ladder stops rather than waiting out a long bucket.
+
+**Changed**
+
+- HTTP transport: `net.request` inside Electron, Node `https` in scripts. Global
+  `fetch` in the Electron main process stalled on JSON POSTs even though identical
+  requests succeed from a bare Electron app and from Node.
+- Smoke harness waits a fixed interval for the price check instead of polling the
+  renderer — polling with `executeJavaScript` while an IPC invoke is pending can
+  starve the reply and masquerade as a hung request.
+
+**Fixed**
+
+- `clipboard.readText()` returns a Promise in Electron 45; the app was parsing
+  `[object Promise]` and reporting "empty clipboard". Both shapes are handled now.
+
+**Verified live**
+
+- Real price check through the running app: Tabula Rasa, 233 listings online, 10
+  fetched, expanded item card with rolls. See `Documentation/media/price-live.png`.
+
 ## 0.3.0 — 2026-12-07 — lens / companion / price popup
 
 **Added**

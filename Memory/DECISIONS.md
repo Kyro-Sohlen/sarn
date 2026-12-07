@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-015 — `net.request` in the app, `node:https` in scripts
+
+Chromium's network stack inside the running app would not complete a JSON POST, while
+the same request succeeded from a bare Electron app and from Node. `net.request` is
+the Electron-supported path for main-process HTTP, so the app uses it and scripts keep
+Node's stack. Both share the same limiter and response shape.
+**Cost:** two transports to keep in sync; the `send()` shim normalises them.
+
+## D-014 — Sliding-window limiter, not just spacing
+
+Spacing requests 2.5 s apart still allows 24 searches a minute; GGG's bucket is 15 per
+60 s. The limiter tracks its own history per policy against the published rules, adopts
+the server's real numbers from headers, and refuses to start a check when the next
+legal slot is minutes away. Blocks persist so a restart does not forget a cooldown.
+**Cost:** more code, and a `rate-limit.json` in userData; verified by 11 unit tests.
+
 ## D-013 — Public repo at `Kyro-Sohlen/sarn`
 
 Required for the update channel (manifest + releases) and for GPL distribution. Created

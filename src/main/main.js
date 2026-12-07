@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const settingsStore = require('./settings');
+const tradeHttp = require('./trade/http');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -216,6 +217,9 @@ async function start() {
   app.setAppUserModelId('net.sarn.overlay');
   Menu.setApplicationMenu(null);
 
+  // A GGG rate-limit block is per IP and outlives the process; remember it.
+  tradeHttp.configure({ stateFile: path.join(app.getPath('userData'), 'rate-limit.json') });
+
   registerIpc({
     settings: settingsStore,
     getState: snapshot,
@@ -226,7 +230,7 @@ async function start() {
     closePrice,
     onSettingsChanged: registerHotkeys,
     onRendererError: reportRendererError,
-    mockPrice: SMOKE
+    mockPrice: SMOKE && !process.argv.includes('--live')
   });
 
   companionWindow = createCompanionWindow({
@@ -262,6 +266,7 @@ async function start() {
 async function runSmoke() {
   const shots = [];
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let priceListings = false;
 
   const capture = async (win, name) => {
     const image = await win.webContents.capturePage();
@@ -325,14 +330,28 @@ async function runSmoke() {
 
     // Price popup: same code path as the hotkey, mock response in smoke mode.
     await openPriceCheck();
-    await wait(1400);
     const priceWin = priceWindow;
-    await capture(priceWin, 'price');
-    await click(priceWin, '[data-listing-toggle]');
-    await wait(300);
-    await capture(priceWin, 'price-expanded');
 
-    const report = { shots, clickThrough, hotkeyFailures, rendererErrors };
+    // Wait for the check to settle instead of guessing a delay: a live run may
+    // need to download the 2 MB stat list first. Note: do NOT poll the renderer
+    // with executeJavaScript while its priceCheck invoke is pending — that can
+    // starve the reply and look exactly like a hung network request.
+    await wait(6000);
+    await capture(priceWin, 'price');
+
+    // A live market may have zero listings for a given item; that is a valid
+    // result, not a harness failure.
+    const hasListing = await priceWin.webContents.executeJavaScript(
+      "Boolean(document.querySelector('[data-listing-toggle]'))"
+    );
+    priceListings = hasListing;
+    if (hasListing) {
+      await click(priceWin, '[data-listing-toggle]');
+      await wait(300);
+      await capture(priceWin, 'price-expanded');
+    }
+
+    const report = { shots, priceListings, clickThrough, hotkeyFailures, rendererErrors };
     console.log('SMOKE_CAPTURE ' + JSON.stringify(report, null, 2));
 
     for (const shot of shots) {

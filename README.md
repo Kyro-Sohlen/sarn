@@ -30,6 +30,9 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   one batched fetch, and the cheapest listings come back as expandable item cards with
   per-mod deltas against your item. Filter chips let you widen or narrow the search, and
   "Open in browser" lands on the exact search on the official trade site.
+- Requests are paced by a sliding-window limiter that tracks GGG's published buckets
+  (5/10s, 15/60s, 30/300s for search; 12/4s for fetch) and remembers a 429 block across
+  restarts, so the tool does not get you rate limited. `npm run rate:test` proves it.
 - `npm run smoke` boots the real app, drives all three windows, captures screenshots, and
   exits non-zero on a blank window or renderer error.
 

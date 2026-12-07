@@ -68,11 +68,21 @@ filters — their mods are fixed, rolls are compared in the UI instead.
 ## Client behaviour
 
 - One search (sometimes two or three, ladder) + one fetch per price check.
-- Requests serialised, minimum gaps: search 2.5 s, fetch 1 s, data 250 ms.
-- If GGG's own counters say the bucket is full, the next request waits for the
-  reported period instead of walking into a 429.
-- No retries on 429 inside a check; the UI reports the wait.
-- `User-Agent: Sarn/0.1.0 (PoE1 trade overlay; contact: local)`.
+- Requests serialised; a politeness floor of 400 ms between identical calls.
+- **Sliding-window limiter** (`src/main/trade/limiter.js`): seeds from the published
+  rules, then adopts the exact numbers from `x-rate-limit-ip` on every response and
+  tracks its own request history per policy. Before each call it computes the precise
+  wait for every bucket (5/10s, 15/60s, 30/300s for search; 12/4s, 16/12s for fetch),
+  so a burst of filter toggling cannot walk into the 15-per-minute wall.
+- A `restricted` value in `x-rate-limit-ip-state`, or a 429, sets a hard block that is
+  **persisted** to `%APPDATA%\Sarn\rate-limit.json` — a cooldown survives a restart.
+- If the next legal slot is more than 90 s away, the call fails fast with
+  `rate-limited` and the remaining seconds instead of parking a promise. Above 5 s the
+  price check refuses to start at all.
+- Unit tests: `npm run rate:test` (11 cases, simulated clock, no network).
+- Transport: `net.request` inside Electron (Chromium's network service), Node `https`
+  in scripts. Global `fetch` in the Electron main process proved unreliable here —
+  see KNOWN_ISSUES.
 
 ## Not supported yet
 
