@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.2 — 2026-12-07 — opaque windows
+
+Transparency is the part of an overlay that leans hardest on DWM and the GPU
+compositor, and the price/companion windows do not need it: their content is already
+a solid dark panel.
+
+- Price and companion windows are now **opaque** (`transparent: false`,
+  `backgroundColor: #07080a`). Same look, no per-pixel alpha, no layered-window path.
+- Only the 56×56 lens stays transparent — it has to be, to be round.
+- The page body paints `--bg` explicitly so nothing depends on window transparency.
+
+If the blinking persists with the lens visible, the next test is hiding the lens
+(click-through/visibility hotkey) to isolate it.
+
 ## 0.17.1 — 2026-12-07 — display stability work
 
 Both monitors blinking off for a second is not a normal app bug, so it was measured
