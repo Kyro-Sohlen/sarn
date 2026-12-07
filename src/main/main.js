@@ -415,6 +415,14 @@ async function start() {
   });
   watchRenderer(companionWindow, 'companion');
   companionWindow.setIgnoreMouseEvents(clickThrough, { forward: true });
+  // Keep the lens in sync with the panel no matter which code path shows or hides
+  // it (button, Esc, IPC, hotkey, future additions).
+  companionWindow.on('show', () => {
+    if (iconWindow && !iconWindow.isDestroyed()) iconWindow.hide();
+  });
+  companionWindow.on('hide', () => {
+    if (iconWindow && !iconWindow.isDestroyed()) iconWindow.showInactive();
+  });
   companionWindow.on('closed', () => {
     companionWindow = null;
   });
@@ -555,9 +563,20 @@ async function runSmoke() {
       await capture(priceWin, 'price-expanded');
     }
 
+    // The lens must disappear with the panel and come back when the panel closes,
+    // whichever path closed it.
+    showCompanion();
+    await wait(300);
+    const lensHiddenWithPanel = !iconWindow.isVisible();
+    hideCompanion();
+    await wait(300);
+    const lensRestored = iconWindow.isVisible();
+
     const report = {
       shots,
       priceListings,
+      lensHiddenWithPanel,
+      lensRestored,
       sessionRoundTrip,
       limitScopes,
       inputAvailable: inputAvailable(),
@@ -575,6 +594,8 @@ async function runSmoke() {
       if (shot.opaquePixels < 500) throw new Error(`${shot.name}: window appears blank`);
     }
     if (rendererErrors.length) throw new Error(`renderer reported ${rendererErrors.length} error(s)`);
+    if (!lensHiddenWithPanel) throw new Error('lens stayed visible while the panel was open');
+    if (!lensRestored) throw new Error('lens did not come back after the panel closed');
 
     console.log('SMOKE_OK');
     app.exit(0);
