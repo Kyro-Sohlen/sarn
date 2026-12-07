@@ -72,12 +72,14 @@
       "mod": "+10% to Fire and Cold Resistances",
       "used": true,
       "disabled": false,
-      "min": 9,
+      "min": 10,
       "bounds": {
         "roll": 10,
         "min": 5,
         "max": 13
-      }
+      },
+      "display": "+10(6-10)% to Fire and Cold Resistances",
+      "tier": 1
     },
     {
       "id": "explicit.stat_3372524247",
@@ -87,12 +89,14 @@
       "mod": "+42% to Fire Resistance",
       "used": true,
       "disabled": false,
-      "min": 37,
+      "min": 42,
       "bounds": {
         "roll": 42,
         "min": 21,
         "max": 53
-      }
+      },
+      "display": "+42(35-45)% to Fire Resistance",
+      "tier": 2
     },
     {
       "id": "explicit.stat_4220027924",
@@ -102,12 +106,14 @@
       "mod": "+38% to Cold Resistance",
       "used": true,
       "disabled": false,
-      "min": 34,
+      "min": 38,
       "bounds": {
         "roll": 38,
         "min": 19,
         "max": 48
-      }
+      },
+      "display": "+38(35-45)% to Cold Resistance",
+      "tier": 2
     },
     {
       "id": "explicit.stat_3299347043",
@@ -117,12 +123,14 @@
       "mod": "+94 to maximum Life",
       "used": true,
       "disabled": false,
-      "min": 84,
+      "min": 94,
       "bounds": {
         "roll": 94,
         "min": 47,
         "max": 118
-      }
+      },
+      "display": "+94(90-99) to maximum Life",
+      "tier": 3
     },
     {
       "id": "explicit.stat_2250533757",
@@ -132,12 +140,14 @@
       "mod": "30% increased Movement Speed",
       "used": true,
       "disabled": false,
-      "min": 27,
+      "min": 30,
       "bounds": {
         "roll": 30,
         "min": 15,
         "max": 38
-      }
+      },
+      "display": "30(25-30)% increased Movement Speed",
+      "tier": 2
     },
     {
       "id": "explicit.stat_2923486259",
@@ -147,12 +157,14 @@
       "mod": "+15% to Chaos Resistance",
       "used": false,
       "disabled": false,
-      "min": 13,
+      "min": 15,
       "bounds": {
         "roll": 15,
         "min": 7,
         "max": 19
-      }
+      },
+      "display": "+15(11-16)% to Chaos Resistance",
+      "tier": 2
     }
   ],
   "unmatched": [],

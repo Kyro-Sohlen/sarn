@@ -26,6 +26,8 @@ const ctx = {
   clearSession,
   testSession,
   sessionTest: null,
+  capturing: null,
+  startCapture,
   onNotesChanged,
   debouncedSaveNotes
 };
@@ -228,6 +230,61 @@ function onNotesChanged() {
   const status = document.getElementById('notes-status');
   if (status) status.textContent = 'saving…';
 }
+
+/* ---------- hotkey rebinding ---------- */
+
+function acceleratorFromEvent(event) {
+  if (!event.key || ['Control', 'Alt', 'Shift', 'Meta'].includes(event.key)) return null;
+  if (event.key === 'Escape') return null;
+
+  const parts = [];
+  if (event.ctrlKey) parts.push('Control');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
+  if (event.metaKey) parts.push('Super');
+
+  const key = event.key;
+  if (key === ' ') parts.push('Space');
+  else if (key.length === 1) parts.push(key.toUpperCase());
+  else if (/^(Arrow|F\d)/.test(key)) parts.push(key);
+  else parts.push(key.charAt(0).toUpperCase() + key.slice(1));
+
+  return parts.join('+');
+}
+
+function startCapture(action) {
+  ctx.capturing = action;
+  renderActive();
+  toast('Press the new key combination');
+}
+
+document.addEventListener('keydown', async (event) => {
+  if (!ctx.capturing) return;
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    ctx.capturing = null;
+    renderActive();
+    return;
+  }
+
+  const accelerator = acceleratorFromEvent(event);
+  if (!accelerator) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  const action = ctx.capturing;
+  ctx.capturing = null;
+  await save({ hotkeys: { [action]: accelerator } });
+
+  const failure = (ctx.state.hotkeyFailures || []).find((item) => item.action === action);
+  toast(
+    failure ? `${accelerator} is already in use` : `${accelerator} saved`,
+    failure ? 'error' : 'good'
+  );
+  renderActive();
+});
 
 /* ---------- boot ---------- */
 

@@ -107,6 +107,16 @@ window.addEventListener('error', (event) => {
 
 window.sarn.onPriceBegin((payload) => {
   const text = payload && typeof payload.itemText === 'string' ? payload.itemText : '';
+
+  if (payload && payload.copyFailed) {
+    ctx.trade = null;
+    ctx.tradeStatus = 'error';
+    ctx.tradeError = 'Nothing was copied — hover an item in game and press the hotkey again.';
+    ctx.lastItemText = '';
+    draw();
+    return;
+  }
+
   // A failed auto-copy must not leave the previous item's text in place.
   ctx.lastItemText = text;
   ctx.mins = {};

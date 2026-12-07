@@ -83,7 +83,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {{pollMs?: number, timeoutMs?: number, restore?: boolean, settleMs?: number}} options
  * @returns {Promise<{ok: boolean, text?: string, reason?: string}>}
  */
-async function copyHoveredItem({ pollMs = 50, timeoutMs = 800, restore = true, settleMs = 90 } = {}) {
+async function copyHoveredItem({ pollMs = 40, timeoutMs = 1200, restore = true, settleMs = 90 } = {}) {
   if (!available()) return { ok: false, reason: 'no-input' };
 
   const before = await readClipboardText();

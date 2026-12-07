@@ -1,0 +1,28 @@
+Item Class: Body Armours
+Rarity: Rare
+Vengeance Ward
+Saint's Hauberk
+--------
+Armour: 608
+Energy Shield: 135
+--------
+Requirements:
+Level: 67
+Str: 109
+Int: 94
+--------
+Sockets: B-B-B-B
+--------
+Item Level: 84
+--------
++137(130-144) to maximum Life
+{ Prefix Modifier "Monk's" (Tier: 4) — Life, Defences, Energy Shield }
++8(8-10) to maximum Energy Shield
+{ Prefix Modifier "Beatified" (Tier: 4) — Life, Defences, Armour, Energy Shield }
++122(86-145) to Armour
+{ Prefix Modifier "of the Titan" (Tier: 2) — Attribute }
++49(43-50) to Strength
+{ Suffix Modifier "of the Magma" (Tier: 2) — Elemental, Fire, Resistance }
++44(42-45)% to Fire Resistance
+{ Master Crafted Suffix Modifier "of Craft" (Rank: 3) — Elemental, Lightning, Resistance }
++30(29-35)% to Lightning Resistance

@@ -148,17 +148,19 @@ async function openPriceCheck() {
 
   const settings = settingsStore.get();
   let itemText = null;
+  let copyFailed = false;
 
   // Synthesise Ctrl+C only when the game has focus: if one of our windows is
   // focused, the copy would grab our own text. Smoke runs never send input.
   if (settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
     const captured = await copyHoveredItem({ restore: settings.trade.restoreClipboard !== false });
     if (captured.ok) itemText = captured.text;
+    else copyFailed = true;
   }
 
   positionNearCursor(win);
   win.showInactive();
-  win.webContents.send('sarn:price-begin', { itemText });
+  win.webContents.send('sarn:price-begin', { itemText, copyFailed });
 }
 
 function closePrice() {

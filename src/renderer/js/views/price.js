@@ -76,11 +76,11 @@ function filtersHtml(result) {
 
       return `
         <div class="stat-row ${disabled ? 'is-off' : ''}">
-          <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${!disabled}" aria-label="Toggle ${esc(filter.mod)}">
+          <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${!disabled}" aria-label="Toggle ${esc(filter.display || filter.mod)}">
             <svg class="icon"><use href="#i-check" /></svg>
           </button>
           <div class="stat-body">
-            <div class="stat-label">${esc(filter.mod)}</div>
+            <div class="stat-label">${esc(filter.display || filter.mod)}${filter.tier ? ` <span class="stat-tier">T${esc(filter.tier)}</span>` : ''}</div>
             <div class="stat-controls">
               ${slider}
               <span class="stat-value" id="min-${esc(filter.id)}">${hasSlider ? esc(filter.min) : '—'}</span>
@@ -97,9 +97,6 @@ function filtersHtml(result) {
         <span class="chip">${result.filters.filter((filter) => !filter.disabled).length}/${result.filters.length}</span>
       </div>
       <div class="stat-list">${rows}</div>
-      ${result.unmatched.length
-        ? `<p class="muted small" style="margin:8px 0 0">Unmatched mods (searched without): ${esc(result.unmatched.join(', '))}</p>`
-        : ''}
     </section>`;
 }
 
@@ -111,11 +108,7 @@ function summaryHtml(result, compact = false) {
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 
-  const note = result.relaxed
-    ? `Widened search: ${Math.round(result.margin * 100)}% margin${result.dropped.length ? ', without ' + result.dropped.length + ' mod' + (result.dropped.length > 1 ? 's' : '') : ''}.`
-    : 'Listings match every stat filter at a 10% margin.';
-
-  const widen = result.canWiden
+  const widen = result.canWiden && result.total === 0
     ? `<button class="btn" data-action="widen" title="One more search request">
          <svg class="icon"><use href="#i-spark" /></svg>
          Search wider
@@ -136,11 +129,9 @@ function summaryHtml(result, compact = false) {
           <svg class="icon"><use href="#i-external" /></svg>
           Open in browser
         </button>
-        <button class="btn" data-action="price-again">Re-check</button>
         ${widen}
       </div>
-      <p class="muted small" style="margin:10px 0 0">${esc(result.total)} online · ${esc(note)}</p>
-      ${result.total === 0 && result.canWiden ? `<p class="muted small" style="margin:6px 0 0">No item matches all filters right now. “Search wider” makes one more request with a 70% margin — it is not automatic, so it does not burn your rate limit.</p>` : ''}
+      <p class="muted small" style="margin:10px 0 0">${esc(result.total)} online</p>
     </section>`;
 }
 
@@ -197,9 +188,10 @@ export function render(ctx) {
 
   if (!result.ok) {
     const reasons = {
-      'not-an-item': 'That clipboard text is not an item. Copy one in game with Ctrl+C.',
+      'not-an-item': 'That clipboard text is not an item. Hover an item in game and press the hotkey again.',
       'no-mods': 'That item has no mods to compare — nothing to search for.',
       'unsupported-kind': 'Gems, currency and divination cards are not priced yet.',
+      'unsupported-base': 'GGG has no trade category for this item type, so there is nothing to search.',
       'rate-limited': result.message || 'GGG rate limit reached. Wait a bit and try again.',
       'network': result.message || 'Could not reach pathofexile.com.',
       'mock-missing': 'Smoke fixture missing.'
@@ -232,10 +224,6 @@ export function render(ctx) {
 
 export function bind(panel, ctx) {
   panel.querySelectorAll('[data-action="price-check"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.priceCheck());
-  });
-
-  panel.querySelectorAll('[data-action="price-again"]').forEach((button) => {
     button.addEventListener('click', () => ctx.priceCheck());
   });
 

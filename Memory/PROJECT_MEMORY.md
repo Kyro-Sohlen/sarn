@@ -51,6 +51,19 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - With a session GGG reports `Ip,Account`; the limiter keeps a bucket per scope and waits on
   the stricter one. Not yet observed with a real token — first user confirms it.
 
+## Clipboard formats
+
+- With "Advanced Mod Descriptions" enabled, the clipboard carries real affix data:
+  `+49(43-50) to Strength` followed by
+  `{ Prefix Modifier "of the Titan" (Tier: 2) — Attribute }`.
+  Ranges feed the slider tracks; tiers are displayed as `T2`.
+- Header position is the open question: screenshots suggest the label follows its mod
+  line, and the parser currently attaches a header to the previous unlabelled mod. A raw
+  sample from a real item will confirm it.
+- Mods often omit the leading `+` ("37 to maximum Life"); resolution tries both variants.
+- Non-tradeable items (e.g. Golem's Core) make GGG answer "Unknown item base type";
+  mapped to `unsupported-base`.
+
 ## Input synthesis
 
 - `uiohook-napi` 1.5.5 loads in Electron 45 via its prebuilt N-API binary. It must be

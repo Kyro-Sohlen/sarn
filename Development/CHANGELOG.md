@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07 — advanced mod descriptions
+
+**Added**
+
+- Parser understands PoE's **advanced mod descriptions**: `+49(43-50) to Strength`
+  plus `{ Prefix Modifier "of the Titan" (Tier: 2) — Attribute }`. The affix's real
+  range becomes the slider's track, and the tier is shown as `T2`.
+- Hotkey **rebinding**: Settings → Hotkeys → Change, press the combo. Conflicts are
+  reported immediately (Alt+D is taken on this machine).
+
+**Changed**
+
+- Sliders are bounded by the affix range, not a guessed ±25%. The slider value is the
+  minimum accepted roll; your own roll is what the label shows.
+- "Search wider" drops the least significant mod instead of changing a margin that is
+  ignored when ranges exist.
+- Removed the explanatory paragraphs and the Re-check button from the popup; only the
+  match count remains.
+- Auto-copy failure is now its own message ("Nothing was copied") instead of an empty
+  clipboard error.
+
+**Fixed**
+
+- GGG's "Unknown item base type" reply (quest/utility items without a trade category)
+  is mapped to a plain "no trade category for this item type" message.
+- Advanced-description header lines are no longer parsed as unknown mods.
+
 ## 0.5.0 — 2026-12-07 — one-key price check, stat sliders
 
 **Added**

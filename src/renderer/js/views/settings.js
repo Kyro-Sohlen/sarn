@@ -27,12 +27,16 @@ function logLine(ctx) {
   return `<span data-tone="good">Read ${esc(fmtBytes(log.sizeBytes))} · ${esc(log.lineCount)} tail lines · ${esc(timeAgo(log.mtime))}</span>`;
 }
 
-function hotkeyRow(action, accelerator, failures) {
+function hotkeyRow(action, accelerator, failures, capturing) {
   const failure = failures.find((item) => item.action === action);
+  const isCapturing = capturing === action;
   return `
     <div class="hotkey-row">
       <span>${esc(HOTKEY_LABELS[action] || action)}${failure ? ` <span class="chip chip-warn">${esc(failure.error)}</span>` : ''}</span>
-      <span class="kbd-row">${kbdHtml(accelerator)}</span>
+      <span class="kbd-row">
+        ${isCapturing ? `<span class="chip chip-brass">press keys…</span>` : kbdHtml(accelerator)}
+        <button class="btn btn-ghost" data-rebind="${esc(action)}" title="Set a new shortcut">Change</button>
+      </span>
     </div>`;
 }
 
@@ -162,9 +166,9 @@ export function render(ctx) {
           <span class="chip">global</span>
         </div>
         <div class="hotkey-list">
-          ${Object.entries(settings.hotkeys).map(([action, accel]) => hotkeyRow(action, accel, failures)).join('')}
+          ${Object.entries(settings.hotkeys).map(([action, accel]) => hotkeyRow(action, accel, failures, ctx.capturing)).join('')}
         </div>
-        <p class="muted small" style="margin:8px 0 0">Rebinding lands with M2. If a combo shows "already in use", another app owns it.</p>
+        <p class="muted small" style="margin:8px 0 0">Press Change, then the keys. If a combo shows "already in use", another app owns it — pick another.</p>
       </section>
 
       <section class="card">
@@ -222,6 +226,10 @@ export function bind(panel, ctx) {
   if (testSession) {
     testSession.addEventListener('click', () => ctx.testSession());
   }
+
+  panel.querySelectorAll('[data-rebind]').forEach((button) => {
+    button.addEventListener('click', () => ctx.startCapture(button.dataset.rebind));
+  });
 
   const acrylic = panel.querySelector('#acrylic');
   if (acrylic) {

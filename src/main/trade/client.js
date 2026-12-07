@@ -9,7 +9,7 @@
  * beyond the bounded ladder below, no background refresh.
  */
 
-const { request, cooldownFor } = require('./http');
+const { request, cooldownFor, HttpError } = require('./http');
 const { parseItem } = require('./item-parser');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
@@ -67,8 +67,7 @@ function filterBounds(values) {
   };
 }
 
-function averageValue(values) {
-  if (!Array.isArray(values) || !values.length) return null;
+function averageValue(values) {  if (!Array.isArray(values) || !values.length) return null;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
@@ -143,12 +142,20 @@ function mapListing(entry, userModsByText) {
 /**
  * Search widening, user-driven.
  *
- * Each step costs one search request. Automatic retries burned GGG's 30-per-5-minute
- * bucket three times faster than necessary — one check is one search unless the user
- * explicitly asks to widen.
+ * With advanced clipboard data the filters carry explicit ranges, so changing the
+ * margin does nothing. Widening then means dropping the least significant mod, one
+ * per step. Legacy (no-range) items keep the margin relaxation.
  */
 function widenSteps(item, active) {
+  const ranged = active.some((entry) => entry.mod.bounds);
   const steps = [{ margin: 0.9, mods: active }];
+
+  if (ranged) {
+    if (active.length > 2) steps.push({ margin: 0.9, mods: active.slice(0, -1) });
+    if (active.length > 3) steps.push({ margin: 0.9, mods: active.slice(0, -2) });
+    return steps;
+  }
+
   if (item.rarity !== 'unique' && active.length) {
     steps.push({ margin: 0.7, mods: active });
     if (active.length > 2) steps.push({ margin: 0.7, mods: active.slice(0, -1) });
@@ -159,21 +166,31 @@ function widenSteps(item, active) {
 /**
  * The minimum a stat filter should demand.
  *
- * Uniques are compared roll-for-roll: the slider starts at your own roll, so a
- * listing must be at least as good. Rares use a 10% margin so comparable items
- * appear instead of nothing. An explicit slider value always wins.
+ * When the clipboard carries the affix's real range (advanced mod descriptions),
+ * the slider starts on your own roll inside that range. Without a range: uniques
+ * compare roll-for-roll, rares use a 10% margin so comparable items appear.
  */
-function resolveMin(mod, item, mins, margin) {
+function resolveMin(mod, stat, item, mins, margin) {
   const values = mod.values || [];
   if (!values.length) return null;
 
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
   if (!Number.isFinite(average) || average === 0) return null;
 
-  const override = mins && mins[mod.statId];
+  const override = mins && mins[stat.id];
   if (Number.isFinite(override)) return Math.round(override);
+
+  if (mod.bounds) {
+    return Math.round(Math.min(Math.max(average, mod.bounds.min), mod.bounds.max));
+  }
   if (item.rarity === 'unique') return Math.floor(average);
   return Math.max(1, Math.floor(average * margin));
+}
+
+function boundsFor(mod, roll) {
+  if (mod.bounds) return { roll, min: mod.bounds.min, max: mod.bounds.max };
+  if (!Number.isFinite(roll) || roll <= 0) return null;
+  return { roll, min: Math.max(1, Math.floor(roll * 0.5)), max: Math.ceil(roll * 1.25) };
 }
 
 async function runSearch(item, specs, league) {
@@ -182,10 +199,20 @@ async function runSearch(item, specs, league) {
   const cached = searchCache.get(key);
   if (cached) return { ...cached, __cached: true };
 
-  const { json } = await request(
-    `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
-    { method: 'POST', body, policy: SEARCH_POLICY }
-  );
+  let json;
+  try {
+    ({ json } = await request(
+      `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+      { method: 'POST', body, policy: SEARCH_POLICY }
+    ));
+  } catch (error) {
+    // GGG rejects base types it has no trade category for (quest/utility items).
+    if (error instanceof HttpError && /unknown item base type/i.test(error.message)) {
+      throw new HttpError('GGG has no trade category for this item type.', { code: 'unsupported-base' });
+    }
+    throw error;
+  }
+
   if (!json || !json.id) throw new Error('Trade search returned no id.');
   return searchCache.set(key, json);
 }
@@ -285,7 +312,10 @@ async function priceCheck({
 
   const search = await runSearch(
     item,
-    attempt.mods.map(({ mod, stat }) => ({ id: stat.id, min: resolveMin(mod, item, mins, attempt.margin) })),
+    attempt.mods.map(({ mod, stat }) => ({
+      id: stat.id,
+      min: resolveMin(mod, stat, item, mins, attempt.margin)
+    })),
     league
   );
   const chosen = { search, ...attempt };
@@ -293,17 +323,22 @@ async function priceCheck({
   const usedIds = new Set((chosen.mods || []).map((entry) => entry.stat.id));
   const url = tradeUrl(league, search.id);
   const filters = resolved.map(({ mod, stat }) => {
-    const min = resolveMin(mod, item, mins, chosen.margin);
+    const min = resolveMin(mod, stat, item, mins, chosen.margin);
+    const roll = mod.values.length
+      ? Math.round(mod.values.reduce((sum, value) => sum + value, 0) / mod.values.length)
+      : null;
     return {
       id: stat.id,
       text: stat.text,
       type: stat.type,
       confidence: stat.confidence,
       mod: mod.text,
+      display: mod.display || mod.text,
+      tier: mod.tier || null,
       used: usedIds.has(stat.id),
       disabled: disabledIds.includes(stat.id),
       min: Number.isFinite(min) ? min : null,
-      bounds: filterBounds(mod.values)
+      bounds: boundsFor(mod, roll)
     };
   });
   const dropped = resolved

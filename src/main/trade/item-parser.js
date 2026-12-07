@@ -3,17 +3,22 @@
 /**
  * Clipboard item parser (Path of Exile 1 text format).
  *
- * The clipboard format is line-based with "--------" section separators. It is
- * stable and human-readable, which is the whole reason this tool is allowed to
- * exist — see Documentation/TOS-NOTES.md.
+ * Two flavours of clipboard text exist depending on whether "Advanced Mod
+ * Descriptions" is enabled:
+ *
+ *   +49(43-50) to Strength
+ *   { Prefix Modifier "of the Titan" (Tier: 2) — Attribute }
+ *   +49(43-50) to Strength
+ *
+ * The second is gold: it carries the affix's real roll range and tier, which is
+ * exactly what the sliders should be bounded by. Both are parsed here.
  */
 
 const SEPARATOR = /^-{4,}$/;
 const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|perfect)\)\s*$/i;
+const RANGE = /^(.*?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)(.*)$/;
+const ADVANCED_HEADER = /^\{.*\}$/;
 
-const RARITIES = new Set(['normal', 'magic', 'rare', 'unique', 'gem', 'currency', 'divination card']);
-
-/** Lines that are metadata, never mods. */
 const METADATA = [
   /^Item Class:/i,
   /^Rarity:/i,
@@ -42,7 +47,8 @@ const METADATA = [
   /^Identified$/i,
   /^Synthesised Item$/i,
   /^Unmodifiable$/i,
-  /^Has \d+ /i
+  /^Has \d+ /i,
+  /^Take this to /i
 ];
 
 function isMetadata(line) {
@@ -53,9 +59,7 @@ function extractValues(text) {
   const values = [];
   const regex = /-?\d+(?:\.\d+)?/g;
   let match;
-  while ((match = regex.exec(text)) !== null) {
-    values.push(Number(match[0]));
-  }
+  while ((match = regex.exec(text)) !== null) values.push(Number(match[0]));
   return values;
 }
 
@@ -63,6 +67,29 @@ function parseSockets(line) {
   const body = line.replace(/^Sockets:\s*/i, '').trim();
   if (!body) return [];
   return body.split(/[\s-]+/).filter(Boolean);
+}
+
+/** "{ Prefix Modifier "of the Titan" (Tier: 2) — Attribute }" */
+function parseAdvancedHeader(line) {
+  const tier = /\(Tier:\s*(\d+)\)/i.exec(line);
+  const affix = /Modifier\s+"([^"]+)"/i.exec(line);
+  return {
+    tier: tier ? Number(tier[1]) : null,
+    affix: affix ? affix[1] : null
+  };
+}
+
+/**
+ * "+49(43-50) to Strength" → clean text "+49 to Strength", bounds {43,50}
+ */
+function splitRange(text) {
+  const match = RANGE.exec(text);
+  if (!match) return { text, bounds: null };
+  const clean = `${match[1]}${match[4]}`.trim();
+  const min = Number(match[2]);
+  const max = Number(match[3]);
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return { text, bounds: null };
+  return { text: clean, bounds: { min, max } };
 }
 
 /**
@@ -75,7 +102,6 @@ function parseItem(raw) {
   const lines = raw.split(/\r?\n/).map((line) => line.trimEnd());
   const firstLine = lines.find((line) => line.trim().length > 0) || '';
 
-  // Hard gate: this is what stops arbitrary clipboard content being priced.
   if (!/^Item Class:/i.test(firstLine) && !/^Rarity:/i.test(firstLine.trim())) {
     return { ok: false, reason: 'not-an-item' };
   }
@@ -96,7 +122,6 @@ function parseItem(raw) {
     flags: []
   };
 
-  // ---- header (everything before the first separator) ----
   const sections = [];
   let current = [];
   for (const line of lines) {
@@ -116,25 +141,18 @@ function parseItem(raw) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     if (/^Item Class:/i.test(trimmed)) item.itemClass = trimmed.replace(/^Item Class:\s*/i, '').trim();
-    else if (/^Rarity:/i.test(trimmed)) {
-      const rarity = trimmed.replace(/^Rarity:\s*/i, '').trim().toLowerCase();
-      item.rarity = RARITIES.has(rarity) ? rarity : rarity || 'normal';
-    } else if (!/^Item Class:|^Rarity:/i.test(trimmed)) nameLines.push(trimmed);
+    else if (/^Rarity:/i.test(trimmed)) item.rarity = trimmed.replace(/^Rarity:\s*/i, '').trim().toLowerCase();
+    else nameLines.push(trimmed);
   }
 
   if (item.rarity === 'rare' || item.rarity === 'unique') {
     item.name = nameLines[0] || '';
     item.baseType = nameLines[1] || item.name;
-  } else if (item.rarity === 'magic') {
-    item.typeLine = nameLines[0] || '';
-    item.baseType = item.typeLine;
   } else {
     item.baseType = nameLines[0] || '';
-    item.typeLine = item.baseType;
   }
-  if (!item.typeLine) item.typeLine = item.baseType || item.name;
+  item.typeLine = item.baseType || item.name;
 
-  // ---- metadata anywhere ----
   for (const line of lines) {
     const trimmed = line.trim();
     if (/^Item Level:/i.test(trimmed)) item.itemLevel = Number(trimmed.replace(/^Item Level:\s*/i, '')) || null;
@@ -148,37 +166,54 @@ function parseItem(raw) {
     if (/^(Split|Unidentified|Synthesised Item|Unmodifiable)$/i.test(trimmed)) item.flags.push(trimmed);
   }
 
-  // ---- mods: blocks after the Item Level section ----
   const levelIndex = sections.findIndex((section) => section.some((line) => /^Item Level:/i.test(line.trim())));
   const modStart = levelIndex >= 0 ? levelIndex + 1 : sections.length - 1;
+
+  let pendingHeader = null;
 
   for (let index = modStart; index < sections.length; index += 1) {
     for (const line of sections[index]) {
       const trimmed = line.trim();
       if (!trimmed || isMetadata(trimmed)) continue;
 
+      if (ADVANCED_HEADER.test(trimmed)) {
+        const meta = parseAdvancedHeader(trimmed);
+        const last = item.mods[item.mods.length - 1];
+        // PoE prints the affix label *below* its mod line; older captures put it
+        // above. Support both: attach to the previous unlabelled mod, else hold.
+        if (last && last.tier == null && last.affix == null) {
+          last.tier = meta.tier;
+          last.affix = meta.affix;
+        } else {
+          pendingHeader = meta;
+        }
+        continue;
+      }
+
       const suffixMatch = trimmed.match(MOD_SUFFIX);
       const type = suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit';
-      const text = suffixMatch ? trimmed.replace(MOD_SUFFIX, '').trim() : trimmed;
-      if (!text) continue;
+      const withoutSuffix = suffixMatch ? trimmed.replace(MOD_SUFFIX, '').trim() : trimmed;
+      if (!withoutSuffix) continue;
 
+      const { text, bounds } = splitRange(withoutSuffix);
       item.mods.push({
         text,
+        display: withoutSuffix,
         type,
-        values: extractValues(text)
+        values: extractValues(text),
+        bounds,
+        tier: pendingHeader ? pendingHeader.tier : null,
+        affix: pendingHeader ? pendingHeader.affix : null
       });
+      pendingHeader = null;
     }
   }
 
-  if (!item.mods.length && item.rarity !== 'unique') {
-    // Uniques with no explicit mods do exist; everything else without mods is
-    // not worth pricing.
-    if (item.rarity !== 'normal') {
-      return { ok: false, reason: 'no-mods', item };
-    }
+  if (!item.mods.length && item.rarity !== 'unique' && item.rarity !== 'normal') {
+    return { ok: false, reason: 'no-mods', item };
   }
 
   return { ok: true, item };
 }
 
-module.exports = { parseItem, extractValues, isMetadata };
+module.exports = { parseItem, extractValues, isMetadata, splitRange };
