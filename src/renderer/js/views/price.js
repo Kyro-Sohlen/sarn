@@ -94,13 +94,18 @@ function filtersHtml(result) {
     })
     .join('');
 
+  const enabledCount = result.filters.filter((filter) => filter.enabled).length;
+
   return `
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        <span class="chip">${result.filters.filter((filter) => !filter.disabled).length}/${result.filters.length}</span>
+        <span class="chip ${enabledCount ? '' : 'chip-brass'}">${enabledCount}/${result.filters.length}</span>
       </div>
       <div class="stat-list">${rows}</div>
+      ${enabledCount === 0
+        ? `<p class="muted small" style="margin:8px 0 0">Nothing ticked — showing the whole category.</p>`
+        : ''}
     </section>`;
 }
 
