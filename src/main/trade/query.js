@@ -16,6 +16,16 @@
  * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
  * @param {{category?: string|null, anyRarity?: boolean}} options
  */
+/**
+ * Trade status options, in the order the site lists them:
+ *   available     Instant Buyout and In Person
+ *   securable     Instant Buyout
+ *   online        In Person (Online)
+ *   onlineleague  In Person (Online in League)
+ *   any           Any
+ */
+const STATUS_OPTIONS = ['available', 'securable', 'online', 'onlineleague', 'any'];
+
 function buildQuery(
   item,
   filters = [],
@@ -23,6 +33,7 @@ function buildQuery(
     category = null,
     anyRarity = false,
     includeOffline = false,
+    statusOption = 'available',
     variantFlag = true,
     withBase = true,
     exactBase = false,
@@ -37,8 +48,10 @@ function buildQuery(
     return entry;
   });
 
+  const status = includeOffline ? 'any' : STATUS_OPTIONS.includes(statusOption) ? statusOption : 'available';
+
   const query = {
-    status: { option: includeOffline ? 'any' : 'online' },
+    status: { option: status },
     stats: [{ type: 'and', filters: stats }]
   };
 
@@ -92,4 +105,4 @@ function tradeUrl(league, searchId) {
   return `https://www.pathofexile.com/trade/search/${encodeURIComponent(league)}/${encodeURIComponent(searchId)}`;
 }
 
-module.exports = { buildQuery, tradeUrl };
+module.exports = { buildQuery, tradeUrl, STATUS_OPTIONS };

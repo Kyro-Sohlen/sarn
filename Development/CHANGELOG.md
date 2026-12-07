@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.13.0 — 2026-12-07 — trade status follows the site's own options
+
+GGG's trade status list, in site order:
+
+```
+available     Instant Buyout and In Person   ← new default
+securable     Instant Buyout
+online        In Person (Online)
+onlineleague  In Person (Online in League)
+any           Any
+```
+
+- Sarn now sends `status.option: 'available'` by default instead of `online`.
+- The chip cycles available → in person → any, and the footer reads "buyable now"
+  versus "listed" for `any`.
+- Fallback to `any` still happens only when the chosen status returns nothing.
+
+Note: instant-buyout listings are numerous, so counts frequently hit GGG's 10,000
+display cap ("10,000+"). Switch the chip to **in person** for a precise count
+(quiver: 258 with default stats).
+
 ## 0.12.1 — 2026-12-07 — valuable stats preselected
 
 Awakened checks every stat the item actually has (its panel lists all possible stats

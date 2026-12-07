@@ -24,7 +24,7 @@ const ctx = {
   toggleListing,
   setMin,
   toggleRarity,
-  toggleOffline,
+  toggleStatus,
   toggleBase,
   toggleFractured,
   toggleCorrupted
@@ -59,7 +59,7 @@ async function priceCheck(
   itemText = ctx.lastItemText,
   mins = ctx.mins,
   anyRarity = ctx.anyRarity,
-  includeOffline = ctx.includeOffline,
+  statusOption = ctx.statusOption,
   exactBase = ctx.exactBase,
   fracturedOnly = ctx.fracturedOnly,
   corruptedOnly = ctx.corruptedOnly
@@ -69,7 +69,7 @@ async function priceCheck(
   ctx.enabledIds = Array.isArray(enabledIds) ? enabledIds : [];
   ctx.mins = mins && typeof mins === 'object' ? mins : {};
   ctx.anyRarity = Boolean(anyRarity);
-  ctx.includeOffline = Boolean(includeOffline);
+  ctx.statusOption = typeof statusOption === 'string' ? statusOption : undefined;
   // undefined means "let the main process decide" (magic items default to their
   // exact base); true/false means the user chose.
   ctx.exactBase = exactBase === undefined || exactBase === null ? undefined : Boolean(exactBase);
@@ -86,7 +86,7 @@ async function priceCheck(
       itemText: itemText || undefined,
       mins: ctx.mins,
       anyRarity: ctx.anyRarity,
-      includeOffline: ctx.includeOffline,
+      statusOption: ctx.statusOption,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly
@@ -131,26 +131,30 @@ function setMin(id, value) {
 }
 
 function toggleRarity() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, !ctx.anyRarity, ctx.includeOffline);
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, !ctx.anyRarity, ctx.statusOption);
 }
 
-function toggleOffline() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, !ctx.includeOffline, ctx.exactBase);
+function toggleStatus() {
+  // The trade site's own order: instant + in person, in person, any.
+  const cycle = ['available', 'online', 'any'];
+  const current = (ctx.trade && ctx.trade.statusOption) || ctx.statusOption || 'available';
+  const next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, next);
 }
 
 function toggleBase() {
   const current = ctx.exactBase === undefined || ctx.exactBase === null
     ? Boolean(ctx.trade && ctx.trade.exactBase)
     : Boolean(ctx.exactBase);
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, !current);
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.statusOption, !current);
 }
 
 function toggleFractured() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, ctx.exactBase, !ctx.fracturedOnly, ctx.corruptedOnly);
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.statusOption, ctx.exactBase, !ctx.fracturedOnly, ctx.corruptedOnly);
 }
 
 function toggleCorrupted() {
-  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, ctx.exactBase, ctx.fracturedOnly, !ctx.corruptedOnly);
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.statusOption, ctx.exactBase, ctx.fracturedOnly, !ctx.corruptedOnly);
 }
 
 function toggleListing(id) {
