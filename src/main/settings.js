@@ -1,0 +1,234 @@
+'use strict';
+
+/**
+ * Settings store.
+ *
+ * Lives in %APPDATA%/Sarn/settings.json — never next to the executable, because
+ * Program Files is read-only and the app may be packed into an asar archive.
+ * Writes are atomic (tmp file + rename) so a crash mid-write cannot corrupt the
+ * user's configuration.
+ */
+
+const { app } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DEFAULTS = {
+  gameProfile: 'poe1',
+  clientLogPath: '',
+  hotkeys: {
+    toggleClickThrough: 'Control+Shift+Space',
+    toggleVisibility: 'Control+Shift+H',
+    refresh: 'Control+Shift+R',
+    priceCheck: 'Alt+D'
+  },
+  appearance: {
+    // Windows 11 native acrylic. Off by default: on a transparent always-on-top
+    // window it is a coin flip whether DWM samples the game or nothing at all.
+    nativeAcrylic: false
+  },
+  window: { width: 420, height: 780, x: null, y: null },
+  ui: { notes: '', lastView: 'feed' },
+  // Quest ids the player has ticked off, per game. Survives restarts.
+  progress: { poe1: {}, poe2: {} },
+  updates: { manifestUrl: '', checkedAt: null }
+};
+
+const GAMES = new Set(['poe1', 'poe2']);
+
+/** Paths worth probing per game, in order of likelihood. */
+const LOG_CANDIDATES = {
+  poe2: [
+    'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt',
+    'C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt',
+    'D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt',
+    'E:\\SteamLibrary\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt'
+  ],
+  poe1: [
+    'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile\\logs\\Client.txt',
+    'C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile\\logs\\Client.txt',
+    'D:\\SteamLibrary\\steamapps\\common\\Path of Exile\\logs\\Client.txt',
+    'E:\\SteamLibrary\\steamapps\\common\\Path of Exile\\logs\\Client.txt'
+  ]
+};
+
+let cache = null;
+let filePath = null;
+
+function settingsPath() {
+  if (!filePath) filePath = path.join(app.getPath('userData'), 'settings.json');
+  return filePath;
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+/** Shallow-per-section merge: stored values win, unknown keys are dropped. */
+function merge(base, patch) {
+  const out = clone(base);
+  for (const [key, value] of Object.entries(patch || {})) {
+    if (!(key in out)) continue;
+    const current = out[key];
+    if (current && typeof current === 'object' && !Array.isArray(current) && value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) {
+        if (k in current) current[k] = v;
+      }
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+/** Coerce a patch into something safe to persist. Unknown keys are ignored. */
+function sanitize(patch) {
+  const clean = {};
+  if (!patch || typeof patch !== 'object') return clean;
+
+  if (GAMES.has(patch.gameProfile)) clean.gameProfile = patch.gameProfile;
+
+  if (typeof patch.clientLogPath === 'string' && patch.clientLogPath.length <= 4096) {
+    clean.clientLogPath = patch.clientLogPath;
+  }
+
+  if (patch.hotkeys && typeof patch.hotkeys === 'object') {
+    const hotkeys = {};
+    for (const key of Object.keys(DEFAULTS.hotkeys)) {
+      const value = patch.hotkeys[key];
+      if (typeof value === 'string' && /^[A-Za-z0-9+]{1,64}$/.test(value)) hotkeys[key] = value;
+    }
+    if (Object.keys(hotkeys).length) clean.hotkeys = hotkeys;
+  }
+
+  if (patch.appearance && typeof patch.appearance === 'object') {
+    if (typeof patch.appearance.nativeAcrylic === 'boolean') {
+      clean.appearance = { nativeAcrylic: patch.appearance.nativeAcrylic };
+    }
+  }
+
+  if (patch.ui && typeof patch.ui === 'object') {
+    const ui = {};
+    if (typeof patch.ui.notes === 'string') ui.notes = patch.ui.notes.slice(0, 200_000);
+    if (['feed', 'price', 'settings'].includes(patch.ui.lastView)) ui.lastView = patch.ui.lastView;
+    if (Object.keys(ui).length) clean.ui = ui;
+  }
+
+  if (patch.progress && typeof patch.progress === 'object') {
+    const progress = {};
+    for (const game of ['poe1', 'poe2']) {
+      const source = patch.progress[game];
+      if (!source || typeof source !== 'object') continue;
+      const clean = {};
+      for (const [id, value] of Object.entries(source).slice(0, 600)) {
+        if (typeof value === 'boolean' && id.length <= 90) clean[id] = value;
+      }
+      progress[game] = clean;
+    }
+    if (Object.keys(progress).length) clean.progress = progress;
+  }
+
+  if (patch.window && typeof patch.window === 'object') {
+    const win = {};
+    for (const key of ['width', 'height', 'x', 'y']) {
+      const value = patch.window[key];
+      if (typeof value === 'number' && Number.isFinite(value)) win[key] = Math.round(value);
+    }
+    if (Object.keys(win).length) clean.window = win;
+  }
+
+  return clean;
+}
+
+function probeLogPaths(game = 'poe1') {
+  for (const candidate of LOG_CANDIDATES[game] || []) {
+    try {
+      if (fs.existsSync(candidate)) return candidate;
+    } catch {
+      /* unreadable drive, keep probing */
+    }
+  }
+  return '';
+}
+
+/**
+ * Which game a log path belongs to, from the install folder name.
+ * Returns null for custom paths so a hand-picked file is never overridden.
+ */
+function gameOfPath(filePath) {
+  const lower = String(filePath || '').toLowerCase();
+  if (!lower) return null;
+  if (lower.includes('path of exile 2')) return 'poe2';
+  if (lower.includes('path of exile')) return 'poe1';
+  return null;
+}
+
+function load() {
+  if (cache) return cache;
+  let stored = {};
+  let existed = false;
+  try {
+    stored = JSON.parse(fs.readFileSync(settingsPath(), 'utf8'));
+    existed = true;
+  } catch {
+    stored = {};
+  }
+  cache = merge(DEFAULTS, stored);
+  if (!cache.clientLogPath) cache.clientLogPath = probeLogPaths(cache.gameProfile);
+  // Materialise the defaults on first launch so the file is there to look at.
+  if (!existed) save();
+  return cache;
+}
+
+function get() {
+  return load();
+}
+
+function save() {
+  const target = settingsPath();
+  const tmp = `${target}.tmp`;
+  try {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(tmp, JSON.stringify(cache, null, 2), 'utf8');
+    fs.renameSync(tmp, target);
+    return true;
+  } catch (error) {
+    console.error('[sarn] could not persist settings:', error.message);
+    return false;
+  }
+}
+
+function update(patch) {
+  const clean = sanitize(patch);
+  cache = merge(load(), clean);
+
+  // Switching game profile should not leave the other game's log wired up.
+  const detected = gameOfPath(cache.clientLogPath);
+  if (detected && detected !== cache.gameProfile) {
+    const probed = probeLogPaths(cache.gameProfile);
+    if (probed) cache.clientLogPath = probed;
+    else cache.clientLogPath = '';
+  }
+
+  save();
+  return cache;
+}
+
+function reset() {
+  cache = clone(DEFAULTS);
+  cache.clientLogPath = probeLogPaths(cache.gameProfile);
+  save();
+  return cache;
+}
+
+module.exports = {
+  DEFAULTS,
+  get,
+  update,
+  reset,
+  save,
+  sanitize,
+  settingsPath,
+  probeLogPaths,
+  gameOfPath
+};

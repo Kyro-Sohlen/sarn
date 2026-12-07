@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "game": "poe1",
+  "dataVersion": "0.1.0-sample",
+  "league": null,
+  "verified": false,
+  "updated": "2026-12-07",
+  "notes": "M0 placeholder. Zone names are real Act 1 areas so zone detection can be tested. Quest rewards are NOT verified against 3.30 — M2 replaces this file with curated data.",
+  "acts": [
+    {
+      "id": "act1",
+      "name": "Act 1",
+      "zones": [
+        { "name": "The Twilight Strand" },
+        { "name": "Lioneye's Watch", "town": true },
+        { "name": "The Coast" },
+        { "name": "The Mud Flats" },
+        { "name": "The Flooded Depths" },
+        { "name": "The Ledge" },
+        { "name": "The Climb" },
+        { "name": "The Lower Prison", "trial": true },
+        { "name": "The Upper Prison" },
+        { "name": "Prisoner's Gate" },
+        { "name": "The Ship Graveyard" },
+        { "name": "The Ship Graveyard Cave" },
+        { "name": "The Cavern of Wrath" },
+        { "name": "The Cavern of Anger" }
+      ],
+      "quests": [
+        {
+          "id": "a1.enemy-at-the-gate",
+          "name": "Enemy at the Gate",
+          "zone": "The Twilight Strand",
+          "reward": { "type": "gem" },
+          "verified": false
+        },
+        {
+          "id": "a1.dweller-of-the-deep",
+          "name": "The Dweller of the Deep",
+          "zone": "The Flooded Depths",
+          "reward": { "type": "passive", "amount": 1 },
+          "verified": false
+        }
+      ],
+      "trials": []
+    }
+  ]
+}

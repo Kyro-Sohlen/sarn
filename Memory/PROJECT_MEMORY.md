@@ -1,0 +1,45 @@
+# Project memory
+
+Facts worth not rediscovering. Update in place; do not let this become a diary.
+
+## Environment
+
+- Windows, PowerShell. Node 26.13.0, npm 11.20.0, git 2.55.0.
+- Electron **45.6.1** — note: this major no longer ships a `postinstall` step. `require('electron')`
+  downloads the binary lazily on first run (`node node_modules/electron/install.js` forces it).
+- `ELECTRON_RUN_AS_NODE=1` is set in this machine's shell environment. It makes `electron.exe`
+  behave like plain Node and the app silently fails to open a window. **Always unset it** before
+  launching: `$env:ELECTRON_RUN_AS_NODE = $null`.
+- App userData: `C:\Users\Kyro\AppData\Roaming\Sarn\settings.json`.
+
+## Installs on this machine (probed, verified)
+
+- PoE 1 (Steam): `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile\logs\Client.txt`
+  — 13,373,573 bytes, 121,478 lines.
+- PoE 2 (Steam): `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt`
+  — 764,106 bytes, 6,977 lines.
+- Standalone GGG client for PoE 1 also exists at
+  `C:\Program Files (x86)\Grinding Gear Games\Path of Exile\logs\Client.txt`.
+
+## Log facts (measured, not assumed)
+
+- PoE 1 zone line: `: You have entered Lioneye's Watch.` — 4,210 occurrences in the PoE 1 log.
+- PoE 2 zone line: none. **0** occurrences of `You have entered` in the whole PoE 2 log.
+  Instead: `[SCENE] Set Source [Ogham Village]` (188 lines) and
+  `[LOADING SCREEN] (…) Duration = …` (47 lines).
+- PoE 2 `[SCENE]` noise to filter: `(null)`, `(unknown)`, `Act 1`, `Act 2`, `… Hideout`.
+- `/passives` output is **not** written to the log. Passive rewards appear as
+  `: You have received a Passive Skill Point.` / `… 2 Passive Skill Points.`
+- PoE 1 also logs passive tree actions: `Successfully allocated passive skill id: life1116`,
+  which is a possible future source for tree tracking (not used yet).
+
+## Product
+
+- Name: **Sarn** (Welsh for causeway). Backronym for the About screen: Stats · Acts · Rates · Notes.
+- Chosen over ExileLens (existing PoE 2 tool), Oriath (existing price checker), Sextant, Waypoint.
+- Window 420×780, right-docked, remembers bounds. Interactive on start (not click-through).
+
+## Working notes
+
+- The smoke harness is the only real proof of UI work. `npm run smoke` + read `.smoke/*.png`.
+- Screenshots in the repo come from that harness, so they always match the code.

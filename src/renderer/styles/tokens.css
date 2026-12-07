@@ -1,0 +1,42 @@
+/* Design tokens — one place to change the whole look. */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #07080a;
+  --glass: rgba(16, 18, 23, 0.86);
+  --glass-2: rgba(26, 29, 36, 0.55);
+  --glass-3: rgba(32, 36, 44, 0.42);
+  --stroke: rgba(255, 255, 255, 0.075);
+  --stroke-strong: rgba(255, 255, 255, 0.145);
+
+  /* ink */
+  --text: #e9e7e2;
+  --muted: #9aa1ab;
+  --faint: #6f7681;
+
+  /* accent: brass, not gold. Gold reads as a game UI, brass reads as a tool. */
+  --brass: #c9a96a;
+  --brass-bright: #e0c48d;
+  --brass-soft: rgba(201, 169, 106, 0.13);
+  --brass-line: rgba(201, 169, 106, 0.32);
+
+  --good: #86b892;
+  --warn: #d8b26a;
+  --danger: #d97070;
+
+  /* shape */
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  /* type */
+  --font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  /* depth */
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "game": "poe2",
+  "dataVersion": "0.1.0-sample",
+  "league": null,
+  "verified": false,
+  "updated": "2026-12-07",
+  "notes": "M0 skeleton. Intentionally empty: PoE 2's campaign shape differs from PoE 1 (no per-act Labyrinth trials, ascendancy via Trial of the Sekhemas / Trial of Chaos, different reward sources). Real data arrives in M4 with its own act entries rather than a copy of PoE 1's.",
+  "acts": []
+}

@@ -1,0 +1,16 @@
+# Known issues
+
+Status: open / watching / fixed. Keep the list short and honest.
+
+| # | Issue | Status | Notes |
+| --- | --- | --- | --- |
+| 1 | Native acrylic unverified | watching | `backgroundMaterial: 'acrylic'` is wired behind a setting but never visually confirmed on this machine. Toggle it in Settings, restart, compare. If it blanks the window, the try/catch already falls back to plain construction |
+| 2 | No overlay over exclusive fullscreen | by design | Nothing external can draw above exclusive fullscreen. Windowed Fullscreen is required; the README says so |
+| 3 | PoE 2 campaign data is empty | open | Deliberate. M4 fills it; the file says so and the validator warns |
+| 4 | Hotkeys are display-only | open | Whole keys can be registered from settings.json, but there is no capture UI yet (M2) |
+| 5 | About card overflows the viewport | open | Cosmetic; the view scrolls. Tighten once real settings rows exist |
+| 6 | No icon / no code signing | open | M5. Unsigned builds will trigger SmartScreen |
+| 7 | PoE 2 zone can be a hideout name | watching | `[SCENE]` values include things like `Plateau of the Gods Hideout`; filtered by the `Hideout` suffix rule |
+| 8 | Path field shows the tail of long paths | open | `direction: rtl` truncation. Reads oddly but keeps the filename visible; tooltip has the full path |
+| 9 | Settings file is written on first launch | fixed | Defaults are materialised so the file is inspectable (`settings.js` `load`) |
+| 10 | Smoke run inherited last view from the previous run | fixed | The harness now clicks the feed rail first; it started as an accidental test of last-view persistence |

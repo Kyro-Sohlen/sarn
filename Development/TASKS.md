@@ -1,0 +1,56 @@
+# Tasks
+
+## M0 — shell and proof — DONE 2026-12-07
+
+| ID | Task | Status | Verified by |
+| --- | --- | --- | --- |
+| M0-01 | Electron scaffold, package.json, folder structure | done | `npm start` |
+| M0-02 | Frameless transparent always-on-top window, no focus steal | done | smoke capture 420×780 |
+| M0-03 | Rail navigation + three views | done | captures of feed/price/settings |
+| M0-04 | Settings store in userData, atomic write, validation | done | `%APPDATA%\Sarn\settings.json` |
+| M0-05 | Global hotkeys + conflict reporting | done | conflict on `Ctrl+Shift+S` reported, then resolved |
+| M0-06 | Click-through toggle + `Esc` escape | done | click-through capture + status bar text |
+| M0-07 | Client.txt tail read, per-game zone detection | done | `Lioneye's Watch` (PoE 1), `The Manor Ramparts` (PoE 2) |
+| M0-08 | Campaign JSON loader with userData override | done | feed rendered from `data/poe1-campaign.json` |
+| M0-09 | `validate:data` script | done | `ok 2 file(s) valid, 1 warning(s)` |
+| M0-10 | Smoke harness with blank-window guard | done | `SMOKE_OK`, exit 0 |
+
+## M1 — log depth — open
+
+| ID | Task | Priority | Notes |
+| --- | --- | --- | --- |
+| M1-01 | Act ordering: "next zone" / skipped-zone hints | high | needs zone index in data |
+| M1-02 | Count `You have received a Passive Skill Point.` per act | high | rewards already ordered in the log |
+| M1-03 | Persist last successful read (zone + time) across restarts | medium | avoids a blank slate |
+| M1-04 | Zone history from one read (last N transitions) | medium | same tail, no extra I/O |
+| M1-05 | "Start click-through" setting | medium | D-008 follow-up |
+| M1-06 | Hotkey rebinding UI with capture field | low | replaces display-only rows |
+| M1-07 | Tighten Settings layout (About overflow) | low | known issue #5 |
+
+## M2 — real PoE 1 campaign data — open
+
+| ID | Task | Notes |
+| --- | --- | --- |
+| M2-01 | Acts 1–10 zones, ordered, exact log names | must match `You have entered` strings |
+| M2-02 | Quest + reward tables with sources | `verified` only where checked |
+| M2-03 | Six ascendancy trials per act | `trials[]` |
+| M2-04 | Canonical reward order for M1-02 alignment | passive quests in campaign order |
+
+## M3 — price check — open
+
+| ID | Task | Notes |
+| --- | --- | --- |
+| M3-01 | Item text parser (PoE 1) | mods, rolls, class, rarity, ilvl |
+| M3-02 | Stat-ID index from `/api/trade/data/stats`, cached | the hard part |
+| M3-03 | Query builder with optional filters for unmatched mods | never silently drop a mod |
+| M3-04 | Trade client: rate-limit headers, `Retry-After`, coalescing | no hammering, ever |
+| M3-05 | Results: side-by-side item cards, roll deltas | the "why is it cheaper" view |
+| M3-06 | Open in browser with the exact search id | logged-in whisper stays native |
+
+## M4 — PoE 2 — open
+
+- `/api/trade2` endpoints, PoE 2 item parser, PoE 2 campaign data, Sekhemas/Chaos trials.
+
+## M5 — distribution — open
+
+- electron-builder, icon, `version.json` update checker with sha256 + rollback, first-run wizard.

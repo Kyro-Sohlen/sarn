@@ -1,0 +1,35 @@
+'use strict';
+
+/**
+ * The only bridge between the renderer and the main process.
+ * Nothing here exposes Node, the filesystem, or fetch — only named operations.
+ */
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+function listen(channel) {
+  return (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on(channel, handler);
+    return () => ipcRenderer.removeListener(channel, handler);
+  };
+}
+
+contextBridge.exposeInMainWorld('sarn', {
+  platform: process.platform || 'win32',
+  getState: () => ipcRenderer.invoke('sarn:get-state'),
+  setClickThrough: (value) => ipcRenderer.invoke('sarn:set-click-through', Boolean(value)),
+  updateSettings: (patch) => ipcRenderer.invoke('sarn:settings:update', patch),
+  inspectLog: () => ipcRenderer.invoke('sarn:log:inspect'),
+  pickLog: () => ipcRenderer.invoke('sarn:log:pick'),
+  getCampaign: (game) => ipcRenderer.invoke('sarn:campaign:get', game),
+  readClipboard: () => ipcRenderer.invoke('sarn:clipboard:read'),
+  openExternal: (url) => ipcRenderer.invoke('sarn:open-external', url),
+  hideWindow: () => ipcRenderer.invoke('sarn:window:hide'),
+  appInfo: () => ipcRenderer.invoke('sarn:app:info'),
+  onState: listen('sarn:state'),
+  onRefresh: listen('sarn:refresh'),
+  onPriceCheck: listen('sarn:price-check'),
+  reportError: (payload) => ipcRenderer.send('sarn:renderer-error', payload)
+});
