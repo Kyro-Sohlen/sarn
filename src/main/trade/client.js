@@ -13,6 +13,7 @@ const { request, cooldownFor } = require('./http');
 const { parseItem } = require('./item-parser');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
+const { TtlCache } = require('./cache');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10; // practical maximum per fetch call
@@ -21,6 +22,12 @@ const SEARCH_POLICY = 'search';
 const FETCH_POLICY = 'fetch';
 
 let leaguesCache = null;
+
+// 300 s, same as Awakened: re-checking the same item or the same query payload
+// must not cost another request.
+const SEARCH_TTL_MS = 300_000;
+const searchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
+const fetchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
 
 async function getLeagues() {
   if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
@@ -140,12 +147,16 @@ function widenSteps(item, active) {
 
 async function runSearch(item, mods, league, margin) {
   const body = buildQuery(item, mods, { margin });
+  const key = TtlCache.key('search', league, body);
+  const cached = searchCache.get(key);
+  if (cached) return { ...cached, __cached: true };
+
   const { json } = await request(
     `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
     { method: 'POST', body, policy: SEARCH_POLICY }
   );
   if (!json || !json.id) throw new Error('Trade search returned no id.');
-  return json;
+  return searchCache.set(key, json);
 }
 
 /**
@@ -271,17 +282,24 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
   if (!ids.length) return { ...base, listings: [] };
 
   onProgress('fetch');
-  const { json: fetched } = await request(
-    `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
-    { policy: FETCH_POLICY }
-  );
+  const fetchKey = TtlCache.key('fetch', search.id, ids);
+  let fetched = fetchCache.get(fetchKey);
+  const cachedFetch = Boolean(fetched);
+
+  if (!fetched) {
+    const { json } = await request(
+      `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+      { policy: FETCH_POLICY }
+    );
+    fetched = fetchCache.set(fetchKey, json);
+  }
 
   const userModsByText = modsByText(item.mods.map((mod) => ({ text: mod.text })));
   const listings = (fetched.result || [])
     .map((entry) => mapListing(entry, userModsByText))
     .filter(Boolean);
 
-  return { ...base, listings };
+  return { ...base, cached: Boolean(search.__cached) || cachedFetch, listings };
 }
 
 module.exports = { priceCheck, getLeagues, resolveLeague, pickDefaultLeague, mapListing, widenSteps, probeScopes };

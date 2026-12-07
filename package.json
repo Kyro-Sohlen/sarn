@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",
@@ -13,6 +13,7 @@
     "validate:data": "node scripts/validate-data.mjs",
     "price:test": "node scripts/price-test.mjs",
     "rate:test": "node scripts/rate-limit-test.mjs",
+    "cache:test": "node scripts/cache-test.mjs",
     "probe:api": "node scripts/probe-api.mjs",
     "dist": "electron-builder --win portable nsis"
   },

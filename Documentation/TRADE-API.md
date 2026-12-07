@@ -50,13 +50,33 @@ which spent the 30-per-5-minutes bucket three times faster than necessary. Curre
 At one request per check, the 5-minute bucket allows ~30 checks per 5 minutes — far more
 than a person actually hovers items in that time.
 
-## Sessions and account-scoped limits
+## How Awakened PoE Trade actually avoids limits (verified in its source)
+
+Checked on 2026-12-07 against `SnosMe/awakened-poe-trade`:
+
+- **No `POESESSID` anywhere in the repo** (`gh api search/code` → 0 results). It does not
+  use an account session, and users do not paste tokens.
+- `RATE_LIMIT_RULES.SEARCH` and `.FETCH` are sets of `RateLimiter(max, window)` seeded
+  conservatively at **1 request per 5 s**, then rebuilt from the response headers via
+  `adjustRateLimits(...)`.
+- Every call goes through `RateLimiter.waitMulti(...)`, which queues when a bucket is
+  full rather than failing.
+- Search and fetch responses are **cached for 300 s** (`Cache.ts`, `CACHE_TTL = 300`),
+  keyed by the query body and the id set, so re-checking the same item costs nothing.
+
+So the working recipe is: sliding windows from headers + a queue + a 5-minute cache +
+one search per item. Sarn now does all four. The session support described below is an
+extra for heavy users, not the standard path.
+
+## Sessions and account-scoped limits (optional extra)
 
 Anonymous requests get `x-rate-limit-rules: Ip` only — one bucket shared by everything
 on that IP, including the user's browser. A `POESESSID` makes requests account-scoped;
 GGG then reports `Ip,Account`, and the account bucket belongs to that user alone.
 
-Sarn supports it as an **optional, encrypted** setting:
+Sarn supports it as an **optional, encrypted** setting. It is not required: by default
+the app runs on the IP bucket exactly like Awakened, with the cache and limiter doing the
+work.
 
 - Stored via Electron `safeStorage` (DPAPI on Windows) in
   `%APPDATA%\Sarn\trade-session.bin`, mode 0600. Never in `settings.json`, never logged.

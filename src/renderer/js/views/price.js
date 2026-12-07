@@ -115,6 +115,7 @@ function summaryHtml(result, compact = false) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Your item</span>
+        ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
       <div class="item-title rarity-${esc(item.rarity)}">${esc(item.name || item.baseType)}</div>

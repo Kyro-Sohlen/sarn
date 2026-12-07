@@ -36,6 +36,10 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 - **Optional trade session**: paste your `POESESSID` in Settings and GGG applies your
   account's trade limits instead of the shared per-IP bucket. Encrypted with Windows
   DPAPI, stored only in your profile, sent only to pathofexile.com, removable in one click.
+  **Not required** — like Awakened, normal use fits inside the IP limits; the limiter and a
+  5-minute result cache keep you out of trouble.
+- Search and fetch results are cached for 5 minutes, so re-checking the same item makes no
+  requests at all (second check: 58 ms, `cached: true`).
 - `npm run smoke` boots the real app, drives all three windows, captures screenshots, and
   exits non-zero on a blank window or renderer error.
 

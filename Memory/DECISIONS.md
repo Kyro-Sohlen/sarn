@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-018 — Cache trade responses for 300 s
+
+Re-checking the same item, or re-running the same query after a filter toggle, should not
+cost a request. Awakened uses the same 300 s TTL. Cache hits bypass the limiter entirely.
+**Cost:** a listing that sells within 5 minutes still shows until the entry expires; the UI
+marks results as `cached`.
+
 ## D-017 — POESESSID is supported, encrypted, and opt-in
 
 Account-scoped limits are the only way a distributed app avoids every user competing on a

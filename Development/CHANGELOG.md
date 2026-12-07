@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.1 — 2026-12-07 — result cache, and a correction
+
+**Corrected**
+
+- Earlier documentation claimed Awakened PoE Trade uses a `POESESSID` for account limits.
+  Its source says otherwise: **zero** occurrences of `POESESSID` in
+  `SnosMe/awakened-poe-trade`. It uses sliding-window limiters rebuilt from response
+  headers, a queue, and a five-minute cache. `Documentation/TRADE-API.md` now records what
+  was actually found.
+- The session feature stays, but as an optional extra for heavy users — not the standard
+  path, and no longer described as "what Awakened does".
+
+**Added**
+
+- TTL cache for trade responses (`src/main/trade/cache.js`): search results keyed by league
+  + query body, fetch results keyed by id set, both 300 s. A cache hit never reaches the
+  rate limiter or the network. Verified live: second check 58 ms with `cached: true`.
+- `npm run cache:test` — 6 cases (expiry, per-entry TTL, eviction, key equality).
+
 ## 0.4.0 — 2026-12-07 — optional account session
 
 **Added**

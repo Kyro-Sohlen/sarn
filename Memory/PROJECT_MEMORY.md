@@ -33,6 +33,15 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - PoE 1 also logs passive tree actions: `Successfully allocated passive skill id: life1116`,
   which is a possible future source for tree tracking (not used yet).
 
+## Awakened PoE Trade reference (verified in its source, 2026-12-07)
+
+- **No `POESESSID`**: `gh api search/code` returns 0 hits in `SnosMe/awakened-poe-trade`.
+  Nobody pastes tokens there. My earlier claim to the contrary was wrong.
+- Rate limiters: `RateLimiter(max, window)` seeded at **1 request / 5 s**, rebuilt from
+  response headers by `adjustRateLimits`, drained through a queue (`waitMulti`).
+- Cache: `CACHE_TTL = 300` seconds for search and fetch.
+- Recipe = headers-driven windows + queue + 300 s cache + one search per item.
+
 ## Trade session
 
 - Optional `POESESSID`, stored encrypted by `trade/session.js` → `%APPDATA%\Sarn\trade-session.bin`

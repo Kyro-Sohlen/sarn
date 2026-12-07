@@ -1,5 +1,15 @@
 # Session log
 
+## 2026-12-07 (night, correction) — Awakened uses no token
+
+**Corrected:** I claimed Awakened PoE Trade uses `POESESSID` for account limits. Its source
+has zero occurrences. What it actually does: `RateLimiter(max, window)` seeded at 1/5 s and
+rebuilt from headers, a queue, and a 300 s cache. Sarn now has the cache too; second check
+of the same item is 58 ms with no request.
+
+**Lesson recorded:** verify third-party implementation claims in their source before
+turning them into design decisions. `gh api search/code` takes ten seconds.
+
 ## 2026-12-07 (late) — account-scoped limits
 
 **Built:** optional POESESSID support with DPAPI-encrypted storage, scoped limiter buckets
