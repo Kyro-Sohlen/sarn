@@ -200,6 +200,10 @@ window.sarn.onPriceBegin((payload) => {
   ctx.lastItemText = text;
   ctx.mins = {};
   ctx.enabledIds = [];
+  ctx.tradeStatus = 'idle';
+  ctx.tradeStep = '';
+  // priceCheck() refuses to start while a check is running; the "copying" state
+  // set exactly that, so clear it before handing over.
   priceCheck([], 0, text, {});
 });
 window.sarn.onState((state) => {
