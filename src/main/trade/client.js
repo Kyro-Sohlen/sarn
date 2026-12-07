@@ -123,25 +123,19 @@ function mapListing(entry, userModsByText) {
 }
 
 /**
- * Search attempts, cheapest first.
+ * Search widening, user-driven.
  *
- * A perfect rare with six good mods often matches nothing even at a 30% margin
- * — the market has no such item online right now. Dropping the last resolved
- * mod is a blunt but predictable third attempt; everything stays visible in the
- * UI so the user can see what was searched with.
+ * Each step costs one search request. Automatic retries burned GGG's 30-per-5-minute
+ * bucket three times faster than necessary — one check is one search unless the user
+ * explicitly asks to widen.
  */
-function buildAttempts(item, active) {
-  if (item.rarity === 'unique' || active.length === 0) {
-    return [{ margin: 0.9, mods: [] }];
+function widenSteps(item, active) {
+  const steps = [{ margin: 0.9, mods: active }];
+  if (item.rarity !== 'unique' && active.length) {
+    steps.push({ margin: 0.7, mods: active });
+    if (active.length > 2) steps.push({ margin: 0.7, mods: active.slice(0, -1) });
   }
-  const attempts = [
-    { margin: 0.9, mods: active },
-    { margin: 0.7, mods: active }
-  ];
-  if (active.length > 2) {
-    attempts.push({ margin: 0.7, mods: active.slice(0, -1) });
-  }
-  return attempts;
+  return steps;
 }
 
 async function runSearch(item, mods, league, margin) {
@@ -158,7 +152,7 @@ async function runSearch(item, mods, league, margin) {
  * @param {{itemText: string, league: string, cacheDir: string, onProgress?: (step: string) => void,
  *          disabledIds?: string[]}} options
  */
-async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, disabledIds = [] }) {
+async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, disabledIds = [], widenLevel = 0 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
@@ -196,22 +190,12 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
-  let chosen = null;
-  let fallback = null;
+  const steps = widenSteps(item, active);
+  const level = Math.max(0, Math.min(steps.length - 1, Number(widenLevel) || 0));
+  const attempt = steps[level];
+  const canWiden = level < steps.length - 1;
 
-  for (const attempt of buildAttempts(item, active)) {
-    // A relaxation ladder is not worth a two-minute wait; stop while it is still
-    // quick and let the user see what did come back.
-    if (cooldownFor(SEARCH_POLICY) > 8000) break;
-    const search = await runSearch(item, attempt.mods, league, attempt.margin);
-    if (!fallback) fallback = search;
-    if ((search.total || 0) > 0) {
-      chosen = { search, ...attempt };
-      break;
-    }
-  }
-
-  if (!fallback) {
+  if (cooldownFor(SEARCH_POLICY) > 8000) {
     const seconds = Math.ceil(cooldownFor(SEARCH_POLICY) / 1000);
     return {
       ok: false,
@@ -222,8 +206,10 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
     };
   }
 
-  const search = chosen?.search || fallback;
-  const usedIds = new Set((chosen?.mods || []).map((entry) => entry.stat.id));
+  const search = await runSearch(item, attempt.mods, league, attempt.margin);
+  const chosen = { search, ...attempt };
+
+  const usedIds = new Set((chosen.mods || []).map((entry) => entry.stat.id));
   const url = tradeUrl(league, search.id);
   const filters = resolved.map(({ mod, stat }) => ({
     id: stat.id,
@@ -247,8 +233,10 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,
     url,
-    margin: chosen?.margin ?? 0.9,
-    relaxed: Boolean(chosen && chosen.margin < 0.9),
+    margin: chosen.margin,
+    relaxed: chosen.margin < 0.9,
+    widenLevel: level,
+    canWiden,
     dropped,
     statsCount: stats.count
   };
@@ -269,4 +257,4 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
   return { ...base, listings };
 }
 
-module.exports = { priceCheck, getLeagues, resolveLeague, pickDefaultLeague, mapListing, buildAttempts };
+module.exports = { priceCheck, getLeagues, resolveLeague, pickDefaultLeague, mapListing, widenSteps };

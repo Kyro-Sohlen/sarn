@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-016 — One search per check; widening is a button
+
+The automatic ladder fired up to three searches for a single hover. GGG's search budget
+is `5/10s, 15/60s, 30/300s`; the 300-second bucket is the real ceiling (≈6/min
+sustained), so retries cost three times what they appear to. One check is now one
+search, and "Search wider" is a deliberate extra request.
+**Cost:** a rare with no close matches needs one click to see anything; in exchange a
+user cannot burn a 30-minute lockout by hovering quickly.
+
 ## D-015 — `net.request` in the app, `node:https` in scripts
 
 Chromium's network stack inside the running app would not complete a JSON POST, while

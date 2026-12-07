@@ -16,6 +16,7 @@ const ctx = {
   toast,
   openExternal: (url) => window.sarn.openExternal(url),
   priceCheck,
+  widen,
   toggleFilter,
   toggleListing
 };
@@ -31,7 +32,7 @@ function draw() {
   root.scrollTop = scroll;
 }
 
-async function priceCheck(disabledIds = ctx.disabledFilters) {
+async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0) {
   if (ctx.tradeStatus === 'loading') return;
 
   ctx.disabledFilters = Array.isArray(disabledIds) ? disabledIds : [];
@@ -40,9 +41,7 @@ async function priceCheck(disabledIds = ctx.disabledFilters) {
   draw();
 
   try {
-    console.log('[price] invoke priceCheck');
-    const result = await window.sarn.priceCheck({ disabledIds: ctx.disabledFilters });
-    console.log('[price] result', result && result.ok, result && result.reason, result && result.total);
+    const result = await window.sarn.priceCheck({ disabledIds: ctx.disabledFilters, widenLevel });
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();
@@ -58,11 +57,16 @@ async function priceCheck(disabledIds = ctx.disabledFilters) {
   draw();
 }
 
+function widen() {
+  const current = (ctx.trade && ctx.trade.widenLevel) || 0;
+  priceCheck(ctx.disabledFilters, Math.min(2, current + 1));
+}
+
 function toggleFilter(id) {
   const disabled = new Set(ctx.disabledFilters);
   if (disabled.has(id)) disabled.delete(id);
   else disabled.add(id);
-  priceCheck([...disabled]);
+  priceCheck([...disabled], 0);
 }
 
 function toggleListing(id) {

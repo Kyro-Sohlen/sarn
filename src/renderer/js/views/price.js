@@ -101,8 +101,15 @@ function summaryHtml(result, compact = false) {
   ].filter(Boolean);
 
   const note = result.relaxed
-    ? `Nothing matched at a 10% margin, so this is the 70% search${result.dropped.length ? ' without ' + result.dropped.length + ' mod' + (result.dropped.length > 1 ? 's' : '') : ''}.`
+    ? `Widened search: ${Math.round(result.margin * 100)}% margin${result.dropped.length ? ', without ' + result.dropped.length + ' mod' + (result.dropped.length > 1 ? 's' : '') : ''}.`
     : 'Listings match every stat filter at a 10% margin.';
+
+  const widen = result.canWiden
+    ? `<button class="btn" data-action="widen" title="One more search request">
+         <svg class="icon"><use href="#i-spark" /></svg>
+         Search wider
+       </button>`
+    : '';
 
   return `
     <section class="card">
@@ -118,8 +125,10 @@ function summaryHtml(result, compact = false) {
           Open in browser
         </button>
         <button class="btn" data-action="price-again">Re-check</button>
+        ${widen}
       </div>
       <p class="muted small" style="margin:10px 0 0">${esc(result.total)} online · ${esc(note)}</p>
+      ${result.total === 0 && result.canWiden ? `<p class="muted small" style="margin:6px 0 0">No item matches all filters right now. “Search wider” makes one more request with a 70% margin — it is not automatic, so it does not burn your rate limit.</p>` : ''}
     </section>`;
 }
 
@@ -216,6 +225,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="price-again"]').forEach((button) => {
     button.addEventListener('click', () => ctx.priceCheck());
+  });
+
+  panel.querySelectorAll('[data-action="widen"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.widen && ctx.widen());
   });
 
   panel.querySelectorAll('[data-action="open-trade"]').forEach((button) => {

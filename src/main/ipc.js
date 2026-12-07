@@ -129,8 +129,8 @@ function registerIpc(ctx) {
         ctx.settings.update({ trade: { league } });
       }
       const cacheDir = path.join(app.getPath('userData'), 'cache');
-      const result = await priceCheck({ itemText, league, cacheDir, disabledIds });
-      return result;
+      const widenLevel = Math.max(0, Math.min(2, Number(payload.widenLevel) || 0));
+      return await priceCheck({ itemText, league, cacheDir, disabledIds, widenLevel });
     } catch (error) {
       return {
         ok: false,

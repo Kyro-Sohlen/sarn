@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.2 — 2026-12-07 — one search per check
+
+**Changed**
+
+- Price check makes **exactly one search + one fetch**. The automatic relaxation ladder
+  (up to three searches per hover) was burning GGG's 30-per-5-minutes bucket three
+  times too fast.
+- Widening is now an explicit **"Search wider"** button: one more search at a 70% margin,
+  then one more that drops the last mod. Filter chips also cost exactly one search.
+- The summary explains the trade-off instead of silently retrying.
+
+**Documented**
+
+- Full budget math in `Documentation/TRADE-API.md`: the 5-minute bucket is the real
+  ceiling (≈6 searches/minute sustained), and why Awakened PoE Trade can search more —
+  account-scoped limits via `POESESSID`, plus one search per item.
+- Sarn does not store a `POESESSID`; if that ever changes it must be opt-in and encrypted
+  with Electron `safeStorage`.
+
 ## 0.3.1 — 2026-12-07 — real rate limiting, live price check verified
 
 **Added**

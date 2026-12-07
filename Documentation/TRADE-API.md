@@ -21,12 +21,49 @@ League ids are not display names: the current softcore league is id `Covens`
 - Stat list: **2,152,851 bytes**, **18,680** entries in 14 groups
   (`explicit` 7,912, `enchant` 2,523, `crucible` 2,311, `implicit` 2,040, …).
   Cached to `%APPDATA%\Sarn\cache\trade-stats-poe1.json`, refreshed weekly.
-- Search rate limit: `x-rate-limit-ip: 5:10:60,15:60:300,30:300:1800,600:21600:3600`
-  → 5 per 10s, 15 per 60s, 30 per 300s (30-minute lockout if broken), 600 per 6h.
-- Fetch rate limit: `x-rate-limit-ip: 12:4:10,16:12:300,50:300:300,1000:21600:1800`
-  → **12 per 4 seconds**. Batch ids in one call (practical maximum 10).
-- A 429 carries `Retry-After`. Observed: **1800** after a burst of development
-  probing. Rate limits are per IP, shared with the user's own browser.
+- Search, re-read 2026-12-07 19:0x with `x-rate-limit-rules: Ip`:
+
+  ```
+  x-rate-limit-ip: 5:10:60,15:60:300,30:300:1800,600:21600:3600
+  x-rate-limit-ip-state: 1:10:0,1:60:0,13:300:0,63:21600:0
+  ```
+
+  Read as: 5 per 10 s (60 s penalty), 15 per 60 s (300 s), **30 per 300 s (1800 s)**,
+  600 per 6 h. The short windows look generous; the 5-minute bucket is the one that
+  actually limits sustained use — **6 searches per minute on average**.
+- Fetch: `12:4:10,16:12:300,50:300:300,1000:21600:1800` → **12 per 4 seconds**.
+  Batch ids in one call (practical maximum 10).
+- A 429 carries `Retry-After`. Observed: **1800** after a burst during development.
+  Limits are per IP, shared with the user's browser.
+
+## Budget discipline: one search per check
+
+The earlier design ran a relaxation ladder automatically (up to 3 searches per check),
+which spent the 30-per-5-minutes bucket three times faster than necessary. Current rule:
+
+- **One search + one fetch per check.** Full stop.
+- When nothing matches at a 90% margin, the UI offers **"Search wider"** — that button is
+  another single search at a 70% margin (and one more step that drops the last mod).
+- Filter chips are user-initiated too: each toggle is one search.
+- A check refuses to start when the next legal search is more than 5 s away.
+
+At one request per check, the 5-minute bucket allows ~30 checks per 5 minutes — far more
+than a person actually hovers items in that time.
+
+## Why Awakened PoE Trade feels like it can search more
+
+Two reasons, neither of which is a different rule set for us:
+
+1. **It can use your session.** Users paste a `POESESSID` and requests become
+   account-scoped; GGG's headers then report `Ip,Account` rules, and the account bucket
+   is separate from the IP bucket. Anonymous clients only ever get the IP rules.
+2. **It makes one search per item** and queues/paces them, whereas our first
+   implementation could make three for a single hover.
+
+Sarn deliberately does not store a `POESESSID`: it is a full session token with account
+access, and putting it in `settings.json` in plain text would be a real security
+downgrade. If that changes, it should go through Electron's `safeStorage` (DPAPI on
+Windows) and be opt-in, and the UI must say what it is.
 
 ## Constraints that shaped the design
 

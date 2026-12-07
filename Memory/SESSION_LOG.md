@@ -8,6 +8,11 @@ switch to `net.request`, version 0.3.1.
 **Verified live, through the running app:** Tabula Rasa → 233 online, 10 fetched, item
 card expanded with rolls. Screenshot: `Documentation/media/price-live.png`.
 
+**Follow-up (same night):** realised the automatic ladder spent up to three searches per
+hover, and the binding bucket is 30 per 300 s (≈6/min sustained). Price check is now one
+search + one fetch; widening is an explicit button. Also measured why Awakened PoE Trade
+appears to search more: account-scoped limits via `POESESSID`, and one search per item.
+
 **Found (all cost real time):**
 
 - Electron 45's `clipboard.readText()` returns a Promise. The app was parsing

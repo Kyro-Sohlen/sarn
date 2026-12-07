@@ -3,7 +3,9 @@
   "league": "Covens",
   "margin": 0.7,
   "relaxed": true,
-  "dropped": ["+15% to Chaos Resistance"],
+  "dropped": [
+    "+15% to Chaos Resistance"
+  ],
   "total": 2,
   "statsCount": 18680,
   "url": "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA5WSwW7DIAyGX2XinE3EQAg99hl6m6qKDapZohAldFsV8e5z1m3KDjngE_Zvf8bSP7Mp23yd2G5maciYItuxFANGz0rzLZL2PLN8GzxJNjrWsDOG7Me7gI7KeBkCvmJ-WgZOYFpl-l7IjnodTvYleOo62zD5hr2h83_Juw1Xvyy_IG3WpTQ_RP-5JgqhQYEEqSuJYLaQEoBz0AZkLbLb_CUYI6TmUlQiO7WFBFBc0fWq-vB2E2lAyL4DZSqRLS_lWI7NrxcOH-nxkKJ3D_uUyCYrX9z9clrlq-doR8y3f46jEvltiS-0UjmskQIAAA",
@@ -17,27 +19,115 @@
     "quality": 20,
     "corrupted": true,
     "mods": [
-      { "text": "+10% to Fire and Cold Resistances", "type": "implicit", "values": [10] },
-      { "text": "+42% to Fire Resistance", "type": "explicit", "values": [42] },
-      { "text": "+38% to Cold Resistance", "type": "explicit", "values": [38] },
-      { "text": "+94 to maximum Life", "type": "explicit", "values": [94] },
-      { "text": "30% increased Movement Speed", "type": "explicit", "values": [30] },
-      { "text": "+15% to Chaos Resistance", "type": "explicit", "values": [15] }
+      {
+        "text": "+10% to Fire and Cold Resistances",
+        "type": "implicit",
+        "values": [
+          10
+        ]
+      },
+      {
+        "text": "+42% to Fire Resistance",
+        "type": "explicit",
+        "values": [
+          42
+        ]
+      },
+      {
+        "text": "+38% to Cold Resistance",
+        "type": "explicit",
+        "values": [
+          38
+        ]
+      },
+      {
+        "text": "+94 to maximum Life",
+        "type": "explicit",
+        "values": [
+          94
+        ]
+      },
+      {
+        "text": "30% increased Movement Speed",
+        "type": "explicit",
+        "values": [
+          30
+        ]
+      },
+      {
+        "text": "+15% to Chaos Resistance",
+        "type": "explicit",
+        "values": [
+          15
+        ]
+      }
     ]
   },
   "filters": [
-    { "id": "implicit.stat_2915988346", "text": "+#% to Fire and Cold Resistances", "type": "implicit", "confidence": "exact", "mod": "+10% to Fire and Cold Resistances", "used": true, "disabled": false },
-    { "id": "explicit.stat_3372524247", "text": "+#% to Fire Resistance", "type": "explicit", "confidence": "exact", "mod": "+42% to Fire Resistance", "used": true, "disabled": false },
-    { "id": "explicit.stat_4220027924", "text": "+#% to Cold Resistance", "type": "explicit", "confidence": "exact", "mod": "+38% to Cold Resistance", "used": true, "disabled": false },
-    { "id": "explicit.stat_3299347043", "text": "+# to maximum Life", "type": "explicit", "confidence": "exact", "mod": "+94 to maximum Life", "used": true, "disabled": false },
-    { "id": "explicit.stat_2250533757", "text": "#% increased Movement Speed", "type": "explicit", "confidence": "exact", "mod": "30% increased Movement Speed", "used": true, "disabled": false },
-    { "id": "explicit.stat_2923486259", "text": "+#% to Chaos Resistance", "type": "explicit", "confidence": "exact", "mod": "+15% to Chaos Resistance", "used": false, "disabled": false }
+    {
+      "id": "implicit.stat_2915988346",
+      "text": "+#% to Fire and Cold Resistances",
+      "type": "implicit",
+      "confidence": "exact",
+      "mod": "+10% to Fire and Cold Resistances",
+      "used": true,
+      "disabled": false
+    },
+    {
+      "id": "explicit.stat_3372524247",
+      "text": "+#% to Fire Resistance",
+      "type": "explicit",
+      "confidence": "exact",
+      "mod": "+42% to Fire Resistance",
+      "used": true,
+      "disabled": false
+    },
+    {
+      "id": "explicit.stat_4220027924",
+      "text": "+#% to Cold Resistance",
+      "type": "explicit",
+      "confidence": "exact",
+      "mod": "+38% to Cold Resistance",
+      "used": true,
+      "disabled": false
+    },
+    {
+      "id": "explicit.stat_3299347043",
+      "text": "+# to maximum Life",
+      "type": "explicit",
+      "confidence": "exact",
+      "mod": "+94 to maximum Life",
+      "used": true,
+      "disabled": false
+    },
+    {
+      "id": "explicit.stat_2250533757",
+      "text": "#% increased Movement Speed",
+      "type": "explicit",
+      "confidence": "exact",
+      "mod": "30% increased Movement Speed",
+      "used": true,
+      "disabled": false
+    },
+    {
+      "id": "explicit.stat_2923486259",
+      "text": "+#% to Chaos Resistance",
+      "type": "explicit",
+      "confidence": "exact",
+      "mod": "+15% to Chaos Resistance",
+      "used": false,
+      "disabled": false
+    }
   ],
   "unmatched": [],
   "listings": [
     {
       "id": "7d7181450f6d373eed22183800c95f704509a562cc310f6459f065fdf680fd1c",
-      "price": { "amount": 3, "currency": "divine", "type": "~price" },
+      "price": {
+        "amount": 3,
+        "currency": "divine",
+        "type": "~price"
+      },
       "account": "ExileTrader",
       "indexed": "2026-12-07T16:12:00Z",
       "rarity": "rare",
@@ -47,16 +137,50 @@
       "corrupted": false,
       "quality": 20,
       "mods": [
-        { "type": "implicit", "text": "+9% to Fire and Cold Resistances", "value": 9, "mine": 10, "delta": -1 },
-        { "type": "explicit", "text": "+39% to Fire Resistance", "value": 39, "mine": 42, "delta": -3 },
-        { "type": "explicit", "text": "+35% to Cold Resistance", "value": 35, "mine": 38, "delta": -3 },
-        { "type": "explicit", "text": "+88 to maximum Life", "value": 88, "mine": 94, "delta": -6 },
-        { "type": "explicit", "text": "25% increased Movement Speed", "value": 25, "mine": 30, "delta": -5 }
+        {
+          "type": "implicit",
+          "text": "+9% to Fire and Cold Resistances",
+          "value": 9,
+          "mine": 10,
+          "delta": -1
+        },
+        {
+          "type": "explicit",
+          "text": "+39% to Fire Resistance",
+          "value": 39,
+          "mine": 42,
+          "delta": -3
+        },
+        {
+          "type": "explicit",
+          "text": "+35% to Cold Resistance",
+          "value": 35,
+          "mine": 38,
+          "delta": -3
+        },
+        {
+          "type": "explicit",
+          "text": "+88 to maximum Life",
+          "value": 88,
+          "mine": 94,
+          "delta": -6
+        },
+        {
+          "type": "explicit",
+          "text": "25% increased Movement Speed",
+          "value": 25,
+          "mine": 30,
+          "delta": -5
+        }
       ]
     },
     {
       "id": "9563e5d753035b714f55a786df064ac29d90e390b5b5e66db5a55f33c4ef625b",
-      "price": { "amount": 1, "currency": "divine", "type": "~price" },
+      "price": {
+        "amount": 1,
+        "currency": "divine",
+        "type": "~price"
+      },
       "account": "WraeclastWares",
       "indexed": "2026-12-07T15:40:00Z",
       "rarity": "rare",
@@ -66,13 +190,51 @@
       "corrupted": true,
       "quality": 0,
       "mods": [
-        { "type": "implicit", "text": "+10% to Fire and Cold Resistances", "value": 10, "mine": 10, "delta": 0 },
-        { "type": "explicit", "text": "+41% to Fire Resistance", "value": 41, "mine": 42, "delta": -1 },
-        { "type": "explicit", "text": "+34% to Cold Resistance", "value": 34, "mine": 38, "delta": -4 },
-        { "type": "explicit", "text": "+72 to maximum Life", "value": 72, "mine": 94, "delta": -22 },
-        { "type": "explicit", "text": "25% increased Movement Speed", "value": 25, "mine": 30, "delta": -5 },
-        { "type": "explicit", "text": "+11% to Chaos Resistance", "value": 11, "mine": 15, "delta": -4 }
+        {
+          "type": "implicit",
+          "text": "+10% to Fire and Cold Resistances",
+          "value": 10,
+          "mine": 10,
+          "delta": 0
+        },
+        {
+          "type": "explicit",
+          "text": "+41% to Fire Resistance",
+          "value": 41,
+          "mine": 42,
+          "delta": -1
+        },
+        {
+          "type": "explicit",
+          "text": "+34% to Cold Resistance",
+          "value": 34,
+          "mine": 38,
+          "delta": -4
+        },
+        {
+          "type": "explicit",
+          "text": "+72 to maximum Life",
+          "value": 72,
+          "mine": 94,
+          "delta": -22
+        },
+        {
+          "type": "explicit",
+          "text": "25% increased Movement Speed",
+          "value": 25,
+          "mine": 30,
+          "delta": -5
+        },
+        {
+          "type": "explicit",
+          "text": "+11% to Chaos Resistance",
+          "value": 11,
+          "mine": 15,
+          "delta": -4
+        }
       ]
     }
-  ]
+  ],
+  "widenLevel": 0,
+  "canWiden": false
 }
