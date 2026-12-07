@@ -58,9 +58,10 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
   dozens. Mapping lives in `src/main/trade/categories.js` (ids from Awakened's map).
 - Aggregatable mods use **pseudo** stats: `pseudo_total_life`, `pseudo_total_attack_speed`,
   `pseudo_total_elemental_resistance`, `pseudo_total_mana`, `pseudo_total_energy_shield`.
-- Awakened's headline count is a relaxed query; strict six-mod searches are often empty
-  (quiver: 2,241 category → 1,290 life → 284 +speed → 60 +phys → 22 +bow → 0 with res/stun).
-  Sarn now retries once with pseudo-only filters and shows a `relaxed` chip.
+- Default search is **unfiltered** (category + rarity). Stat filters are opt-in; their
+  threshold defaults to the affix band floor ("this tier and better"). Measured on the
+  test quiver: 2,239 category → 1,302 with total life → 293 with life + attack speed;
+  six stats at band floors = 0, so an all-stat default can never show a market.
 
 ## Clipboard formats
 

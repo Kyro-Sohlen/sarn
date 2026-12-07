@@ -67,24 +67,28 @@ function filtersHtml(result) {
 
   const rows = result.filters
     .map((filter) => {
-      const disabled = Boolean(filter.disabled);
-      const hasSlider = filter.bounds && Number.isFinite(filter.min);
+      const enabled = Boolean(filter.enabled);
+      const hasSlider = enabled && filter.bounds && Number.isFinite(filter.min);
+      const value = Number.isFinite(filter.min) ? filter.min : 0;
+
       const slider = hasSlider
         ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
-             value="${filter.min}" data-min="${esc(filter.id)}" title="Minimum accepted value" />`
+             value="${value}" data-range="${esc(filter.id)}" title="Minimum accepted value" />`
+        : '';
+
+      const numberInput = enabled
+        ? `<input class="stat-number" type="number" min="0" step="1" value="${value}"
+             data-min="${esc(filter.id)}" title="Type a value; better tiers still match" />`
         : '';
 
       return `
-        <div class="stat-row ${disabled ? 'is-off' : ''}">
-          <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${!disabled}" aria-label="Toggle ${esc(filter.display || filter.mod)}">
+        <div class="stat-row ${enabled ? '' : 'is-off'}">
+          <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display || filter.mod)}">
             <svg class="icon"><use href="#i-check" /></svg>
           </button>
           <div class="stat-body">
-            <div class="stat-label">${esc(filter.display || filter.mod)}${filter.tier ? ` <span class="stat-tier">T${esc(filter.tier)}</span>` : ''}</div>
-            <div class="stat-controls">
-              ${slider}
-              <span class="stat-value" id="min-${esc(filter.id)}">${hasSlider ? esc(filter.min) : '—'}</span>
-            </div>
+            <div class="stat-label">${esc(filter.display || filter.mod)}${filter.tier ? ` <span class="stat-tier">T${esc(filter.tier)}</span>` : ''}${filter.pseudo ? ' <span class="stat-tier">Σ</span>' : ''}</div>
+            <div class="stat-controls">${slider}${numberInput}</div>
           </div>
         </div>`;
     })
@@ -112,7 +116,6 @@ function summaryHtml(result, compact = false) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Your item</span>
-        ${result.relaxedAuto ? `<span class="chip chip-warn" title="No item matched all filters; the search was widened to the aggregate stats">relaxed</span>` : ''}
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
@@ -218,14 +221,20 @@ export function bind(panel, ctx) {
     button.addEventListener('click', () => ctx.toggleFilter(button.dataset.filter));
   });
 
-  panel.querySelectorAll('[data-min]').forEach((input) => {
-    // Live label while dragging, one search on release.
+  panel.querySelectorAll('[data-range]').forEach((input) => {
+    const number = panel.querySelector(`[data-min="${CSS.escape(input.dataset.range)}"]`);
     input.addEventListener('input', () => {
-      const label = panel.querySelector(`#min-${CSS.escape(input.dataset.min)}`);
-      if (label) label.textContent = input.value;
+      if (number) number.value = input.value;
     });
     input.addEventListener('change', () => {
-      if (ctx.setMin) ctx.setMin(input.dataset.min, Number(input.value));
+      if (ctx.setMin) ctx.setMin(input.dataset.range, Number(input.value));
+    });
+  });
+
+  panel.querySelectorAll('[data-min]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const value = Number(input.value);
+      if (Number.isFinite(value) && ctx.setMin) ctx.setMin(input.dataset.min, value);
     });
   });
 

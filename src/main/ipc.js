@@ -120,8 +120,8 @@ function registerIpc(ctx) {
   ipcMain.handle('sarn:trade:price-check', async (_event, payload = {}) => {
     const settings = ctx.settings.get();
     const itemText = typeof payload.itemText === 'string' ? payload.itemText : await readClipboardText();
-    const disabledIds = Array.isArray(payload.disabledIds)
-      ? payload.disabledIds.filter((id) => typeof id === 'string').slice(0, 20)
+    const enabledIds = Array.isArray(payload.enabledIds)
+      ? payload.enabledIds.filter((id) => typeof id === 'string').slice(0, 30)
       : [];
 
     // Smoke runs render a captured API response instead of touching the network.
@@ -141,7 +141,6 @@ function registerIpc(ctx) {
       }
       const cacheDir = path.join(app.getPath('userData'), 'cache');
       const widenLevel = Math.max(0, Math.min(4, Number(payload.widenLevel) || 0));
-      const autoRelax = payload.autoRelax !== false;
       const mins = {};
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
@@ -150,7 +149,7 @@ function registerIpc(ctx) {
           }
         }
       }
-      return await priceCheck({ itemText, league, cacheDir, disabledIds, widenLevel, mins, autoRelax });
+      return await priceCheck({ itemText, league, cacheDir, enabledIds, widenLevel, mins });
     } catch (error) {
       return {
         ok: false,

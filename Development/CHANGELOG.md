@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.9.0 — 2026-12-07 — unfiltered default, opt-in stats
+
+Recall was still wrong: six stats at *any* threshold (even each affix's band floor)
+returned 0 quivers, while Awakened showed 2,392. Those 2,392 are the category market,
+not a filtered one. The default is now honest about that.
+
+**Changed**
+
+- A price check starts with **no stat filters**: the category market for rares/magics
+  (or the unique by name). Test quiver: **2,239 online** instead of 0–159.
+- Stat rows are **opt-in**. Ticking one adds it with the threshold set to that affix's
+  **band floor** — "this tier and better", never worse than what you rolled.
+  Life → 1,302 · life + attack speed → 293.
+- Every row has a **slider and a number field** (type any value), so narrowing is
+  deliberate instead of automatic.
+- Removed the automatic relaxed retry; there is nothing to relax when nothing is
+  filtered.
+- Rows show a `Σ` badge when they are pseudo aggregates.
+
+**Fixed**
+
+- Multi-range parsing (`Adds 6(5-6) to 9(9-10)`) and bounds now cover every rolled
+  range.
+
 ## 0.8.0 — 2026-12-07 — category search, pseudo totals, relaxed fallback
 
 The quiver test exposed the real reason other tools find hundreds where we found one.

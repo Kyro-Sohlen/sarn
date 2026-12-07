@@ -200,10 +200,13 @@ function groupMin(group, item, mins, margin, rangeMin) {
   const override = mins && mins[group.id];
   if (Number.isFinite(override)) return Math.round(override);
 
-  if (rangeMin && group.bounds) return group.bounds.min;
+  // "This affix band and better": the lowest roll of the tier the item rolled.
+  // Anything worse than the tier's floor is excluded, anything at or above it
+  // (same tier or better tiers) is included.
+  if (group.bounds) return group.bounds.min;
+  if (rangeMin) return null;
 
   if (group.pseudo) return Math.max(1, Math.round(group.roll * 0.85));
-  if (group.bounds) return Math.max(1, Math.round(Math.min(Math.max(group.roll, group.bounds.min), group.bounds.max)));
   if (item.rarity === 'unique') return Math.max(1, Math.round(group.roll));
   return Math.max(1, Math.floor(group.roll * margin));
 }
@@ -265,10 +268,9 @@ async function priceCheck({
   league,
   cacheDir,
   onProgress = () => {},
-  disabledIds = [],
+  enabledIds = [],
   widenLevel = 0,
-  mins = {},
-  autoRelax = true
+  mins = {}
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -300,15 +302,9 @@ async function priceCheck({
 
   const grouped = groupFilters(resolutions, stats);
 
-  // A rare/magic item's implicit is a property of its base, identical on every
-  // copy; filtering it just hides the market. Keep it as a row, leave it off.
-  const defaultDisabled =
-    item.rarity === 'unique'
-      ? []
-      : grouped.filter((group) => group.mods.every((mod) => mod.type === 'implicit')).map((group) => group.id);
-
-  const isEnabled = (group) => !disabledIds.includes(group.id) && !defaultDisabled.includes(group.id);
-  const active = grouped.filter(isEnabled);
+  // Nothing is filtered until the user asks for it: the default view is the
+  // category market, which is what a price check is actually for.
+  const active = grouped.filter((group) => enabledIds.includes(group.id));
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
@@ -334,34 +330,9 @@ async function priceCheck({
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
   }));
 
-  let search = await runSearch(item, specs, league, category);
-  let usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
-  let usedGroups = attempt.mods;
-  let relaxedAuto = false;
-
-  // A six-mod rare with good rolls is often empty online. One relaxed retry —
-  // pseudo aggregates only — turns "0 online" into a market. Only when the
-  // strict search found nothing, so it costs a request rarely.
-  if ((search.total || 0) === 0 && level === 0 && active.length > 2 && autoRelax) {
-    const pseudoGroups = active.filter((group) => group.pseudo);
-    const relaxedGroups = pseudoGroups.length ? pseudoGroups : active.slice(0, 2);
-
-    if (relaxedGroups.length && relaxedGroups.length < active.length) {
-      const relaxedSpecs = relaxedGroups.map((group) => ({
-        id: group.id,
-        min: groupMin(group, item, mins, 0.9, false)
-      }));
-      const relaxedSearch = await runSearch(item, relaxedSpecs, league, category);
-      if ((relaxedSearch.total || 0) > 0) {
-        search = relaxedSearch;
-        usedGroups = relaxedGroups;
-        usedMins = new Map(relaxedSpecs.map((spec) => [spec.id, spec.min]));
-        relaxedAuto = true;
-      }
-    }
-  }
-
-  const chosen = { search, ...attempt, mods: usedGroups };
+  const search = await runSearch(item, specs, league, category);
+  const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
+  const chosen = { search, ...attempt };
 
   if (debugDir) {
     try {
@@ -380,22 +351,16 @@ async function priceCheck({
 
   const usedIds = new Set((chosen.mods || []).map((group) => group.id));
   const url = tradeUrl(league, search.id);
-  const filters = grouped.map((group) => {
-    const used = usedIds.has(group.id);
-    return {
-      id: group.id,
-      text: group.text,
-      display: group.display,
-      tier: group.tier,
-      pseudo: group.pseudo,
-      used,
-      // A row the relaxed search skipped is shown as off, so the checkbox tells
-      // the truth about what was searched.
-      disabled: !isEnabled(group) || (relaxedAuto && !used),
-      min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
-      bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
-    };
-  });
+  const filters = grouped.map((group) => ({
+    id: group.id,
+    text: group.text,
+    display: group.display,
+    tier: group.tier,
+    pseudo: group.pseudo,
+    enabled: enabledIds.includes(group.id),
+    min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
+    bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
+  }));
 
   const ids = (search.result || []).slice(0, FETCH_BATCH);
   const base = {
@@ -408,8 +373,7 @@ async function priceCheck({
     total: typeof search.total === 'number' ? search.total : ids.length,
     url,
     margin: chosen.margin,
-    relaxed: chosen.margin < 0.9 || relaxedAuto,
-    relaxedAuto,
+    relaxed: chosen.margin < 0.9,
     widenLevel: level,
     canWiden,
     statsCount: stats.count

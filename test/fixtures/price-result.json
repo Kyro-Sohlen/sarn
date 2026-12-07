@@ -70,8 +70,6 @@
       "type": "implicit",
       "confidence": "exact",
       "mod": "+10% to Fire and Cold Resistances",
-      "used": true,
-      "disabled": false,
       "min": 10,
       "bounds": {
         "roll": 10,
@@ -79,7 +77,8 @@
         "max": 13
       },
       "display": "+10(6-10)% to Fire and Cold Resistances",
-      "tier": 1
+      "tier": 1,
+      "enabled": true
     },
     {
       "id": "explicit.stat_3372524247",
@@ -87,8 +86,6 @@
       "type": "explicit",
       "confidence": "exact",
       "mod": "+42% to Fire Resistance",
-      "used": true,
-      "disabled": false,
       "min": 42,
       "bounds": {
         "roll": 42,
@@ -96,7 +93,8 @@
         "max": 53
       },
       "display": "+42(35-45)% to Fire Resistance",
-      "tier": 2
+      "tier": 2,
+      "enabled": true
     },
     {
       "id": "explicit.stat_4220027924",
@@ -104,8 +102,6 @@
       "type": "explicit",
       "confidence": "exact",
       "mod": "+38% to Cold Resistance",
-      "used": true,
-      "disabled": false,
       "min": 38,
       "bounds": {
         "roll": 38,
@@ -113,7 +109,8 @@
         "max": 48
       },
       "display": "+38(35-45)% to Cold Resistance",
-      "tier": 2
+      "tier": 2,
+      "enabled": true
     },
     {
       "id": "explicit.stat_3299347043",
@@ -121,8 +118,6 @@
       "type": "explicit",
       "confidence": "exact",
       "mod": "+94 to maximum Life",
-      "used": true,
-      "disabled": false,
       "min": 94,
       "bounds": {
         "roll": 94,
@@ -130,7 +125,8 @@
         "max": 118
       },
       "display": "+94(90-99) to maximum Life",
-      "tier": 3
+      "tier": 3,
+      "enabled": false
     },
     {
       "id": "explicit.stat_2250533757",
@@ -138,8 +134,6 @@
       "type": "explicit",
       "confidence": "exact",
       "mod": "30% increased Movement Speed",
-      "used": true,
-      "disabled": false,
       "min": 30,
       "bounds": {
         "roll": 30,
@@ -147,7 +141,8 @@
         "max": 38
       },
       "display": "30(25-30)% increased Movement Speed",
-      "tier": 2
+      "tier": 2,
+      "enabled": false
     },
     {
       "id": "explicit.stat_2923486259",
@@ -155,8 +150,6 @@
       "type": "explicit",
       "confidence": "exact",
       "mod": "+15% to Chaos Resistance",
-      "used": false,
-      "disabled": false,
       "min": 15,
       "bounds": {
         "roll": 15,
@@ -164,7 +157,8 @@
         "max": 19
       },
       "display": "+15(11-16)% to Chaos Resistance",
-      "tier": 2
+      "tier": 2,
+      "enabled": false
     }
   ],
   "unmatched": [],

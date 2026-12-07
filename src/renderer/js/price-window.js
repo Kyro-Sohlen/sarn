@@ -11,8 +11,8 @@ const ctx = {
   tradeError: '',
   tradeStep: '',
   disabledFilters: [],
+  enabledIds: [],
   mins: {},
-  autoRelax: true,
   openListings: new Set(),
   compact: true,
   lastItemText: '',
@@ -49,15 +49,14 @@ function updateFooter() {
 }
 
 async function priceCheck(
-  disabledIds = ctx.disabledFilters,
+  enabledIds = ctx.enabledIds,
   widenLevel = 0,
   itemText = ctx.lastItemText,
-  mins = ctx.mins,
-  autoRelax = ctx.autoRelax
+  mins = ctx.mins
 ) {
   if (ctx.tradeStatus === 'loading') return;
 
-  ctx.disabledFilters = Array.isArray(disabledIds) ? disabledIds : [];
+  ctx.enabledIds = Array.isArray(enabledIds) ? enabledIds : [];
   ctx.mins = mins && typeof mins === 'object' ? mins : {};
   ctx.tradeStatus = 'loading';
   ctx.tradeStep = 'reading clipboard';
@@ -65,11 +64,10 @@ async function priceCheck(
 
   try {
     const result = await window.sarn.priceCheck({
-      disabledIds: ctx.disabledFilters,
+      enabledIds: ctx.enabledIds,
       widenLevel,
       itemText: itemText || undefined,
-      mins: ctx.mins,
-      autoRelax
+      mins: ctx.mins
     });
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
@@ -88,25 +86,21 @@ async function priceCheck(
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
-  ctx.autoRelax = false;
-  priceCheck(ctx.disabledFilters, Math.min(4, current + 1), ctx.lastItemText, ctx.mins);
+  priceCheck(ctx.enabledIds, Math.min(4, current + 1), ctx.lastItemText, ctx.mins);
 }
 
 function toggleFilter(id) {
-  const disabled = new Set(ctx.disabledFilters);
-  if (disabled.has(id)) disabled.delete(id);
-  else disabled.add(id);
-  // An explicit choice of filters must not be silently widened again.
-  ctx.autoRelax = false;
-  priceCheck([...disabled], 0, ctx.lastItemText, ctx.mins);
+  const enabled = new Set(ctx.enabledIds);
+  if (enabled.has(id)) enabled.delete(id);
+  else enabled.add(id);
+  priceCheck([...enabled], 0, ctx.lastItemText, ctx.mins);
 }
 
 function setMin(id, value) {
   if (!Number.isFinite(value)) return;
   const next = { ...ctx.mins, [id]: Math.round(value) };
   const level = (ctx.trade && ctx.trade.widenLevel) || 0;
-  ctx.autoRelax = false;
-  priceCheck(ctx.disabledFilters, level, ctx.lastItemText, next);
+  priceCheck(ctx.enabledIds, level, ctx.lastItemText, next);
 }
 
 function toggleListing(id) {
@@ -150,9 +144,8 @@ window.sarn.onPriceBegin((payload) => {
   // A failed auto-copy must not leave the previous item's text in place.
   ctx.lastItemText = text;
   ctx.mins = {};
-  ctx.disabledFilters = [];
-  ctx.autoRelax = true;
-  priceCheck(ctx.disabledFilters, 0, text, {}, true);
+  ctx.enabledIds = [];
+  priceCheck([], 0, text, {});
 });
 window.sarn.onState((state) => {
   ctx.state = state;

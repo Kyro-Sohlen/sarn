@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-021 — Price checks start unfiltered
+
+Six stats ANDed at the affix band floor still matched **zero** quivers, while the
+category held 2,239. A price check that answers "nothing" is useless, so the default
+is the category market (or the unique by name) and stat filters are opt-in. Ticking a
+row uses the affix band floor, which means "this tier or better"; the slider and the
+number field let the user tighten deliberately.
+**Cost:** the headline count describes the category, not the exact item; the user must
+tick what matters to them. That is the honest trade.
+
 ## D-020 — Uniques are filtered by rolls, not just by name
 
 A unique's price depends on its rolls, so the stat filters apply to uniques too and the
