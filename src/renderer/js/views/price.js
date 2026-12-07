@@ -1,4 +1,4 @@
-import { esc, kbdHtml } from '../lib.js';
+import { esc, kbdHtml, listedAgo } from '../lib.js';
 
 const CURRENCY_LABEL = {
   chaos: 'chaos',
@@ -44,13 +44,18 @@ function modRowsHtml(listing) {
 function listingHtml(listing, openSet) {
   const isOpen = openSet.has(listing.id);
   const corruptedChip = listing.corrupted ? `<span class="chip chip-warn">corrupted</span>` : '';
+  const age = listedAgo(listing.indexed);
+  const meta = [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
+    .filter(Boolean)
+    .join(' · ');
+
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
         <span class="listing-main">
           <span class="listing-name rarity-${esc(listing.rarity)}">${esc(listing.name || listing.typeLine)}</span>
-          <span class="listing-meta">ilvl ${esc(listing.ilvl ?? '?')}${listing.corrupted ? ' · corrupted' : ''}</span>
+          <span class="listing-meta" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(meta)}</span>
         </span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
       </button>
