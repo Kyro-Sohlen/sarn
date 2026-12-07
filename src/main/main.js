@@ -176,7 +176,11 @@ async function openPriceCheck() {
   // focused, the copy would grab our own text. Smoke runs never send input.
   if (settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
     const started = Date.now();
-    const captured = await copyHoveredItem({ restore: settings.trade.restoreClipboard !== false });
+    // Never leave the popup stuck on "copying": a hung hook becomes a failure.
+    const captured = await Promise.race([
+      copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
+      new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
+    ]);
     if (captured.ok) itemText = captured.text;
     else copyFailed = true;
     writeCopyDebug({

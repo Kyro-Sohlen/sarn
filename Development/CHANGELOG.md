@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.3 — 2026-12-07 — stuck "copying" fix
+
+- The pending state set `tradeStatus = 'loading'`, and `priceCheck()` refuses to run
+  while loading — so the real check never started and the popup sat on "copying the
+  hovered item…". The state is cleared before the check now.
+- A hung copy (hook problem) resolves as a failure after 4 s instead of leaving the
+  popup spinning indefinitely.
+
 ## 0.11.2 — 2026-12-07 — auto-copy reliability, instant popup
 
 The copy log showed successes and failures interleaved in the same minute, so the
