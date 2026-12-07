@@ -19,7 +19,7 @@
 function buildQuery(
   item,
   filters = [],
-  { category = null, anyRarity = false, includeOffline = false, variantFlag = true } = {}
+  { category = null, anyRarity = false, includeOffline = false, variantFlag = true, withBase = true } = {}
 ) {
   const stats = filters.map((filter) => {
     const entry = { id: filter.id, disabled: false, hide: false };
@@ -34,6 +34,9 @@ function buildQuery(
 
   if (item.rarity === 'unique') {
     if (item.name) query.name = item.name;
+    // 78 unique names exist on more than one base (Precursor's Emblem on five
+    // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
+    if (withBase && item.baseType) query.type = item.baseType;
 
     // A variant's flag lives in misc_filters, not in its name. Only set it for
     // variant items: adding unknown filters to every unique is a needless risk.

@@ -1,0 +1,161 @@
+/**
+ * Bulk audit of every item GGG knows about, against our parser and query builder.
+ *
+ * Sources: /api/trade/data/items (the exact list the trade site searches against).
+ * poedb and the wiki are useful for mechanics, but only this list has the trade
+ * names, so it is the one that decides whether a query will hit.
+ *
+ * What it checks, without spending search budget:
+ *   - every unique: name, base type, variant prefixes (Foulborn/Vestigial)
+ *   - every base type: parsed correctly from a synthetic rare clipboard
+ *   - every unique query: builds without throwing and carries the right name
+ *   - anomalies: duplicate names, apostrophe variants, name == base collisions
+ *
+ * Usage: node scripts/audit-items.mjs [--refresh]
+ */
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { request } = require('../src/main/trade/http');
+const { parseItem } = require('../src/main/trade/item-parser');
+const { buildQuery } = require('../src/main/trade/query');
+
+const CACHE = `${process.env.APPDATA}\\Sarn\\cache\\trade-items-poe1.json`;
+const TTL = 24 * 60 * 60 * 1000;
+const refresh = process.argv.includes('--refresh');
+
+async function loadItems() {
+  if (!refresh && existsSync(CACHE)) {
+    const cached = JSON.parse(readFileSync(CACHE, 'utf8'));
+    if (Date.now() - cached.at < TTL) return cached.result;
+  }
+  const { json } = await request('https://www.pathofexile.com/api/trade/data/items', { policy: 'data' });
+  mkdirSync(CACHE.replace(/[\\/][^\\/]+$/, ''), { recursive: true });
+  writeFileSync(CACHE, JSON.stringify({ at: Date.now(), result: json.result }), 'utf8');
+  return json.result;
+}
+
+const groups = await loadItems();
+
+const uniques = [];
+const bases = new Map();
+
+for (const group of groups) {
+  for (const entry of group.entries || []) {
+    const name = entry.name || '';
+    const type = entry.type || '';
+    if (entry.flags && entry.flags.unique && name && type) {
+      uniques.push({ name, type, group: group.id });
+      if (!bases.has(type)) bases.set(type, group.id);
+    } else if (!name && type && !entry.flags?.unique) {
+      if (!bases.has(type)) bases.set(type, group.id);
+    }
+  }
+}
+
+const problems = [];
+const variants = [];
+let parsedOk = 0;
+let queryOk = 0;
+
+/* ---------------- uniques ---------------- */
+
+for (const unique of uniques) {
+  const text = `Item Class: ${unique.group}\nRarity: Unique\n${unique.name}\n${unique.type}`;
+  const result = parseItem(text);
+  if (!result.ok) {
+    problems.push(`parse failed: ${unique.name} (${unique.type}) — ${result.reason}`);
+    continue;
+  }
+
+  const item = result.item;
+
+  if (item.variant) {
+    variants.push(`${item.variant}: ${unique.name} → ${item.name}`);
+    const expected = unique.name.replace(/^(Foulborn|Vestigial)\s+/i, '');
+    if (item.name !== expected) problems.push(`variant strip wrong: ${unique.name} → ${item.name}`);
+  } else if (item.name !== unique.name) {
+    problems.push(`name mismatch: "${unique.name}" parsed as "${item.name}"`);
+  }
+  if (item.baseType !== unique.type) {
+    problems.push(`base mismatch: ${unique.name} — "${unique.type}" parsed as "${item.baseType}"`);
+  }
+  parsedOk += 1;
+
+  let query;
+  try {
+    query = buildQuery(item, [], {}).query;
+  } catch (error) {
+    problems.push(`query threw: ${unique.name} — ${error.message}`);
+    continue;
+  }
+
+  const expectedName = unique.name.replace(/^(Foulborn|Vestigial)\s+/i, '');
+  if (query.name !== expectedName) problems.push(`query name wrong: ${unique.name} → ${query.name}`);
+  if (query.type !== unique.type) {
+    problems.push(`unique query lacks its base type: ${unique.name} (${unique.type})`);
+  }
+  if (query.filters?.type_filters?.filters?.category) {
+    problems.push(`unique query carries a category filter: ${unique.name}`);
+  }
+  queryOk += 1;
+}
+
+/* ---------------- base types ---------------- */
+
+let baseOk = 0;
+for (const [base, group] of bases) {
+  // A synthetic rare needs at least one mod line; parseItem rejects empty items
+  // (real clipboard text always has mods).
+  const text = [
+    `Item Class: ${group}`,
+    'Rarity: Rare',
+    'Audit Name',
+    base,
+    '--------',
+    'Item Level: 80',
+    '--------',
+    '{ Prefix Modifier "Hale" (Tier: 1) — Life }',
+    '+10(5-15) to maximum Life',
+    ''
+  ].join('\n');
+  const result = parseItem(text);
+  if (!result.ok) {
+    problems.push(`base parse failed: ${base} — ${result.reason}`);
+    continue;
+  }
+  if (result.item.baseType !== base.trim()) {
+    problems.push(`base mismatch: "${base}" parsed as "${result.item.baseType}"`);
+    continue;
+  }
+  baseOk += 1;
+}
+
+/* ---------------- anomalies ---------------- */
+
+const byName = new Map();
+for (const unique of uniques) {
+  const list = byName.get(unique.name) || [];
+  list.push(unique.type);
+  byName.set(unique.name, list);
+}
+const multiBase = [...byName].filter(([, types]) => types.length > 1);
+
+const withApostrophe = uniques.filter((unique) => /['’]/.test(unique.name));
+const nameIsBase = uniques.filter((unique) => unique.name === unique.type);
+
+console.log(`items data: ${groups.length} groups`);
+console.log(`uniques:    ${uniques.length} (parsed ${parsedOk}, queries ${queryOk})`);
+console.log(`base types: ${bases.size} (parsed ${baseOk})`);
+console.log(`variants:   ${variants.length}`);
+for (const line of variants.slice(0, 10)) console.log(`  ${line}`);
+console.log(`apostrophe names: ${withApostrophe.length}`);
+for (const unique of withApostrophe.slice(0, 6)) console.log(`  ${unique.name} (${unique.type})`);
+console.log(`unique whose name equals its base: ${nameIsBase.length}`);
+console.log(`names shared by several bases (disambiguated by type): ${multiBase.length}`);
+for (const [name, types] of multiBase.slice(0, 8)) console.log(`  ${name}: ${types.join(', ')}`);
+console.log(`problems:   ${problems.length}`);
+for (const problem of problems.slice(0, 25)) console.log(`  ! ${problem}`);
+
+process.exitCode = problems.length ? 1 : 0;

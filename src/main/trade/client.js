@@ -240,8 +240,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category, anyRarity, includeOffline, variantFlag = true) {
-  const body = buildQuery(item, specs, { category, anyRarity, includeOffline, variantFlag });
+async function runSearch(item, specs, league, category, anyRarity, includeOffline, options = {}) {
+  const body = buildQuery(item, specs, { category, anyRarity, includeOffline, ...options });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -340,9 +340,18 @@ async function priceCheck({
   try {
     search = await runSearch(item, specs, league, category, anyRarity, includeOffline);
   } catch (error) {
-    // A variant flag GGG does not know about must not sink the whole check.
-    if (!item.variant) throw error;
-    search = await runSearch(item, specs, league, category, anyRarity, includeOffline, false);
+    // A filter GGG does not know about must not sink the whole check.
+    if (item.rarity !== 'unique') throw error;
+    search = await runSearch(item, specs, league, category, anyRarity, includeOffline, { variantFlag: false });
+  }
+
+  // Uniques: name + base first, then name alone if that base combination has no
+  // listings (some trade entries carry a base the clipboard does not print).
+  if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
+    const withoutBase = await runSearch(item, specs, league, category, anyRarity, includeOffline, {
+      withBase: false
+    });
+    if ((withoutBase.total || 0) > 0) search = withoutBase;
   }
   let offlineFallback = false;
 
