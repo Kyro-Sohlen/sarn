@@ -15,7 +15,7 @@ const path = require('node:path');
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
 const tradeSession = require('./trade/session');
-const { copyHoveredItem, stop: stopInput } = require('./input');
+const { copyHoveredItem, stop: stopInput, available: inputAvailable } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -59,6 +59,7 @@ function snapshot() {
     clickThrough,
     companionOpen: Boolean(companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()),
     session: tradeSession.status(),
+    inputAvailable: inputAvailable(),
     hotkeyFailures,
     platform: process.platform,
     settings: settingsStore.get()
@@ -397,7 +398,17 @@ async function runSmoke() {
       await capture(priceWin, 'price-expanded');
     }
 
-    const report = { shots, priceListings, sessionRoundTrip, limitScopes, clickThrough, hotkeyFailures, rendererErrors };
+    const report = {
+      shots,
+      priceListings,
+      sessionRoundTrip,
+      limitScopes,
+      inputAvailable: inputAvailable(),
+      clickThrough,
+      hotkeyFailures,
+      rendererErrors
+    };
+    fs.writeFileSync(path.join(SMOKE_DIR, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log('SMOKE_CAPTURE ' + JSON.stringify(report, null, 2));
 
     for (const shot of shots) {

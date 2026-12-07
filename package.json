@@ -32,6 +32,10 @@
       "output": "dist",
       "buildResources": "build"
     },
+    "npmRebuild": false,
+    "asarUnpack": [
+      "**/*.node"
+    ],
     "win": {
       "target": [
         {

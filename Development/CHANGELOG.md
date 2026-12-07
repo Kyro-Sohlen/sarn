@@ -15,6 +15,10 @@
 
 **Fixed**
 
+- Packaging failed on the new native dependency: electron-builder tried to rebuild
+  `uiohook-napi` with node-gyp (no Visual Studio on this machine). It is an N-API module
+  with prebuilt binaries, so `npmRebuild: false` + `asarUnpack: ["**/*.node"]` is correct.
+  Verified: the packaged app reports `inputAvailable: true` and runs its full smoke pass.
 - Clipboard text often omits the leading `+` ("37 to maximum Life" vs "+# to maximum
   Life"); resolution now tries both sign variants before falling back to fuzzy matching.
   All four mods on the test unique now resolve exactly.
