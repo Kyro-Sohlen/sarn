@@ -192,6 +192,25 @@ if (!stormGroups.length || stormGroups[0].roll !== 38) {
 }
 void storm;
 
+// Query shape: exactly one stat group, always type 'and' (the site's plain
+// "+ Add Stat Filter" panel). Extra AND/OR/NOT groups are what tips GGG over the
+// "too complex" line, so we never emit them.
+const sample = parseItem(readFileSync(new URL('../test/fixtures/quiver-real.txt', import.meta.url), 'utf8')).item;
+const shaped = buildQuery(
+  sample,
+  [
+    { id: 'pseudo.pseudo_total_life', min: 3 },
+    { id: 'pseudo.pseudo_total_attack_speed', min: 5 }
+  ],
+  { category: 'armour.quiver' }
+).query;
+
+if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
+  problems.push(`query shape: expected 1 stat group, got ${shaped.stats && shaped.stats.length}`);
+} else if (shaped.stats[0].type !== 'and') {
+  problems.push(`query shape: stat group type is "${shaped.stats[0].type}", expected "and"`);
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

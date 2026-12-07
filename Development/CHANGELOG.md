@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.21.1 — 2026-12-07 — one stat group, permanently
+
+The trade site's "+ Add Stat Filter" panel is a single `and` group; the extra AND / OR /
+NOT groups are what tips a query over GGG's complexity line. Sarn already worked that
+way — the audit now asserts it:
+
+```js
+query.stats.length === 1  &&  query.stats[0].type === 'and'
+```
+
+Every filter we add goes into that one group. Complexity can therefore only come from
+the number of filters, which the halving fallback from 0.19.1 already handles.
+
 ## 0.21.0 — 2026-12-07 — mercenary skill groups
 
 Supports are what separate a 1-divine warrant from a 20-divine one, so they are now
