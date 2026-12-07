@@ -122,7 +122,7 @@ function registerIpc(ctx) {
     const itemText = typeof payload.itemText === 'string' ? payload.itemText : await readClipboardText();
     const enabledIds = Array.isArray(payload.enabledIds)
       ? payload.enabledIds.filter((id) => typeof id === 'string').slice(0, 30)
-      : [];
+      : undefined;
 
     // Smoke runs render a captured API response instead of touching the network.
     if (ctx.mockPrice) {

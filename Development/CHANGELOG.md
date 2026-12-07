@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.12.1 — 2026-12-07 — valuable stats preselected
+
+Awakened checks every stat the item actually has (its panel lists all possible stats
+for the base). Sarn lists only present mods, and now preselects the ones that matter:
+
+- **Rares**: up to two affixes, scored by family (life / resistances / attack speed
+  1.0, added & increased damage 0.8, attributes & defences 0.5, leech/stun 0.3)
+  multiplied by roll quality inside the affix band.
+- **Uniques and magic**: nothing preselected — a unique is identified by its name and
+  a magic base by its base type, and a single roll would collapse either market.
+
+Measured: rare quiver 2,163 (category) → **256** with total attack speed + total
+elemental resistance on. Everything stays toggleable, and clearing all rows returns
+to the category market.
+
 ## 0.12.0 — 2026-12-07 — local stats and average rolls
 
 Two bugs made a corrupted wand's implicit return zero on the trade site while the

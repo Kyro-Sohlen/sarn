@@ -94,6 +94,11 @@ async function priceCheck(
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();
+    // Adopt whatever the check actually used (defaults on a fresh item), so the
+    // next toggle starts from the visible state.
+    if (result.ok && Array.isArray(result.filters)) {
+      ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
+    }
 
     if (result.ok) toast(`${result.total} online`, 'good');
     else if (result.reason === 'not-an-item') toast('Clipboard is not an item.', 'error');
@@ -199,12 +204,12 @@ window.sarn.onPriceBegin((payload) => {
   // A failed auto-copy must not leave the previous item's text in place.
   ctx.lastItemText = text;
   ctx.mins = {};
-  ctx.enabledIds = [];
+  ctx.enabledIds = undefined;
   ctx.tradeStatus = 'idle';
   ctx.tradeStep = '';
   // priceCheck() refuses to start while a check is running; the "copying" state
   // set exactly that, so clear it before handing over.
-  priceCheck([], 0, text, {});
+  priceCheck(undefined, 0, text, {});
 });
 window.sarn.onState((state) => {
   ctx.state = state;

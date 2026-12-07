@@ -138,6 +138,42 @@ function mapListing(entry, userModsByText) {
   };
 }
 
+/* ---------------- default filter selection ---------------- */
+
+/**
+ * Which stat rows to tick on a fresh check. The item's implicit stays off (it is a
+ * property of the base), and the two most valuable affixes are enabled so the first
+ * result is a comparable market rather than the whole category.
+ */
+const STAT_WEIGHTS = [
+  { match: /maximum Life|Elemental Resistance|Chaos Resistance|Attack Speed/i, weight: 1 },
+  { match: /Adds # to # .*Damage|increased .*Damage|Spell Damage|Critical/i, weight: 0.8 },
+  { match: /to (Strength|Dexterity|Intelligence)|maximum Mana|Energy Shield|Armour|Evasion/i, weight: 0.5 },
+  { match: /Stun|Leech|Regeneration|Block/i, weight: 0.3 }
+];
+
+function statWeight(text) {
+  for (const rule of STAT_WEIGHTS) {
+    if (rule.match.test(text || '')) return rule.weight;
+  }
+  return 0.4;
+}
+
+function defaultEnabledIds(grouped, limit = 2) {
+  const scored = grouped
+    .filter((group) => !group.mods.every((mod) => mod.type === 'implicit'))
+    .filter((group) => group.roll > 0 || group.bounds)
+    .map((group) => {
+      const quality = group.bounds && group.bounds.max > 0
+        ? Math.min(1, group.roll / group.bounds.max)
+        : 0.6;
+      return { id: group.id, score: statWeight(group.text) * (0.5 + 0.5 * quality) };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, limit).filter((entry) => entry.score >= 0.45).map((entry) => entry.id);
+}
+
 /* ---------------- filters ---------------- */
 
 /**
@@ -277,7 +313,7 @@ async function priceCheck({
   league,
   cacheDir,
   onProgress = () => {},
-  enabledIds = [],
+  enabledIds,
   widenLevel = 0,
   mins = {},
   anyRarity = false,
@@ -333,9 +369,17 @@ async function priceCheck({
 
   const grouped = groupFilters(resolutions, stats);
 
-  // Nothing is filtered until the user asks for it: the default view is the
-  // category market, which is what a price check is actually for.
-  const active = grouped.filter((group) => enabledIds.includes(group.id));
+  // undefined = first look at this item, so tick the valuable rows; an explicit
+  // array (even empty) is the user's own choice. Only rares get defaults: a
+  // unique is identified by its name and a magic base by its base type, and one
+  // mod roll would collapse either market.
+  const defaultIds =
+    enabledIds === undefined
+      ? item.rarity === 'rare'
+        ? defaultEnabledIds(grouped)
+        : []
+      : enabledIds;
+  const active = grouped.filter((group) => defaultIds.includes(group.id));
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
@@ -426,7 +470,7 @@ async function priceCheck({
     pseudo: group.pseudo,
     implicit: group.mods.every((mod) => mod.type === 'implicit'),
     fractured: group.mods.every((mod) => mod.type === 'fractured'),
-    enabled: enabledIds.includes(group.id),
+    enabled: defaultIds.includes(group.id),
     min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
     bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
   }));
