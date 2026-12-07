@@ -152,8 +152,8 @@ function summaryHtml(result, compact = false) {
         <button class="chip ${result.offlineFallback ? 'chip-warn' : ''}" data-action="offline" title="${result.offlineFallback ? 'Nothing was online; these include offline sellers' : 'Include sellers who are offline'}">
           ${result.includeOffline ? 'all sellers' : 'online'}
         </button>
-        ${result.fractured ? `<span class="chip chip-warn" title="Fractured items trade in their own market">fractured</span>` : ''}
-        ${item.twiceCorrupted ? `<span class="chip chip-warn" title="Twice-corrupted items trade in their own market">twice corrupted</span>` : ''}
+        ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured only</button>` : ''}
+        ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted only' : 'corrupted only'}</button>` : ''}
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>
@@ -269,6 +269,14 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="base"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleBase && ctx.toggleBase());
+  });
+
+  panel.querySelectorAll('[data-action="fractured"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleFractured && ctx.toggleFractured());
+  });
+
+  panel.querySelectorAll('[data-action="corrupted"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleCorrupted && ctx.toggleCorrupted());
   });
 
   panel.querySelectorAll('[data-range]').forEach((input) => {

@@ -26,7 +26,9 @@ function buildQuery(
     variantFlag = true,
     withBase = true,
     exactBase = false,
-    miscFilters = true
+    miscFilters = true,
+    fracturedOnly = false,
+    corruptedOnly = false
   } = {}
 ) {
   const stats = filters.map((filter) => {
@@ -58,18 +60,15 @@ function buildQuery(
     query.type = item.baseType;
   }
 
-  // Fractured items are a separate market: a fractured 170% physical wand is worth
-  // divines where the same roll unfractured is worth chaos. Non-fractured items
-  // must exclude fractured copies, and fractured items must require the flag.
-  if (miscFilters) misc.fractured_item = { option: item.fractured ? 'true' : 'false' };
-
-  // A corrupted item is a different market too, and a twice-corrupted one is a
-  // different market again (double corruptions are the expensive ones).
-  if (item.twiceCorrupted) {
-    misc.corrupted = { option: 'true' };
-    misc.twice_corrupted = { option: 'true' };
-  } else {
-    misc.corrupted = { option: item.corrupted ? 'true' : 'false' };
+  // Fractured and corrupted copies are priced differently, but they are not
+  // excluded by default — the whole market shows first, and the popup offers a
+  // one-click filter when the item actually carries the flag.
+  if (miscFilters) {
+    if (fracturedOnly) misc.fractured_item = { option: 'true' };
+    if (corruptedOnly) {
+      misc.corrupted = { option: 'true' };
+      if (item.twiceCorrupted) misc.twice_corrupted = { option: 'true' };
+    }
   }
 
   if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic' || item.rarity === 'normal')) {

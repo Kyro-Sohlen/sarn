@@ -278,7 +278,9 @@ async function priceCheck({
   mins = {},
   anyRarity = false,
   includeOffline = false,
-  exactBase
+  exactBase,
+  fracturedOnly = false,
+  corruptedOnly = false
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -350,7 +352,7 @@ async function priceCheck({
   // the item. Rares are compared across their category.
   const useExactBase = exactBase === undefined ? item.rarity === 'magic' : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass);
-  const searchOptions = { exactBase: useExactBase };
+  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
   const specs = attempt.mods.map((group) => ({
     id: group.id,
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
@@ -433,6 +435,8 @@ async function priceCheck({
     offlineFallback,
     exactBase: useExactBase,
     fractured: Boolean(item.fractured),
+    fracturedOnly: Boolean(fracturedOnly),
+    corruptedOnly: Boolean(corruptedOnly),
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,

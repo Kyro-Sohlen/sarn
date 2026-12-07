@@ -144,6 +144,8 @@ function registerIpc(ctx) {
       const anyRarity = payload.anyRarity === true;
       const includeOffline = payload.includeOffline === true;
       const exactBase = payload.exactBase === true ? true : payload.exactBase === false ? false : undefined;
+      const fracturedOnly = payload.fracturedOnly === true;
+      const corruptedOnly = payload.corruptedOnly === true;
       const mins = {};
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
@@ -152,7 +154,19 @@ function registerIpc(ctx) {
           }
         }
       }
-      return await priceCheck({ itemText, league, cacheDir, enabledIds, widenLevel, mins, anyRarity, includeOffline, exactBase });
+      return await priceCheck({
+        itemText,
+        league,
+        cacheDir,
+        enabledIds,
+        widenLevel,
+        mins,
+        anyRarity,
+        includeOffline,
+        exactBase,
+        fracturedOnly,
+        corruptedOnly
+      });
     } catch (error) {
       return {
         ok: false,

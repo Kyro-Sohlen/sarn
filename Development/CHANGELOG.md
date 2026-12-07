@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.1 — 2026-12-07 — market flags are opt-in toggles
+
+Fractured and corrupted copies are no longer excluded by default. A price check
+shows the whole market; the flags appear as toggles only when the item carries them:
+
+- `fractured only` — switches to the fractured sub-market (dagger: 63 → 29).
+- `corrupted only` / `twice corrupted only` — same for corruption (Storm Prison:
+  99 → 11).
+
+Counts are back to the real market (quiver 2,163 instead of 1,966).
+
 ## 0.11.0 — 2026-12-07 — corrupted tiers, magic bases, live verification
 
 **Twice-corrupted is its own market.** `Twice Corrupted` sets `corrupted: true` and

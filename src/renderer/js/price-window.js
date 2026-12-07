@@ -25,7 +25,9 @@ const ctx = {
   setMin,
   toggleRarity,
   toggleOffline,
-  toggleBase
+  toggleBase,
+  toggleFractured,
+  toggleCorrupted
 };
 
 function draw() {
@@ -58,7 +60,9 @@ async function priceCheck(
   mins = ctx.mins,
   anyRarity = ctx.anyRarity,
   includeOffline = ctx.includeOffline,
-  exactBase = ctx.exactBase
+  exactBase = ctx.exactBase,
+  fracturedOnly = ctx.fracturedOnly,
+  corruptedOnly = ctx.corruptedOnly
 ) {
   if (ctx.tradeStatus === 'loading') return;
 
@@ -69,6 +73,8 @@ async function priceCheck(
   // undefined means "let the main process decide" (magic items default to their
   // exact base); true/false means the user chose.
   ctx.exactBase = exactBase === undefined || exactBase === null ? undefined : Boolean(exactBase);
+  ctx.fracturedOnly = Boolean(fracturedOnly);
+  ctx.corruptedOnly = Boolean(corruptedOnly);
   ctx.tradeStatus = 'loading';
   ctx.tradeStep = 'reading clipboard';
   draw();
@@ -81,7 +87,9 @@ async function priceCheck(
       mins: ctx.mins,
       anyRarity: ctx.anyRarity,
       includeOffline: ctx.includeOffline,
-      exactBase: ctx.exactBase
+      exactBase: ctx.exactBase,
+      fracturedOnly: ctx.fracturedOnly,
+      corruptedOnly: ctx.corruptedOnly
     });
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
@@ -130,6 +138,14 @@ function toggleBase() {
     ? Boolean(ctx.trade && ctx.trade.exactBase)
     : Boolean(ctx.exactBase);
   priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, !current);
+}
+
+function toggleFractured() {
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, ctx.exactBase, !ctx.fracturedOnly, ctx.corruptedOnly);
+}
+
+function toggleCorrupted() {
+  priceCheck(ctx.enabledIds, 0, ctx.lastItemText, ctx.mins, ctx.anyRarity, ctx.includeOffline, ctx.exactBase, ctx.fracturedOnly, !ctx.corruptedOnly);
 }
 
 function toggleListing(id) {
