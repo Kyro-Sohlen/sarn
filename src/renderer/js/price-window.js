@@ -175,6 +175,16 @@ window.addEventListener('error', (event) => {
 });
 
 window.sarn.onPriceBegin((payload) => {
+  if (payload && payload.pending) {
+    ctx.trade = null;
+    ctx.tradeStatus = 'loading';
+    ctx.tradeStep = 'copying the hovered item';
+    ctx.tradeError = '';
+    root.scrollTop = 0;
+    draw();
+    return;
+  }
+
   const text = payload && typeof payload.itemText === 'string' ? payload.itemText : '';
 
   if (payload && payload.copyFailed) {

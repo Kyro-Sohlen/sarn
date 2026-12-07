@@ -16,6 +16,8 @@ const { clipboard } = require('electron');
 
 let cachedHook;
 let started = false;
+let altHeld = false;
+const ALT_KEYS = new Set(['Alt', 'AltRight']);
 
 function hook() {
   if (cachedHook !== undefined) return cachedHook;
@@ -33,9 +35,19 @@ function available() {
 
 /** The hook has to be running before it can synthesise events. */
 function ensureStarted() {
-  if (!available() || started) return available();
+  if (!available()) return false;
+  if (started) return true;
+
   try {
-    hook().uIOhook.start();
+    const { uIOhook, UiohookKey } = hook();
+    const isAlt = (event) => event.keycode === UiohookKey.Alt || event.keycode === UiohookKey.AltRight;
+    uIOhook.on('keydown', (event) => {
+      if (isAlt(event)) altHeld = true;
+    });
+    uIOhook.on('keyup', (event) => {
+      if (isAlt(event)) altHeld = false;
+    });
+    uIOhook.start();
     started = true;
   } catch {
     started = false;
@@ -76,14 +88,39 @@ async function writeClipboardText(value) {
 }
 
 /**
- * Ctrl tap + C tap as one call. This is the variant that actually copies in a
- * focused window on this machine (measured against a textarea).
+ * Ctrl tap + C tap as one call. This is the variant that copies in a focused
+ * window on this machine (measured against a textarea).
  */
 function sendCtrlC() {
   if (!ensureStarted()) return false;
   const { uIOhook, UiohookKey } = hook();
   uIOhook.keyTap(UiohookKey.C, [UiohookKey.Ctrl]);
   return true;
+}
+
+/**
+ * With an Alt+… hotkey the Alt key is still physically down right after the
+ * press, and the game then sees Ctrl+Alt+C and copies nothing. Wait for the user
+ * to let go, never longer than the timeout. Only used before a retry, so the
+ * common case stays instant.
+ */
+function waitForAltRelease(timeoutMs = 500) {
+  if (!altHeld) return Promise.resolve();
+
+  return new Promise((resolve) => {
+    const { uIOhook, UiohookKey } = hook();
+    const isAlt = (event) => event.keycode === UiohookKey.Alt || event.keycode === UiohookKey.AltRight;
+    const finish = () => {
+      clearTimeout(timer);
+      uIOhook.off('keyup', onKeyup);
+      resolve();
+    };
+    const onKeyup = (event) => {
+      if (isAlt(event)) finish();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    uIOhook.on('keyup', onKeyup);
+  });
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -122,7 +159,11 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, s
         break;
       }
     }
-    if (!captured) await sleep(120);
+    if (!captured) {
+      // Second attempt: if Alt is still down the first Ctrl+C was swallowed.
+      await waitForAltRelease(500);
+      await sleep(60);
+    }
   }
 
   if (restore && before) await writeClipboardText(before);

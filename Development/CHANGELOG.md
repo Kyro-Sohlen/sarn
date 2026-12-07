@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.2 — 2026-12-07 — auto-copy reliability, instant popup
+
+The copy log showed successes and failures interleaved in the same minute, so the
+mechanism was fine and the timing was not: with an `Alt+D` hotkey the Alt key is
+often still down when the synthetic Ctrl+C fires, and the game then sees Ctrl+Alt+C.
+
+- The retry now waits for Alt to be released (max 500 ms) before trying again. The
+  first attempt stays instant, so the fast path is unchanged.
+- The popup opens immediately in a "copying the hovered item" state instead of
+  appearing ~2 s late on failure.
+
 ## 0.11.1 — 2026-12-07 — market flags are opt-in toggles
 
 Fractured and corrupted copies are no longer excluded by default. A price check
