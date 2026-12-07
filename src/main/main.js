@@ -274,6 +274,7 @@ async function runSmoke() {
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let priceListings = false;
   let sessionRoundTrip = false;
+  let limitScopes = '';
 
   const capture = async (win, name) => {
     const image = await win.webContents.capturePage();
@@ -343,6 +344,13 @@ async function runSmoke() {
     await wait(600);
     sessionRoundTrip = Boolean(sessionSaved && sessionConfigured);
 
+    // Ask GGG which scopes apply to this client (one real search).
+    await click(companionWindow, '[data-action="test-session"]');
+    await wait(4500);
+    limitScopes = await companionWindow.webContents.executeJavaScript(
+      "(document.querySelector('#session-test-line') || {}).textContent || ''"
+    );
+
     await click(companionWindow, '[data-game="poe2"]');
     await wait(700);
     await click(companionWindow, '[data-view="feed"]');
@@ -378,7 +386,7 @@ async function runSmoke() {
       await capture(priceWin, 'price-expanded');
     }
 
-    const report = { shots, priceListings, sessionRoundTrip, clickThrough, hotkeyFailures, rendererErrors };
+    const report = { shots, priceListings, sessionRoundTrip, limitScopes, clickThrough, hotkeyFailures, rendererErrors };
     console.log('SMOKE_CAPTURE ' + JSON.stringify(report, null, 2));
 
     for (const shot of shots) {

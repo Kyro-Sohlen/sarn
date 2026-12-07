@@ -149,6 +149,33 @@ async function runSearch(item, mods, league, margin) {
 }
 
 /**
+ * One real search to see which rate-limit scopes GGG applies to this client.
+ * With a session the rules header becomes "Ip,Account"; without it, "Ip".
+ *
+ * Data endpoints (leagues, static, stats) do not carry rate-limit headers at all,
+ * so a search is the only honest probe. It costs one hit from the search budget,
+ * which is why the UI labels the button accordingly.
+ */
+async function probeScopes(league = 'Standard') {
+  const body = {
+    query: { status: { option: 'online' }, name: 'Tabula Rasa' },
+    sort: { price: 'asc' }
+  };
+  const { json, rate } = await request(
+    `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+    { method: 'POST', body, policy: SEARCH_POLICY }
+  );
+  return {
+    ok: true,
+    league,
+    scopes: rate.rules || [],
+    limits: rate.limits || {},
+    states: rate.states || {},
+    total: typeof json.total === 'number' ? json.total : null
+  };
+}
+
+/**
  * @param {{itemText: string, league: string, cacheDir: string, onProgress?: (step: string) => void,
  *          disabledIds?: string[]}} options
  */
@@ -257,4 +284,4 @@ async function priceCheck({ itemText, league, cacheDir, onProgress = () => {}, d
   return { ...base, listings };
 }
 
-module.exports = { priceCheck, getLeagues, resolveLeague, pickDefaultLeague, mapListing, widenSteps };
+module.exports = { priceCheck, getLeagues, resolveLeague, pickDefaultLeague, mapListing, widenSteps, probeScopes };

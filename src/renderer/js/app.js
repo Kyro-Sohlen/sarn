@@ -24,6 +24,8 @@ const ctx = {
   openExternal,
   saveSession,
   clearSession,
+  testSession,
+  sessionTest: null,
   onNotesChanged,
   debouncedSaveNotes
 };
@@ -193,9 +195,23 @@ async function saveSession(value) {
 
 async function clearSession() {
   await window.sarn.sessionClear();
+  ctx.sessionTest = null;
   ctx.state = await window.sarn.getState();
   renderActive();
   toast('Session removed');
+}
+
+async function testSession() {
+  ctx.sessionTest = { ok: false, message: 'Testing…' };
+  renderActive();
+
+  const result = await window.sarn.sessionTest();
+  ctx.sessionTest = result;
+  renderActive();
+
+  if (!result.ok) toast('Could not reach the trade API.', 'error');
+  else if ((result.scopes || []).includes('Account')) toast('Account limits active', 'good');
+  else toast('IP limits only — no session accepted', 'error');
 }
 
 const notesSaver = debounce(async (value) => {

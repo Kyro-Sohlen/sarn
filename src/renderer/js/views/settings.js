@@ -36,6 +36,32 @@ function hotkeyRow(action, accelerator, failures) {
     </div>`;
 }
 
+function sessionTestLine(ctx) {
+  const test = ctx.sessionTest;
+  if (!test) return `<span class="faint">Not tested yet.</span>`;
+  if (!test.ok) return `<span data-tone="error">${esc(test.message || 'Could not reach the trade API.')}</span>`;
+
+  const detail = Object.entries(test.limits || {})
+    .map(([scope, raw]) => {
+      const first = String(raw || '').split(',')[0] || '';
+      const [hits, period] = first.split(':');
+      return hits && period ? `${scope} ${hits}/${period}s` : scope;
+    })
+    .join(' · ');
+
+  const account = (test.scopes || []).includes('Account');
+  const scopes = (test.scopes || []).join(', ') || 'none';
+  const configured = Boolean(ctx.state && ctx.state.session && ctx.state.session.configured);
+
+  if (account) {
+    return `<span data-tone="good">Scopes: ${esc(scopes)} — account limits active (${esc(detail)}).</span>`;
+  }
+
+  return `<span data-tone="warn">Scopes: ${esc(scopes)} — IP bucket only (${esc(detail)}). ${
+    configured ? 'The token was not accepted — it may be expired.' : 'No session is set.'
+  }</span>`;
+}
+
 export function render(ctx) {
   const { state } = ctx;
   const settings = state.settings;
@@ -96,6 +122,12 @@ export function render(ctx) {
         ${state.session && state.session.configured
           ? `<button class="btn btn-ghost" data-action="clear-session" style="margin-top:8px">Remove session</button>`
           : ''}
+        <div class="row" style="margin-top:10px">
+          <button class="btn" data-action="test-session" title="Makes one real trade search to read GGG's rate-limit headers">
+            Check limits (1 search)
+          </button>
+          <span class="log-result small" id="session-test-line">${sessionTestLine(ctx)}</span>
+        </div>
       </section>
 
       <section class="card">
@@ -158,6 +190,11 @@ export function bind(panel, ctx) {
   const clearSession = panel.querySelector('[data-action="clear-session"]');
   if (clearSession) {
     clearSession.addEventListener('click', () => ctx.clearSession());
+  }
+
+  const testSession = panel.querySelector('[data-action="test-session"]');
+  if (testSession) {
+    testSession.addEventListener('click', () => ctx.testSession());
   }
 
   const acrylic = panel.querySelector('#acrylic');

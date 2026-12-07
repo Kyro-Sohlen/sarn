@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('sarn', {
   sessionStatus: () => ipcRenderer.invoke('sarn:session:status'),
   sessionSet: (value) => ipcRenderer.invoke('sarn:session:set', String(value || '')),
   sessionClear: () => ipcRenderer.invoke('sarn:session:clear'),
+  sessionTest: () => ipcRenderer.invoke('sarn:session:test'),
+  tradeLimits: () => ipcRenderer.invoke('sarn:trade:limits'),
   onState: listen('sarn:state'),
   onRefresh: listen('sarn:refresh'),
   onPriceBegin: listen('sarn:price-begin'),

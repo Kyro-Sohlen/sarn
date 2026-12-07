@@ -10,9 +10,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
-const { priceCheck, getLeagues, resolveLeague } = require('./trade/client');
-const { cooldownFor, setSession } = require('./trade/http');
+const { priceCheck, getLeagues, resolveLeague, probeScopes } = require('./trade/client');
+const { cooldownFor, setSession, lastRateFor } = require('./trade/http');
 const tradeSession = require('./trade/session');
+
+function describePolicy(policy) {
+  const rate = lastRateFor(policy);
+  return {
+    cooldown: cooldownFor(policy),
+    scopes: rate ? rate.rules : [],
+    limits: rate ? rate.limits : {},
+    states: rate ? rate.states : {}
+  };
+}
 
 /**
  * Electron 45 returns a Promise from clipboard.readText(). Older versions return
@@ -154,6 +164,21 @@ function registerIpc(ctx) {
     search: cooldownFor('search'),
     fetch: cooldownFor('fetch')
   }));
+
+  ipcMain.handle('sarn:trade:limits', () => ({
+    search: describePolicy('search'),
+    fetch: describePolicy('fetch')
+  }));
+
+  ipcMain.handle('sarn:session:test', async () => {
+    try {
+      const settings = ctx.settings.get();
+      const league = await resolveLeague(settings.trade?.league);
+      return await probeScopes(league);
+    } catch (error) {
+      return { ok: false, message: error.message, retryAfter: error.retryAfter || 0 };
+    }
+  });
 
   ipcMain.handle('sarn:session:status', () => tradeSession.status());
 

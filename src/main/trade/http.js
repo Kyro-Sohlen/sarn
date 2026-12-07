@@ -47,6 +47,12 @@ const limiter = new RateLimiter({ floorMs: 400, safetyMs: 300 });
 let statePath = null;
 let chain = Promise.resolve();
 let session = null;
+const lastRates = new Map();
+
+/** The most recent rate-limit description a policy returned, for diagnostics. */
+function lastRateFor(policy) {
+  return lastRates.get(policy) || null;
+}
 
 /**
  * Attach or remove the optional POESESSID. Never logged, never persisted here —
@@ -268,6 +274,7 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
     }
 
     const rate = readRateHeaders(response.headers);
+    lastRates.set(policy, rate);
     limiter.adopt(policy, rate);
 
     if (response.status === 429) {
@@ -309,4 +316,14 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
   });
 }
 
-module.exports = { request, configure, cooldownFor, setSession, hasSession, HttpError, USER_AGENT, MAX_SLEEP_MS };
+module.exports = {
+  request,
+  configure,
+  cooldownFor,
+  setSession,
+  hasSession,
+  lastRateFor,
+  HttpError,
+  USER_AGENT,
+  MAX_SLEEP_MS
+};
