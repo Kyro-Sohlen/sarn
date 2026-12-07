@@ -60,4 +60,37 @@ function categoryFor(itemClass) {
   return CATEGORY_BY_CLASS[itemClass] || null;
 }
 
-module.exports = { categoryFor, CATEGORY_BY_CLASS };
+/**
+ * Item classes whose printed mods are local rolls (weapon damage, armour defences,
+ * attack speed). Their trade stats are the "(Local)" twins. Quivers are excluded:
+ * their mods describe your bow attacks, not the quiver's own damage.
+ */
+const EQUIPMENT_CLASSES = new Set([
+  'Body Armours',
+  'Helmets',
+  'Gloves',
+  'Boots',
+  'Shields',
+  'Bows',
+  'Wands',
+  'Staves',
+  'Warstaves',
+  'One Hand Swords',
+  'Thrusting One Hand Swords',
+  'Two Hand Swords',
+  'One Hand Axes',
+  'Two Hand Axes',
+  'One Hand Maces',
+  'Two Hand Maces',
+  'Claws',
+  'Daggers',
+  'Rune Daggers',
+  'Sceptres',
+  'Fishing Rods'
+]);
+
+function isEquipment(itemClass) {
+  return EQUIPMENT_CLASSES.has(itemClass);
+}
+
+module.exports = { categoryFor, isEquipment, CATEGORY_BY_CLASS, EQUIPMENT_CLASSES };

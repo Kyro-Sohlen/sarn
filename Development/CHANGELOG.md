@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.0 — 2026-12-07 — local stats and average rolls
+
+Two bugs made a corrupted wand's implicit return zero on the trade site while the
+same filter found a listing there.
+
+**Local vs global stats.** Equipment mods are local: `Adds # to # Lightning Damage`
+on a wand is the weapon's own damage pool, indexed as `(Local)` with a different id
+(93 stats have such a twin). Equipment items now prefer the local variant; quivers
+deliberately do not, because their mods describe your bow attacks.
+
+**Multi-value rolls use the average.** `Adds 4 to 73 Lightning Damage` was filtered
+with `min: 73` (the high number); the trade site compares the average, so the correct
+value is 38. This also fixes `Adds 6 to 9 Physical Damage` (now 7, matching the site).
+
+Verified live: the wand's implicit filter returns 1 listing, exactly what the site
+shows.
+
 ## 0.11.3 — 2026-12-07 — stuck "copying" fix
 
 - The pending state set `tradeStatus = 'loading'`, and `priceCheck()` refuses to run

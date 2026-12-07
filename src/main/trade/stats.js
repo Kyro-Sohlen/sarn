@@ -151,17 +151,42 @@ function signVariants(text) {
  * @param {{text: string, type: string}} mod
  * @returns {{id: string, text: string, type: string, confidence: 'exact'|'fuzzy'|'none'} | null}
  */
-function resolveMod(mod, index, prefer = null) {
+/**
+ * Equipment rolls are local by default: "Adds 2 to 59 Lightning Damage" on a wand
+ * is the weapon's own damage pool, and the trade site indexes it as
+ * "Adds # to # Lightning Damage (Local)" — a different stat id from the global
+ * version of the same text. 93 stats have such a local twin.
+ */
+function preferLocalVariant(hit, index) {
+  if (!hit || !hit.text || /\(Local\)/i.test(hit.text)) return hit;
+  const localKey = normalizeText(`${hit.text} (Local)`);
+  const candidates = index.get(localKey);
+  if (!candidates || !candidates.length) return hit;
+
+  const sameType = candidates.find((entry) => entry.type === hit.type);
+  if (sameType) return { ...sameType, confidence: hit.confidence };
+  return { ...candidates[0], confidence: hit.confidence };
+}
+
+/**
+ * @param {object} mod parsed mod
+ * @param {Map} index stats index
+ * @param {string|null} prefer mod type preference
+ * @param {{preferLocal?: boolean}} options
+ */
+function resolveMod(mod, index, prefer = null, options = {}) {
+  const local = Boolean(options.preferLocal);
   const preferred = TYPE_PREFERENCE[prefer || mod.type] || TYPE_PREFERENCE.explicit;
+  const finish = (hit) => (local ? preferLocalVariant(hit, index) : hit);
 
   for (const key of signVariants(mod.text)) {
     const candidates = index.get(key) || [];
     if (!candidates.length) continue;
     for (const type of preferred) {
       const hit = candidates.find((entry) => entry.type === type);
-      if (hit) return { ...hit, confidence: 'exact' };
+      if (hit) return finish({ ...hit, confidence: 'exact' });
     }
-    return { ...candidates[0], confidence: 'exact' };
+    return finish({ ...candidates[0], confidence: 'exact' });
   }
 
   // Fuzzy matching needs a number to anchor on, otherwise flavour text and
@@ -186,7 +211,7 @@ function resolveMod(mod, index, prefer = null) {
     }
   }
 
-  if (best && bestScore >= 0.78) return { ...best, confidence: 'fuzzy' };
+  if (best && bestScore >= 0.78) return finish({ ...best, confidence: 'fuzzy' });
   return null;
 }
 

@@ -162,6 +162,29 @@ for (const [file, check] of fixtures) {
   if (!result.ok || !check(result.item)) problems.push(`fixture regression: ${file}`);
 }
 
+// Equipment mods are local on the trade site: the wand's "Adds 2 to 59 Lightning
+// Damage" is implicit.stat_3336890334 (Local), not the global twin.
+const { loadStats, resolveMod } = require('../src/main/trade/stats');
+const { isEquipment } = require('../src/main/trade/categories');
+const statData = await loadStats({ cacheDir: `${process.env.APPDATA}\\Sarn\\cache` });
+const wand = parseItem(readFileSync(new URL('../test/fixtures/storm-prison.txt', import.meta.url), 'utf8')).item;
+const wandImplicit = wand.mods.find((mod) => mod.type === 'implicit' && /Lightning Damage/.test(mod.text));
+const resolvedImplicit = wandImplicit
+  ? resolveMod(wandImplicit, statData.index, wandImplicit.type, { preferLocal: isEquipment(wand.itemClass) })
+  : null;
+if (!resolvedImplicit || resolvedImplicit.id !== 'implicit.stat_3336890334' || !/\(Local\)/.test(resolvedImplicit.text)) {
+  problems.push(`local stat: wand implicit resolved to ${resolvedImplicit ? resolvedImplicit.id : 'nothing'}`);
+}
+
+// "Adds 4 to 73" must use the average (38), never the high number (73).
+const { groupFilters } = require('../src/main/trade/client');
+const storm = parseItem(readFileSync(new URL('../test/fixtures/storm-prison.txt', import.meta.url), 'utf8')).item;
+const stormGroups = groupFilters([{ mod: wandImplicit, stat: resolvedImplicit }], statData);
+if (!stormGroups.length || stormGroups[0].roll !== 38) {
+  problems.push(`multi-value roll: expected 38, got ${stormGroups[0] ? stormGroups[0].roll : 'none'}`);
+}
+void storm;
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

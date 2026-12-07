@@ -16,7 +16,7 @@ const { parseItem } = require('./item-parser');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
-const { categoryFor } = require('./categories');
+const { categoryFor, isEquipment } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
 const { loadItems, baseFromName } = require('./items-data');
 
@@ -171,7 +171,11 @@ function groupFilters(resolutions, stats) {
       groups.set(id, group);
     }
 
-    const roll = mod.values.length ? Math.max(...mod.values) : 0;
+    // "Adds 4 to 73 Lightning Damage" is one stat whose trade value is the
+    // average roll (this is how the site compares it), not the high number.
+    const roll = mod.values.length
+      ? Math.floor(mod.values.reduce((sum, value) => sum + value, 0) / mod.values.length)
+      : 0;
     group.rolls.push(roll);
     if (mod.bounds) group.bands.push(mod.bounds);
     group.mods.push(mod);
@@ -322,7 +326,10 @@ async function priceCheck({
 
   const resolutions = item.mods
     .filter((mod) => !mod.unscalable)
-    .map((mod) => ({ mod, stat: resolveMod(mod, stats.index, mod.type) }));
+    .map((mod) => ({
+      mod,
+      stat: resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
+    }));
 
   const grouped = groupFilters(resolutions, stats);
 
