@@ -1,0 +1,25 @@
+Item Class: Quivers
+Rarity: Rare
+Onslaught Brand
+Sharktooth Arrow Quiver
+--------
+Requirements:
+Level: 15
+--------
+Item Level: 20
+--------
+{ Implicit Modifier — Life, Attack }
+Gain 8(6-8) Life per Enemy Hit with Attacks
+--------
+{ Prefix Modifier "Hale" (Tier: 10) — Life }
++4(3-9) to maximum Life
+{ Prefix Modifier "Polished" (Tier: 7) — Damage, Physical, Attack }
+Adds 6(5-6) to 9(9-10) Physical Damage to Attacks
+{ Prefix Modifier "Trenchant" (Tier: 5) — Damage }
+13(11-20)% increased Damage with Bow Skills
+{ Suffix Modifier "of Skill" (Tier: 4) — Attack, Speed }
+7(5-7)% increased Attack Speed
+{ Suffix Modifier "of the Cloud" (Tier: 8) — Elemental, Lightning, Resistance }
++9(6-11)% to Lightning Resistance
+{ Suffix Modifier "of Impact" (Tier: 5) }
+13(11-15)% increased Stun Duration on Enemies

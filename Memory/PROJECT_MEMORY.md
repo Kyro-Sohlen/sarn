@@ -51,6 +51,17 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - With a session GGG reports `Ip,Account`; the limiter keeps a bucket per scope and waits on
   the stricter one. Not yet observed with a real token — first user confirms it.
 
+## Trade search shape (learned 2026-12-07)
+
+- Rares/magics: filter by **category** (`armour.quiver`, `weapon.bow`, `accessory.ring`),
+  never by base type — base-typing a common item collapses thousands of listings to
+  dozens. Mapping lives in `src/main/trade/categories.js` (ids from Awakened's map).
+- Aggregatable mods use **pseudo** stats: `pseudo_total_life`, `pseudo_total_attack_speed`,
+  `pseudo_total_elemental_resistance`, `pseudo_total_mana`, `pseudo_total_energy_shield`.
+- Awakened's headline count is a relaxed query; strict six-mod searches are often empty
+  (quiver: 2,241 category → 1,290 life → 284 +speed → 60 +phys → 22 +bow → 0 with res/stun).
+  Sarn now retries once with pseudo-only filters and shows a `relaxed` chip.
+
 ## Clipboard formats
 
 - Confirmed from a real sample: the affix label comes **before** the mod line(s), and one

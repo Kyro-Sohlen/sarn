@@ -2,11 +2,13 @@
 
 /**
  * The price check pipeline:
- *   clipboard text → parsed item → resolved stat ids → search → fetch → listings
+ *   clipboard text → parsed item → resolved stat ids → grouped filters → search
+ *   → fetch → listings
  *
- * Two to four API calls per check (one or more searches, one batched fetch).
- * Every call goes through the rate gate in http.js. No polling, no retries
- * beyond the bounded ladder below, no background refresh.
+ * Rare and magic items are searched by trade *category* with pseudo aggregate
+ * stats where possible (total life, total resistances, total attack speed).
+ * Uniques are searched by name with their own rolls. One search + one fetch per
+ * check, all through the rate limiter.
  */
 
 const { request, cooldownFor, HttpError } = require('./http');
@@ -14,17 +16,17 @@ const { parseItem } = require('./item-parser');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
+const { categoryFor } = require('./categories');
+const { pseudoFor, withValue } = require('./pseudo');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
-const FETCH_BATCH = 10; // practical maximum per fetch call
+const FETCH_BATCH = 10;
 
 const SEARCH_POLICY = 'search';
 const FETCH_POLICY = 'fetch';
 
 let leaguesCache = null;
 
-// 300 s, same as Awakened: re-checking the same item or the same query payload
-// must not cost another request.
 const SEARCH_TTL_MS = 300_000;
 const searchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
 const fetchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
@@ -32,6 +34,8 @@ const fetchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
 /** Last query sent, for diagnosing unexpected result counts. No clipboard data. */
 let debugDir = null;
 let lastBody = null;
+
+/* ---------------- leagues ---------------- */
 
 async function getLeagues() {
   if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
@@ -41,7 +45,6 @@ async function getLeagues() {
   return list;
 }
 
-/** First softcore challenge league in the list. */
 function pickDefaultLeague(list) {
   const softcore = list.filter(
     (league) => !/hardcore|ruthless|ssf/i.test(league.id) && !/^standard$/i.test(league.id)
@@ -60,18 +63,10 @@ async function resolveLeague(preferred) {
   }
 }
 
-function filterBounds(values) {
-  if (!Array.isArray(values) || !values.length) return null;
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  if (!Number.isFinite(average) || average <= 0) return null;
-  return {
-    roll: Math.round(average),
-    min: Math.max(1, Math.floor(average * 0.5)),
-    max: Math.max(Math.ceil(average * 1.25), Math.floor(average) + 1)
-  };
-}
+/* ---------------- listings ---------------- */
 
-function averageValue(values) {  if (!Array.isArray(values) || !values.length) return null;
+function averageValue(values) {
+  if (!Array.isArray(values) || !values.length) return null;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
@@ -85,7 +80,6 @@ function modsByText(mods) {
   return map;
 }
 
-/** Compare a listing's mod lines against the user's item, by normalised text. */
 function compareMods(listingItem, userModsByText) {
   const groups = [
     ['implicit', listingItem.implicitMods],
@@ -117,7 +111,7 @@ function compareMods(listingItem, userModsByText) {
 function mapListing(entry, userModsByText) {
   const listing = entry.listing || {};
   const item = entry.item || {};
-  if (!listing.price) return null; // no price = nothing to compare
+  if (!listing.price) return null;
 
   const qualityProperty = (item.properties || []).find((property) => /^Quality$/i.test(property.name || ''));
   const qualityMatch = qualityProperty
@@ -143,20 +137,86 @@ function mapListing(entry, userModsByText) {
   };
 }
 
+/* ---------------- filters ---------------- */
+
 /**
- * Search widening, user-driven.
- *
- * With advanced clipboard data the filters carry explicit ranges, so changing the
- * margin does nothing. Widening then means dropping the least significant mod, one
- * per step. Legacy (no-range) items keep the margin relaxation.
+ * Collapse resolved mods into filter rows. Aggregatable stats become one pseudo
+ * filter (sum of every matching roll); everything else stays explicit.
+ */
+function groupFilters(resolutions, stats) {
+  const groups = new Map();
+  let explicitIndex = 0;
+
+  for (const { mod, stat } of resolutions) {
+    if (!stat) continue;
+
+    const pseudoId = pseudoFor(stat.text);
+    const usePseudo = Boolean(pseudoId && stats.byId.has(pseudoId));
+    const id = usePseudo ? pseudoId : `${stat.id}#${explicitIndex++}`;
+
+    let group = groups.get(id);
+    if (!group) {
+      group = {
+        id: usePseudo ? pseudoId : stat.id,
+        key: id,
+        pseudo: usePseudo,
+        text: usePseudo ? stats.byId.get(pseudoId).text : stat.text,
+        display: usePseudo ? null : mod.display || mod.text,
+        tier: usePseudo ? null : mod.tier || null,
+        rolls: [],
+        bands: [],
+        mods: []
+      };
+      groups.set(id, group);
+    }
+
+    const roll = mod.values.length ? Math.max(...mod.values) : 0;
+    group.rolls.push(roll);
+    if (mod.bounds) group.bands.push(mod.bounds);
+    group.mods.push(mod);
+  }
+
+  const list = [...groups.values()];
+  for (const group of list) {
+    group.roll = Math.round(group.rolls.reduce((sum, value) => sum + value, 0));
+    group.bounds =
+      group.bands.length && group.bands.length === group.mods.length
+        ? {
+            min: group.bands.reduce((sum, band) => sum + band.min, 0),
+            max: group.bands.reduce((sum, band) => sum + band.max, 0)
+          }
+        : null;
+    if (group.pseudo) group.display = withValue(group.text, group.roll);
+  }
+  return list;
+}
+
+/**
+ * Minimum accepted value for a filter row.
+ * Pseudo totals use a 15% margin (their market is broad); ranged explicit mods
+ * start on the item's own roll inside the affix band.
+ */
+function groupMin(group, item, mins, margin, rangeMin) {
+  const override = mins && mins[group.id];
+  if (Number.isFinite(override)) return Math.round(override);
+
+  if (rangeMin && group.bounds) return group.bounds.min;
+
+  if (group.pseudo) return Math.max(1, Math.round(group.roll * 0.85));
+  if (group.bounds) return Math.max(1, Math.round(Math.min(Math.max(group.roll, group.bounds.min), group.bounds.max)));
+  if (item.rarity === 'unique') return Math.max(1, Math.round(group.roll));
+  return Math.max(1, Math.floor(group.roll * margin));
+}
+
+/**
+ * Search widening, user-driven: full rolls → affix band minimums → drop the
+ * least significant mods → base/category market.
  */
 function widenSteps(item, active) {
-  const ranged = active.some((entry) => entry.mod.bounds);
+  const ranged = active.some((group) => group.bounds);
   const steps = [{ margin: 0.9, mods: active, rangeMin: false }];
 
   if (ranged) {
-    // With real affix ranges, widening means accepting the whole affix band,
-    // then dropping the least significant mods, then showing the base market.
     steps.push({ margin: 0.9, mods: active, rangeMin: true });
     if (active.length > 2) steps.push({ margin: 0.9, mods: active.slice(0, -1), rangeMin: true });
     if (active.length > 3) steps.push({ margin: 0.9, mods: active.slice(0, -2), rangeMin: true });
@@ -171,39 +231,12 @@ function widenSteps(item, active) {
   return steps;
 }
 
-/**
- * The minimum a stat filter should demand.
- *
- * When the clipboard carries the affix's real range (advanced mod descriptions),
- * the slider starts on your own roll inside that range. Without a range: uniques
- * compare roll-for-roll, rares use a 10% margin so comparable items appear.
- */
-function resolveMin(mod, stat, item, mins, margin) {
-  const values = mod.values || [];
-  if (!values.length) return null;
+/* ---------------- search ---------------- */
 
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  if (!Number.isFinite(average) || average === 0) return null;
-
-  const override = mins && mins[stat.id];
-  if (Number.isFinite(override)) return Math.round(override);
-
-  if (mod.bounds) {
-    return Math.round(Math.min(Math.max(average, mod.bounds.min), mod.bounds.max));
-  }
-  if (item.rarity === 'unique') return Math.floor(average);
-  return Math.max(1, Math.floor(average * margin));
-}
-
-function boundsFor(mod, roll) {
-  if (mod.bounds) return { roll, min: mod.bounds.min, max: mod.bounds.max };
-  if (!Number.isFinite(roll) || roll <= 0) return null;
-  return { roll, min: Math.max(1, Math.floor(roll * 0.5)), max: Math.ceil(roll * 1.25) };
-}
-
-async function runSearch(item, specs, league) {
-  const body = buildQuery(item, specs);
+async function runSearch(item, specs, league, category) {
+  const body = buildQuery(item, specs, { category });
   lastBody = body;
+
   const key = TtlCache.key('search', league, body);
   const cached = searchCache.get(key);
   if (cached) return { ...cached, __cached: true };
@@ -215,8 +248,7 @@ async function runSearch(item, specs, league) {
       { method: 'POST', body, policy: SEARCH_POLICY }
     ));
   } catch (error) {
-    // GGG rejects base types it has no trade category for (quest/utility items).
-    if (error instanceof HttpError && /unknown item base type/i.test(error.message)) {
+    if (error instanceof HttpError && /unknown item base type|unknown category/i.test(error.message)) {
       throw new HttpError('GGG has no trade category for this item type.', { code: 'unsupported-base' });
     }
     throw error;
@@ -226,37 +258,8 @@ async function runSearch(item, specs, league) {
   return searchCache.set(key, json);
 }
 
-/**
- * One real search to see which rate-limit scopes GGG applies to this client.
- * With a session the rules header becomes "Ip,Account"; without it, "Ip".
- *
- * Data endpoints (leagues, static, stats) do not carry rate-limit headers at all,
- * so a search is the only honest probe. It costs one hit from the search budget,
- * which is why the UI labels the button accordingly.
- */
-async function probeScopes(league = 'Standard') {
-  const body = {
-    query: { status: { option: 'online' }, name: 'Tabula Rasa' },
-    sort: { price: 'asc' }
-  };
-  const { json, rate } = await request(
-    `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
-    { method: 'POST', body, policy: SEARCH_POLICY }
-  );
-  return {
-    ok: true,
-    league,
-    scopes: rate.rules || [],
-    limits: rate.limits || {},
-    states: rate.states || {},
-    total: typeof json.total === 'number' ? json.total : null
-  };
-}
+/* ---------------- price check ---------------- */
 
-/**
- * @param {{itemText: string, league: string, cacheDir: string, onProgress?: (step: string) => void,
- *          disabledIds?: string[]}} options
- */
 async function priceCheck({
   itemText,
   league,
@@ -264,7 +267,8 @@ async function priceCheck({
   onProgress = () => {},
   disabledIds = [],
   widenLevel = 0,
-  mins = {}
+  mins = {},
+  autoRelax = true
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -274,8 +278,6 @@ async function priceCheck({
     return { ok: false, reason: 'unsupported-kind', item };
   }
 
-  // Don't start work that would sit in a queue for minutes. The limiter knows
-  // exactly when the next search is legal, so answer immediately instead.
   const waitBeforeStart = cooldownFor(SEARCH_POLICY);
   if (waitBeforeStart > 5000) {
     const seconds = Math.ceil(waitBeforeStart / 1000);
@@ -294,25 +296,19 @@ async function priceCheck({
 
   const resolutions = item.mods
     .filter((mod) => !mod.unscalable)
-    .map((mod) => {
-      const stat = resolveMod(mod, stats.index, mod.type);
-      return { mod, stat, include: Boolean(stat) };
-    });
+    .map((mod) => ({ mod, stat: resolveMod(mod, stats.index, mod.type) }));
 
-  // Every resolved mod is a filter candidate, uniques included: their rolls are
-  // what the sliders are for. Hybrid affixes print two stat lines that can share
-  // one trade stat id (two life mods, two energy shield mods); the trade API
-  // cannot take the same id twice, so keep the stronger roll and drop the other.
-  const byStat = new Map();
-  for (const entry of resolutions) {
-    if (!entry.stat) continue;
-    const roll = entry.mod.values.length ? Math.max(...entry.mod.values) : 0;
-    const existing = byStat.get(entry.stat.id);
-    if (!existing || roll > existing.roll) byStat.set(entry.stat.id, { ...entry, roll });
-  }
+  const grouped = groupFilters(resolutions, stats);
 
-  const resolved = [...byStat.values()];
-  const active = resolved.filter((entry) => !disabledIds.includes(entry.stat.id));
+  // A rare/magic item's implicit is a property of its base, identical on every
+  // copy; filtering it just hides the market. Keep it as a row, leave it off.
+  const defaultDisabled =
+    item.rarity === 'unique'
+      ? []
+      : grouped.filter((group) => group.mods.every((mod) => mod.type === 'implicit')).map((group) => group.id);
+
+  const isEnabled = (group) => !disabledIds.includes(group.id) && !defaultDisabled.includes(group.id);
+  const active = grouped.filter(isEnabled);
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
@@ -332,14 +328,40 @@ async function priceCheck({
     };
   }
 
-  const specs = attempt.mods.map(({ mod, stat }) => ({
-    id: stat.id,
-    min: attempt.rangeMin && mod.bounds ? mod.bounds.min : resolveMin(mod, stat, item, mins, attempt.margin)
+  const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass);
+  const specs = attempt.mods.map((group) => ({
+    id: group.id,
+    min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin)
   }));
-  const usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
 
-  const search = await runSearch(item, specs, league);
-  const chosen = { search, ...attempt };
+  let search = await runSearch(item, specs, league, category);
+  let usedMins = new Map(specs.map((spec) => [spec.id, spec.min]));
+  let usedGroups = attempt.mods;
+  let relaxedAuto = false;
+
+  // A six-mod rare with good rolls is often empty online. One relaxed retry —
+  // pseudo aggregates only — turns "0 online" into a market. Only when the
+  // strict search found nothing, so it costs a request rarely.
+  if ((search.total || 0) === 0 && level === 0 && active.length > 2 && autoRelax) {
+    const pseudoGroups = active.filter((group) => group.pseudo);
+    const relaxedGroups = pseudoGroups.length ? pseudoGroups : active.slice(0, 2);
+
+    if (relaxedGroups.length && relaxedGroups.length < active.length) {
+      const relaxedSpecs = relaxedGroups.map((group) => ({
+        id: group.id,
+        min: groupMin(group, item, mins, 0.9, false)
+      }));
+      const relaxedSearch = await runSearch(item, relaxedSpecs, league, category);
+      if ((relaxedSearch.total || 0) > 0) {
+        search = relaxedSearch;
+        usedGroups = relaxedGroups;
+        usedMins = new Map(relaxedSpecs.map((spec) => [spec.id, spec.min]));
+        relaxedAuto = true;
+      }
+    }
+  }
+
+  const chosen = { search, ...attempt, mods: usedGroups };
 
   if (debugDir) {
     try {
@@ -356,44 +378,40 @@ async function priceCheck({
     }
   }
 
-  const usedIds = new Set((chosen.mods || []).map((entry) => entry.stat.id));
+  const usedIds = new Set((chosen.mods || []).map((group) => group.id));
   const url = tradeUrl(league, search.id);
-  const filters = resolved.map(({ mod, stat }) => {
-    const roll = mod.values.length
-      ? Math.round(mod.values.reduce((sum, value) => sum + value, 0) / mod.values.length)
-      : null;
+  const filters = grouped.map((group) => {
+    const used = usedIds.has(group.id);
     return {
-      id: stat.id,
-      text: stat.text,
-      type: stat.type,
-      confidence: stat.confidence,
-      mod: mod.text,
-      display: mod.display || mod.text,
-      tier: mod.tier || null,
-      used: usedIds.has(stat.id),
-      disabled: disabledIds.includes(stat.id),
-      min: usedMins.has(stat.id) ? usedMins.get(stat.id) : null,
-      bounds: boundsFor(mod, roll)
+      id: group.id,
+      text: group.text,
+      display: group.display,
+      tier: group.tier,
+      pseudo: group.pseudo,
+      used,
+      // A row the relaxed search skipped is shown as off, so the checkbox tells
+      // the truth about what was searched.
+      disabled: !isEnabled(group) || (relaxedAuto && !used),
+      min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
+      bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
     };
   });
-  const dropped = resolved
-    .filter((entry) => !usedIds.has(entry.stat.id) && !disabledIds.includes(entry.stat.id))
-    .map((entry) => entry.mod.text);
 
   const ids = (search.result || []).slice(0, FETCH_BATCH);
   const base = {
     ok: true,
     item,
     league,
+    category,
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     total: typeof search.total === 'number' ? search.total : ids.length,
     url,
     margin: chosen.margin,
-    relaxed: chosen.margin < 0.9,
+    relaxed: chosen.margin < 0.9 || relaxedAuto,
+    relaxedAuto,
     widenLevel: level,
     canWiden,
-    dropped,
     statsCount: stats.count
   };
 
@@ -420,4 +438,38 @@ async function priceCheck({
   return { ...base, cached: Boolean(search.__cached) || cachedFetch, listings };
 }
 
-module.exports = { priceCheck, getLeagues, resolveLeague, pickDefaultLeague, mapListing, widenSteps, probeScopes };
+/* ---------------- diagnostics ---------------- */
+
+/**
+ * One real search to see which rate-limit scopes GGG applies to this client.
+ * Data endpoints carry no rate-limit headers, so a search is the only honest probe.
+ */
+async function probeScopes(league = 'Standard') {
+  const body = {
+    query: { status: { option: 'online' }, name: 'Tabula Rasa' },
+    sort: { price: 'asc' }
+  };
+  const { json, rate } = await request(
+    `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+    { method: 'POST', body, policy: SEARCH_POLICY }
+  );
+  return {
+    ok: true,
+    league,
+    scopes: rate.rules || [],
+    limits: rate.limits || {},
+    states: rate.states || {},
+    total: typeof json.total === 'number' ? json.total : null
+  };
+}
+
+module.exports = {
+  priceCheck,
+  getLeagues,
+  resolveLeague,
+  pickDefaultLeague,
+  mapListing,
+  widenSteps,
+  probeScopes,
+  groupFilters
+};

@@ -12,6 +12,7 @@ const ctx = {
   tradeStep: '',
   disabledFilters: [],
   mins: {},
+  autoRelax: true,
   openListings: new Set(),
   compact: true,
   lastItemText: '',
@@ -47,7 +48,13 @@ function updateFooter() {
   }
 }
 
-async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0, itemText = ctx.lastItemText, mins = ctx.mins) {
+async function priceCheck(
+  disabledIds = ctx.disabledFilters,
+  widenLevel = 0,
+  itemText = ctx.lastItemText,
+  mins = ctx.mins,
+  autoRelax = ctx.autoRelax
+) {
   if (ctx.tradeStatus === 'loading') return;
 
   ctx.disabledFilters = Array.isArray(disabledIds) ? disabledIds : [];
@@ -61,7 +68,8 @@ async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0, ite
       disabledIds: ctx.disabledFilters,
       widenLevel,
       itemText: itemText || undefined,
-      mins: ctx.mins
+      mins: ctx.mins,
+      autoRelax
     });
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
@@ -80,13 +88,16 @@ async function priceCheck(disabledIds = ctx.disabledFilters, widenLevel = 0, ite
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck(ctx.disabledFilters, Math.min(2, current + 1), ctx.lastItemText);
+  ctx.autoRelax = false;
+  priceCheck(ctx.disabledFilters, Math.min(4, current + 1), ctx.lastItemText, ctx.mins);
 }
 
 function toggleFilter(id) {
   const disabled = new Set(ctx.disabledFilters);
   if (disabled.has(id)) disabled.delete(id);
   else disabled.add(id);
+  // An explicit choice of filters must not be silently widened again.
+  ctx.autoRelax = false;
   priceCheck([...disabled], 0, ctx.lastItemText, ctx.mins);
 }
 
@@ -94,6 +105,7 @@ function setMin(id, value) {
   if (!Number.isFinite(value)) return;
   const next = { ...ctx.mins, [id]: Math.round(value) };
   const level = (ctx.trade && ctx.trade.widenLevel) || 0;
+  ctx.autoRelax = false;
   priceCheck(ctx.disabledFilters, level, ctx.lastItemText, next);
 }
 
@@ -139,7 +151,8 @@ window.sarn.onPriceBegin((payload) => {
   ctx.lastItemText = text;
   ctx.mins = {};
   ctx.disabledFilters = [];
-  priceCheck(ctx.disabledFilters, 0, text, {});
+  ctx.autoRelax = true;
+  priceCheck(ctx.disabledFilters, 0, text, {}, true);
 });
 window.sarn.onState((state) => {
   ctx.state = state;

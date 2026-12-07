@@ -89,16 +89,31 @@ function parseAdvancedHeader(line) {
 /**
  * "+49(43-50) to Strength" → clean text "+49 to Strength", bounds {43,50}
  */
+/**
+ * "+49(43-50) to Strength" → clean text "+49 to Strength", bounds {43,50}
+ * "Adds 6(5-6) to 9(9-10) Physical Damage" → "Adds 6 to 9 Physical Damage",
+ * bounds {5,10}. Every rolled range is stripped, not just the first.
+ */
 function splitRange(text) {
-  const match = RANGE.exec(text);
-  if (!match) return { text, bounds: null };
-  const clean = `${match[1]}${match[4]}`.trim();
-  let min = Number(match[2]);
-  let max = Number(match[3]);
-  if (!Number.isFinite(min) || !Number.isFinite(max)) return { text, bounds: null };
-  // Some "reduced" stats print their range high-to-low (5-4).
-  if (min > max) [min, max] = [max, min];
-  return { text: clean, bounds: { min, max } };
+  const bands = [];
+  const clean = String(text)
+    .replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, (_match, low, high) => {
+      const min = Number(low);
+      const max = Number(high);
+      if (Number.isFinite(min) && Number.isFinite(max)) bands.push({ min: Math.min(min, max), max: Math.max(min, max) });
+      return '';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!bands.length) return { text: clean, bounds: null };
+  return {
+    text: clean,
+    bounds: {
+      min: bands.reduce((sum, band) => Math.min(sum, band.min), Number.POSITIVE_INFINITY),
+      max: bands.reduce((sum, band) => Math.max(sum, band.max), 0)
+    }
+  };
 }
 
 /**

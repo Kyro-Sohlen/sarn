@@ -112,6 +112,7 @@ function summaryHtml(result, compact = false) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Your item</span>
+        ${result.relaxedAuto ? `<span class="chip chip-warn" title="No item matched all filters; the search was widened to the aggregate stats">relaxed</span>` : ''}
         ${result.cached ? `<span class="chip" title="Served from memory — no request was made">cached</span>` : ''}
         ${compact ? '' : `<span class="chip chip-brass">${esc(result.league)}</span>`}
       </div>

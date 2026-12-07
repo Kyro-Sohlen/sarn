@@ -54,15 +54,17 @@ function jaccard(a, b) {
 
 function buildIndex(groups) {
   const byText = new Map();
+  const byId = new Map();
   for (const group of groups) {
     for (const entry of group.entries || []) {
+      byId.set(entry.id, { ...entry, type: group.id });
       const key = normalizeText(entry.text);
       if (!key) continue;
       if (!byText.has(key)) byText.set(key, []);
       byText.get(key).push({ id: entry.id, text: entry.text, type: group.id });
     }
   }
-  return byText;
+  return { byText, byId };
 }
 
 function cachePath(cacheDir) {
@@ -99,7 +101,14 @@ async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) 
 
   if (fresh) {
     const index = buildIndex(cached.groups);
-    return { groups: cached.groups, fetchedAt: cached.fetchedAt, index, count: count(index), fromCache: true };
+    return {
+      groups: cached.groups,
+      fetchedAt: cached.fetchedAt,
+      index: index.byText,
+      byId: index.byId,
+      count: count(index.byText),
+      fromCache: true
+    };
   }
 
   const { json } = await request(STATS_URL, { policy: 'data' });
@@ -108,7 +117,14 @@ async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) 
   const payload = { fetchedAt: Date.now(), groups };
   writeCache(cacheDir, payload);
   const index = buildIndex(groups);
-  return { groups, fetchedAt: payload.fetchedAt, index, count: count(index), fromCache: false };
+  return {
+    groups,
+    fetchedAt: payload.fetchedAt,
+    index: index.byText,
+    byId: index.byId,
+    count: count(index.byText),
+    fromCache: false
+  };
 }
 
 function count(index) {
