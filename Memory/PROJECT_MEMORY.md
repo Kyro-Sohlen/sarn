@@ -33,6 +33,15 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 - PoE 1 also logs passive tree actions: `Successfully allocated passive skill id: life1116`,
   which is a possible future source for tree tracking (not used yet).
 
+## Trade session
+
+- Optional `POESESSID`, stored encrypted by `trade/session.js` → `%APPDATA%\Sarn\trade-session.bin`
+  (DPAPI, mode 0600). Electron 45 deprecates the sync `safeStorage` calls; use
+  `isAsyncEncryptionAvailable` / `encryptStringAsync` / `decryptStringAsync`.
+- The cookie is attached only for host `www.pathofexile.com`, and only after an explicit save.
+- With a session GGG reports `Ip,Account`; the limiter keeps a bucket per scope and waits on
+  the stricter one. Not yet observed with a real token — first user confirms it.
+
 ## Electron 45 traps (each cost real time)
 
 - `clipboard.readText()` returns a **Promise**. Reading it synchronously yields

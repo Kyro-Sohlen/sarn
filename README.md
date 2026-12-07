@@ -33,6 +33,9 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 - Requests are paced by a sliding-window limiter that tracks GGG's published buckets
   (5/10s, 15/60s, 30/300s for search; 12/4s for fetch) and remembers a 429 block across
   restarts, so the tool does not get you rate limited. `npm run rate:test` proves it.
+- **Optional trade session**: paste your `POESESSID` in Settings and GGG applies your
+  account's trade limits instead of the shared per-IP bucket. Encrypted with Windows
+  DPAPI, stored only in your profile, sent only to pathofexile.com, removable in one click.
 - `npm run smoke` boots the real app, drives all three windows, captures screenshots, and
   exits non-zero on a blank window or renderer error.
 

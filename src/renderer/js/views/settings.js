@@ -78,6 +78,28 @@ export function render(ctx) {
 
       <section class="card">
         <div class="card-head">
+          <span class="eyebrow">Trade session</span>
+          <span class="chip ${state.session && state.session.configured ? 'chip-good' : ''}">${state.session && state.session.configured ? 'set' : 'not set'}</span>
+        </div>
+        <p class="muted small" style="margin:0 0 8px">
+          Optional. With your POESESSID, GGG applies your <strong>account's</strong> trade limits instead of the
+          shared per-IP bucket — the same trick Awakened uses.
+        </p>
+        <div class="row">
+          <input class="input" id="poesessid" type="password" placeholder="POESESSID" autocomplete="off" spellcheck="false" />
+          <button class="btn" data-action="save-session">Save</button>
+        </div>
+        <p class="muted small" style="margin:8px 0 0">
+          Encrypted with Windows DPAPI, stored only in this Windows profile, sent only to pathofexile.com.
+          It is never logged and never leaves your machine otherwise. Treat it like a password.
+        </p>
+        ${state.session && state.session.configured
+          ? `<button class="btn btn-ghost" data-action="clear-session" style="margin-top:8px">Remove session</button>`
+          : ''}
+      </section>
+
+      <section class="card">
+        <div class="card-head">
           <span class="eyebrow">Hotkeys</span>
           <span class="chip">global</span>
         </div>
@@ -124,6 +146,19 @@ export function bind(panel, ctx) {
   panel.querySelectorAll('[data-action="open-link"]').forEach((link) => {
     link.addEventListener('click', () => ctx.openExternal(link.dataset.url));
   });
+
+  const saveSession = panel.querySelector('[data-action="save-session"]');
+  if (saveSession) {
+    saveSession.addEventListener('click', () => {
+      const input = panel.querySelector('#poesessid');
+      ctx.saveSession(input ? input.value : '');
+    });
+  }
+
+  const clearSession = panel.querySelector('[data-action="clear-session"]');
+  if (clearSession) {
+    clearSession.addEventListener('click', () => ctx.clearSession());
+  }
 
   const acrylic = panel.querySelector('#acrylic');
   if (acrylic) {

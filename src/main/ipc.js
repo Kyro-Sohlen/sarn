@@ -11,7 +11,8 @@ const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
 const { priceCheck, getLeagues, resolveLeague } = require('./trade/client');
-const { cooldownFor } = require('./trade/http');
+const { cooldownFor, setSession } = require('./trade/http');
+const tradeSession = require('./trade/session');
 
 /**
  * Electron 45 returns a Promise from clipboard.readText(). Older versions return
@@ -153,6 +154,21 @@ function registerIpc(ctx) {
     search: cooldownFor('search'),
     fetch: cooldownFor('fetch')
   }));
+
+  ipcMain.handle('sarn:session:status', () => tradeSession.status());
+
+  ipcMain.handle('sarn:session:set', async (_event, value) => {
+    if (typeof value !== 'string') return { ok: false, reason: 'format', status: tradeSession.status() };
+    const saved = await tradeSession.save(value);
+    if (saved.ok) setSession(tradeSession.getToken());
+    return { ...saved, status: tradeSession.status() };
+  });
+
+  ipcMain.handle('sarn:session:clear', async () => {
+    await tradeSession.clear();
+    setSession(null);
+    return { ok: true, status: tradeSession.status() };
+  });
 }
 
 module.exports = { registerIpc };

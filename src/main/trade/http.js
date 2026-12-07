@@ -46,6 +46,19 @@ const limiter = new RateLimiter({ floorMs: 400, safetyMs: 300 });
 
 let statePath = null;
 let chain = Promise.resolve();
+let session = null;
+
+/**
+ * Attach or remove the optional POESESSID. Never logged, never persisted here —
+ * storage and encryption live in session.js.
+ */
+function setSession(value) {
+  session = value || null;
+}
+
+function hasSession() {
+  return Boolean(session);
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -102,14 +115,26 @@ function serialize(task) {
   return run;
 }
 
+/**
+ * GGG reports the applicable scopes in x-rate-limit-rules (e.g. "Ip,Account")
+ * with one header pair per scope.
+ */
 function readRateHeaders(headers) {
-  const get = (name) => headers[name] || headers[name.toLowerCase()] || '';
-  return {
-    policy: get('x-rate-limit-policy'),
-    rules: get('x-rate-limit-rules'),
-    limits: get('x-rate-limit-ip') || get('x-rate-limit-client'),
-    state: get('x-rate-limit-ip-state') || get('x-rate-limit-client-state')
-  };
+  const ruleHeader = headers['x-rate-limit-rules'] || '';
+  const rules = ruleHeader
+    .split(',')
+    .map((rule) => rule.trim())
+    .filter(Boolean);
+
+  const limits = {};
+  const states = {};
+  for (const rule of rules) {
+    const key = rule.toLowerCase();
+    limits[rule] = headers[`x-rate-limit-${key}`] || '';
+    states[rule] = headers[`x-rate-limit-${key}-state`] || '';
+  }
+
+  return { rules, limits, states };
 }
 
 /** One HTTPS round trip. Resolves with status, headers and decoded text. */
@@ -225,6 +250,10 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
     if (wait > 0) await sleep(wait);
 
     const headers = { 'User-Agent': USER_AGENT, Accept: 'application/json' };
+    // Defence in depth: the session cookie must never travel to any other host.
+    if (session && new URL(url).hostname === 'www.pathofexile.com') {
+      headers.Cookie = `POESESSID=${session}`;
+    }
     const payload = body ? JSON.stringify(body) : null;
     if (payload) headers['Content-Type'] = 'application/json';
 
@@ -239,7 +268,7 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
     }
 
     const rate = readRateHeaders(response.headers);
-    limiter.adoptRules(policy, rate);
+    limiter.adopt(policy, rate);
 
     if (response.status === 429) {
       const retryAfter = Number(response.headers['retry-after']) || 10;
@@ -252,7 +281,6 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
       });
     }
 
-    limiter.adoptState(policy, rate);
     persist();
 
     if (response.status < 200 || response.status >= 300) {
@@ -281,4 +309,4 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
   });
 }
 
-module.exports = { request, configure, cooldownFor, HttpError, USER_AGENT, MAX_SLEEP_MS };
+module.exports = { request, configure, cooldownFor, setSession, hasSession, HttpError, USER_AGENT, MAX_SLEEP_MS };

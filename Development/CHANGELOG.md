@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07 — optional account session
+
+**Added**
+
+- `POESESSID` support: paste it in Settings → Trade session. Requests then carry the
+  cookie to pathofexile.com only, and GGG applies account-scoped limits.
+- Session storage module (`trade/session.js`): DPAPI via Electron `safeStorage` (async
+  API — the sync one is deprecated in Electron 45), 0600 file, no plaintext on disk,
+  in-memory only after startup, one-click removal, 16–128 alphanumeric validation.
+- Limiter now models scopes: one bucket per `(policy, scope)`, each request counted
+  against every scope, wait computed from the strictest. Handles `Ip,Account` headers.
+- Smoke harness saves and clears a dummy session through the real UI and asserts the
+  round trip.
+
+**Security**
+
+- Cookie is attached only when the request host is `www.pathofexile.com`; never logged.
+- Nothing is stored in `settings.json`.
+
 ## 0.3.2 — 2026-12-07 — one search per check
 
 **Changed**

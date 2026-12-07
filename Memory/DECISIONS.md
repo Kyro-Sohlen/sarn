@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-017 — POESESSID is supported, encrypted, and opt-in
+
+Account-scoped limits are the only way a distributed app avoids every user competing on a
+shared IP bucket. The token is a full session, so: Electron `safeStorage`/DPAPI, mode 0600
+file, never in `settings.json`, never logged, host-checked before the cookie is attached,
+removable in one click.
+**Cost:** one more local secret to protect; if DPAPI is unavailable the feature refuses to
+store rather than falling back to plaintext.
+
 ## D-016 — One search per check; widening is a button
 
 The automatic ladder fired up to three searches for a single hover. GGG's search budget

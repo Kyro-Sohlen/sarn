@@ -50,20 +50,29 @@ which spent the 30-per-5-minutes bucket three times faster than necessary. Curre
 At one request per check, the 5-minute bucket allows ~30 checks per 5 minutes — far more
 than a person actually hovers items in that time.
 
-## Why Awakened PoE Trade feels like it can search more
+## Sessions and account-scoped limits
 
-Two reasons, neither of which is a different rule set for us:
+Anonymous requests get `x-rate-limit-rules: Ip` only — one bucket shared by everything
+on that IP, including the user's browser. A `POESESSID` makes requests account-scoped;
+GGG then reports `Ip,Account`, and the account bucket belongs to that user alone.
 
-1. **It can use your session.** Users paste a `POESESSID` and requests become
-   account-scoped; GGG's headers then report `Ip,Account` rules, and the account bucket
-   is separate from the IP bucket. Anonymous clients only ever get the IP rules.
-2. **It makes one search per item** and queues/paces them, whereas our first
-   implementation could make three for a single hover.
+Sarn supports it as an **optional, encrypted** setting:
 
-Sarn deliberately does not store a `POESESSID`: it is a full session token with account
-access, and putting it in `settings.json` in plain text would be a real security
-downgrade. If that changes, it should go through Electron's `safeStorage` (DPAPI on
-Windows) and be opt-in, and the UI must say what it is.
+- Stored via Electron `safeStorage` (DPAPI on Windows) in
+  `%APPDATA%\Sarn\trade-session.bin`, mode 0600. Never in `settings.json`, never logged.
+- Decrypted into memory once at startup; only ever sent as `Cookie: POESESSID=…` to
+  `www.pathofexile.com` (host is checked, not just the scheme).
+- Removable in one click; the file is deleted and the in-memory copy dropped.
+- Validation: 16–128 alphanumeric characters, or it refuses to store.
+
+The limiter handles both scopes: it keeps a bucket per `(policy, scope)`, records each
+request against both, and waits for the stricter one. When a session is set and GGG
+returns `Ip,Account`, the IP bucket still applies — the account bucket is additional
+headroom, not an exemption.
+
+**Not yet verified with a real token:** the header shape for an authenticated request is
+documented and reported by other tools, but this project has not seen one on the wire.
+First user with a session will confirm it; the limiter is already written for it.
 
 ## Constraints that shaped the design
 

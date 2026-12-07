@@ -14,6 +14,7 @@ const path = require('node:path');
 
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
+const tradeSession = require('./trade/session');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -56,6 +57,7 @@ function snapshot() {
     electron: process.versions.electron,
     clickThrough,
     companionOpen: Boolean(companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()),
+    session: tradeSession.status(),
     hotkeyFailures,
     platform: process.platform,
     settings: settingsStore.get()
@@ -220,6 +222,10 @@ async function start() {
   // A GGG rate-limit block is per IP and outlives the process; remember it.
   tradeHttp.configure({ stateFile: path.join(app.getPath('userData'), 'rate-limit.json') });
 
+  // Optional POESESSID: encrypted on disk, decrypted only into memory here.
+  await tradeSession.init();
+  tradeHttp.setSession(tradeSession.getToken());
+
   registerIpc({
     settings: settingsStore,
     getState: snapshot,
@@ -267,6 +273,7 @@ async function runSmoke() {
   const shots = [];
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let priceListings = false;
+  let sessionRoundTrip = false;
 
   const capture = async (win, name) => {
     const image = await win.webContents.capturePage();
@@ -316,6 +323,26 @@ async function runSmoke() {
     await wait(300);
     await capture(companionWindow, 'settings');
 
+    // Session storage round trip through the real UI: save an encrypted token,
+    // confirm the UI flips to "set", then remove it.
+    const sessionSaved = await companionWindow.webContents.executeJavaScript(`(() => {
+      const input = document.querySelector('#poesessid');
+      const button = document.querySelector('[data-action="save-session"]');
+      if (!input || !button) return false;
+      input.value = 'abcdef0123456789abcdef0123456789';
+      button.click();
+      return true;
+    })()`);
+    await wait(700);
+    const sessionConfigured = await companionWindow.webContents.executeJavaScript(
+      "Boolean(document.querySelector('[data-action=\"clear-session\"]'))"
+    );
+    await companionWindow.webContents.executeJavaScript(
+      "document.querySelector('[data-action=\"clear-session\"]')?.click(); true"
+    );
+    await wait(600);
+    sessionRoundTrip = Boolean(sessionSaved && sessionConfigured);
+
     await click(companionWindow, '[data-game="poe2"]');
     await wait(700);
     await click(companionWindow, '[data-view="feed"]');
@@ -351,7 +378,7 @@ async function runSmoke() {
       await capture(priceWin, 'price-expanded');
     }
 
-    const report = { shots, priceListings, clickThrough, hotkeyFailures, rendererErrors };
+    const report = { shots, priceListings, sessionRoundTrip, clickThrough, hotkeyFailures, rendererErrors };
     console.log('SMOKE_CAPTURE ' + JSON.stringify(report, null, 2));
 
     for (const shot of shots) {

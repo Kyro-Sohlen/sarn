@@ -20,7 +20,7 @@ const clock = () => now;
 function make(rules = {}) {
   const limiter = new RateLimiter({ clock, floorMs: 0, safetyMs: 0 });
   for (const [policy, value] of Object.entries(rules)) {
-    limiter.adoptRules(policy, { limits: value });
+    limiter.adopt(policy, { rules: ['Ip'], limits: { Ip: value }, states: {} });
   }
   return limiter;
 }
@@ -116,7 +116,8 @@ test('429 blocks the policy for Retry-After', () => {
 
 test('a restricted state header becomes a block', () => {
   const limiter = make({ search: '5:10:60' });
-  const blocked = limiter.adoptState('search', { state: '6:10:1800' });
+  limiter.adopt('search', { rules: ['Ip'], limits: { Ip: '5:10:60' }, states: { Ip: '6:10:1800' } });
+  const blocked = limiter.remaining('search');
   assert.equal(blocked, 1_800_000);
   assert.equal(limiter.waitFor('search'), 1_800_000);
 });
@@ -149,6 +150,46 @@ test('search and fetch limits do not interfere', () => {
   for (let index = 0; index < 12; index += 1) limiter.record('fetch');
   assert.equal(limiter.waitFor('search'), 0, 'search is untouched by fetch traffic');
   assert.ok(limiter.waitFor('fetch') > 0);
+});
+
+/* ---------- scopes: ip vs account ---------- */
+
+test('adopts the account scope beside ip and waits on the stricter one', () => {
+  const limiter = make({});
+  limiter.adopt('search', {
+    rules: ['Ip', 'Account'],
+    limits: { Ip: '5:10:60', Account: '15:10:60' },
+    states: {}
+  });
+
+  for (let index = 0; index < 5; index += 1) limiter.record('search');
+  assert.ok(limiter.waitFor('search') > 0, 'the ip bucket binds first');
+
+  now += 10_000;
+  assert.equal(limiter.waitFor('search'), 0, 'both windows drain');
+});
+
+test('an account bucket can be the stricter one', () => {
+  const limiter = make({});
+  limiter.adopt('search', {
+    rules: ['Ip', 'Account'],
+    limits: { Ip: '100:10:60', Account: '2:10:60' },
+    states: {}
+  });
+
+  limiter.record('search');
+  limiter.record('search');
+  assert.ok(limiter.waitFor('search') > 0, 'account limit is enforced even when ip has room');
+});
+
+test('a restricted account state blocks the policy', () => {
+  const limiter = make({});
+  limiter.adopt('search', {
+    rules: ['Ip', 'Account'],
+    limits: { Ip: '5:10:60', Account: '15:10:60' },
+    states: { Ip: '0:10:0', Account: '15:10:600' }
+  });
+  assert.equal(limiter.remaining('search'), 600_000);
 });
 
 /* ---------- run ---------- */

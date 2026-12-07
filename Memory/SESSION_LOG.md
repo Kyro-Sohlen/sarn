@@ -1,5 +1,17 @@
 # Session log
 
+## 2026-12-07 (late) — account-scoped limits
+
+**Built:** optional POESESSID support with DPAPI-encrypted storage, scoped limiter buckets
+(`Ip` and `Account`), Settings UI card, smoke round trip (save → "set" → remove).
+
+**Verified:** encrypted file is 63 bytes with no plaintext token, decrypts back to the same
+string, clears cleanly; the UI round trip passes inside the smoke run; 14/14 limiter tests
+including account-scope cases.
+
+**Open:** the authenticated header shape (`Ip,Account`) has not been observed here — no
+token to test with, and asking for one is not acceptable. First real user confirms.
+
 ## 2026-12-07 (night) — rate limiter, and the first real price check
 
 **Built:** `RateLimiter` + 11 unit tests, block persistence, fast-fail behaviour, transport

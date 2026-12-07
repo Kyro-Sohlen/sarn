@@ -3,10 +3,15 @@
 /**
  * Sliding-window rate limiter for the trade API.
  *
- * GGG publishes its rules in response headers (e.g. "5:10:60,15:60:300" = 5 hits
- * per 10s, 15 per 60s, 30 per 300s). Those rules are the contract, so the limiter
- * tracks its own request history per policy against them and computes the exact
- * wait before the next call would be legal.
+ * GGG publishes its rules in response headers and they differ by scope:
+ *
+ *   x-rate-limit-rules: Ip,Account
+ *   x-rate-limit-ip: 5:10:60,15:60:300,30:300:1800
+ *   x-rate-limit-account: 15:10:60,...
+ *
+ * A request counts against every scope at once, so the limiter keeps one bucket per
+ * (policy, rule) and waits for the strictest one. With a POESESSID the account
+ * bucket is the user's own; without it only the IP bucket exists.
  *
  * Pure logic, injectable clock — no I/O, no Electron. Tested by
  * scripts/rate-limit-test.mjs.
@@ -49,103 +54,119 @@ class RateLimiter {
   /**
    * @param {{floorMs?: number, safetyMs?: number, clock?: () => number}} options
    */
-  constructor({ floorMs = 400, safetyMs = 250, clock = () => Date.now() } = {}) {
+  constructor({ floorMs = 400, safetyMs = 300, clock = () => Date.now() } = {}) {
     this.clock = clock;
     this.floorMs = floorMs;
     this.safetyMs = safetyMs;
-    this.history = new Map(); // policy -> ascending timestamps
-    this.blockedUntil = new Map(); // policy -> timestamp
-    this.rules = new Map(Object.entries(DEFAULT_RULES).map(([key, value]) => [key, [...value]]));
-    this.lastAt = new Map();
+    this.buckets = new Map(); // policy -> Map(rule -> bucket)
+    this.seedDefaults();
+  }
+
+  seedDefaults() {
+    for (const [policy, rules] of Object.entries(DEFAULT_RULES)) {
+      if (!rules.length) continue;
+      this.bucket(policy, 'Ip').rules = rules.map((rule) => ({ ...rule }));
+    }
+  }
+
+  bucket(policy, rule) {
+    if (!this.buckets.has(policy)) this.buckets.set(policy, new Map());
+    const byRule = this.buckets.get(policy);
+    if (!byRule.has(rule)) {
+      byRule.set(rule, { rules: [], times: [], blockedUntil: 0, lastAt: 0 });
+    }
+    return byRule.get(rule);
+  }
+
+  bucketsFor(policy) {
+    const byRule = this.buckets.get(policy);
+    return byRule ? [...byRule.values()] : [];
   }
 
   rulesFor(policy) {
-    return this.rules.get(policy) || [];
-  }
-
-  /** Adopt the server's declared limits for a policy. */
-  adoptRules(policy, rate) {
-    const parsed = parseLimit(rate && rate.limits);
-    if (!parsed.length) return;
-    this.rules.set(
-      policy,
-      parsed.map(({ hits, period }) => ({ hits, period }))
-    );
+    return this.bucketsFor(policy)[0]?.rules || [];
   }
 
   /**
-   * Honour a "restricted" state the server reports, and set a hard block if it
-   * says this IP is already limited.
+   * Adopt the server's declared scopes and limits.
+   * @param {string} policy
+   * @param {{rules?: string[], limits?: Record<string,string>, states?: Record<string,string>}} rate
    */
-  adoptState(policy, rate) {
-    const states = parseState(rate && rate.state);
-    if (!states.length) return 0;
+  adopt(policy, rate = {}) {
+    const scopes = rate.rules && rate.rules.length ? rate.rules : ['Ip'];
 
-    let blockFor = 0;
-    for (const state of states) {
-      if (state.restricted > 0) blockFor = Math.max(blockFor, state.restricted * 1000);
+    for (const scope of scopes) {
+      const bucket = this.bucket(policy, scope);
+      const limits = parseLimit((rate.limits || {})[scope]);
+      if (limits.length) bucket.rules = limits.map(({ hits, period }) => ({ hits, period }));
+
+      const restricted = parseState((rate.states || {})[scope]).reduce(
+        (max, state) => Math.max(max, state.restricted),
+        0
+      );
+      if (restricted > 0) this.block(policy, restricted * 1000);
     }
-    if (blockFor > 0) this.block(policy, blockFor);
-    return blockFor;
+  }
+
+  bucketWait(bucket, now) {
+    let wait = Math.max(0, bucket.blockedUntil - now);
+
+    const sinceLast = now - bucket.lastAt;
+    if (sinceLast < this.floorMs) wait = Math.max(wait, this.floorMs - sinceLast);
+
+    for (const rule of bucket.rules) {
+      const windowMs = rule.period * 1000;
+      const recent = [];
+      for (const timestamp of bucket.times) {
+        if (now - timestamp < windowMs) recent.push(timestamp);
+      }
+      if (recent.length >= rule.hits) {
+        // The (length - hits + 1)-th oldest must age out for a slot to open.
+        const stamp = recent[recent.length - rule.hits];
+        if (stamp !== undefined) wait = Math.max(wait, stamp + windowMs - now + this.safetyMs);
+      }
+    }
+
+    return wait;
   }
 
   /** Milliseconds to wait before the next request on this policy is legal. */
   waitFor(policy) {
     const now = this.clock();
-    let wait = Math.max(0, (this.blockedUntil.get(policy) || 0) - now);
-
-    const sinceLast = now - (this.lastAt.get(policy) || 0);
-    if (sinceLast < this.floorMs) wait = Math.max(wait, this.floorMs - sinceLast);
-
-    const times = this.history.get(policy) || [];
-    for (const rule of this.rulesFor(policy)) {
-      const windowMs = rule.period * 1000;
-      let inWindow = 0;
-      const recent = [];
-      for (const timestamp of times) {
-        if (now - timestamp < windowMs) {
-          inWindow += 1;
-          recent.push(timestamp);
-        }
-      }
-      if (inWindow >= rule.hits) {
-        // The (inWindow - hits + 1)-th oldest must age out for a slot to open.
-        const overflow = inWindow - rule.hits;
-        const stamp = recent[overflow];
-        if (stamp !== undefined) {
-          wait = Math.max(wait, stamp + windowMs - now + this.safetyMs);
-        }
-      }
+    let wait = 0;
+    for (const bucket of this.bucketsFor(policy)) {
+      wait = Math.max(wait, this.bucketWait(bucket, now));
     }
-
     return Math.max(0, Math.ceil(wait));
   }
 
-  /** Record a completed request attempt (sent or rejected by the network). */
+  /** Record a request attempt against every scope for this policy. */
   record(policy) {
     const now = this.clock();
-    const times = this.history.get(policy) || [];
-    times.push(now);
-
-    const longest = this.rulesFor(policy).reduce((max, rule) => Math.max(max, rule.period), 0) || 60;
-    const cutoff = now - longest * 1000 - 1000;
-    this.history.set(
-      policy,
-      times.filter((timestamp) => timestamp >= cutoff)
-    );
-    this.lastAt.set(policy, now);
+    for (const bucket of this.bucketsFor(policy)) {
+      bucket.times.push(now);
+      const longest = bucket.rules.reduce((max, rule) => Math.max(max, rule.period), 0) || 60;
+      const cutoff = now - longest * 1000 - 1000;
+      bucket.times = bucket.times.filter((timestamp) => timestamp >= cutoff);
+      bucket.lastAt = now;
+    }
   }
 
-  /** Hard block, e.g. after a 429 with Retry-After. */
+  /** Hard block, e.g. after a 429 with Retry-After. Applies to every scope. */
   block(policy, ms) {
     const until = this.clock() + Math.max(0, ms);
-    this.blockedUntil.set(policy, Math.max(this.blockedUntil.get(policy) || 0, until));
+    for (const bucket of this.bucketsFor(policy)) {
+      bucket.blockedUntil = Math.max(bucket.blockedUntil, until);
+    }
+    // A policy with no bucket yet still needs the block remembered.
+    if (!this.bucketsFor(policy).length) this.bucket(policy, 'Ip').blockedUntil = until;
     return until;
   }
 
   /** Remaining block in ms. */
   remaining(policy) {
-    return Math.max(0, (this.blockedUntil.get(policy) || 0) - this.clock());
+    const now = this.clock();
+    return Math.max(0, ...this.bucketsFor(policy).map((bucket) => bucket.blockedUntil - now), 0);
   }
 
   /** Restore blocks persisted from a previous run. */
@@ -153,7 +174,7 @@ class RateLimiter {
     if (!blocks || typeof blocks !== 'object') return;
     const now = this.clock();
     for (const [policy, until] of Object.entries(blocks)) {
-      if (Number.isFinite(until) && until > now) this.blockedUntil.set(policy, until);
+      if (Number.isFinite(until) && until > now) this.block(policy, until - now);
     }
   }
 
@@ -161,8 +182,10 @@ class RateLimiter {
   snapshotBlocks() {
     const now = this.clock();
     const out = {};
-    for (const [policy, until] of this.blockedUntil) {
-      if (until > now) out[policy] = until;
+    for (const [policy, byRule] of this.buckets) {
+      let latest = 0;
+      for (const bucket of byRule.values()) latest = Math.max(latest, bucket.blockedUntil);
+      if (latest > now) out[policy] = latest;
     }
     return out;
   }

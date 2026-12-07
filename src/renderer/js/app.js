@@ -22,6 +22,8 @@ const ctx = {
   setGame,
   toggleQuest,
   openExternal,
+  saveSession,
+  clearSession,
   onNotesChanged,
   debouncedSaveNotes
 };
@@ -171,6 +173,29 @@ function toggleQuest(questId) {
 function openExternal(url) {
   if (!url) return;
   window.sarn.openExternal(url);
+}
+
+async function saveSession(value) {
+  const result = await window.sarn.sessionSet(value);
+  if (!result.ok) {
+    const reasons = {
+      format: 'That does not look like a POESESSID (16+ letters and digits).',
+      'no-encryption': 'Windows encryption is unavailable, so the session was not stored.',
+      empty: 'Paste the value first.'
+    };
+    toast(reasons[result.reason] || 'Could not save the session.', 'error');
+    return;
+  }
+  ctx.state = await window.sarn.getState();
+  renderActive();
+  toast('Trade session saved', 'good');
+}
+
+async function clearSession() {
+  await window.sarn.sessionClear();
+  ctx.state = await window.sarn.getState();
+  renderActive();
+  toast('Session removed');
 }
 
 const notesSaver = debounce(async (value) => {
