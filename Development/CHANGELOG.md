@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.20.0 — 2026-12-07 — inspect an item while rate limited
+
+A rate-limited check used to return a bare error card. The item was parsed and its
+mods resolved before the search, so now that work is kept:
+
+- the parsed item and **all stat rows** are shown, with `Not priced · rate-limited`
+  underneath and the remaining seconds,
+- filters can be ticked and values adjusted while the block runs out — the next press
+  searches with them,
+- a 429 that slips past the local limiter (search *or* fetch) produces the same
+  preview instead of discarding the parse.
+
 ## 0.19.1 — 2026-12-07 — surviving GGG's "too complex"
 
 GGG caps query complexity; the trade site itself works around it by grouping each

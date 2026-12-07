@@ -169,7 +169,7 @@ function summaryHtml(result, compact = false, ctx = {}) {
     <section class="card">
       <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
       <div class="muted small">${esc(subtitle)}</div>
-      ${result.filters.length ? '' : `<p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>`}
+      ${Number.isFinite(result.total) && !result.filters.length ? `<p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>` : ''}
     </section>`;
 }
 
@@ -234,7 +234,14 @@ export function render(ctx) {
       'network': result.message || 'Could not reach pathofexile.com.',
       'mock-missing': 'Smoke fixture missing.'
     };
-    return `<div class="stack">${head}
+
+    // A rate-limited check still parsed the item — show it and its stats so the
+    // filters can be inspected (and adjusted) while the limit runs out.
+    const preview = result.filters && result.filters.length
+      ? `${summaryHtml(result, Boolean(ctx.compact), ctx)}${filtersHtml(result, ctx)}`
+      : '';
+
+    return `<div class="stack">${head}${preview}
       <section class="card">
         <div class="card-head"><span class="eyebrow">Not priced</span><span class="chip chip-warn">${esc(result.reason || 'error')}</span></div>
         <p class="muted small" style="margin:0">${esc(reasons[result.reason] || result.message || 'Unknown reason.')}</p>

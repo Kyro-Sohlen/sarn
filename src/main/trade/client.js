@@ -393,16 +393,7 @@ async function priceCheck({
   }
 
   const waitBeforeStart = cooldownFor(SEARCH_POLICY);
-  if (waitBeforeStart > 5000) {
-    const seconds = Math.ceil(waitBeforeStart / 1000);
-    return {
-      ok: false,
-      reason: 'rate-limited',
-      retryAfter: seconds,
-      message: `Rate limited by GGG — ${seconds}s to go.`,
-      item
-    };
-  }
+  const rateLimitedSeconds = waitBeforeStart > 5000 ? Math.ceil(waitBeforeStart / 1000) : 0;
 
   onProgress('stats');
   debugDir = cacheDir || null;
@@ -465,17 +456,6 @@ async function priceCheck({
   const attempt = steps[level];
   const canWiden = level < steps.length - 1;
 
-  if (cooldownFor(SEARCH_POLICY) > 8000) {
-    const seconds = Math.ceil(cooldownFor(SEARCH_POLICY) / 1000);
-    return {
-      ok: false,
-      reason: 'rate-limited',
-      retryAfter: seconds,
-      message: `Rate limited by GGG — ${seconds}s to go.`,
-      item
-    };
-  }
-
   // Magic items are identified by their base type on the trade site: the base is
   // the item. Rares are compared across their category.
   const useExactBase = exactBase === undefined ? item.rarity === 'magic' : Boolean(exactBase);
@@ -487,6 +467,47 @@ async function priceCheck({
     max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null
   }));
 
+  // Built before the search so a rate-limited check still shows the item and its
+  // stats instead of a bare error card.
+  const filters = grouped.map((group) => ({
+    id: group.id,
+    text: group.text,
+    display: group.display,
+    tier: group.tier,
+    pseudo: group.pseudo,
+    implicit: group.mods.every((mod) => mod.type === 'implicit'),
+    fractured: group.mods.every((mod) => mod.type === 'fractured'),
+    mercenary: group.mercenary || null,
+    enabled: defaultIds.includes(group.id),
+    min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
+    max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
+    bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
+  }));
+
+  if (rateLimitedSeconds) {
+    return {
+      ok: false,
+      reason: 'rate-limited',
+      retryAfter: rateLimitedSeconds,
+      message: `Rate limited by GGG — ${rateLimitedSeconds}s to go.`,
+      item,
+      league,
+      filters
+    };
+  }
+
+  // Same shape for a 429 that arrives despite the local limiter: keep the parsed
+  // item and its filters so the popup can still show them.
+  const rateLimitPreview = (error) => ({
+    ok: false,
+    reason: 'rate-limited',
+    retryAfter: error.retryAfter || 0,
+    message: error.message,
+    item,
+    league,
+    filters
+  });
+
   // GGG caps how complex a query may be ("too complex" seen around 6–8 stat
   // filters). Try the full set first; if GGG refuses, halve until it accepts and
   // report how many filters actually applied.
@@ -495,6 +516,7 @@ async function priceCheck({
   try {
     search = await runSearch(item, appliedSpecs, league, category, anyRarity, searchOptions);
   } catch (error) {
+    if (error.code === 'rate-limited') return rateLimitPreview(error);
     if (/too complex|complexity/i.test(error.message || '')) {
       let reduced = appliedSpecs.slice();
       while (!search && reduced.length > 1) {
@@ -523,10 +545,15 @@ async function priceCheck({
   // rarity filter hides the entire market. Retry once without it.
   let rarityFallback = false;
   if ((search.total || 0) === 0 && !anyRarity && item.rarity !== 'unique') {
-    const withoutRarity = await runSearch(item, specs, league, category, true, searchOptions);
-    if ((withoutRarity.total || 0) > 0) {
-      search = withoutRarity;
-      rarityFallback = true;
+    try {
+      const withoutRarity = await runSearch(item, specs, league, category, true, searchOptions);
+      if ((withoutRarity.total || 0) > 0) {
+        search = withoutRarity;
+        rarityFallback = true;
+      }
+    } catch (error) {
+      if (error.code === 'rate-limited') return rateLimitPreview(error);
+      throw error;
     }
   }
 
@@ -562,20 +589,12 @@ async function priceCheck({
   const usedIds = new Set((chosen.mods || []).map((group) => group.id));
   const appliedIds = new Set(appliedSpecs.map((spec) => spec.id));
   const url = tradeUrl(league, search.id);
-  const filters = grouped.map((group) => ({
-    id: group.id,
-    text: group.text,
-    display: group.display,
-    tier: group.tier,
-    pseudo: group.pseudo,
-    implicit: group.mods.every((mod) => mod.type === 'implicit'),
-    fractured: group.mods.every((mod) => mod.type === 'fractured'),
-    mercenary: group.mercenary || null,
-    enabled: defaultIds.includes(group.id) && appliedIds.has(group.id),
-    min: usedMins.has(group.id) ? usedMins.get(group.id) : groupMin(group, item, mins, 0.9, false),
-    max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
-    bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
-  }));
+
+  // Only the filters that actually ran stay ticked, and explicit values win.
+  for (const filter of filters) {
+    filter.enabled = filter.enabled && appliedIds.has(filter.id);
+    if (usedMins.has(filter.id)) filter.min = usedMins.get(filter.id);
+  }
 
   const ids = (search.result || []).slice(0, FETCH_BATCH);
   const base = {
@@ -611,11 +630,16 @@ async function priceCheck({
   const cachedFetch = Boolean(fetched);
 
   if (!fetched) {
-    const { json } = await request(
-      `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
-      { policy: FETCH_POLICY }
-    );
-    fetched = fetchCache.set(fetchKey, json);
+    try {
+      const { json } = await request(
+        `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+        { policy: FETCH_POLICY }
+      );
+      fetched = fetchCache.set(fetchKey, json);
+    } catch (error) {
+      if (error.code === 'rate-limited') return rateLimitPreview(error);
+      throw error;
+    }
   }
 
   const userModsByText = modsByText(item.mods.map((mod) => ({ text: mod.text })));
