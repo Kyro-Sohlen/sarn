@@ -426,6 +426,17 @@ async function priceCheck({
     });
   }
 
+  // Some items carry no trade rarity at all (mercenary warrants, for one), so a
+  // rarity filter hides the entire market. Retry once without it.
+  let rarityFallback = false;
+  if ((search.total || 0) === 0 && !anyRarity && item.rarity !== 'unique') {
+    const withoutRarity = await runSearch(item, specs, league, category, true, searchOptions);
+    if ((withoutRarity.total || 0) > 0) {
+      search = withoutRarity;
+      rarityFallback = true;
+    }
+  }
+
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
   if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType) {
@@ -477,7 +488,8 @@ async function priceCheck({
     item,
     league,
     category,
-    anyRarity,
+    anyRarity: anyRarity || rarityFallback,
+    rarityFallback,
     statusOption: 'available',
     offlineFallback,
     exactBase: useExactBase,

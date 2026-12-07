@@ -195,6 +195,10 @@ function parseItem(raw) {
   for (const line of lines) {
     const trimmed = line.trim();
     if (/^Item Level:/i.test(trimmed)) item.itemLevel = Number(trimmed.replace(/^Item Level:\s*/i, '')) || null;
+    if (/^Mercenary Level:/i.test(trimmed)) {
+      item.mercenaryLevel = Number(trimmed.replace(/^Mercenary Level:\s*/i, '')) || null;
+    }
+    if (/^Build:/i.test(trimmed)) item.mercenaryBuild = trimmed.replace(/^Build:\s*/i, '').trim();
     if (/^Quality:/i.test(trimmed)) {
       const match = trimmed.match(/([+-]?\d+)%/);
       if (match) item.quality = Number(match[1]);

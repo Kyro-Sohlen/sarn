@@ -150,6 +150,8 @@ function summaryHtml(result, compact = false, ctx = {}) {
   const flags = [
     item.itemLevel ? `ilvl ${item.itemLevel}` : '',
     item.quality ? `+${item.quality}% quality` : '',
+    item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
+    item.mercenaryBuild ? item.mercenaryBuild : '',
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 
@@ -164,6 +166,7 @@ function summaryHtml(result, compact = false, ctx = {}) {
     <section class="card">
       <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
       <div class="muted small">${esc(subtitle)}</div>
+      ${result.filters.length ? '' : `<p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>`}
     </section>`;
 }
 

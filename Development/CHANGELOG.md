@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.18.1 — 2026-12-07 — mercenary warrants, and why "too complex" happens
+
+**The zero was ours.** Mercenary Warrants carry no trade rarity at all, so the
+`rarity: normal` filter we send for normal items excluded every listing. A search now
+retries once without the rarity filter when the filtered query is empty, and the
+`any rarity` chip reflects it. Live: 10,000+ warrants, 10 cheapest fetched, `Reva
+Scrule · Flamehand · Mercenary Lv 68` in the header.
+
+**"Search is too complex"** is the other tools ANDing every mercenary skill as its own
+stat filter — a warrant prints six skills, and each one becomes a separate stat.
+Sarn does not do that: the warrant's skill lines are not sent as filters, so the query
+stays simple and returns the market instead of an error.
+
 ## 0.18.0 — 2026-12-07 — the item is the base type, not the affixed name
 
 A rare's or magic's name is generated; the base type is what the market is for.

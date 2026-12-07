@@ -1,0 +1,19 @@
+Item Class: Map Fragments
+Rarity: Normal
+Mercenary Warrant
+--------
+Reva Scrule
+--------
+Build: Flamehand
+Mercenary Level: 68
+--------
+Flame Wall
+Flammability
+Fireball of Impact
+Flameblast
+Flame Aegis
+Anger
+--------
+Right click this item to view Mercenary details.
+
+Open a portal to the Proving Grounds by using this item in a Personal Map Device. This previously fought Mercenary will reappear in the area for a rematch. While viewing your Atlas, right-click this item to pinpoint its location.
