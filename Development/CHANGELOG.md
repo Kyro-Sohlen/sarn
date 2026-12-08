@@ -2,11 +2,11 @@
 
 ## 0.46.1 — 2026-12-08 — fractured stats ride along with the base
 
-- **base only** now keeps the item's **fractured** stat filters by default — a fractured
+- **base item** now keeps the item's **fractured** stat filters by default — a fractured
   mod cannot be rerolled, so it is part of what the base is. A magic fractured Ezomyte
   Dagger: base + fractured stat → **51 listings**, base alone → 10,000.
-- A **fractured stats** chip appears for fractured items and toggles that behaviour
-  (on by default, brass-highlighted) before running the base search again.
+- The **base item** chip is brass-highlighted while that mode is active, and a
+  **fractured stats** chip toggles the fractured filters before re-running the base search.
 - Notable gotcha confirmed: weapons use the `(Local)` stat twin
   (`fractured.stat_1940865751`), not the global text's id.
 

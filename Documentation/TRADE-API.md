@@ -312,9 +312,9 @@ are excluded from the player-resistance pseudo aggregate.
   Their rare names are not in GGG's name index ("Death Vault" → "Unknown item name"), so
   only the type is searched. Reward/area are printed properties, not filters here.
 
-## Base-only searches
+## Base item searches
 
-A normal item has no affixes; its base type is the item. The popup's **base only** chip
+A normal item has no affixes; its base type is the item. The popup's **base item** chip
 sends `type: <base>` with an empty stat list (Simplex Amulet → 3,326 listings). Exact
 base is also the default for normal and magic items; uniques use name + base; rares use
 category unless "exact base" is chosen.
