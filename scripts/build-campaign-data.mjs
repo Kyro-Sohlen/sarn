@@ -474,10 +474,43 @@ for (const entry of QUEST_DIALOGUE) {
 }
 console.log('quest dialogue attached:', dialogueMatched, '/', QUEST_DIALOGUE.length);
 
+// Corrections from the wiki's canonical reward tables:
+//  - Passive skill: 23 quest points + 1 for killing all bandits = 24
+//  - Passive refund: 10 quests x 2 = 20 (Through Sacred Ground also gives a skill point)
+// https://www.poewiki.net/wiki/Passive_skill#Passive_skill_points_as_quest_rewards
+const REWARD_FIXES = [
+  {
+    match: /Return to Eramir with bandit quest complete/i,
+    text: 'Return to Eramir with the bandit quest complete — 1 skill point',
+    type: 'skill'
+  },
+  {
+    match: /Kill Alira \(or help\), find Waypoint/i,
+    text: 'The Way Forward — 1 skill point',
+    type: 'skill'
+  },
+  {
+    match: /Through Sacred Ground quest - kill Archbishop Geofri/i,
+    text: 'Through Sacred Ground — 1 skill point · 2 respec points',
+    type: 'skill'
+  }
+];
+
+for (const act of acts) {
+  for (const zone of act.zones) {
+    for (const objective of zone.objectives) {
+      const fix = REWARD_FIXES.find((entry) => entry.match.test(objective.text));
+      if (!fix) continue;
+      objective.text = fix.text;
+      objective.type = fix.type;
+    }
+  }
+}
+
 const data = {
   schemaVersion: 2,
   game: 'poe1',
-  dataVersion: '3.27-campaign.4',
+  dataVersion: '3.27-campaign.5',
   league: 'Covens',
   verified: false,
   updated: '2026-12-08',

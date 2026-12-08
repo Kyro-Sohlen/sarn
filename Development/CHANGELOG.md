@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.53.1 — 2026-12-08 — wiki reward tables as source of truth
+
+Quest rewards now follow the wiki's canonical tables instead of the walkthrough's tags:
+
+- **Passive skill points**: 23 quests + 1 for killing all three bandits = **24**
+  (<https://www.poewiki.net/wiki/Passive_skill#Passive_skill_points_as_quest_rewards>).
+  Fixed: the bandit quest gives **1**, not 2; **Through Sacred Ground** also grants a
+  **skill point** (it was respec-only); the Act 2 point is **The Way Forward**, not Alira.
+- **Passive refund points**: 10 quests × 2 = **20**
+  (<https://www.poewiki.net/wiki/Passive_skill#Passive_skill_refund_points_as_quest_rewards>).
+- **Malachai grants no skill point** — the only Act 4 skill quest is An Indomitable Spirit
+  (Deshret). The audit now asserts this explicitly, plus 23 skill quests / 24 points / 20
+  respec points.
+
 ## 0.53.0 — 2026-12-08 — every organ is tracked
 
 - **Harvest is fully split**: Piety (not an organ) → the **three organ guardians** —

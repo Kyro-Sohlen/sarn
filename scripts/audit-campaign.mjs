@@ -16,6 +16,10 @@ const data = JSON.parse(readFileSync(new URL('../data/poe1-campaign.json', impor
 const objectives = data.acts.flatMap((act) => act.zones.flatMap((zone) => zone.objectives));
 const ids = objectives.map((objective) => objective.id);
 const skill = objectives.filter((objective) => objective.type === 'skill');
+const respecPoints = objectives.reduce((sum, objective) => {
+  const match = /(\d+) respec points?/.exec(objective.text);
+  return sum + (match ? Number(match[1]) : 0);
+}, 0);
 const skillPoints = skill.reduce((sum, objective) => {
   const match = /(\d+) skill points?/.exec(objective.text);
   return sum + (match ? Number(match[1]) : 1);
@@ -33,7 +37,21 @@ check('data: 10 acts', data.acts.length === 10, String(data.acts.length));
 check('data: campaigns have 150+ zones', zoneCount >= 150, String(zoneCount));
 check('data: unique objective ids', new Set(ids).size === ids.length);
 check('data: 24 skill points', skillPoints === 24, String(skillPoints));
-check('data: at least 20 skill-point objectives', skill.length >= 20, String(skill.length));
+check('data: 23 skill-point quests', skill.length === 23, String(skill.length));
+check('data: 20 respec points', respecPoints === 20, String(respecPoints));
+check(
+  'data: bandit quest is one point',
+  objectives.some((objective) => /bandit/i.test(objective.text) && /1 skill point/.test(objective.text))
+);
+check(
+  'data: Through Sacred Ground grants a skill point',
+  objectives.some((objective) => /Through Sacred Ground/.test(objective.text) && objective.type === "skill")
+);
+check(
+  'data: Malachai grants no skill point',
+  objectives.some((objective) => /Defeat Malachai/.test(objective.text)) &&
+    !objectives.some((objective) => /Defeat Malachai/.test(objective.text) && /skill point/.test(objective.text))
+);
 check('data: normal trials = 6', labs.normal === 6, String(labs.normal));
 check('data: cruel trials = 3', labs.cruel === 3, String(labs.cruel));
 check('data: merciless trials = 3', labs.merciless === 3, String(labs.merciless));
