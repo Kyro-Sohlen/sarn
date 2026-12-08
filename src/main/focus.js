@@ -2,18 +2,16 @@
 
 const { execFile } = require('node:child_process');
 
-const TITLES = {
-  poe1: 'Path of Exile',
-  poe2: 'Path of Exile 2'
-};
-
-function activate(title) {
+/**
+ * Activate the game by process name, not window title: a browser tab called
+ * "Path of Exile Wiki" must never steal the copy.
+ */
+function activate() {
   return new Promise((resolve) => {
     const script = [
       '$ws = New-Object -ComObject WScript.Shell',
-      'try {',
-      `  if ($ws.AppActivate('${title.replace(/'/g, "''")}')) { 'ok' } else { 'no' }`,
-      "} catch { 'error' }"
+      "$p = Get-Process | Where-Object { $_.ProcessName -like 'PathOfExile*' -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1",
+      "if ($p -and $ws.AppActivate($p.Id)) { 'ok' } else { 'no' }"
     ].join('; ');
     execFile(
       'powershell.exe',
@@ -30,13 +28,9 @@ function activate(title) {
   });
 }
 
-/** Bring the game window back to the foreground before sending Ctrl+C. */
-async function focusGame(profile = 'poe1') {
-  const order = profile === 'poe2' ? [TITLES.poe2, TITLES.poe1] : [TITLES.poe1, TITLES.poe2];
-  for (const title of order) {
-    if (await activate(title)) return { ok: true, title };
-  }
-  return { ok: false };
+async function focusGame() {
+  const ok = await activate();
+  return ok ? { ok: true } : { ok: false };
 }
 
 module.exports = { focusGame };
