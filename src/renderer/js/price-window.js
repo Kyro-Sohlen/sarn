@@ -30,6 +30,7 @@ const ctx = {
   setMin,
   setMax,
   toggleBase,
+  searchBaseOnly,
   toggleFractured,
   toggleCorrupted
 };
@@ -302,6 +303,15 @@ function setMax(id, value) {
   else delete next[id];
   ctx.maxs = next;
   markDirty();
+}
+
+/** Search the base type with no stat rolls at all (Simplex Amulet and friends). */
+function searchBaseOnly() {
+  ctx.enabledIds = [];
+  ctx.mins = {};
+  ctx.maxs = {};
+  ctx.exactBase = true;
+  void runCheck();
 }
 
 function toggleBase() {

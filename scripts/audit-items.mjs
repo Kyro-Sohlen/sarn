@@ -158,7 +158,8 @@ const fixtures = [
   ['timeless-unidentified-85.txt', (item) => item.rarity === 'unique' && item.unidentified === true],
   ['watchers-eye-a.txt', (item) => item.name === "Watcher's Eye" && item.mods.length === 5],
   ['wombgift-provisioning.txt', (item) => item.itemClass === 'Wombgifts' && item.hiveblood === 1239],
-  ['valdo-death-vault.txt', (item) => item.mapArea === 'Maze' && /Foil Veil of the Night/.test(item.reward || '')]
+  ['valdo-death-vault.txt', (item) => item.mapArea === 'Maze' && /Foil Veil of the Night/.test(item.reward || '')],
+  ['simplex-amulet.txt', (item) => item.rarity === 'normal' && item.baseType === 'Simplex Amulet']
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -585,6 +586,31 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   if (mapQuery.type !== 'Valdo Map') problems.push('valdo: query type');
   if (mapQuery.filters.type_filters.filters.category.option !== 'map') problems.push('valdo: query category');
   if (mapQuery.name) problems.push('valdo: rare map name must not be searched');
+}
+
+// Grown normal bases: the base type is the market, and the explicit rolls are the
+// differentiator. Base-only must work without stats.
+{
+  const { buildQuery } = require('../src/main/trade/query');
+  const { defaultEnabledIds, archetypeFor } = require('../src/main/trade/client');
+  const simplex = parseItem(
+    readFileSync(new URL('../test/fixtures/simplex-amulet.txt', import.meta.url), 'utf8')
+  ).item;
+
+  if (archetypeFor(simplex) !== 'jewellery') problems.push('simplex: archetype');
+  const baseQuery = buildQuery(simplex, [], { exactBase: true, category: null });
+  if (baseQuery.query.type !== 'Simplex Amulet') problems.push('simplex: base-only type');
+  if (baseQuery.query.filters?.type_filters) problems.push('simplex: base-only must not be category-filtered');
+  if (baseQuery.query.stats[0].filters.length) problems.push('simplex: base-only must have no stats');
+
+  const stats = groupFilters(
+    simplex.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+    statData
+  );
+  const defaults = defaultEnabledIds(stats, simplex);
+  for (const id of ['explicit.stat_3988349707', 'explicit.stat_3382807662', 'explicit.stat_67169579']) {
+    if (!defaults.includes(id)) problems.push(`simplex: default missing ${id}`);
+  }
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

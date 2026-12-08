@@ -302,7 +302,8 @@ const STAT_WEIGHTS = {
     { match: /Accuracy Rating/i, weight: 0.5 }
   ],
   jewellery: [
-        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /to Level of all .*Skill Gems/i, weight: 1 },
     { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /maximum Life/i, weight: 1 },
     { match: /total Elemental Resistance/i, weight: 1 },
@@ -1103,9 +1104,12 @@ async function priceCheck({
   // unique is identified by its name and a magic base by its base type, and one
   // mod roll would collapse either market.
   const viscera = /^viscera$/i.test(item.itemClass || '');
+  // A normal item with explicit mods is a grown/crafted base (Simplex Amulet from a
+  // Wombgift, for example); its explicit rolls are what the market prices.
+  const grownBase = item.rarity === 'normal' && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'rare' || viscera
+      ? item.rarity === 'rare' || viscera || grownBase
         ? defaultEnabledIds(grouped, item)
         : []
       : enabledIds;
@@ -1123,7 +1127,10 @@ async function priceCheck({
 
   // Magic items are identified by their base type on the trade site: the base is
   // the item. Rares are compared across their category.
-  const useExactBase = exactBase === undefined ? item.rarity === 'magic' : Boolean(exactBase);
+  // Magic and normal items are identified by their base; a Simplex Amulet is not
+  // comparable to a random rare amulet of the same category.
+  const useExactBase =
+    exactBase === undefined ? item.rarity === 'magic' || item.rarity === 'normal' : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
   const specs = attempt.mods.map((group) => {

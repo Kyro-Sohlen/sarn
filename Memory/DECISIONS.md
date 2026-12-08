@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-035 — Base-only is a first-class search
+
+For bases whose type carries the value (Simplex Amulet, grown Wombgift items), a
+stats-only search under-reports the market: with tight roll defaults the sample returned 0
+while the base market held 3,326 listings. Normal items now default to exact base, grown
+normals tick their explicit rolls, and a "base only" chip clears all stats for one search.
+
 ## D-034 — Wombgifts by type, Valdo maps by fixed base
 
 Wombgifts look like currency to the parser (rarity: Currency) but are listed under the

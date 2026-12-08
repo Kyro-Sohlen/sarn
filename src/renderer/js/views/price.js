@@ -256,6 +256,7 @@ function filtersHtml(result, ctx = {}) {
         ${result.item.rarity === 'unique' || result.isWarrant ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
           ${result.exactBase ? 'exact base' : 'category'}
         </button>`}
+        ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<button class="chip" data-action="base-only" title="Search this base type with no stat rolls">base only</button>`}
         ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
         ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
         ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
@@ -472,6 +473,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="base"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleBase && ctx.toggleBase());
+  });
+
+  panel.querySelectorAll('[data-action="base-only"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.searchBaseOnly && ctx.searchBaseOnly());
   });
 
   panel.querySelectorAll('[data-action="fractured"]').forEach((button) => {

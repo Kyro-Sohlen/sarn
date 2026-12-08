@@ -1,0 +1,12 @@
+Item Class: Amulets
+Rarity: Normal
+Simplex Amulet
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Obsidian" (Tier: 1) — Damage, DoT }
++104% to Damage over Time Multiplier
+{ Prefix Modifier "Blazing" (Tier: 1) — Damage, Fire, DoT }
++100% to Fire Damage over Time Multiplier
+{ Suffix Modifier "of the Void" (Tier: 1) — Gem }
++4 to Level of all Chaos Skill Gems

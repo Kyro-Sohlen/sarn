@@ -67,6 +67,7 @@
 | M3-21 | Popup minimum height | done | 420 px floor, 6 px hysteresis, fit includes body padding |
 | M3-22 | Unique jewels | done | unidentified uniques by type+rarity+identified:false; timeless seeds exact; Watcher's Eye aura mods resolve |
 | M3-23 | Wombgifts + Valdo maps | done | wombgift category+type (Hiveblood/grows-into shown); Valdo fixed type, name not searchable |
+| M3-24 | Base-only search | done | normal items exact base; grown bases get defaults; "base only" chip clears stats |
 
 ## M1 — log depth — open
 

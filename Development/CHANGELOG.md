@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.46.0 — 2026-12-08 — the base itself can be the item
+
+Some bases are worth more than their rolls (Simplex Amulet, grown Wombgift bases). Two
+changes and an explicit action:
+
+- **Normal items search their exact base type**, not the category. A Simplex Amulet is
+  not comparable to every rare amulet; a white base is its type. Magic already did this.
+- **Grown normal bases get defaults**: a normal item with explicit mods (grown/crafted)
+  now ticks its value stats, with a new premium rule for `+# to Level of all … Skill
+  Gems` (weight 1) on jewellery and caster weapons.
+- **"base only" chip** in the stat card: clears every stat and min/max, forces exact base,
+  and runs one search. For the Simplex Amulet sample that is **3,326 listings** versus 0
+  with the tight roll filters.
+
 ## 0.45.0 — 2026-12-08 — wombgifts and Valdo maps
 
 Two more tradeable shapes, both verified live in Covens:
