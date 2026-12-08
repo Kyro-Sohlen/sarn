@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.1 — 2026-12-08 — resistance aggregation locked by a test
+
+No behaviour change: the audit now builds a 40-cold item and fails if it does not resolve
+to `pseudo.pseudo_total_elemental_resistance`. Live proof for the record — a 40-cold ring
+searches `total ≥ 36` and returns listings with lightning, all-res and fire+cold rolls.
+
 ## 0.28.0 — 2026-12-08 — resistances aggregate like the trade site
 
 A cold-res roll already searched the pseudo aggregate, but combined rolls

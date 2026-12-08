@@ -243,6 +243,32 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   }
 }
 
+// Resistances must be searched as the aggregate, never as the specific element:
+// 40 cold has to match 40 fire / lightning / all-res just the same.
+{
+  const cold = parseItem(
+    [
+      'Item Class: Rings',
+      'Rarity: Rare',
+      'Audit Ring',
+      'Iron Ring',
+      '--------',
+      'Item Level: 80',
+      '--------',
+      '{ Suffix Modifier "of the Ice" (Tier: 1) — Elemental, Cold, Resistance }',
+      '+40(36-40)% to Cold Resistance',
+      ''
+    ].join('\n')
+  ).item;
+  const coldFilters = groupFilters(
+    cold.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+    statData
+  );
+  if (!coldFilters.length || coldFilters[0].id !== 'pseudo.pseudo_total_elemental_resistance') {
+    problems.push(`resistance aggregation: 40 cold resolved to ${coldFilters[0] ? coldFilters[0].id : 'nothing'}`);
+  }
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();
