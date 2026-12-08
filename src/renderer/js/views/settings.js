@@ -196,7 +196,7 @@ export function render(ctx) {
         <div class="row-between" style="margin-top:14px">
           <div>
             <div>Lens opacity</div>
-            <div class="muted small">How solid the S is. Lower values keep the game readable behind it.</div>
+            <div class="muted small">How solid the S is. Lower = more see-through.</div>
           </div>
           <div class="opacity-control">
             <input type="range" id="icon-opacity" min="30" max="100" step="5"
