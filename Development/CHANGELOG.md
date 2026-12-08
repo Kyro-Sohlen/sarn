@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.54.1 — 2026-12-08 — full quest database pulled
+
+- **`data/poe1-quests.json`**: all 78 quest pages fetched through the wiki API with act,
+  required flag, boss, key items and area links (`scripts/fetch-quests-db.mjs`,
+  `npm run data:quests`).
+- Coverage check against the tracker: 51/78 quests match an objective by name/boss/items.
+  The remaining list is mostly aliases already covered (Bandit Lords → Kill Alira/Kraityn/Oak,
+  Marooned Mariner → Fairgraves, No Love for Old Ghosts → Ossuary respec) plus a handful of
+  flavour quests still to add (The Root of the Problem, Lighting the Way, The Silver Locket,
+  The King's Feast, Aiding an Archivist).
+- Source note: the wiki **Cargo API returns MWException**, so the normal MediaWiki API is
+  used for both rewards and quests.
+
 ## 0.54.0 — 2026-12-08 — /passives is the skill-point source
 
 Verified in the real client log: the `/passives` command output **is written to

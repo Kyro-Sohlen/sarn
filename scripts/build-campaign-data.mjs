@@ -547,7 +547,7 @@ for (const act of acts) {
 const data = {
   schemaVersion: 2,
   game: 'poe1',
-  dataVersion: '3.27-campaign.6',
+  dataVersion: '3.27-campaign.7',
   league: 'Covens',
   verified: false,
   updated: '2026-12-08',

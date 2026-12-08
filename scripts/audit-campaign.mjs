@@ -14,6 +14,7 @@ const check = (label, condition, detail = '') => {
 
 const data = JSON.parse(readFileSync(new URL('../data/poe1-campaign.json', import.meta.url), 'utf8'));
 const wikiRewards = JSON.parse(readFileSync(new URL('../data/poe1-wiki-rewards.json', import.meta.url), 'utf8'));
+const wikiQuests = JSON.parse(readFileSync(new URL('../data/poe1-quests.json', import.meta.url), 'utf8'));
 const objectives = data.acts.flatMap((act) => act.zones.flatMap((zone) => zone.objectives));
 const ids = objectives.map((objective) => objective.id);
 const skill = objectives.filter((objective) => objective.type === 'skill');
@@ -35,6 +36,7 @@ const zoneCount = data.acts.reduce((sum, act) => sum + act.zones.length, 0);
 
 /* ---------- data ---------- */
 check('data: 10 acts', data.acts.length === 10, String(data.acts.length));
+check('data: wiki quest database has 78 entries', wikiQuests.quests.length === 78, String(wikiQuests.quests.length));
 check('rewards: wiki lists 23 skill quests', wikiRewards.skillQuests.length === 23);
 check('rewards: wiki totals 24 skill points', wikiRewards.totals.skill === 24, String(wikiRewards.totals.skill));
 check('rewards: wiki lists 10 respec quests', wikiRewards.respecQuests.length === 10);

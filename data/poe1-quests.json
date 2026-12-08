@@ -1,0 +1,1119 @@
+{
+  "source": "https://www.poewiki.net/wiki/Quest",
+  "quests": [
+    {
+      "quest": "A Dirty Job",
+      "act": 1,
+      "required": false,
+      "boss": "Kadavrus the Defiler",
+      "keyItem": "",
+      "start": "Talk to Tarkleigh",
+      "objective": "Clear the Fetid Pool of all undead and any other monsters",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Tarkleigh",
+        "Fetid Pool"
+      ]
+    },
+    {
+      "quest": "Breaking Some Eggs",
+      "act": 1,
+      "required": true,
+      "boss": "",
+      "keyItem": "{{il|Ammonite Glyph}} {{il|Haliotis Glyph}} {{il|Roseus Glyph}}",
+      "start": "Approach the Strange Glyph Wall",
+      "objective": "Travel to Mud Flats and open the Submerged Passage",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Mud Flats",
+        "the Submerged Passage",
+        "Tarkleigh"
+      ]
+    },
+    {
+      "quest": "Deal with the Bandits",
+      "act": 2,
+      "required": true,
+      "boss": "3",
+      "keyItem": "{{il|Kraityn's Amulet}} {{il|Alira's Amulet}} {{il|Oak's Amulet}}",
+      "start": "Talk to Eramir",
+      "objective": "Kill or side with the bandits",
+      "completion": "Talk to Eramir",
+      "zoneLinks": [
+        "Eramir"
+      ]
+    },
+    {
+      "quest": "Enemy at the Gate",
+      "act": 1,
+      "required": true,
+      "boss": "Hillock",
+      "keyItem": "",
+      "start": "Approach Lioneye's Watch",
+      "objective": "Kill Hillock",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Lioneye's Watch",
+        "Hillock",
+        "Tarkleigh"
+      ]
+    },
+    {
+      "quest": "Intruders in Black",
+      "act": 2,
+      "required": true,
+      "boss": "Fidelitas, the Mourning",
+      "keyItem": "{{il|Baleful Gem}}",
+      "start": "Talk to Greust",
+      "objective": "Investigate the Blackguards in the Chamber of Sins",
+      "completion": "Talk to Greust",
+      "zoneLinks": [
+        "Greust",
+        "Chamber of Sins"
+      ]
+    },
+    {
+      "quest": "Lost in Love",
+      "act": 3,
+      "required": true,
+      "boss": "Piety of Theopolis",
+      "keyItem": "{{il|Tolman's Bracelet}}",
+      "start": "Meeting Clarissa in City of Sarn",
+      "objective": "Rescue Clarissa and Tolman",
+      "completion": "Talk to Clarissa",
+      "zoneLinks": [
+        "Clarissa",
+        "City of Sarn",
+        "Tolman"
+      ]
+    },
+    {
+      "quest": "Mercy Mission",
+      "act": 1,
+      "required": false,
+      "boss": "Hailrake",
+      "keyItem": "{{il|Medicine Chest}}",
+      "start": "Talk to Nessa",
+      "objective": "Find the {{il|Medicine Chest}}",
+      "completion": "Talk to Nessa Talk to Bestel",
+      "zoneLinks": [
+        "Nessa",
+        "Bestel"
+      ]
+    },
+    {
+      "quest": "Shadow of the Vaal",
+      "act": 2,
+      "required": true,
+      "boss": "Vaal Oversoul",
+      "keyItem": "{{il|The Apex}}",
+      "start": "Talk to Yeena",
+      "objective": "Kill the Vaal Oversoul",
+      "completion": "Enter The City of Sarn",
+      "zoneLinks": [
+        "Yeena",
+        "Vaal Oversoul",
+        "City of Sarn"
+      ]
+    },
+    {
+      "quest": "Sharp and Cruel",
+      "act": 2,
+      "required": true,
+      "boss": "The Weaver",
+      "keyItem": "{{il|Maligaro's Spike}}",
+      "start": "Talk to Silk",
+      "objective": "Kill The Weaver",
+      "completion": "Talk to Silk",
+      "zoneLinks": [
+        "Silk",
+        "The Weaver"
+      ]
+    },
+    {
+      "quest": "The Bandit Lord Alira",
+      "act": 2,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Alira in The Western Forest",
+      "objective": "Kill the bandit lords Oak and Kraityn",
+      "completion": "Talk to Alira",
+      "zoneLinks": [
+        "Alira",
+        "The Western Forest (Act 2) ",
+        "Oak",
+        "Kraityn"
+      ]
+    },
+    {
+      "quest": "The Bandit Lord Kraityn",
+      "act": 2,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Kraityn in The Broken Bridge",
+      "objective": "Kill the bandit lords Alira and Oak",
+      "completion": "Talk to Kraityn",
+      "zoneLinks": [
+        "Kraityn",
+        "The Broken Bridge (Act 2) ",
+        "Alira",
+        "Oak"
+      ]
+    },
+    {
+      "quest": "The Bandit Lord Oak",
+      "act": 2,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Oak in The Wetlands",
+      "objective": "Kill the bandit lords Alira and Kraityn",
+      "completion": "Talk to Oak",
+      "zoneLinks": [
+        "Oak",
+        "The Wetlands (Act 2) ",
+        "Alira",
+        "Kraityn"
+      ]
+    },
+    {
+      "quest": "The Caged Brute",
+      "act": 1,
+      "required": true,
+      "boss": "Brutus, Lord Incarcerator",
+      "keyItem": "",
+      "start": "Talk to Tarkleigh",
+      "objective": "Kill Brutus",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Tarkleigh",
+        "Brutus"
+      ]
+    },
+    {
+      "quest": "The Dweller of the Deep",
+      "act": 1,
+      "required": false,
+      "boss": "The Dweller of the Deep (monster)",
+      "keyItem": "",
+      "start": "Talk to Tarkleigh",
+      "objective": "The Dweller of the Deep, a giant crab lurking in the Flooded Depths",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Tarkleigh",
+        "The Dweller of the Deep (monster)"
+      ]
+    },
+    {
+      "quest": "The Great White Beast",
+      "act": 2,
+      "required": false,
+      "boss": "The Great White Beast",
+      "keyItem": "",
+      "start": "Talk to Yeena",
+      "objective": "Yeena has asked you hunt down The Great White Beast",
+      "completion": "Talk to Yeena",
+      "zoneLinks": [
+        "Yeena",
+        "The Great White Beast (unique monster)"
+      ]
+    },
+    {
+      "quest": "The Marooned Mariner",
+      "act": 1,
+      "required": false,
+      "boss": "Captain Fairgraves",
+      "keyItem": "{{il|Allflame}}",
+      "start": "Talk to Captain Fairgraves",
+      "objective": "Find the {{il|Allflame}}",
+      "completion": "Talk to Bestel",
+      "zoneLinks": [
+        "Captain Fairgraves",
+        "Bestel"
+      ]
+    },
+    {
+      "quest": "The Root of the Problem",
+      "act": 2,
+      "required": true,
+      "boss": "",
+      "keyItem": "{{il|Maligaro's Spike}} {{il|Baleful Gem}}",
+      "start": "Talk to Helena in Forest Encampment",
+      "objective": "Poison the tree, Lorrata",
+      "completion": "You have reached The Vaal Ruins",
+      "zoneLinks": [
+        "Helena",
+        "Forest Encampment",
+        "Lorrata",
+        "The Vaal Ruins"
+      ]
+    },
+    {
+      "quest": "The Siren's Cadence",
+      "act": 1,
+      "required": true,
+      "boss": "Merveil, the Siren",
+      "keyItem": "",
+      "start": "Talk to Nessa",
+      "objective": "Kill Merveil, in her lair",
+      "completion": "Enter the Forest",
+      "zoneLinks": [
+        "Nessa",
+        "Merveil"
+      ]
+    },
+    {
+      "quest": "The Way Forward",
+      "act": 1,
+      "required": false,
+      "boss": "Captain Arteri",
+      "keyItem": "{{il|Thaumetic Emblem}}",
+      "start": "Talk to Tarkleigh",
+      "objective": "Tarkleigh wants you to find a path to the Emperor's Road and the inland forest it leads to",
+      "completion": "Talk to Bestel",
+      "zoneLinks": [
+        "Tarkleigh",
+        "Bestel"
+      ]
+    },
+    {
+      "quest": "Through Sacred Ground",
+      "act": 2,
+      "required": false,
+      "boss": "Archbishop Geofri the Abashed",
+      "keyItem": "{{il|Golden Hand}}",
+      "start": "Talk to Yeena",
+      "objective": "Yeena has asked you to locate the Hand of the 'good man'",
+      "completion": "Talk to Yeena",
+      "zoneLinks": [
+        "Yeena"
+      ]
+    },
+    {
+      "quest": "A Fixture of Fate",
+      "act": 3,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|page=Golden Page (1 of 4)|Golden Page (1 of 4)}} {{il|page=Golden Page (2 of 4)|Golden Page (2 of 4)}} {{il|page=Golden Page (3 of 4)|Golden Page (3 of 4)}} {{il|page=Golden Page (4 of 4)|Golden Page (4 of 4)}}",
+      "start": "Talk to Siosa",
+      "objective": "Find the four Golden Pages",
+      "completion": "Talk to Siosa",
+      "zoneLinks": [
+        "Siosa",
+        "Golden Pages"
+      ]
+    },
+    {
+      "quest": "A Swig of Hope",
+      "act": 3,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Decanter Spiritus}} {{il|Chitus' Plum}}",
+      "start": "Talk to Captain Fairgraves",
+      "objective": "Find the Decanter Spiritus and Chitus' Plum",
+      "completion": "Talk to Captain Fairgraves",
+      "zoneLinks": [
+        "Captain Fairgraves",
+        "Decanter Spiritus",
+        "Chitus' Plum"
+      ]
+    },
+    {
+      "quest": "An Indomitable Spirit",
+      "act": 4,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Tasuni",
+      "objective": "Find the spirit of Deshret in the mines and free it",
+      "completion": "Talk to Tasuni",
+      "zoneLinks": [
+        "Tasuni",
+        "Deshret",
+        "The Mines Level 2"
+      ]
+    },
+    {
+      "quest": "Breaking the Seal",
+      "act": 4,
+      "required": true,
+      "boss": "Voll, Emperor of Purity",
+      "keyItem": "{{il|Deshret's Banner}}",
+      "start": "Talk to Oyun",
+      "objective": "Kill Voll",
+      "completion": "Talk to Oyun",
+      "zoneLinks": [
+        "Oyun",
+        "Voll"
+      ]
+    },
+    {
+      "quest": "Corpus Malachus",
+      "act": 4,
+      "required": true,
+      "boss": "3",
+      "keyItem": "{{il|Malachai's Lungs}} {{il|Malachai's Heart}} {{il|Malachai's Entrails}}",
+      "start": "Talk to Piety",
+      "objective": "Find Malachai's three organs",
+      "completion": "Talk to Piety",
+      "zoneLinks": [
+        "Piety"
+      ]
+    },
+    {
+      "quest": "Death to Purity",
+      "act": 5,
+      "required": true,
+      "boss": "2",
+      "keyItem": "{{il|Eyes of Zeal}}",
+      "start": "Reach the Templar Courts",
+      "objective": "Find High Templar Avarius and kill him",
+      "completion": "Talk to Lani",
+      "zoneLinks": [
+        "The Templar Courts",
+        "High Templar Avarius",
+        "Lani"
+      ]
+    },
+    {
+      "quest": "Fiery Dust",
+      "act": 3,
+      "required": true,
+      "boss": "",
+      "keyItem": "{{il|Thaumetic Sulphite}} {{il|Infernal Talc}}",
+      "start": "Talk to Lady Dialla",
+      "objective": "Find and deliver the {{il|Thaumetic Sulphite}}, and burn away the Undying Blockage with the {{il|Infernal Talc}}",
+      "completion": "Talk to Lady Dialla",
+      "zoneLinks": [
+        "Lady Dialla"
+      ]
+    },
+    {
+      "quest": "In Service to Science",
+      "act": null,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "",
+      "objective": "",
+      "completion": "",
+      "zoneLinks": []
+    },
+    {
+      "quest": "Piety's Pets",
+      "act": 3,
+      "required": true,
+      "boss": "Piety",
+      "keyItem": "{{il|Tower Key}}",
+      "start": "Talk to Grigor",
+      "objective": "Kill Piety",
+      "completion": "Talk to Grigor",
+      "zoneLinks": [
+        "Grigor",
+        "Piety"
+      ]
+    },
+    {
+      "quest": "Return to Oriath",
+      "act": 5,
+      "required": true,
+      "boss": "Overseer Krow",
+      "keyItem": "",
+      "start": "Finish {{ql|The Eternal Nightmare}}",
+      "objective": "Return to Oriath",
+      "completion": "Enter the Overseer's Tower and talk to Lani",
+      "zoneLinks": [
+        "Overseer's Tower",
+        "Lani"
+      ]
+    },
+    {
+      "quest": "Sever the Right Hand",
+      "act": 3,
+      "required": false,
+      "boss": "General Gravicius",
+      "keyItem": "",
+      "start": "Talk to Maramoa",
+      "objective": "Assassinate General Gravicius in the Ebony Barracks across the river",
+      "completion": "Talk to Maramoa",
+      "zoneLinks": [
+        "Maramoa",
+        "General Gravicius"
+      ]
+    },
+    {
+      "quest": "The Eternal Nightmare",
+      "act": 4,
+      "required": false,
+      "boss": "Malachai, The Nightmare",
+      "keyItem": "",
+      "start": "Approach Highgate",
+      "objective": "Kill Malachai",
+      "completion": "Talk to Tasuni",
+      "zoneLinks": [
+        "Highgate",
+        "Malachai",
+        "Tasuni"
+      ]
+    },
+    {
+      "quest": "The Gemling Queen",
+      "act": null,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "",
+      "objective": "",
+      "completion": "",
+      "zoneLinks": []
+    },
+    {
+      "quest": "The Key to Freedom",
+      "act": 5,
+      "required": true,
+      "boss": "Justicar Casticus",
+      "keyItem": "",
+      "start": "Reach the Overseer's Tower",
+      "objective": "Kill Justicar Casticus",
+      "completion": "Talk to Lani",
+      "zoneLinks": [
+        "Overseer's Tower",
+        "Justicar Casticus",
+        "Lani"
+      ]
+    },
+    {
+      "quest": "The King's Feast",
+      "act": 5,
+      "required": false,
+      "boss": "Utula, Stone and Steel",
+      "keyItem": "",
+      "start": "Speak with Bannon, after Utula left",
+      "objective": "Kill Utula to prevent him from completing the ritual",
+      "completion": "You have killed Utula, but failed to prevent him from completing the ritual",
+      "zoneLinks": [
+        "Bannon",
+        "Utula",
+        "Utula, Stone and Steel"
+      ]
+    },
+    {
+      "quest": "The King of Desire",
+      "act": 4,
+      "required": true,
+      "boss": "Daresso, King of Swords",
+      "keyItem": "{{il|The Eye of Desire}}",
+      "start": "The Crystal Veins",
+      "objective": "Find {{il|The Eye of Desire}}",
+      "completion": "Delivered the The Eye of Desire to Lady Dialla",
+      "zoneLinks": [
+        "The Crystal Veins",
+        "The Eye of Desire",
+        "Lady Dialla"
+      ]
+    },
+    {
+      "quest": "The King of Fury",
+      "act": 4,
+      "required": true,
+      "boss": "King Kaom",
+      "keyItem": "{{il|The Eye of Fury}}",
+      "start": "The Crystal Veins",
+      "objective": "Find {{il|The Eye of Fury}}",
+      "completion": "Delivered the The Eye of Fury to Lady Dialla",
+      "zoneLinks": [
+        "The Crystal Veins",
+        "The Eye of Fury",
+        "Lady Dialla"
+      ]
+    },
+    {
+      "quest": "The Ribbon Spool",
+      "act": 3,
+      "required": true,
+      "boss": "",
+      "keyItem": "{{il|Ribbon Spool}}",
+      "start": "Talk to Lady Dialla",
+      "objective": "Find and return the {{il|Ribbon Spool}}",
+      "completion": "Talk to Lady Dialla",
+      "zoneLinks": [
+        "Lady Dialla"
+      ]
+    },
+    {
+      "quest": "The Sceptre of God",
+      "act": null,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "",
+      "objective": "",
+      "completion": "",
+      "zoneLinks": []
+    },
+    {
+      "quest": "Victario's Secrets",
+      "act": 3,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Bust of Gaius Sentari}} {{il|Bust of Hector Titucius}} {{il|Bust of Marceus Lioneye}} {{il|Sewer Keys}}",
+      "start": "Talk to Hargan",
+      "objective": "Find the three platinum busts",
+      "completion": "Talk to Hargan",
+      "zoneLinks": [
+        "Hargan"
+      ]
+    },
+    {
+      "quest": "Bestel's Epic",
+      "act": 6,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Bestel's Manuscript}}",
+      "start": "Talk to Bestel",
+      "objective": "Find his Manuscript",
+      "completion": "Return his Manuscript",
+      "zoneLinks": [
+        "Bestel",
+        "Bestel's Manuscript"
+      ]
+    },
+    {
+      "quest": "Essence of Umbra",
+      "act": 6,
+      "required": true,
+      "boss": "Shavronne the Returned",
+      "keyItem": "",
+      "start": "Speak with Sin in Lioneye's Watch",
+      "objective": "Kill Shavronne",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Sin",
+        "Lioneye's Watch (Act 6)",
+        "Shavronne",
+        "Tarkleigh"
+      ]
+    },
+    {
+      "quest": "Essence of the Artist",
+      "act": 7,
+      "required": true,
+      "boss": "Maligaro, the Artist",
+      "keyItem": "{{il|Maligaro's Map}}",
+      "start": "Talk to Sin",
+      "objective": "Kill Maligaro, the Artist",
+      "completion": "Talk to Helena",
+      "zoneLinks": [
+        "Sin",
+        "Maligaro, the Artist",
+        "Helena"
+      ]
+    },
+    {
+      "quest": "Essence of the Hag",
+      "act": null,
+      "required": true,
+      "boss": "Doedre the Vile",
+      "keyItem": "",
+      "start": "Talk to Sin",
+      "objective": "Find and kill Doedre the Vile",
+      "completion": "Talk to Hargan",
+      "zoneLinks": [
+        "Sin",
+        "Doedre the Vile",
+        "Hargan"
+      ]
+    },
+    {
+      "quest": "Fallen from Grace",
+      "act": 6,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Lilly",
+      "objective": "Clear the Twilight Strand of undead",
+      "completion": "Cleared Twilight Strand from all undead",
+      "zoneLinks": [
+        "Lilly Roth",
+        "The Twilight Strand (Act 6)"
+      ]
+    },
+    {
+      "quest": "In Memory of Greust",
+      "act": 7,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Greust's Necklace}}",
+      "start": "Talk to Helena",
+      "objective": "Bring {{il|Greust's Necklace}} to the Azmeri shrine in the Northern Forest",
+      "completion": "Talk to Helena",
+      "zoneLinks": [
+        "Helena"
+      ]
+    },
+    {
+      "quest": "Kishara's Star",
+      "act": 7,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Kishara's Star}}",
+      "start": "Talk to Weylam Roth",
+      "objective": "Deliver Kishara's Star to Weylam",
+      "completion": "Talk to Weylam",
+      "zoneLinks": [
+        "Weylam Roth"
+      ]
+    },
+    {
+      "quest": "Kitava's Torments",
+      "act": null,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Hinekora's Hair}} {{il|Tukohama's Tooth}} {{il|Valako's Jaw}}",
+      "start": "Overseer's Tower",
+      "objective": "Find Kitava's Torments",
+      "completion": "Talk to Lani",
+      "zoneLinks": [
+        "Overseer's Tower",
+        "Lani"
+      ]
+    },
+    {
+      "quest": "Lighting the Way",
+      "act": 7,
+      "required": true,
+      "boss": "",
+      "keyItem": "{{Drop enabled base item table",
+      "start": "Take the first Firefly in the Dread Thicket",
+      "objective": "Search Fireflies in the Dread Thicket and deliver them to Yeena",
+      "completion": "Talk to Yeena",
+      "zoneLinks": [
+        "Firefly",
+        "Yeena"
+      ]
+    },
+    {
+      "quest": "Love is Dead",
+      "act": 8,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Ankh of Eternity}}",
+      "start": "Talk to Clarissa",
+      "objective": "Find {{il|Ankh of Eternity}} and bring back to Clarissa",
+      "completion": "Talk to Clarissa in The Sarn Encampment (Act 8)",
+      "zoneLinks": [
+        "Clarissa",
+        "The Sarn Encampment (Act 8)"
+      ]
+    },
+    {
+      "quest": "Queen of Despair",
+      "act": 7,
+      "required": false,
+      "boss": "Gruthkul, Mother of Despair",
+      "keyItem": "",
+      "start": "Talk to Sin",
+      "objective": "Kill Gruthkul",
+      "completion": "Talk to Eramir",
+      "zoneLinks": [
+        "Sin",
+        "Gruthkul",
+        "Eramir"
+      ]
+    },
+    {
+      "quest": "The Cloven One",
+      "act": 6,
+      "required": true,
+      "boss": "Abberath, the Cloven One",
+      "keyItem": "",
+      "start": "Talk to Bestel",
+      "objective": "Kill Abberath",
+      "completion": "Talk to Bestel",
+      "zoneLinks": [
+        "Bestel",
+        "Abberath"
+      ]
+    },
+    {
+      "quest": "The Father of War",
+      "act": null,
+      "required": true,
+      "boss": "Tukohama, Karui God of War",
+      "keyItem": "{{il|Eye of Conquest}}",
+      "start": "Go to the entrance of the Karui Fortress or get the {{il|Eye of Conquest}}.",
+      "objective": "Reach the Prison through the Karui Fortress",
+      "completion": "Talk to Tarkleigh after Tukohama is defeated",
+      "zoneLinks": [
+        "the Karui Fortress",
+        "Tarkleigh",
+        "Tukohama"
+      ]
+    },
+    {
+      "quest": "The Master of a Million Faces",
+      "act": 7,
+      "required": true,
+      "boss": "Ralakesh, Master of a Million Faces",
+      "keyItem": "",
+      "start": "Talk to Eramir in the Bridge Encampment",
+      "objective": "Defeat Ralakesh",
+      "completion": "Talk to Eramir",
+      "zoneLinks": [
+        "Eramir",
+        "The Bridge Encampment",
+        "Ralakesh"
+      ]
+    },
+    {
+      "quest": "The Mother of Spiders",
+      "act": 7,
+      "required": true,
+      "boss": "Arakaali, Spinner of Shadows",
+      "keyItem": "",
+      "start": "Talk to Yeena",
+      "objective": "Find Silk and save him in the Arakaali's temple",
+      "completion": "Go to Act 8",
+      "zoneLinks": [
+        "Yeena",
+        "Silk",
+        "Arakaali",
+        "Act 8"
+      ]
+    },
+    {
+      "quest": "The Puppet Mistress",
+      "act": 6,
+      "required": false,
+      "boss": "Ryslatha, the Puppet Mistress",
+      "keyItem": "",
+      "start": "Talk to Tarkleigh",
+      "objective": "Defeat the Ryslatha at The Wetlands",
+      "completion": "Talk to Tarkleigh",
+      "zoneLinks": [
+        "Tarkleigh",
+        "Ryslatha",
+        "The Wetlands (Act 6)"
+      ]
+    },
+    {
+      "quest": "The Ravenous God",
+      "act": 5,
+      "required": true,
+      "boss": "Kitava, the Insatiable",
+      "keyItem": "{{il|Sign of Purity}}",
+      "start": "Reach the Ossuary",
+      "objective": "Kill Kitava",
+      "completion": "Kitava has destroyed the {{il|Sign of Purity}} and can no longer be defeated. Take the ship back to Wraeclast to begin Part II.",
+      "zoneLinks": [
+        "The Ossuary",
+        "Kitava"
+      ]
+    },
+    {
+      "quest": "The Silver Locket",
+      "act": 7,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|Silver Locket}}",
+      "start": "Talk to Weylam Roth in the Bridge Encampment",
+      "objective": "Find the {{il|Silver Locket}}",
+      "completion": "Talk to Weylam Roth",
+      "zoneLinks": [
+        "Weylam Roth",
+        "the Bridge Encampment"
+      ]
+    },
+    {
+      "quest": "Tsoagoth, The Brine King",
+      "act": null,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "",
+      "objective": "",
+      "completion": "",
+      "zoneLinks": []
+    },
+    {
+      "quest": "Web of Secrets",
+      "act": 7,
+      "required": true,
+      "boss": "2",
+      "keyItem": "{{il|Black Venom}}",
+      "start": "Talk to Silk in Act 7 or trigger by picking up the quest item",
+      "objective": "Deliver {{il|Black Venom}} to Silk (by killing the bosses and obtain the item)",
+      "completion": "Talk to Silk",
+      "zoneLinks": [
+        "Silk"
+      ]
+    },
+    {
+      "quest": "An End to Hunger",
+      "act": 10,
+      "required": true,
+      "boss": "Kitava, the Insatiable",
+      "keyItem": "",
+      "start": "Talk to Sin in Oriath Docks",
+      "objective": "Break past Kitava's horns and finally defeat him.",
+      "completion": "Talk to Lani in Oriath",
+      "zoneLinks": [
+        "Sin",
+        "Oriath Docks",
+        "Lani",
+        "Oriath (Epilogue)"
+      ]
+    },
+    {
+      "quest": "Death and Rebirth",
+      "act": 10,
+      "required": true,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Bannon",
+      "objective": "Find {{il|The Staff of Purity}} and deliver it to Bannon",
+      "completion": "Talk to Lani",
+      "zoneLinks": [
+        "Bannon",
+        "Lani"
+      ]
+    },
+    {
+      "quest": "Fastis Fortuna",
+      "act": 9,
+      "required": false,
+      "boss": "Boulderback",
+      "keyItem": "",
+      "start": "Talk to Petarus and Vanja",
+      "objective": "Find {{il|Calendar of Fortune}} and Deliver it to Petarus and Vanja",
+      "completion": "Talk to Petarus and Vanja",
+      "zoneLinks": [
+        "Petarus and Vanja"
+      ]
+    },
+    {
+      "quest": "Lunar Eclipse",
+      "act": 8,
+      "required": true,
+      "boss": "Dusk, Harbinger of Lunaris",
+      "keyItem": "",
+      "start": "Talk to Maramoa",
+      "objective": "KIll Dusk, Harbinger of Lunaris and take the {{il|Moon Orb}} and bring it to Harbour Bridge to summon Lunaris.",
+      "completion": "You have reached Harbour Bridge summon and kill Solaris and Lunaris and gained access to Act 9.",
+      "zoneLinks": [
+        "Maramoa",
+        "Dusk, Harbinger of Lunaris",
+        "The Harbour Bridge",
+        "Solaris, Eternal Sun",
+        "Lunaris, Eternal Moon",
+        "Act 9"
+      ]
+    },
+    {
+      "quest": "Map to Tsoatha",
+      "act": 10,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|The Teardrop}}",
+      "start": "Talk to Lilly in Oriath Docks",
+      "objective": "Find and bring the {{il|The Teardrop}} to Lilly",
+      "completion": "Talk to Lilly in Oriath Docks",
+      "zoneLinks": [
+        "Lilly Roth",
+        "Oriath Docks"
+      ]
+    },
+    {
+      "quest": "No Love for Old Ghosts",
+      "act": 10,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Weylam in Oriath Docks",
+      "objective": "Find and Bring the {{il|Elixir of Allure}} to Weylam",
+      "completion": "Talk to Weylam in Oriath Docks",
+      "zoneLinks": [
+        "Weylam Roth",
+        "Oriath Docks"
+      ]
+    },
+    {
+      "quest": "Queen of the Sands",
+      "act": 9,
+      "required": false,
+      "boss": "Shakari",
+      "keyItem": "",
+      "start": "Talk to Irasha",
+      "objective": "Kill Shakari at The Oasis.",
+      "completion": "Talk to Irasha",
+      "zoneLinks": [
+        "Irasha",
+        "Shakari",
+        "The Oasis"
+      ]
+    },
+    {
+      "quest": "Recurring Nightmare",
+      "act": 9,
+      "required": true,
+      "boss": "The Depraved Trinity",
+      "keyItem": "",
+      "start": "Enter The Blood Aqueduct",
+      "objective": "Search {{Il|Trarthan Powder}} and {{Il|Basilisk Acid}} in Refinery and Boiling Lake for these ingredients",
+      "completion": "You have killed The Depraved Trinity. Now talk to Lilly to gain access to Act 10.",
+      "zoneLinks": [
+        "The Blood Aqueduct",
+        "The Refinery",
+        "The Boiling Lake",
+        "The Depraved Trinity",
+        "Lilly Roth",
+        "Act 10"
+      ]
+    },
+    {
+      "quest": "Reflection of Terror",
+      "act": 8,
+      "required": false,
+      "boss": "Yugul, Reflection of Terror",
+      "keyItem": "",
+      "start": "Talk to Sin",
+      "objective": "Kill Yugul, Reflection of Terror",
+      "completion": "Talk to Sin",
+      "zoneLinks": [
+        "Sin",
+        "Yugul, Reflection of Terror"
+      ]
+    },
+    {
+      "quest": "Safe Passage",
+      "act": 10,
+      "required": true,
+      "boss": "Plaguewing",
+      "keyItem": "",
+      "start": "Talk to Lani",
+      "objective": "Rescue Bannon in the Cathedral Rooftop",
+      "completion": "Talk to Lani",
+      "zoneLinks": [
+        "Lani",
+        "Bannon",
+        "The Cathedral Rooftop (Act 10)"
+      ]
+    },
+    {
+      "quest": "Solar Eclipse",
+      "act": 8,
+      "required": true,
+      "boss": "Dawn, Harbinger of Solaris",
+      "keyItem": "",
+      "start": "Talk to Maramoa",
+      "objective": "KIll Dawn, Harbinger of Solaris and take the {{il|Sun Orb}} and go to Harbour Bridge to summon Solaris.",
+      "completion": "You have reached Harbour Bridge summon and kill Solaris and Lunaris and gained access to Act 9.",
+      "zoneLinks": [
+        "Maramoa",
+        "Dawn, Harbinger of Solaris",
+        "The Harbour Bridge",
+        "Solaris, Eternal Sun",
+        "Lunaris, Eternal Moon"
+      ]
+    },
+    {
+      "quest": "The Gemling Legion",
+      "act": 8,
+      "required": false,
+      "boss": "Gemling Legionnaire",
+      "keyItem": "",
+      "start": "Talk to Maramoa",
+      "objective": "Kill the Gemling Legionnaires at the Grain Gate.",
+      "completion": "Talk to Maramoa",
+      "zoneLinks": [
+        "Maramoa",
+        "Gemling Legionnaire",
+        "The Grain Gate"
+      ]
+    },
+    {
+      "quest": "The Ruler of Highgate",
+      "act": 9,
+      "required": false,
+      "boss": "Garukhan, Queen of the Winds",
+      "keyItem": "{{il|Sekhema Feather}}",
+      "start": "Talk to Irasha or Tasuni",
+      "objective": "Rescue Oyun",
+      "completion": "Talk to Tasuni or Irasha",
+      "zoneLinks": [
+        "Irasha",
+        "Tasuni",
+        "Oyun"
+      ]
+    },
+    {
+      "quest": "The Storm Blade",
+      "act": 9,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Petarus and Vanja",
+      "objective": "Find the {{il|Storm Blade}}",
+      "completion": "Talk to Petarus and Vanja",
+      "zoneLinks": [
+        "Petarus and Vanja"
+      ]
+    },
+    {
+      "quest": "The Wings of Vastiri",
+      "act": 8,
+      "required": false,
+      "boss": "Hector Titucius, Eternal Servant",
+      "keyItem": "{{il|Wings of Vastiri}}",
+      "start": "Talk to Hargan",
+      "objective": "Deliver {{il|Wings of Vastiri}} to Hargan",
+      "completion": "Talk to Hargan",
+      "zoneLinks": [
+        "Hargan"
+      ]
+    },
+    {
+      "quest": "Vilenta's Vengeance",
+      "act": 10,
+      "required": false,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Lani",
+      "objective": "Kill Vilenta",
+      "completion": "Talk to Lani",
+      "zoneLinks": [
+        "Lani",
+        "Vilenta (monster)"
+      ]
+    },
+    {
+      "quest": "Aiding an Archivist",
+      "act": 10,
+      "required": false,
+      "boss": "",
+      "keyItem": "{{il|The Mortinomicon Exitio Immortalis}}",
+      "start": "Talk to Divinia in Oriath Docks",
+      "objective": "Travel to the Ossuary Search the Ossuary for the Mortinomicon Return the Mortinomicon to Divinia at the Oriath Docks Speak to Divinia to travel to the Forbidden Sanctum Take a closer look at the Relic Altar",
+      "completion": "Return the Mortinomicon to Divinia at the Oriath Docks",
+      "zoneLinks": [
+        "Divinia"
+      ]
+    },
+    {
+      "quest": "Toward the Future",
+      "act": 10,
+      "required": true,
+      "boss": "",
+      "keyItem": "",
+      "start": "Talk to Lilly Roth in Oriath Docks",
+      "objective": "It's time to sail away from Oriath. Talk to Lilly Roth to travel to the Epilogue.",
+      "completion": "Set Sail from Oriath",
+      "zoneLinks": [
+        "Lilly Roth",
+        "Oriath Docks"
+      ]
+    }
+  ]
+}
