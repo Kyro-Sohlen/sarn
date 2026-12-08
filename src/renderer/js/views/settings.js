@@ -193,11 +193,9 @@ export function render(ctx) {
             <span class="track"></span>
           </label>
         </div>
-        <div class="row-between" style="margin-top:14px">
-          <div>
-            <div>Lens opacity</div>
-            <div class="muted small">How solid the S is. Lower = more see-through.</div>
-          </div>
+        <div style="margin-top:14px">
+          <div>Lens opacity</div>
+          <div class="muted small">How solid the S is. Lower = more see-through.</div>
           <div class="opacity-control">
             <input type="range" id="icon-opacity" min="30" max="100" step="5"
               value="${Math.round((settings.appearance.iconOpacity ?? 1) * 100)}" />

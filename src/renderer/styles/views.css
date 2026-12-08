@@ -548,10 +548,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: 7px;
 }
 
 .opacity-control input[type='range'] {
-  width: 130px;
+  flex: 1;
 }
 
 .opacity-control span {
