@@ -43,7 +43,8 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   before searching.
 - Every stat has a **min/max** pair and a slider for ranged affixes; mercenary warrants
   list their **skills and support gems** as selectable presence filters, grouped by skill.
-- **Gems** are priced by name, exact level, quality and corruption; **maps** by category,
+- **Viscera** are matched by slot (head/arm/body/leg), with the implicit roll ticked by
+  default; **gems** are priced by name, exact level, quality and corruption; **maps** by category,
   tier, blight flags and name/type; **currency, oils, fossils, essences, catalysts and
   cards** by poe.ninja's trade-weighted average (live bulk offers as fallback).
 - **League dropdown** in the header: switch the search to any PC league in one click; the

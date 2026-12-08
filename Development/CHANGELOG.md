@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.43.0 — 2026-12-08 — viscera, unknown names, steady popup
+
+**Viscera** were searched in the wrong slot. The clipboard prints a slot line instead of
+a base type, and the trade type drops the tier word:
+
+```
+Item Class: Viscera
+Lesser Pocked Arm
+--------
+Upper Limb
+--------
+21(20-30)% increased Evasion Rating from Equipped Helmet and Boots
+```
+
+The table hard-coded `Viscera → viscera.body`, so an arm searched the body category and
+returned zero. Now: `Upper Limb` → `viscera.arm` (head/arm/body/leg), the query sends
+both category and type `Pocked Arm`, the subtitle shows the slot, and the implicit roll is
+ticked by default. Live: **1,772 listings**, cheapest 1 alch.
+
+Also:
+
+- The popup has a **420 px minimum height** and ignores sub-6 px size changes, so small
+  results no longer make the window twitch; the fit measurement now includes the body
+  padding, which was leaving the content 1 px too tall and summoning a scrollbar.
+- GGG's `Unknown item name` now surfaces as a clear error card instead of a silent
+  "0 buyable now".
+
 ## 0.42.1 — 2026-12-08 — Damage over Time in the defaults
 
 DoT was only half-covered: `increased Damage over Time` matched the generic

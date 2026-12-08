@@ -16,6 +16,9 @@
   and closes on a click in the game; S re-presents an unfocused panel; Escape closes.
 - Fixed a crash where `ICON_SIZE` was not imported, and the intermittent `exit 134` by
   buffering icon responses and quitting gracefully.
+- **Viscera** fixed: they print a slot ("Upper Limb") instead of a base type, so the old
+  `Viscera → viscera.body` mapping put arms in the body category (0 results). Slot
+  categories + stripped trade type now return 1,772 listings for the Lesser Pocked Arm.
 - **Default ticks now follow the base**: weapon/caster/armour/shield/quiver/jewellery/
   jewel/cluster/flask rulesets (D-031), verified on the real Sharktooth quiver.
 ## 2026-12-07 (night) — price-check UX and mercenary warrants

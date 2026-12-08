@@ -52,21 +52,30 @@ function buildQuery(
 
   const misc = {};
 
+  const tradeBase = item.tradeBase || item.baseType;
+
   if (item.rarity === 'unique') {
     if (item.name) query.name = item.name;
     // 77 unique names exist on more than one base (Precursor's Emblem on five
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
-    if (withBase && item.baseType) query.type = item.baseType;
+    if (withBase && tradeBase) query.type = tradeBase;
 
     if (variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
     else if (variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
     else if (variantFlag) misc.foulborn_item = { option: 'false' };
-  } else if (exactBase && item.baseType) {
-    query.type = item.baseType;
+  } else if (exactBase && tradeBase) {
+    query.type = tradeBase;
   } else if (category) {
     query.filters = { type_filters: { filters: { category: { option: category } } } };
-  } else if (item.baseType) {
-    query.type = item.baseType;
+  } else if (tradeBase) {
+    query.type = tradeBase;
+  }
+
+  // Viscera need both: the category is the slot (arm/leg/…) and the type is the body
+  // part. Category alone was matching the wrong slot and returning nothing.
+  if (/^viscera$/i.test(item.itemClass || '') && tradeBase) {
+    query.type = tradeBase;
+    if (category) query.filters = { type_filters: { filters: { category: { option: category } } } };
   }
 
   // Fractured and corrupted copies are priced differently, but they are not

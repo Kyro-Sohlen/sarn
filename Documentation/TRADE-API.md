@@ -272,6 +272,20 @@ Exchange limits are their own: `5:15:60, 10:90:300, 30:300:1800` (the "Rate Limi
 footer on the trade site). The limiter is seeded with them, offers are cached for two
 minutes, and a cooldown above 5 s returns the rate-limited preview without sending.
 
+## Viscera
+
+Viscera print a slot ("Upper Limb") where other items print a base type, and their trade
+type drops the tier word ("Lesser Pocked Arm" → "Pocked Arm"). The search needs **both**
+the slot category and the type:
+
+```json
+{ "type": "Pocked Arm",
+  "filters": { "type_filters": { "filters": { "category": { "option": "viscera.arm" } } } } }
+```
+
+Categories are `viscera.head`, `viscera.arm`, `viscera.body`, `viscera.leg`. The arm
+category with type matches 2,312 listings; the body category matches zero.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

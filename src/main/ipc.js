@@ -123,13 +123,15 @@ function registerIpc(ctx) {
 
     const point = screen.getCursorScreenPoint();
     const { workArea } = screen.getDisplayNearestPoint(point);
-    const maxHeight = Math.max(260, workArea.height - 56);
-    const nextHeight = Math.max(320, Math.min(maxHeight, height));
+    const maxHeight = Math.max(360, workArea.height - 56);
+    const nextHeight = Math.max(420, Math.min(maxHeight, height));
 
     const [width] = win.getSize();
     const [x, y] = win.getPosition();
     const nextY = Math.max(workArea.y + 8, Math.min(y, workArea.y + workArea.height - nextHeight - 8));
-    if (nextHeight === win.getSize()[1] && nextY === y) return true;
+    // Ignore sub-6px changes: a warning line or a spinner appearing should not make
+    // the whole window twitch.
+    if (Math.abs(nextHeight - win.getSize()[1]) < 6 && nextY === y) return true;
 
     win.setBounds({ x, y: nextY, width, height: nextHeight });
     return true;

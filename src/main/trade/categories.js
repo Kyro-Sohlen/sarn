@@ -56,7 +56,15 @@ const CATEGORY_BY_CLASS = {
   Viscera: 'viscera.body'
 };
 
-function categoryFor(itemClass) {
+const VISCERA_CATEGORY = {
+  head: 'viscera.head',
+  arm: 'viscera.arm',
+  body: 'viscera.body',
+  leg: 'viscera.leg'
+};
+
+function categoryFor(itemClass, visceraSlot) {
+  if (itemClass === 'Viscera') return VISCERA_CATEGORY[visceraSlot] || 'viscera';
   return CATEGORY_BY_CLASS[itemClass] || null;
 }
 
@@ -93,4 +101,4 @@ function isEquipment(itemClass) {
   return EQUIPMENT_CLASSES.has(itemClass);
 }
 
-module.exports = { categoryFor, isEquipment, CATEGORY_BY_CLASS, EQUIPMENT_CLASSES };
+module.exports = { categoryFor, isEquipment, CATEGORY_BY_CLASS, EQUIPMENT_CLASSES, VISCERA_CATEGORY };

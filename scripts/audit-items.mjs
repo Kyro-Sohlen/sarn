@@ -149,7 +149,8 @@ const fixtures = [
   ['mercenary-warrant.txt', (item) => item.mercenaryLevel === 68 && item.baseType === 'Mercenary Warrant'],
   ['mercenary-warrant-real.txt', (item) => item.mercenaryLevel === 83 && item.mercenaryBuild === 'Stormhand'],
   // A unique whose only mods are unscalable/numberless: no stat filter can be built.
-  ['putrid-seed.txt', (item) => item.name === 'Putrid Seed' && item.rarity === 'unique']
+  ['putrid-seed.txt', (item) => item.name === 'Putrid Seed' && item.rarity === 'unique'],
+  ['viscera-pocked-arm.txt', (item) => item.itemClass === 'Viscera' && item.visceraSlot === 'arm']
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -480,6 +481,38 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   if (!bowStats.some((entry) => /increased Physical Damage/i.test(entry))) problems.push('defaults: bow missed physical');
   if (!bowStats.some((entry) => /Damage over Time Multiplier/i.test(entry))) {
     problems.push('defaults: DoT multiplier not ticked on a bow');
+  }
+}
+
+// Viscera: the slot picks the trade category ("Upper Limb" is the arm), and the
+// trade type drops the tier word ("Lesser Pocked Arm" → "Pocked Arm").
+{
+  const { categoryFor } = require('../src/main/trade/categories');
+  const { buildQuery } = require('../src/main/trade/query');
+  const { defaultEnabledIds } = require('../src/main/trade/client');
+  const viscera = parseItem(
+    readFileSync(new URL('../test/fixtures/viscera-pocked-arm.txt', import.meta.url), 'utf8')
+  ).item;
+
+  if (viscera.visceraSlot !== 'arm') problems.push('viscera: slot not parsed');
+  if (viscera.visceraSlotLabel !== 'Upper Limb') problems.push('viscera: slot label not kept');
+  if (viscera.tradeBase !== 'Pocked Arm') problems.push('viscera: trade base not stripped');
+  if (categoryFor('Viscera', 'arm') !== 'viscera.arm') problems.push('viscera: arm category');
+  if (categoryFor('Viscera', 'leg') !== 'viscera.leg') problems.push('viscera: leg category');
+  if (categoryFor('Viscera', undefined) !== 'viscera') problems.push('viscera: fallback category');
+
+  const query = buildQuery(viscera, [], { category: 'viscera.arm' });
+  if (query.query.type !== 'Pocked Arm') problems.push('viscera: query type');
+  const queryCategory = query.query.filters?.type_filters?.filters?.category?.option;
+  if (queryCategory !== 'viscera.arm') problems.push('viscera: query category');
+
+  const visceraGroups = groupFilters(
+    viscera.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+    statData
+  );
+  const visceraDefaults = defaultEnabledIds(visceraGroups, viscera);
+  if (!visceraDefaults.includes('implicit.stat_623823763')) {
+    problems.push('viscera: implicit roll not ticked by default');
   }
 }
 

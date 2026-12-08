@@ -226,6 +226,7 @@ function archetypeFor(item) {
   const klass = String(item.itemClass || '').toLowerCase();
   const base = String(item.baseType || '').toLowerCase();
 
+  if (/viscera/.test(klass)) return 'viscera';
   if (/jewel/.test(klass)) return /cluster/.test(base) ? 'cluster' : 'jewel';
   if (/flask/.test(klass)) return 'flask';
   if (/quiver/.test(klass) || /quiver/.test(base)) return 'quiver';
@@ -245,6 +246,10 @@ function archetypeFor(item) {
 }
 
 const STAT_WEIGHTS = {
+  viscera: [
+    { match: /Evasion Rating from Equipped|Armour and Evasion|Armour, Evasion and Energy Shield/i, weight: 1 },
+    { match: /maximum Life|Resistance|Ward|Damage/i, weight: 0.8 }
+  ],
   weapon: [
         { match: /Damage over Time Multiplier/i, weight: 0.9 },
     { match: /increased Damage over Time/i, weight: 0.7 },
@@ -357,7 +362,8 @@ function statWeight(text, archetype) {
 function defaultEnabledIds(grouped, item = {}, limit = 4) {
   const archetype = archetypeFor(item);
   const scored = grouped
-    .filter((group) => !group.mods.every((mod) => mod.type === 'implicit'))
+    // Viscera are nothing but an implicit roll, so the implicit is the stat to price.
+    .filter((group) => archetype === 'viscera' || !group.mods.every((mod) => mod.type === 'implicit'))
     .filter((group) => group.roll > 0 || group.bounds)
     .map((group) => {
       const quality =
@@ -567,6 +573,9 @@ async function runSearch(item, specs, league, category, options = {}) {
       { method: 'POST', body, policy: SEARCH_POLICY }
     ));
   } catch (error) {
+    if (error instanceof HttpError && /unknown item name/i.test(error.message)) {
+      throw new HttpError('GGG does not know this item name.', { code: 'unsupported-name' });
+    }
     if (error instanceof HttpError && /unknown item base type|unknown category/i.test(error.message)) {
       throw new HttpError('GGG has no trade category for this item type.', { code: 'unsupported-base' });
     }
@@ -1065,9 +1074,10 @@ async function priceCheck({
   // array (even empty) is the user's own choice. Only rares get defaults: a
   // unique is identified by its name and a magic base by its base type, and one
   // mod roll would collapse either market.
+  const viscera = /^viscera$/i.test(item.itemClass || '');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'rare'
+      ? item.rarity === 'rare' || viscera
         ? defaultEnabledIds(grouped, item)
         : []
       : enabledIds;
@@ -1086,7 +1096,7 @@ async function priceCheck({
   // Magic items are identified by their base type on the trade site: the base is
   // the item. Rares are compared across their category.
   const useExactBase = exactBase === undefined ? item.rarity === 'magic' : Boolean(exactBase);
-  const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass);
+  const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
   const specs = attempt.mods.map((group) => ({
     id: group.id,
@@ -1141,6 +1151,15 @@ async function priceCheck({
     search = await runSearch(item, appliedSpecs, league, category, searchOptions);
   } catch (error) {
     if (error.code === 'rate-limited') return rateLimitPreview(error);
+    if (error.code === 'unsupported-name') {
+      return {
+        ok: false,
+        reason: 'unknown-item',
+        item,
+        filters,
+        message: 'GGG does not know this item name — it may be untradeable, renamed, or from another league.'
+      };
+    }
     if (/too complex|complexity/i.test(error.message || '')) {
       let reduced = appliedSpecs.slice();
       while (!search && reduced.length > 1) {

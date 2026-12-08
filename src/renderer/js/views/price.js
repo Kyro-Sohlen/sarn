@@ -325,6 +325,7 @@ function summaryHtml(result, compact = false, ctx = {}) {
     item.quality ? `+${item.quality}% quality` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
+    item.visceraSlotLabel ? item.visceraSlotLabel : '',
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 
@@ -404,6 +405,7 @@ export function render(ctx) {
       'no-mods': 'That item has no mods to compare — nothing to search for.',
       'unsupported-kind': 'Gems, currency and divination cards are not priced yet.',
       'unsupported-base': 'GGG has no trade category for this item type, so there is nothing to search.',
+      'unknown-item': result.message || 'GGG does not know this item — it may be untradeable or renamed.',
       'rate-limited': result.message || 'GGG rate limit reached. Wait a bit and try again.',
       'network': result.message || 'Could not reach pathofexile.com.',
       'mock-missing': 'Smoke fixture missing.'

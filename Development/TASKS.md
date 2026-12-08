@@ -63,6 +63,8 @@
 | M3-14 | Complexity degradation | done | single `and` group; halve + retry on "too complex"; `reduced` chip |
 | M3-15 | Auto-fit window height inside the work area | done | renderer measures, main clamps and nudges up |
 | M3-19 | Class-aware default stats | done | weapon/caster/armour/shield/quiver/jewellery/jewel/cluster/flask rulesets, DoT multiplier included, scored by roll quality |
+| M3-20 | Viscera support | done | slot line → category (head/arm/body/leg), tier word stripped from the type, implicit roll ticked |
+| M3-21 | Popup minimum height | done | 420 px floor, 6 px hysteresis, fit includes body padding |
 
 ## M1 — log depth — open
 

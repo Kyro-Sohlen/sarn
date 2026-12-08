@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-032 — Viscera are searched by slot + stripped type
+
+A viscera prints its slot ("Upper Limb") instead of a base type, and the trade type drops
+the tier word. A single hard-coded `Viscera → viscera.body` mapping sent arms and legs to
+the body category, where nothing matches. The parser now records the slot, the query uses
+the slot category plus the stripped type, and the implicit roll is a default stat (it is
+the item's only scalable line).
+
 ## D-031 — First search ticks stats by item class
 
 A generic weight list treated a wand and a pair of boots the same, so the first search

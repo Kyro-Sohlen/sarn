@@ -1,0 +1,11 @@
+Item Class: Viscera
+Lesser Pocked Arm
+--------
+Upper Limb
+--------
+Item Level: 35
+--------
+{ Implicit Modifier }
+21(20-30)% increased Evasion Rating from Equipped Helmet and Boots
+--------
+Take this to the Wickerman in a town or hideout to attach it.

@@ -190,6 +190,28 @@ function parseItem(raw) {
     }
   }
 
+  // Viscera print a slot line ("Upper Limb") instead of a base type, and their trade
+  // type drops the tier word: "Lesser Pocked Arm" is listed as "Pocked Arm".
+  if (/^viscera$/i.test(item.itemClass || '')) {
+    const slot = sections
+      .flat()
+      .map((line) => line.trim())
+      .find((line) => /^(Head|Upper Limb|Lower Limb|Body|Torso|Arm|Leg)$/i.test(line));
+    if (slot) {
+      const key = /head/i.test(slot)
+        ? 'head'
+        : /upper limb|arm/i.test(slot)
+          ? 'arm'
+          : /lower limb|leg/i.test(slot)
+            ? 'leg'
+            : 'body';
+      item.visceraSlot = key;
+      item.visceraSlotLabel = slot;
+    }
+    const tiered = /^(?:Lesser|Greater|Grand|Superior|Exceptional)\s+(.+)$/i.exec(item.baseType || '');
+    item.tradeBase = tiered ? tiered[1] : item.baseType;
+  }
+
   item.typeLine = item.baseType || item.name;
 
   // Gems: the gem's own level is in the property block (section 2), before the

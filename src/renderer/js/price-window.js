@@ -68,7 +68,10 @@ function requestFit() {
         ? (fixed ? fixed.offsetHeight + 8 : 0) + (inner ? inner.offsetHeight : scroller.scrollHeight)
         : root.scrollHeight;
       if (!content) return;
-      const height = Math.ceil((header ? header.offsetHeight : 0) + content + (footer ? footer.offsetHeight : 0));
+      // popup-body padding: 2px top + 12px bottom, plus 2px slack against rounding.
+      const height = Math.ceil(
+        (header ? header.offsetHeight : 0) + content + (footer ? footer.offsetHeight : 0) + 16
+      );
       window.sarn.fitPrice(height);
     } catch {
       /* resizing is cosmetic */
