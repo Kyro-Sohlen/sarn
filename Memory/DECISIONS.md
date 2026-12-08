@@ -2,6 +2,36 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-030 — The lens is permanent, the panel never steals focus
+
+The lens is the only way back into Sarn, so hiding it was always a trap: restoring it
+depended on `showInactive()` resurrecting an always-on-top, `focusable:false` window,
+which fails on real Windows machines. The lens is now never hidden. The panel opens with
+`showInactive()` (and a `setFocusable(false)` fallback) because activating a window over
+a fullscreen-ish game makes Windows drop the game and reveal the taskbar.
+**Cost:** the lens floats over the game at all times — by design; opacity is adjustable.
+
+## D-029 — poe.ninja is the price truth for bulk items
+
+A cheapest listing is often a single-unit bait offer; for currency-like items the
+trade-weighted average from poe.ninja is what people actually mean by "worth". Sarn asks
+their documented economy overview first, slices the category for the sibling list, and
+falls back to live bulk-exchange offers only when ninja has no line.
+
+## D-028 — Icons live in the app, not on the CDN
+
+Every currency/fragment/card icon is downloaded once into `%APPDATA%\Sarn\cache\icons`
+and served through a privileged `sarn-icon://` protocol restricted to that directory.
+Monthly refresh, CDN URL while a download is in flight. The UI works offline and does not
+depend on poecdn availability.
+
+## D-027 — Overlays dismiss through one global mouse hook
+
+Neither the price popup nor the companion takes focus, so they never receive a blur.
+Both are dismissed by a global mouse-down watcher instead: clicks outside their bounds
+(and outside the lens) close them. The companion has a setting to require S/Esc/Hide
+instead.
+
 ## D-026 — Explicit Search instead of auto-search per click
 
 Every filter change used to fire a query; ten quick ticks meant ten requests and a real

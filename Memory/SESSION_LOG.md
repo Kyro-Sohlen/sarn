@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-12-08 (evening) — currency, gems, maps, lens behaviour
+
+- **Currency** now priced from poe.ninja's trade-weighted average (oils, fossils,
+  essences, catalysts, cards), with live bulk offers as fallback. The bulk popup shows the
+  price in the item card and the rest of the category ("Other oils") with icons, coins and
+  coloured trends.
+- **Gems** and **maps** became first-class: exact gem level/quality/corruption; map
+  category + tier + blight flags. Unsupported kinds (unknown currency, some cards) refuse
+  with zero requests.
+- **Icons** are downloaded locally and served via a custom protocol (635 files, 3.6 MB).
+- **Lens** is permanent: drag anywhere (position now saved — Windows only emits `move`,
+  not `moved`), opacity slider, circular window shape, no rectangle.
+- **Focus discipline**: the panel opens inactive (`showInactive`, focusable-off fallback)
+  and closes on a click in the game; S re-presents an unfocused panel; Escape closes.
+- Fixed a crash where `ICON_SIZE` was not imported, and the intermittent `exit 134` by
+  buffering icon responses and quitting gracefully.
 ## 2026-12-07 (night) — price-check UX and mercenary warrants
 
 **Explicit search replaced auto-search.** Every filter change used to spend a request;

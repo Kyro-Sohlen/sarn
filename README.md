@@ -23,9 +23,11 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 ## Status: M0 + price checker + window model
 
 - Lens, companion and price popup as separate always-on-top windows, positions persisted
-  per display.
+  per display. **The lens never hides**: drag the S itself to move it (position is
+  remembered), click it to open the panel, opacity slider in Settings.
 - Companion: zone progress from `Client.txt` (manual refresh only), quest checklist,
-  build notes, settings.
+  build notes, settings. Opens **without taking focus** from the game; clicking in the
+  game closes it again unless *Close when clicking away* is switched off.
 - Price check: hover an item, press `Alt+D`. Sarn sends the game's own copy shortcut, reads
   the clipboard once, searches, and returns the cheapest listings as expandable item cards
   with per-mod deltas against your item.
@@ -35,11 +37,16 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   search, and the remaining budget is checked before sending.
 - Every stat has a **min/max** pair and a slider for ranged affixes; mercenary warrants
   list their **skills and support gems** as selectable presence filters, grouped by skill.
+- **Gems** are priced by name, exact level, quality and corruption; **maps** by category,
+  tier, blight flags and name/type; **currency, oils, fossils, essences, catalysts and
+  cards** by poe.ninja's trade-weighted average (live bulk offers as fallback).
 - **League dropdown** in the header: switch the search to any PC league in one click; the
   choice is remembered. The list is de-duplicated across GGG's platform realms.
 - Rares and magic items search by base/category with **no rarity filter** (some items,
   like warrants, have no trade rarity at all); uniques search by name with `unique`.
 - **Open in browser** lands on the exact search on the official trade site.
+- Item and currency icons are **downloaded once** into `%APPDATA%\Sarn\cache\icons` and
+  served locally, so the UI does not depend on the CDN (refreshed monthly).
 - Requests are paced by a sliding-window limiter that tracks GGG's published buckets
   (5/10s, 15/60s, 30/300s for search; 12/4s for fetch) and remembers a 429 block across
   restarts, so the tool does not get you rate limited. `npm run rate:test` proves it.
@@ -54,7 +61,7 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   exits non-zero on a blank window or renderer error.
 
 Not there yet: real campaign data (M2), PoE 2 trade + campaign data (M4), the update
-checker UI (M5), gems/currency price checks, code signing.
+checker UI (M5), code signing.
 
 ## Run it
 

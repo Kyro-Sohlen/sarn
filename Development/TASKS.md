@@ -51,7 +51,12 @@
 | M3-07 | Open in browser with the exact search id | done | `shell.openExternal`, https only |
 | M3-08 | **Live end-to-end verification** | done | verified against GGG for uniques, rares, magic, mercenary warrants, fractured and twice-corrupted items |
 | M3-09 | League selector | done | dropdown in the popup header; PC realm only, de-duplicated; choice persisted |
-| M3-10 | Gems / currency / maps | open | parser marks them unsupported on purpose |
+| M3-10 | Gems | done | name + exact level (min for max-level), quality min, corrupted; live-verified |
+| M3-10b | Maps | done | category + tier + blight flags; name for uniques, type for fixed bases |
+| M3-10c | Currency / oils / fossils / essences / cards | done | poe.ninja average first, live bulk offers fallback |
+| M3-16 | Local icon store + `sarn-icon://` | done | 635 PNGs, 3.6 MB, monthly refresh |
+| M3-17 | Bulk popup layout | done | price in the item card, sibling list with icons and coins |
+| M3-18 | Pinned item + filters, scrolling listings | done | item and filters stay, listings scroll |
 | M3-11 | Mercenary warrants: skills + supports as presence filters | done | 6 skills + 13 supports parse from a real sample; supports grouped by skill |
 | M3-12 | Local vs global stat resolution | done | equipment prefers `(Local)` twins; quivers excluded |
 | M3-13 | Rarity policy: Any for rare/magic/normal, unique for uniques | done | warrants have no trade rarity |
@@ -78,17 +83,6 @@
 | M2-02 | Quest + reward tables with sources | `verified` only where checked |
 | M2-03 | Six ascendancy trials per act | `trials[]` |
 | M2-04 | Canonical reward order for M1-02 alignment | passive quests in campaign order |
-
-## M3 — price check — open
-
-| ID | Task | Notes |
-| --- | --- | --- |
-| M3-01 | Item text parser (PoE 1) | mods, rolls, class, rarity, ilvl |
-| M3-02 | Stat-ID index from `/api/trade/data/stats`, cached | the hard part |
-| M3-03 | Query builder with optional filters for unmatched mods | never silently drop a mod |
-| M3-04 | Trade client: rate-limit headers, `Retry-After`, coalescing | no hammering, ever |
-| M3-05 | Results: side-by-side item cards, roll deltas | the "why is it cheaper" view |
-| M3-06 | Open in browser with the exact search id | logged-in whisper stays native |
 
 ## M4 — PoE 2 — open
 

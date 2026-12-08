@@ -129,6 +129,30 @@ so the first popup after a fresh install still paints. Entries refresh monthly, 
 whole catalogue (635 ids) warms in the background after the static data loads, and the
 manifest is flushed on exit even if the debounce has not fired.
 
+## Lens lifetime and focus
+
+The lens is the only permanent surface and is **never hidden**. Hiding it and restoring it
+later meant relying on `showInactive()` resurrecting an always-on-top, `focusable: false`
+window, which is unreliable on Windows; losing it left the app with no way back.
+
+The companion is shown with `showInactive()` so it does not activate — activating a window
+over a borderless-fullscreen game makes Windows drop the game and reveal the taskbar.
+`presentCompanion()` falls back to `setFocusable(false)` → `show()` → `setFocusable(true)`
+when `showInactive()` does not bring a hidden window back; a window that cannot be focused
+cannot steal the foreground. The panel is `screen-saver` topmost and re-asserts that on
+focus. Because neither overlay ever receives a blur, dismissal runs through one global
+mouse-down hook: clicks outside the price popup or companion close them (the companion has
+a setting to require S/Esc/Hide instead), and clicks on the lens are excluded so its toggle
+owns them.
+
+## Currency prices
+
+Bulk items do not use stat filters. The price comes from poe.ninja's documented economy
+overview first (`primaryValue`, hourly volume, seven-day change), which is a trade-weighted
+average rather than one bait listing; live bulk-exchange offers are the fallback. The item
+card carries the checked item's price and trend, the card below lists the rest of its
+category with icons. Icons are local (`sarn-icon://`), see *Item icons are local*.
+
 ## Known constraints
 
 - Exclusive fullscreen cannot be overlaid by any external app. Windowed Fullscreen required.

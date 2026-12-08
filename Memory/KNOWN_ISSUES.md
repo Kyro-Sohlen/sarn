@@ -14,6 +14,12 @@ Status: open / watching / fixed. Keep the list short and honest.
 | 8 | "Too complex" degradation | watching | GGG refused queries around 6–8 filters. The client halves and retries, showing a `reduced` chip; the threshold may shift with GGG's backend |
 | 9 | Long rate-limit bans from probing | fixed | Scripts used to start with an empty limiter history. They now share `%APPDATA%\Sarn\rate-limit.json` (D-022) |
 | 10 | League list realms | fixed | `/data/leagues` returns pc/xbox/sony duplicates; filtered to PC and de-duplicated |
+| 11 | Lens disappears after one click | fixed | Hiding then restoring an always-on-top `focusable:false` window is unreliable on Windows; the lens is never hidden now (D-030) |
+| 12 | Panel goes behind the game / first click seems to close it | fixed | Companion now `screen-saver` topmost, re-asserts on focus, and S re-presents an unfocused panel |
+| 13 | Opening the panel reveals the taskbar (alt-tab effect) | fixed | `show()` activated the window; `showInactive()` + focusable-off fallback keeps the game focused |
+| 14 | Rectangle halo around the lens | fixed | Outer box-shadow clipped by the 56x56 window; inset-only shadows + circular window shape |
+| 15 | Smoke aborted with exit 134 after success | fixed | `app.exit()` skipped `before-quit`; buffered icon responses and `app.quit()` with fallback |
+| 16 | Windows `showInactive` resurrection | watching | Underlying Electron/Windows quirk behind #11/#12; `presentCompanion()` has a focusable-off fallback |
 | 7 | PoE 2 zone can be a hideout name | watching | `[SCENE]` values include things like `Plateau of the Gods Hideout`; filtered by the `Hideout` suffix rule |
 | 8 | Path field shows the tail of long paths | open | `direction: rtl` truncation. Reads oddly but keeps the filename visible; tooltip has the full path |
 | 9 | Settings file is written on first launch | fixed | Defaults are materialised so the file is inspectable (`settings.js` `load`) |

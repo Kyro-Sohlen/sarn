@@ -156,3 +156,23 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
 
 - The smoke harness is the only real proof of UI work. `npm run smoke` + read `.smoke/*.png`.
 - Screenshots in the repo come from that harness, so they always match the code.
+
+## Verified 2026-12-08 (evening)
+
+- **poe.ninja economy API**: `GET https://poe.ninja/poe1/api/economy/exchange/current/overview?league=…&type=…`;
+  types include Currency, Fragment, Oil, Fossil, Resonator, Essence, Scarab, Tattoo, Omen,
+  DivinationCard; lines carry `primaryValue` (chaos), `volumePrimaryValue`,
+  `sparkline.totalChange`; `core.rates.divine` converts chaos to divine. Cache 15 min,
+  descriptive UA required by their docs.
+- **Bulk exchange** (`POST /api/trade/exchange/{league}`): body key is `exchange`, not
+  `query`; `have` = what you pay, `want` = what you get; no working sort key; at most ten
+  offers; limits `5:15:60, 10:90:300, 30:300:1800`.
+- **Gems**: search by `type` (gem name) with `misc_filters.gem_level/quality/corrupted`;
+  max-level gems use `min` only.
+- **Maps**: `type_filters.category = map` + `map_filters.map_tier`/`map_blighted`; unique
+  maps by name, fixed bases (Shaper Guardian) by type.
+- **Windows window quirks**: Electron `moved` fires only on macOS (use `move`); a hidden
+  always-on-top `focusable:false` window may not come back via `showInactive()`; `show()`
+  activates and reveals the taskbar over a game; `setFocusable(false)` + `show()` displays
+  without activation.
+- **Icons**: 635 PNGs, 3.6 MB, downloaded 3 at a time; served via `sarn-icon://`.
