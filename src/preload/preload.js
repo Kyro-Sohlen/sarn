@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('sarn', {
   hideWindow: () => ipcRenderer.invoke('sarn:window:hide'),
   toggleCompanion: () => ipcRenderer.invoke('sarn:companion:toggle'),
   closePrice: () => ipcRenderer.invoke('sarn:price:close'),
+  fitPrice: (height) => ipcRenderer.invoke('sarn:price:fit', height),
   appInfo: () => ipcRenderer.invoke('sarn:app:info'),
   priceCheck: (payload) => ipcRenderer.invoke('sarn:trade:price-check', payload || {}),
   getLeagues: () => ipcRenderer.invoke('sarn:trade:leagues'),

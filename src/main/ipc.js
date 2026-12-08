@@ -5,7 +5,7 @@
  * never gets a general-purpose bridge to the filesystem or the network.
  */
 
-const { app, clipboard, dialog, ipcMain, shell } = require('electron');
+const { app, clipboard, dialog, ipcMain, screen, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { inspect } = require('./log/tail');
@@ -108,6 +108,29 @@ function registerIpc(ctx) {
 
   ipcMain.handle('sarn:price:close', () => {
     ctx.closePrice?.();
+    return true;
+  });
+
+  // Fit the popup to its content, clamped to the display under the cursor. The
+  // renderer measures the rendered height; the window never grows off-screen.
+  ipcMain.handle('sarn:price:fit', (_event, requested) => {
+    const win = ctx.getPriceWindow?.();
+    if (!win || win.isDestroyed()) return false;
+
+    const height = Math.round(Number(requested));
+    if (!Number.isFinite(height)) return false;
+
+    const point = screen.getCursorScreenPoint();
+    const { workArea } = screen.getDisplayNearestPoint(point);
+    const maxHeight = Math.max(260, workArea.height - 56);
+    const nextHeight = Math.max(320, Math.min(maxHeight, height));
+
+    const [width] = win.getSize();
+    const [x, y] = win.getPosition();
+    const nextY = Math.max(workArea.y + 8, Math.min(y, workArea.y + workArea.height - nextHeight - 8));
+    if (nextHeight === win.getSize()[1] && nextY === y) return true;
+
+    win.setBounds({ x, y: nextY, width, height: nextHeight });
     return true;
   });
 

@@ -250,3 +250,20 @@
   border-color: var(--brass);
   box-shadow: 0 0 0 1px rgba(200, 168, 96, 0.35) inset;
 }
+
+/* Footer actions sit on the right; the Search button is compact and centred. */
+.popup-foot {
+  justify-content: flex-end;
+}
+
+.stat-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.stat-actions .btn {
+  width: auto;
+  min-width: 132px;
+  height: 30px;
+  padding: 0 18px;
+}

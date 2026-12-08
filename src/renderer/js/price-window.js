@@ -41,6 +41,32 @@ function draw() {
   bind(root, ctx);
   root.scrollTop = scroll;
   updateFooter();
+  requestFit();
+}
+
+/* ---------------- auto height ---------------- */
+
+let fitTimer = null;
+
+// Grow/shrink the window to the rendered content. Skipped while loading (the
+// loading card is not the final size) and debounced so a burst of renders only
+// asks the main process once.
+function requestFit() {
+  if (ctx.tradeStatus === 'loading' || !ctx.trade) return;
+  if (fitTimer) clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    fitTimer = null;
+    try {
+      const header = document.querySelector('.popup-header');
+      const footer = document.querySelector('.popup-foot');
+      const content = root.scrollHeight;
+      if (!content) return;
+      const height = Math.ceil((header ? header.offsetHeight : 0) + content + (footer ? footer.offsetHeight : 0));
+      window.sarn.fitPrice(height);
+    } catch {
+      /* resizing is cosmetic */
+    }
+  }, 80);
 }
 
 function updateFooter() {

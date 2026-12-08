@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.27.0 — 2026-12-07 — compact Search, right-aligned footer, auto height
+
+- **Search is a small centred button** under the stat list instead of a full-width bar.
+- **Footer actions sit on the right** (`Open in browser`, `Search wider`).
+- **The window fits its content**: the renderer measures the rendered height and asks
+  the main process to resize; the window grows for long skill/affix lists and shrinks
+  for short ones. The request is debounced and clamped to the work area under the
+  cursor (max `display height − 56 px`), and the window is nudged up if growing would
+  push it off-screen.
+- Smoke shows the effect: the mock item renders at 460×800 instead of the fixed 840,
+  and 460×830 with a listing expanded.
+
 ## 0.26.0 — 2026-12-07 — league switcher and the Search button where it belongs
 
 - **Search moved under the stats**: a full-width button at the bottom of the stat card,
