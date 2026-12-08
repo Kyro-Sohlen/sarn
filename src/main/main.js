@@ -11,7 +11,7 @@
 const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-const ocr = require('./ocr');
+const snip = require('./snip');
 const { focusGame } = require('./focus');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
@@ -394,6 +394,14 @@ async function openPriceCheck(options = {}) {
     });
   }
 
+  // Alt+D is the only entry point. If the game does not copy (glass case, preview,
+  // wrong focus), fall back to a manual snip so the user still gets a price.
+  if (copyFailed && !fromScreen) {
+    writeHotkeyDebug({ event: 'copy-failed-snip' });
+    await openSnipCheck();
+    return;
+  }
+
   fitPriceWindow(win);
   positionNearCursor(win);
 
@@ -429,18 +437,16 @@ async function openPriceCheck(options = {}) {
   });
 }
 
-async function openScreenCheck() {
-  writeHotkeyDebug({ event: 'fired', action: 'screenCheck' });
+async function openSnipCheck() {
+  writeHotkeyDebug({ event: 'fired', action: 'snipCheck' });
   let itemText = null;
   let errorText = null;
   try {
-    itemText = await ocr.readScreenItemText();
+    itemText = await snip.readSnipItemText();
   } catch (error) {
-    errorText = `Screen check could not read an item: ${error.message}`;
-    writeHotkeyDebug({ event: 'ocr-error', error: error.message });
+    errorText = `Screen selection could not be read: ${error.message}`;
+    writeHotkeyDebug({ event: 'snip-error', error: error.message });
   }
-  // OCR runs a hidden PowerShell; make sure the game gets focus back so the next
-  // Alt+D copy lands in the game, not the desktop.
   await focusGame(settingsStore.get().gameProfile).catch(() => {});
   await openPriceCheck({ itemText: itemText || '', errorText, fromScreen: true });
 }
@@ -489,9 +495,6 @@ function registerHotkeys() {
     priceCheck: () => {
       writeHotkeyDebug({ event: 'fired', action: 'priceCheck' });
       openPriceCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
-    },
-    screenCheck: () => {
-      openScreenCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
     }
   };
 

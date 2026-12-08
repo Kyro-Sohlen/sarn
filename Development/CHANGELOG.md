@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.60.0 — 2026-12-09 — one key, copy then snip
+
+- `Alt+D` is the only price-check entry point again. It first tries the exact clipboard
+  copy. If nothing was copied (glass case, preview, focus failure), it automatically opens
+  the Windows snipping overlay, OCRs the selected region and prices that.
+- Removed the separate `Alt+S` and `Alt+Shift+S` bindings.
+- Game focus is still restored before every copy, so the copy step and the fallback work
+  back-to-back.
+- Snip images are upscaled 2× and deleted after OCR.
+
+## 0.59.0 — 2026-12-09 — manual selection OCR
+
+- New `Alt+Shift+S`: opens the Windows snipping overlay, waits for the selected image,
+  upscales it 2× and OCRs **only that region**. This is the reliable fallback for wide
+  unique tooltips the automatic crop cannot frame.
+- `Alt+D` remains the exact clipboard path; `Alt+S` remains the automatic screen check.
+- After a snip/OCR, game focus is restored so a following `Alt+D` still copies.
+- Snip images are deleted after reading.
+
 ## 0.58.1 — 2026-12-09 — Alt+D focus after Alt+S
 
 - Root cause from the hotkey log: after `Alt+S` the game could lose foreground, so

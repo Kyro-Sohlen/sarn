@@ -105,14 +105,27 @@ async function ocrImage(file) {
   return lines;
 }
 
-async function readScreenItemText() {
-  let catalog = null;
+async function loadCatalog() {
   try {
     const { loadItems } = require('./trade/items-data');
-    catalog = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache') });
+    return await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache') });
   } catch {
-    /* item index is optional; suffix detection still works */
+    return null;
   }
+}
+
+async function readImageItemText(file) {
+  const catalog = await loadCatalog();
+  const lines = await ocrImage(path.resolve(file));
+  return buildItemText(lines, {
+    bases: catalog ? catalog.bases : new Set(),
+    uniques: catalog ? catalog.uniques : new Set(),
+    meta: catalog ? catalog.meta : new Map()
+  });
+}
+
+async function readScreenItemText() {
+  const catalog = await loadCatalog();
   const { parseItem } = require('./trade/item-parser');
 
   const attempt = async (options) => {
@@ -161,4 +174,4 @@ async function readScreenItemText() {
   return best.text;
 }
 
-module.exports = { captureScreen, ocrImage, buildItemText, readScreenItemText };
+module.exports = { captureScreen, ocrImage, buildItemText, readImageItemText, readScreenItemText };

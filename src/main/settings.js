@@ -20,8 +20,7 @@ const DEFAULTS = {
     toggleClickThrough: 'Control+Shift+Space',
     toggleVisibility: 'Control+Shift+H',
     refresh: 'Control+Shift+R',
-    priceCheck: 'Alt+D',
-    screenCheck: 'Alt+S'
+    priceCheck: 'Alt+D'
   },
   appearance: {
     // Windows 11 native acrylic. Off by default: on a transparent always-on-top

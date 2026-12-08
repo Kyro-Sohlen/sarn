@@ -9,8 +9,7 @@ const HOTKEY_LABELS = {
   toggleClickThrough: 'Toggle click-through',
   toggleVisibility: 'Show / hide overlay',
   refresh: 'Refresh log',
-  priceCheck: 'Price check item',
-  screenCheck: 'Screen check (OCR)'
+  priceCheck: 'Price check item'
 };
 
 function logLine(ctx) {
