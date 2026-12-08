@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.41.0 — 2026-12-08 — panel behaviour: on top, one click, closes when you play
+
+- **The panel can no longer slide behind the game.** It used the default always-on-top
+  level and lost the foreground fight when it gained focus; it now uses `screen-saver`
+  (same as the lens), re-asserts it whenever it gains focus, and `presentCompanion()`
+  calls `moveTop()`.
+- **One click on S when the panel is open but not focused brings it back** instead of
+  hiding it. The toggle now hides only when the panel is actually focused; Hide/Esc are
+  always available.
+- **Clicking away in the game hides the panel** through the existing global mouse hook
+  (clicks on the lens are excluded, so S still toggles). New setting under Companion:
+  *Close when clicking away* — on by default; off means only S, Esc or Hide close it.
+- Smoke covers: hide-button → reopen (`panelReopened`), topmost (`panelTopmost`), and the
+  new toggle existing + persisting (`closeAwayToggleWorks`, `closeAwayStored`).
+
 ## 0.40.7 — 2026-12-08 — teardown, properly this time
 
 `0.40.6` was premature: the abort returned on the next run. Two changes since, five

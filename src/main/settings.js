@@ -29,6 +29,8 @@ const DEFAULTS = {
     // Lens opacity: 1 is fully solid, 0.3 keeps the S visible but unobtrusive.
     iconOpacity: 1
   },
+  // Companion panel behaviour. closeOnClickAway: clicking in the game hides it.
+  companion: { closeOnClickAway: true },
   window: { width: 420, height: 780, x: null, y: null },
   // Where the always-visible lens button sits. Per-machine, per-user.
   icon: { x: null, y: null },
@@ -104,6 +106,12 @@ function sanitize(patch) {
       if (typeof value === 'string' && /^[A-Za-z0-9+]{1,64}$/.test(value)) hotkeys[key] = value;
     }
     if (Object.keys(hotkeys).length) clean.hotkeys = hotkeys;
+  }
+
+  if (patch.companion && typeof patch.companion === 'object') {
+    if (typeof patch.companion.closeOnClickAway === 'boolean') {
+      clean.companion = { closeOnClickAway: patch.companion.closeOnClickAway };
+    }
   }
 
   if (patch.appearance && typeof patch.appearance === 'object') {

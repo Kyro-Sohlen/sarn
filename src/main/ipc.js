@@ -33,7 +33,7 @@ async function readClipboardText() {
   return typeof value === 'string' ? value : await value;
 }
 
-const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'ui', 'window', 'icon', 'progress', 'trade']);
+const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'companion', 'ui', 'window', 'icon', 'progress', 'trade']);
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;

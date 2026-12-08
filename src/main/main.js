@@ -188,6 +188,7 @@ function presentCompanion() {
       companionWindow.setFocusable(true);
     }
   }
+  companionWindow.setAlwaysOnTop(true, 'screen-saver');
   companionWindow.moveTop();
 }
 
@@ -474,15 +475,33 @@ async function start() {
   // means it never receives a blur. Watch the global mouse instead: any click
   // outside its bounds dismisses it, exactly like clicking away from a tooltip.
   onMouseDown((event) => {
-    if (!priceWindow || priceWindow.isDestroyed() || !priceWindow.isVisible()) return;
     if (SMOKE) return;
-    const { hideOnBlur } = settingsStore.get().trade || {};
-    if (hideOnBlur === false) return;
+    const insideWindow = (win, pad = 0) => {
+      if (!win || win.isDestroyed() || !win.isVisible()) return false;
+      const [x, y] = win.getPosition();
+      const [width, height] = win.getSize();
+      return (
+        event.x >= x - pad &&
+        event.x <= x + width + pad &&
+        event.y >= y - pad &&
+        event.y <= y + height + pad
+      );
+    };
 
-    const [x, y] = priceWindow.getPosition();
-    const [width, height] = priceWindow.getSize();
-    const inside = event.x >= x && event.x <= x + width && event.y >= y && event.y <= y + height;
-    if (!inside) closePrice();
+    // Price popup: clicking outside dismisses it.
+    if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) {
+      const { hideOnBlur } = settingsStore.get().trade || {};
+      if (hideOnBlur !== false && !insideWindow(priceWindow)) closePrice();
+    }
+
+    // Companion: clicking in the game hides the panel. Clicks on the lens are not
+    // "away" — the lens toggle handler owns those, otherwise S would hide then reopen.
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+      const { closeOnClickAway } = settingsStore.get().companion || {};
+      if (closeOnClickAway !== false && !insideWindow(companionWindow) && !insideWindow(iconWindow, 2)) {
+        hideCompanion();
+      }
+    }
   });
 
   registerIpc({
@@ -508,6 +527,12 @@ async function start() {
   });
   watchRenderer(companionWindow, 'companion');
   companionWindow.setIgnoreMouseEvents(clickThrough, { forward: true });
+  companionWindow.on('focus', () => {
+    if (companionWindow && !companionWindow.isDestroyed()) {
+      companionWindow.setAlwaysOnTop(true, 'screen-saver');
+      companionWindow.moveTop();
+    }
+  });
   // The lens is the permanent way in: every panel transition re-asserts it.
   companionWindow.on('show', revealLens);
   companionWindow.on('hide', revealLens);
@@ -590,6 +615,18 @@ async function runSmoke() {
     await capture(companionWindow, 'settings');
 
     // Lens opacity: the slider must exist, persist, and change the real window.
+    const closeAwayToggleWorks = await companionWindow.webContents.executeJavaScript(`(() => {
+      const el = document.querySelector('#close-on-click-away');
+      if (!el) return false;
+      el.checked = false;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await wait(400);
+    const closeAwayStored = settingsStore.get().companion?.closeOnClickAway === false;
+    settingsStore.update({ companion: { closeOnClickAway: true } });
+    await wait(200);
+
     const opacityPresent = await companionWindow.webContents.executeJavaScript(
       "Boolean(document.querySelector('#icon-opacity'))"
     );
@@ -726,6 +763,7 @@ async function runSmoke() {
     showCompanion();
     await wait(350);
     const panelReopened = companionWindow.isVisible();
+    const panelTopmost = companionWindow.isAlwaysOnTop();
     const lensVisibleWithPanel = iconWindow.isVisible();
     const panelStaysInactive = !companionWindow.isFocused();
     hideCompanion();
@@ -764,10 +802,13 @@ async function runSmoke() {
       lensVisibleWithPanel,
       panelHiddenByButton,
       panelReopened,
+      panelTopmost,
       panelStaysInactive,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
+      closeAwayToggleWorks,
+      closeAwayStored,
       opacityPresent,
       opacityStored,
       opacityWindow,
@@ -793,8 +834,10 @@ async function runSmoke() {
     if (!panelStaysInactive) throw new Error('opening the panel stole focus from the game');
     if (!panelHiddenByButton) throw new Error('hide button did not hide the panel');
     if (!panelReopened) throw new Error('panel did not reopen after Hide overlay');
+    if (!panelTopmost) throw new Error('panel is not always-on-top after reopening');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
+    if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');
     if (!opacityPresent) throw new Error('lens opacity slider missing');
     if (!opacityStored || !opacityWindow) throw new Error('lens opacity did not apply');
     if (!lensRestored) throw new Error('lens did not come back after the panel closed');

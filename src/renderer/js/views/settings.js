@@ -143,6 +143,20 @@ export function render(ctx) {
       </section>
 
       <section class="card">
+        <div class="card-head"><span class="eyebrow">Companion</span></div>
+        <div class="row-between">
+          <div>
+            <div>Close when clicking away</div>
+            <div class="muted small">Clicking in the game hides the panel. Off = only S, Esc or Hide close it.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="close-on-click-away" ${(settings.companion?.closeOnClickAway ?? true) ? 'checked' : ''} />
+            <span class="track"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
         <div class="card-head">
           <span class="eyebrow">Trade session</span>
           <span class="chip ${state.session && state.session.configured ? 'chip-good' : ''}">${state.session && state.session.configured ? 'set' : 'not set'}</span>
@@ -258,6 +272,13 @@ export function bind(panel, ctx) {
     });
     opacity.addEventListener('change', () => {
       ctx.save({ appearance: { iconOpacity: Number(opacity.value) / 100 } });
+    });
+  }
+
+  const closeAway = panel.querySelector('#close-on-click-away');
+  if (closeAway) {
+    closeAway.addEventListener('change', () => {
+      ctx.save({ companion: { closeOnClickAway: closeAway.checked } });
     });
   }
 

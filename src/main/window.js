@@ -104,7 +104,9 @@ function createCompanionWindow({ preloadPath, settings, onBoundsChange }) {
     webPreferences: webPreferences(preloadPath)
   });
 
-  win.setAlwaysOnTop(true);
+  // 'screen-saver' level keeps the panel above a borderless-fullscreen game; the
+  // default 'floating' level loses that fight as soon as focus changes.
+  win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
