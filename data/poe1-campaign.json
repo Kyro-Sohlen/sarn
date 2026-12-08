@@ -42,7 +42,7 @@
             {
               "id": "a1-the-twilight-strand-kill-hillock-0",
               "type": "quest",
-              "text": "Kill Hillock"
+              "text": "Kill Hillock — reward: starting skill gem"
             }
           ]
         },
@@ -60,7 +60,8 @@
             {
               "id": "a1-the-tidal-island-kill-hailrake-get-medicine-chest-0",
               "type": "quest",
-              "text": "Kill Hailrake, get Medicine Chest"
+              "text": "Kill Hailrake, get Medicine Chest — reward: support gem · Quicksilver Flask",
+              "optional": true
             }
           ]
         },
@@ -125,7 +126,7 @@
             {
               "id": "a1-the-upper-prison-kill-brutus-the-warden-0",
               "type": "quest",
-              "text": "Kill Brutus, The Warden"
+              "text": "Kill Brutus, The Warden — reward: support gem"
             }
           ]
         },
@@ -199,7 +200,8 @@
             {
               "id": "a2-the-den-kill-the-great-white-beast-0",
               "type": "quest",
-              "text": "Kill The Great White Beast"
+              "text": "Kill The Great White Beast — reward: random flask",
+              "optional": true
             }
           ]
         },
@@ -253,7 +255,7 @@
             {
               "id": "a2-the-weavers-chambers-kill-the-weaver-get-maligaros-spike-0",
               "type": "quest",
-              "text": "Kill the Weaver, get Maligaro's Spike"
+              "text": "Kill the Weaver, get Maligaro's Spike — reward: support gem"
             }
           ]
         },
@@ -433,7 +435,7 @@
             {
               "id": "a3-the-ebony-barracks-kill-general-gravicius-sever-the-right-hand-0",
               "type": "quest",
-              "text": "Kill General Gravicius (Sever the Right Hand)"
+              "text": "Kill General Gravicius (Sever the Right Hand) — reward: skill gem"
             }
           ]
         },
@@ -603,7 +605,7 @@
             {
               "id": "a4-the-grand-arena-kill-daresso-get-eye-of-desire-0",
               "type": "quest",
-              "text": "Kill Daresso, get Eye of Desire",
+              "text": "Kill Daresso, get Eye of Desire — reward: skill gem",
               "provenBy": [
                 "The Belly of the Beast Level 1"
               ]
@@ -624,7 +626,7 @@
             {
               "id": "a4-the-harvest-kill-piety-abomination-then-malachai-0",
               "type": "quest",
-              "text": "Kill Piety (Abomination), then Malachai",
+              "text": "Kill Piety (Abomination), then Malachai — reward: skill gem",
               "provenBy": [
                 "The Slave Pens"
               ]
@@ -663,7 +665,7 @@
             {
               "id": "a5-the-control-blocks-free-slaves-kill-overseer-0",
               "type": "quest",
-              "text": "Free slaves, kill Overseer"
+              "text": "Free slaves, kill Overseer — reward: random flask"
             }
           ]
         },
@@ -687,7 +689,7 @@
             {
               "id": "a5-the-chamber-of-innocence-kill-high-templar-avarius-innocence-0",
               "type": "quest",
-              "text": "Kill High Templar Avarius (Innocence)"
+              "text": "Kill High Templar Avarius (Innocence) — reward: skill gem · jewel"
             }
           ]
         },
@@ -761,7 +763,7 @@
             {
               "id": "a6-the-tidal-island-bestels-epic-find-manuscript-0",
               "type": "quest",
-              "text": "Bestel's Epic - find manuscript",
+              "text": "Bestel's Epic - find manuscript — reward: rare amulet or belt",
               "optional": true
             }
           ]
@@ -912,7 +914,7 @@
             {
               "id": "a7-the-crypt-complete-cruel-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Complete Cruel Trial of Ascendancy",
+              "text": "Complete Cruel Trial of Ascendancy — reward: random flask",
               "optional": true,
               "lab": "cruel"
             }
@@ -1072,7 +1074,7 @@
             {
               "id": "a8-the-bath-house-complete-merciless-trial-of-ascendancy-wings-of-vastiri-0",
               "type": "trial",
-              "text": "Complete Merciless Trial of Ascendancy, Wings of Vastiri",
+              "text": "Complete Merciless Trial of Ascendancy, Wings of Vastiri — reward: jewel",
               "optional": true,
               "lab": "merciless"
             }
@@ -1088,7 +1090,7 @@
             {
               "id": "a8-the-solaris-temple-level-2-kill-dawn-solar-eclipse-0",
               "type": "quest",
-              "text": "Kill Dawn (Solar Eclipse)"
+              "text": "Kill Dawn (Solar Eclipse) — reward: Sun Orb"
             }
           ]
         },
@@ -1102,7 +1104,7 @@
             {
               "id": "a8-the-lunaris-temple-level-2-kill-dusk-lunar-eclipse-0",
               "type": "quest",
-              "text": "Kill Dusk (Lunar Eclipse)"
+              "text": "Kill Dusk (Lunar Eclipse) — reward: Moon Orb"
             }
           ]
         },
@@ -1279,7 +1281,7 @@
             {
               "id": "a10-the-torched-courts-kill-plaguewing-free-bannon-safe-passage-at-cathedral-roofto-0",
               "type": "quest",
-              "text": "Kill Plaguewing, free Bannon (Safe Passage) - at Cathedral Rooftop"
+              "text": "Kill Plaguewing, free Bannon (Safe Passage) - at Cathedral Rooftop — reward: random flask"
             }
           ]
         },

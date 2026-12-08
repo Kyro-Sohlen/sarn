@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.51.3 — 2026-12-08 — loot stops are optional and honest
+
+- Random-loot stops now say what they give: "Kill The Great White Beast — reward: random
+  flask", "Bestel's Epic — reward: rare amulet or belt", trial flasks, jewels, gem rewards,
+  and the specific quest orbs (Sun/Moon Orb instead of "progression item").
+- They are marked **optional** and skipped by Next up: the Great White Beast, Hailrake
+  (Quicksilver Flask) and Bestel's Epic. Main bosses that merely reward a gem (Daresso,
+  Malachai, Avarius, Gravicius) stay required — loot is not a reason to call a boss
+  optional.
+- 16 objectives now carry a reward note; the optional badge is shown in Here/Missed and in
+  the mini panel.
+
 ## 0.51.2 — 2026-12-08 — no dead ends
 
 When the current area has no checklist row, "Here now" no longer says "Nothing left in this

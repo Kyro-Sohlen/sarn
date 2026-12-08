@@ -139,13 +139,39 @@ function buildObjective(act, zone, step, index) {
   const pantheon = /pantheon|soul of /i.test(reward);
   const questItem = /quest item/i.test(reward);
   const permanent = points > 0 || respec > 0 || isTrial || pantheon || questItem;
+
+  // Loot-only stops: random flasks, rare amulet/belt, jewels, gems. Keep them as
+  // optional tasks and say what they give.
+  const loot = [];
+  const addLoot = (label, pattern) => {
+    if (!pattern.test(reward)) return;
+    if (label === 'all gems' && /gems/i.test(title)) return;
+    if (title.toLowerCase().includes(label.toLowerCase())) return;
+    if (!loot.includes(label)) loot.push(label);
+  };
+  addLoot('starting skill gem', /starting skill gem/i);
+  addLoot('support gem', /support gem/i);
+  addLoot('Quicksilver Flask', /quicksilver flask/i);
+  addLoot('random flask', /flask reward|random flask/i);
+  addLoot('rare amulet or belt', /rare amulet or belt/i);
+  if (!loot.some((label) => /gem/i.test(label))) addLoot('skill gem', /skill gem/i);
+  addLoot('jewel', /jewel reward/i);
+  addLoot('all gems', /all gems/i);
+  addLoot('Sun Orb', /Sun Orb/i);
+  addLoot('Moon Orb', /Moon Orb/i);
+  if (!loot.some((label) => /Orb/i.test(label))) addLoot('progression item', /progression item/i);
+
+  // Loot is not a reason to call a main boss optional; these two are optional side
+  // quests whose only reward is a flask.
+  const sideLoot = /Great White Beast|Hailrake/i.test(title);
+
   if (TRAVEL.test(title) && !permanent && !/use both eyes|light the beacon/i.test(title)) return null;
   const optional =
     /\(optional\)|- optional/i.test(`${zone} ${title} ${reward}`) ||
     isTrial ||
     respec > 0 ||
     pantheon ||
-    false;
+    sideLoot;
 
   const rewards = [];
   if (points) rewards.push(`${points} skill point${points === 1 ? '' : 's'}`);
@@ -160,6 +186,7 @@ function buildObjective(act, zone, step, index) {
     const itemName = item ? item[1].replace(/^Waypoint\s+/i, '').trim() : null;
     if (itemName && !title.toLowerCase().includes(itemName.toLowerCase())) rewards.push(itemName);
   }
+  if (loot.length) rewards.push(`reward: ${loot.join(' · ')}`);
 
   let type = 'quest';
   if (isTrial) type = 'trial';
