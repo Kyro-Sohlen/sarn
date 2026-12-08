@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.56.2 — 2026-12-08 — warrant regression + OCR block selection
+
+- **Mercenary Warrants work again.** The new Map Fragments → bulk-currency routing
+  swallowed them (`Item Class: Map Fragments`), returning `unsupported-kind`. Warrants
+  are now excluded from currency routing via `shouldPriceAsCurrency()`, and
+  `npm run warrant:test` locks the behaviour.
+- `Alt+D` while a Sarn window has focus now blurs it and retries the copy instead of
+  silently reading an old/empty clipboard; external focus produces a clear message, and
+  an empty clipboard says so instead of “Unknown reason”.
+- OCR block selection: picks the base occurrence surrounded by real mods, not the price
+  window/stash label; bare numbers and UI lines no longer become filters; one noisy line
+  does not end the block; mod text is normalized (case, leading punctuation, `+` kept).
+
 ## 0.56.1 — 2026-12-08 — screen check reads real tooltips
 
 - Fixed why `Alt+S` failed on a normal quiver: in-game tooltips have **no `Rarity:` or

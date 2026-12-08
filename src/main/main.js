@@ -354,24 +354,40 @@ async function openPriceCheck(options = {}) {
   // Copy first, show second. Showing the popup before the copy — even with
   // showInactive — can pull focus off the game, and the synthetic Ctrl+C then
   // lands nowhere. The screen path never touches the clipboard.
-  if (!fromScreen && !itemText && settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
-    const started = Date.now();
-    // Never leave the popup stuck on "copying": a hung hook becomes a failure.
-    const captured = await Promise.race([
-      copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
-      new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
-    ]);
-    if (captured.ok) itemText = captured.text;
-    else copyFailed = true;
-    writeCopyDebug({
-      at: new Date().toISOString(),
-      ok: captured.ok,
-      reason: captured.reason || null,
-      attempts: captured.attempts || 0,
-      method: captured.method === undefined ? null : captured.method,
-      elapsedMs: Date.now() - started,
-      itemChars: captured.text ? captured.text.length : 0
-    });
+  const focused = BrowserWindow.getFocusedWindow();
+  const ownWindow =
+    focused && [iconWindow, companionWindow, tasksWindow, priceWindow].includes(focused);
+  if (!fromScreen && !itemText && settings.trade && settings.trade.autoCopy && !SMOKE) {
+    if (focused && !ownWindow) {
+      // Another app has focus; Ctrl+C would go there instead of the game.
+      copyFailed = true;
+      options.errorText =
+        options.errorText ||
+        'Sarn does not have the game focused. Click the game window, hover the item, and press the hotkey again.';
+    } else {
+      if (ownWindow) {
+        // A Sarn window was focused. Give focus back to the game before copying.
+        focused.blur();
+        await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      const started = Date.now();
+      // Never leave the popup stuck on "copying": a hung hook becomes a failure.
+      const captured = await Promise.race([
+        copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
+        new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
+      ]);
+      if (captured.ok) itemText = captured.text;
+      else copyFailed = true;
+      writeCopyDebug({
+        at: new Date().toISOString(),
+        ok: captured.ok,
+        reason: captured.reason || null,
+        attempts: captured.attempts || 0,
+        method: captured.method === undefined ? null : captured.method,
+        elapsedMs: Date.now() - started,
+        itemChars: captured.text ? captured.text.length : 0
+      });
+    }
   }
 
   fitPriceWindow(win);

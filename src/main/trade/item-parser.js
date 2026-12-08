@@ -358,4 +358,28 @@ function parseItem(raw) {
   return { ok: true, item };
 }
 
-module.exports = { parseItem, extractValues, isMetadata, splitRange };
+function isMercenaryWarrant(item) {
+  return /mercenary warrant/i.test((item && item.baseType) || '');
+}
+
+/**
+ * Warrants print "Item Class: Map Fragments" but must never take the bulk-currency
+ * route; keep this decision in one place so routing order cannot regress silently.
+ */
+function shouldPriceAsCurrency(item) {
+  if (isMercenaryWarrant(item)) return false;
+  return (
+    item.rarity === 'currency' ||
+    item.rarity === 'divination card' ||
+    /^(map fragments|misc map items)$/i.test(item.itemClass || '')
+  );
+}
+
+module.exports = {
+  parseItem,
+  extractValues,
+  isMetadata,
+  splitRange,
+  isMercenaryWarrant,
+  shouldPriceAsCurrency
+};

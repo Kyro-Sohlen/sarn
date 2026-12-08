@@ -12,7 +12,7 @@
  */
 
 const { request, cooldownFor, HttpError } = require('./http');
-const { parseItem } = require('./item-parser');
+const { parseItem, isMercenaryWarrant, shouldPriceAsCurrency } = require('./item-parser');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
@@ -1040,6 +1040,10 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
+  // Mercenary Warrants print "Item Class: Map Fragments", but they are searched as
+  // items (skill/support filters), not bulk currency. Check this before the fragment
+  // routing below, which would otherwise swallow every warrant.
+  const isWarrant = isMercenaryWarrant(item);
   if (item.rarity === 'gem') {
     return priceGem(item, { league, cacheDir, onProgress });
   }
@@ -1048,11 +1052,7 @@ async function priceCheck({
   }
   // Maps go through the stat pipeline like any other item: their mods are the price.
   // (priceMap remains for anything that still needs a body without stats.)
-  if (
-    item.rarity === 'currency' ||
-    item.rarity === 'divination card' ||
-    /^(map fragments|misc map items)$/i.test(item.itemClass || '')
-  ) {
+  if (shouldPriceAsCurrency(item)) {
     return priceCurrency(item, { league, cacheDir, onProgress });
   }
 
@@ -1060,7 +1060,7 @@ async function priceCheck({
   // handling and currency uses the bulk exchange. Refusing here spends no request
   // at all — the earlier version searched maps with "Map (Tier 4)" as a base type
   // and burned requests to learn it was wrong.
-  const unsupported = unsupportedKind(item);
+  const unsupported = isWarrant ? null : unsupportedKind(item);
   if (unsupported) {
     return { ok: false, reason: 'unsupported-kind', item, kind: unsupported };
   }
@@ -1088,8 +1088,6 @@ async function priceCheck({
 
   // A Mercenary Warrant has no affixes at all: its skills and support gems are the
   // only meaningful lines, so skip the affix pipeline entirely for it.
-  const isWarrant = /mercenary warrant/i.test(item.baseType || '');
-
   const resolutions = isWarrant
     ? []
     : item.mods

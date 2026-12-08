@@ -3,6 +3,87 @@
 const META =
   /^(item class|rarity|quality|sockets|item level|requires|level|str|dex|int|physical damage|elemental damage|attacks per second|critical strike chance|armour|evasion|energy shield|radius|limited to|stack size|right click|can be exchanged|note:|price:|seller:|account|listed|corrupted|mirrored|unidentified|split|synthesised|fractured)/i;
 
+const UI_NOISE =
+  /(price check|stat filters|listings|buyable now|open in browser|covens|unknown reason|not priced|mercenary|build:|ilvl|days? ago|^in$|^q$|^e$|^r$|^t$)/i;
+
+const STAT_WORDS =
+  /(life|mana|damage|resistance|resistances|attack|attacks|speed|critical|armour|evasion|energy shield|attribute|strength|dexterity|intelligence|stun|block|leech|regenerat|skill|skills|projectile|spell|minion|totem|curse|aura|charge|flask|ailment|poison|bleed|ignite|freeze|shock|accuracy|recovery|rarity|quantity|gems?|maximum|all elemental)/i;
+
+const CAP_WORDS = new Set([
+  'life',
+  'mana',
+  'energy',
+  'shield',
+  'armour',
+  'evasion',
+  'physical',
+  'fire',
+  'cold',
+  'lightning',
+  'chaos',
+  'elemental',
+  'damage',
+  'attack',
+  'attacks',
+  'speed',
+  'resistance',
+  'resistances',
+  'skills',
+  'skill',
+  'projectile',
+  'projectiles',
+  'spell',
+  'spells',
+  'melee',
+  'weapon',
+  'weapons',
+  'enemy',
+  'enemies',
+  'players',
+  'player',
+  'minions',
+  'minion',
+  'totems',
+  'totem',
+  'traps',
+  'mines',
+  'duration',
+  'radius',
+  'strength',
+  'dexterity',
+  'intelligence',
+  'attributes',
+  'critical',
+  'strike',
+  'chance',
+  'multiplier',
+  'accuracy',
+  'stun',
+  'block',
+  'recovery',
+  'leech',
+  'regeneration',
+  'ailments',
+  'poison',
+  'bleed',
+  'ignite',
+  'freeze',
+  'shock',
+  'curse',
+  'auras',
+  'buffs',
+  'charges',
+  'flask',
+  'gems',
+  'gem',
+  'bow',
+  'bows',
+  'arrow',
+  'arrows',
+  'quiver',
+  'hit'
+]);
+
 const CLASS_SUFFIXES = [
   [/\b(body armours?|body armour)$/i, 'Body Armours'],
   [/\b(two handed swords?|two hand swords?)$/i, 'Two Handed Swords'],
@@ -21,8 +102,7 @@ const CLASS_SUFFIXES = [
   [/\b(helmets?)$/i, 'Helmets'],
   [/\b(gloves?)$/i, 'Gloves'],
   [/\b(boots?)$/i, 'Boots'],
-  [/\b(shields?)$/i, 'Shields'],
-  [/\b(bucklers?)$/i, 'Bucklers'],
+  [/\b(shields?|bucklers?)$/i, 'Shields'],
   [/\b(rings?)$/i, 'Rings'],
   [/\b(amulets?)$/i, 'Amulets'],
   [/\b(belts?)$/i, 'Belts'],
@@ -54,21 +134,56 @@ function classForBase(base) {
   return '';
 }
 
-function isStatLine(line) {
-  return (
-    /^[+-]?\d/.test(line) ||
-    /%/.test(line) ||
-    /\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all)\b/i.test(line)
-  );
+function isNoise(line) {
+  return !line || META.test(line) || UI_NOISE.test(line) || /^[-=_.·—–]{3,}$/.test(line) || /:$/.test(line) || line.length > 90;
 }
 
-function isNoise(line) {
-  return !line || META.test(line) || /^[-=_.·—–]{3,}$/.test(line) || /:$/.test(line) || line.length > 90;
+function isModLine(line) {
+  if (!line || line.length > 120) return false;
+  if (!/[A-Za-z]/.test(line)) return false;
+  if (STAT_WORDS.test(line) && /[A-Za-z]{4,}/.test(line)) {
+    if (/^[+-]?\d/.test(line) || /%/.test(line)) return true;
+    if (/\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration)\b/i.test(line)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function tidyMod(line) {
+  return String(line)
+    .replace(/^[.·•*\s]+/, '')
+    .replace(/(\d+)\s*[Kk](?:l|I)?ncreased/gi, '$1% increased')
+    .replace(/[|]/g, 'I')
+    .trim();
+}
+
+function titleCase(value) {
+  return String(value)
+    .toLowerCase()
+    .replace(/['’]?[a-z]+/g, (word) => {
+      if (!word) return word;
+      return word[0].toUpperCase() + word.slice(1);
+    });
+}
+
+function sentenceCase(value) {
+  const startsWithWord = /^[A-Za-z]/.test(value);
+  let index = 0;
+  return String(value)
+    .toLowerCase()
+    .replace(/[a-z]+/g, (word) => {
+      const first = index === 0 && startsWithWord;
+      index += 1;
+      if (first || CAP_WORDS.has(word)) return word[0].toUpperCase() + word.slice(1);
+      return word;
+    });
 }
 
 /**
- * Reads an in-game tooltip, which has no Item Class/Rarity lines: just the name,
- * the base type and stats. `bases`/`uniques` come from the trade item index.
+ * In-game tooltips have no Item Class/Rarity lines. Find the base type, require
+ * actual mod lines around it (so stash labels and UI panels are rejected), then
+ * rebuild the item text the normal parser understands.
  */
 function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}) {
   const lines = rawLines.map(clean).filter(Boolean);
@@ -90,67 +205,80 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
     if (key && !baseKeys.has(key)) baseKeys.set(key, base);
   }
 
-  let baseIndex = -1;
-  let base = '';
+  const candidates = [];
   for (let index = 0; index < lines.length; index += 1) {
     const key = norm(lines[index]);
-    if (baseKeys.has(key)) {
-      baseIndex = index;
-      base = baseKeys.get(key);
-      break;
-    }
-  }
+    if (!baseKeys.has(key)) continue;
+    const base = baseKeys.get(key);
 
-  if (baseIndex < 0) {
-    for (let index = 0; index < lines.length; index += 1) {
-      const className = classForBase(lines[index]);
-      if (className) {
-        baseIndex = index;
-        base = lines[index];
+    let stats = 0;
+    let requiresNearby = false;
+    let blockEnded = false;
+    for (let next = index + 1; next < lines.length && next <= index + 16; next += 1) {
+      const line = lines[next];
+      if (/^requires\b/i.test(line)) {
+        requiresNearby = true;
+        continue;
+      }
+      if (isModLine(line)) {
+        stats += 1;
+        continue;
+      }
+      if (stats > 0 && (isNoise(line) || !isModLine(line))) {
+        blockEnded = true;
         break;
       }
     }
-  }
 
-  if (baseIndex < 0 && explicitClass && /currency/i.test(explicitClass)) {
-    for (let index = 0; index < lines.length; index += 1) {
-      if (isNoise(lines[index])) continue;
-      baseIndex = index;
-      base = lines[index];
+    let name = '';
+    for (let previous = index - 1; previous >= 0 && previous >= index - 3; previous -= 1) {
+      const line = lines[previous];
+      if (isNoise(line) || isModLine(line)) continue;
+      if (/^[A-Za-z][A-Za-z' -]{1,48}$/.test(line)) {
+        name = line;
+        break;
+      }
       break;
     }
+
+    candidates.push({ index, base, name, stats, requiresNearby, blockEnded });
   }
 
-  if (baseIndex < 0) {
+  candidates.sort((a, b) => b.stats - a.stats || Number(b.requiresNearby) - Number(a.requiresNearby));
+  const choice = candidates[0];
+
+  if (!choice) {
+    throw new Error('No item tooltip found on screen. Hover the item so its tooltip is visible.');
+  }
+  if (!explicitClass && !explicitRarity && choice.stats < 1 && !choice.requiresNearby) {
     throw new Error('No item tooltip found on screen. Hover the item so its tooltip is visible.');
   }
 
-  // The name sits immediately above the base type for rare/unique items.
-  let name = '';
-  for (let index = baseIndex - 1; index >= 0 && index >= baseIndex - 3; index -= 1) {
-    const candidate = lines[index];
-    if (isNoise(candidate) || isStatLine(candidate)) continue;
-    if (/^[A-Za-z][A-Za-z' -]{1,48}$/.test(candidate)) {
-      name = candidate;
-      break;
-    }
-    break;
-  }
-
+  const { base } = choice;
+  let name = choice.name ? titleCase(choice.name) : '';
+  if (name && norm(name) === norm(base)) name = '';
   const uniqueNames = new Set([...uniques].map((value) => String(value).toLowerCase()));
   const knownUnique = name && uniqueNames.has(name.toLowerCase());
-  let rarity = knownUnique ? 'unique' : name && norm(name) !== norm(base) ? 'rare' : 'normal';
+  let rarity = knownUnique ? 'unique' : name ? 'rare' : 'normal';
   if (explicitRarity) rarity = explicitRarity;
   const itemClass = explicitClass || classForBase(base) || (rarity === 'currency' ? 'Currency' : '');
   const displayName = rarity === 'normal' || rarity === 'currency' ? base : name || base;
 
   const mods = [];
-  for (let index = baseIndex + 1; index < lines.length; index += 1) {
+  let misses = 0;
+  for (let index = choice.index + 1; index < lines.length && index <= choice.index + 18; index += 1) {
     const line = lines[index];
-    if (isNoise(line)) continue;
-    if (!isStatLine(line)) continue;
-    if (line.length > 120) continue;
-    mods.push(line);
+    if (/^requires\b/i.test(line)) continue;
+    if (isModLine(line)) {
+      const cleaned = tidyMod(line);
+      if (cleaned && !/'&|�/.test(cleaned)) mods.push(sentenceCase(cleaned));
+      misses = 0;
+      continue;
+    }
+    if (!mods.length) continue;
+    if (UI_NOISE.test(line) || META.test(line)) break;
+    misses += 1;
+    if (misses >= 2) break;
   }
 
   const header = [`Item Class: ${itemClass}`, `Rarity: ${rarity[0].toUpperCase()}${rarity.slice(1)}`];

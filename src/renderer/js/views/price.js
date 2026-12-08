@@ -420,7 +420,8 @@ export function render(ctx) {
       'unsupported-base': 'GGG has no trade category for this item type, so there is nothing to search.',
       'unknown-item': result.message || 'GGG does not know this item — it may be untradeable or renamed.',
       'rate-limited': result.message || 'GGG rate limit reached. Wait a bit and try again.',
-      'network': result.message || 'Could not reach pathofexile.com.',
+      empty: 'The clipboard was empty. Click the game window, hover the item, and press the hotkey again.',
+      network: result.message || 'Could not reach pathofexile.com.',
       'mock-missing': 'Smoke fixture missing.'
     };
 

@@ -59,6 +59,39 @@ const currency = buildItemText(['Item Class: Currency', 'Rarity: Currency', 'Div
 });
 assert.match(currency, /Rarity: Currency/);
 
+const noisy = buildItemText(
+  [
+    'PRICE CHECK',
+    'Sharktooth Arrow Quiver',
+    'Quivers',
+    'STAT FILTERS',
+    'GAIN 8 LIFE PER ENEMY HIT WITH ATTACKS',
+    'LISTINGS',
+    'ONSLAUGHT BRAND',
+    'SHARKTOOTH ARROW QUIVER',
+    'REQUIRES LEVEL 15',
+    'GAIN 8 LIFE PER ENEMY HIT WITH ATTACKS',
+    'ADDS 6 TO 9 PHYSICAL DAMAGE TO ATTACKS',
+    '70KlNCREASED ATTACK SPEED',
+    '.+4 TO MAXIMUM LIFE',
+    '+9% TO LIGHTNING RESISTANCE',
+    "INC'&ASEb STUN DURATION ON ENEMIES",
+    '13% INCREASED DAMAGE WITH Bow SKILLS',
+    'LISTINGS',
+    'ilvl 85',
+    '4',
+    '12'
+  ],
+  { bases, uniques }
+);
+const noisyItem = parseItem(noisy);
+assert.equal(noisyItem.ok, true);
+assert.equal(noisyItem.item.name, 'Onslaught Brand');
+assert.equal(noisyItem.item.baseType, 'Sharktooth Arrow Quiver');
+assert.equal(noisyItem.item.mods.length, 6);
+assert.ok(noisyItem.item.mods.some((mod) => mod.text.startsWith('+4')));
+assert.ok(!noisyItem.item.mods.some((mod) => /^\d+$/.test(mod.text.trim())));
+
 assert.throws(() => buildItemText(['PRICE CHECK', 'LISTINGS', '2 buyable now'], { bases, uniques }), /No item tooltip found/);
 
-console.log('ocr tests passed: real-tooltip rare/unique, copied-text, currency, no-tooltip');
+console.log('ocr tests passed: real tooltip, UI-noise rejection, copied text, currency');
