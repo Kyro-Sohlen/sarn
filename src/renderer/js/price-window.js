@@ -26,7 +26,6 @@ const ctx = {
   toggleListing,
   setMin,
   setMax,
-  toggleRarity,
   toggleBase,
   toggleFractured,
   toggleCorrupted
@@ -64,7 +63,6 @@ async function priceCheck(overrides = {}) {
     itemText: ctx.lastItemText,
     mins: ctx.mins,
     maxs: ctx.maxs,
-    anyRarity: ctx.anyRarity,
     exactBase: ctx.exactBase,
     fracturedOnly: ctx.fracturedOnly,
     corruptedOnly: ctx.corruptedOnly,
@@ -76,7 +74,6 @@ async function priceCheck(overrides = {}) {
   ctx.enabledIds = opts.enabledIds === undefined ? undefined : Array.isArray(opts.enabledIds) ? opts.enabledIds : [];
   ctx.mins = opts.mins && typeof opts.mins === 'object' ? opts.mins : {};
   ctx.maxs = opts.maxs && typeof opts.maxs === 'object' ? opts.maxs : {};
-  ctx.anyRarity = Boolean(opts.anyRarity);
   // undefined means "let the main process decide" (magic items default to their
   // exact base); true/false means the user chose.
   ctx.exactBase = opts.exactBase === undefined || opts.exactBase === null ? undefined : Boolean(opts.exactBase);
@@ -104,7 +101,6 @@ async function priceCheck(overrides = {}) {
       itemText: opts.itemText || undefined,
       mins: ctx.mins,
       maxs: ctx.maxs,
-      anyRarity: ctx.anyRarity,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly
@@ -155,10 +151,6 @@ function setMax(id, value) {
   else delete next[id];
   const level = (ctx.trade && ctx.trade.widenLevel) || 0;
   priceCheck({ maxs: next, widenLevel: level, background: true, busyId: id });
-}
-
-function toggleRarity() {
-  priceCheck({ anyRarity: !ctx.anyRarity, widenLevel: 0, background: true });
 }
 
 function toggleBase() {

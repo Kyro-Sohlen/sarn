@@ -356,8 +356,8 @@ function widenSteps(item, active) {
 
 /* ---------------- search ---------------- */
 
-async function runSearch(item, specs, league, category, anyRarity, options = {}) {
-  const body = buildQuery(item, specs, { category, anyRarity, ...options });
+async function runSearch(item, specs, league, category, options = {}) {
+  const body = buildQuery(item, specs, { category, ...options });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -391,7 +391,6 @@ async function priceCheck({
   enabledIds,
   widenLevel = 0,
   mins = {},
-  anyRarity = false,
   exactBase,
   fracturedOnly = false,
   corruptedOnly = false,
@@ -527,7 +526,7 @@ async function priceCheck({
   let appliedSpecs = specs;
   let search;
   try {
-    search = await runSearch(item, appliedSpecs, league, category, anyRarity, searchOptions);
+    search = await runSearch(item, appliedSpecs, league, category, searchOptions);
   } catch (error) {
     if (error.code === 'rate-limited') return rateLimitPreview(error);
     if (/too complex|complexity/i.test(error.message || '')) {
@@ -535,7 +534,7 @@ async function priceCheck({
       while (!search && reduced.length > 1) {
         reduced = reduced.slice(0, Math.max(1, Math.ceil(reduced.length / 2)));
         try {
-          search = await runSearch(item, reduced, league, category, anyRarity, searchOptions);
+          search = await runSearch(item, reduced, league, category, searchOptions);
           appliedSpecs = reduced;
         } catch (retryError) {
           if (!/too complex|complexity/i.test(retryError.message || '')) throw retryError;
@@ -545,7 +544,7 @@ async function priceCheck({
     } else {
       // A filter or base GGG does not know must not sink the whole check: retry
       // with the plain category query and no optional filters.
-      search = await runSearch(item, appliedSpecs, league, category, anyRarity, {
+      search = await runSearch(item, appliedSpecs, league, category, {
         ...searchOptions,
         exactBase: false,
         variantFlag: false,
@@ -554,31 +553,11 @@ async function priceCheck({
     }
   }
 
-  // Some items carry no trade rarity at all (mercenary warrants, for one), so a
-  // Automatic follow-up queries are a luxury: when the search budget is nearly
-  // spent, take the first answer instead of burning another slot.
-  const fallbackBudget = () => cooldownFor(SEARCH_POLICY) < 2000;
-
-  // rarity filter hides the entire market. Retry once without it.
-  let rarityFallback = false;
-  if ((search.total || 0) === 0 && !anyRarity && item.rarity !== 'unique' && fallbackBudget()) {
-    try {
-      const withoutRarity = await runSearch(item, appliedSpecs, league, category, true, searchOptions);
-      if ((withoutRarity.total || 0) > 0) {
-        search = withoutRarity;
-        rarityFallback = true;
-      }
-    } catch (error) {
-      if (error.code === 'rate-limited') return rateLimitPreview(error);
-      throw error;
-    }
-  }
-
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
   if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType && fallbackBudget()) {
     try {
-      const withoutBase = await runSearch(item, appliedSpecs, league, category, anyRarity, {
+      const withoutBase = await runSearch(item, appliedSpecs, league, category, {
         ...searchOptions,
         withBase: false
       });
@@ -625,8 +604,6 @@ async function priceCheck({
     league,
     category,
     isWarrant,
-    anyRarity: anyRarity || rarityFallback,
-    rarityFallback,
     reducedFrom: appliedSpecs.length < specs.length ? specs.length : null,
     statusOption: 'available',
     offlineFallback,

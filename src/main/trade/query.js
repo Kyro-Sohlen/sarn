@@ -14,7 +14,7 @@
 /**
  * @param {object} item parsed item
  * @param {{id: string, min: number|null}[]} filters one entry per enabled stat
- * @param {{category?: string|null, anyRarity?: boolean}} options
+ * @param {{category?: string|null}} options
  */
 /**
  * The only status Sarn searches with: the trade site's "Instant Buyout and In
@@ -28,7 +28,6 @@ function buildQuery(
   filters = [],
   {
     category = null,
-    anyRarity = false,
     variantFlag = true,
     withBase = true,
     exactBase = false,
@@ -81,10 +80,14 @@ function buildQuery(
     }
   }
 
-  if (!anyRarity && (item.rarity === 'rare' || item.rarity === 'magic' || item.rarity === 'normal')) {
+  // Rarity is not filtered: magic and rare names are generated, and several item
+  // kinds (mercenary warrants) have no trade rarity at all — a normal/rare filter
+  // returns zero listings for them. Uniques keep their rarity because the name is
+  // the item, so `unique` is both correct and harmless.
+  if (item.rarity === 'unique') {
     query.filters = query.filters || {};
     query.filters.type_filters = query.filters.type_filters || { filters: {} };
-    query.filters.type_filters.filters.rarity = { option: item.rarity };
+    query.filters.type_filters.filters.rarity = { option: 'unique' };
   }
 
   if (Object.keys(misc).length) {

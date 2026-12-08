@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.23.0 — 2026-12-07 — rarity is always "any"
+
+A warrant has no trade rarity, so `rarity: normal` matched **zero** listings; the site
+only finds them with `Any`. Rarity filtering is gone for rares, magic and normal items:
+
+- Rares/magic/normal: **no rarity filter** — the category (or base type) defines the
+  market.
+- Uniques: `rarity: unique` is kept, since the name already identifies one.
+- The rarity chip and its toggle are removed from the popup.
+- This also deletes the "retry without rarity" query, so a check costs one request
+  instead of two when the filter would have matched nothing.
+
 ## 0.22.0 — 2026-12-07 — mercenary supports actually parse
 
 The raw paste settled it. A warrant prints one **section per skill group**, and the game

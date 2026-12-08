@@ -137,9 +137,6 @@ function filtersHtml(result, ctx = {}) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        ${!result.isWarrant ? `<button class="chip" data-action="rarity" title="Switch between your item's rarity and every rarity">
-          ${result.anyRarity ? 'any rarity' : esc(result.item.rarity)}
-        </button>` : ''}
         ${result.item.rarity === 'unique' || result.isWarrant ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
           ${result.exactBase ? 'exact base' : 'category'}
         </button>`}
@@ -279,10 +276,6 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-filter]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleFilter(button.dataset.filter));
-  });
-
-  panel.querySelectorAll('[data-action="rarity"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.toggleRarity && ctx.toggleRarity());
   });
 
   panel.querySelectorAll('[data-action="base"]').forEach((button) => {
