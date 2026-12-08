@@ -32,6 +32,7 @@ const {
   createCompanionWindow,
   createIconWindow,
   createPriceWindow,
+  createTasksWindow,
   positionNearCursor,
   fitPriceWindow,
   ICON_SIZE
@@ -59,6 +60,8 @@ const PRELOAD = path.join(__dirname, '..', 'preload', 'preload.js');
 let companionWindow = null;
 let iconWindow = null;
 let campaignService = null;
+let tasksWindow = null;
+let tasksPinned = Boolean(settingsStore.get().companion && settingsStore.get().companion.tasksPinned);
 let priceWindow = null;
 
 let clickThrough = false;
@@ -205,6 +208,7 @@ function showCompanion() {
   // game's fullscreen state and reveal the taskbar/Start menu. showInactive() draws
   // the panel; the first real click inside it focuses it as usual.
   if (clickThrough) setClickThrough(false, { focus: false });
+  if (tasksPinned) hideTasks();
   presentCompanion();
   // The lens never hides. Hiding it and restoring it later depended on
   // showInactive() reliably resurrecting an always-on-top, focusable:false window,
@@ -223,7 +227,66 @@ function hideCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   companionWindow.hide();
   revealLens();
+  // Pinned mode: closing the full panel hands over to the mini task panel.
+  if (tasksPinned) showTasks();
   broadcast();
+}
+
+function ensureTasksWindow() {
+  if (tasksWindow && !tasksWindow.isDestroyed()) return tasksWindow;
+  tasksWindow = createTasksWindow({
+    preloadPath: PRELOAD,
+    settings: settingsStore.get(),
+    onBoundsChange: (bounds) => settingsStore.update({ tasks: bounds })
+  });
+  watchRenderer(tasksWindow, 'tasks');
+  tasksWindow.on('closed', () => {
+    tasksWindow = null;
+  });
+  return tasksWindow;
+}
+
+function pushTasksState() {
+  if (!tasksWindow || tasksWindow.isDestroyed()) return;
+  tasksWindow.webContents.send('sarn:campaign:changed', campaignService ? campaignService.state() : null);
+}
+
+function showTasks() {
+  const panel = ensureTasksWindow();
+  pushTasksState();
+  panel.showInactive();
+}
+
+function hideTasks() {
+  if (tasksWindow && !tasksWindow.isDestroyed()) tasksWindow.hide();
+}
+
+function setTasksPinned(value) {
+  tasksPinned = Boolean(value);
+  settingsStore.update({ companion: { tasksPinned } });
+  if (tasksPinned) {
+    showTasks();
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+      companionWindow.hide();
+    }
+    revealLens();
+  } else {
+    hideTasks();
+  }
+  broadcast();
+  return snapshot();
+}
+
+function fitTasksWindow(height) {
+  if (!tasksWindow || tasksWindow.isDestroyed()) return;
+  const value = Math.round(Number(height));
+  if (!Number.isFinite(value)) return;
+  const [width] = tasksWindow.getSize();
+  const [x, y] = tasksWindow.getPosition();
+  const next = Math.max(140, Math.min(540, value));
+  const bounds = tasksWindow.getBounds();
+  if (bounds.height === next) return;
+  tasksWindow.setBounds({ x, y, width, height: next });
 }
 
 /** Move the lens to a screen position, clamped to the display under the pointer. */
@@ -248,6 +311,7 @@ function applyAppearance() {
 
 function toggleCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
+  // With the task panel pinned, the lens toggles between the full panel and the mini.
   if (companionWindow.isVisible()) hideCompanion();
   else showCompanion();
 }
@@ -426,6 +490,11 @@ function watchRenderer(win, label) {
 
 function shutdownCleanly() {
   try {
+    if (tasksWindow && !tasksWindow.isDestroyed()) tasksWindow.destroy();
+  } catch {
+    /* closing is best effort */
+  }
+  try {
     campaignService?.stop();
   } catch {
     /* stopping is best effort */
@@ -527,6 +596,17 @@ async function start() {
     applyAppearance,
     closePrice,
     campaign: () => campaignService,
+    tasksPin: setTasksPinned,
+    tasksRefresh: () => {
+      campaignService?.refresh();
+      pushTasksState();
+      return campaignService ? campaignService.state() : null;
+    },
+    tasksExpand: () => {
+      showCompanion();
+    },
+    tasksUnpin: () => setTasksPinned(false),
+    fitTasks: fitTasksWindow,
     onSettingsChanged: () => {
       registerHotkeys();
       campaignService?.restartIfNeeded();
@@ -565,9 +645,13 @@ async function start() {
       if (companionWindow && !companionWindow.isDestroyed()) {
         companionWindow.webContents.send('sarn:campaign:changed', state);
       }
+      if (tasksWindow && !tasksWindow.isDestroyed()) {
+        tasksWindow.webContents.send('sarn:campaign:changed', state);
+      }
     }
   });
   campaignService.start();
+  if (tasksPinned) showTasks();
 
   iconWindow = createIconWindow({
     preloadPath: PRELOAD,
@@ -593,6 +677,7 @@ async function runSmoke() {
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let priceListings = false;
   let homeReady = false;
+  let tasksShown = false;
   let sessionRoundTrip = false;
   let limitScopes = '';
 
@@ -633,6 +718,14 @@ async function runSmoke() {
     homeReady = await companionWindow.webContents.executeJavaScript(
       "!!document.querySelector('#view-feed .campaign-hero')"
     );
+
+    // Pinned mini task panel: opens, renders, and unpins again.
+    setTasksPinned(true);
+    await wait(700);
+    tasksShown = Boolean(tasksWindow && !tasksWindow.isDestroyed() && tasksWindow.isVisible());
+    if (tasksShown) await capture(tasksWindow, 'tasks');
+    setTasksPinned(false);
+    await wait(250);
 
     await click(companionWindow, '#btn-refresh');
     await wait(900);
@@ -839,6 +932,7 @@ async function runSmoke() {
       panelTopmost,
       panelStaysInactive,
       homeReady,
+      tasksShown,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
@@ -871,6 +965,7 @@ async function runSmoke() {
     if (!panelReopened) throw new Error('panel did not reopen after Hide overlay');
     if (!panelTopmost) throw new Error('panel is not always-on-top after reopening');
     if (!homeReady) throw new Error('companion home did not render');
+    if (!tasksShown) throw new Error('pinned task panel did not show');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');

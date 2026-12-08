@@ -33,7 +33,7 @@ async function readClipboardText() {
   return typeof value === 'string' ? value : await value;
 }
 
-const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'companion', 'ui', 'window', 'icon', 'progress', 'trade']);
+const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;
@@ -89,6 +89,13 @@ function registerIpc(ctx) {
   ipcMain.handle('sarn:campaign:toggle', (_event, payload) => campaign()?.toggle(payload || {}) || { ok: false });
   ipcMain.handle('sarn:campaign:complete-before', () => campaign()?.completeBefore() || { ok: false });
   ipcMain.handle('sarn:campaign:refresh', () => campaign()?.refresh() || { ok: false });
+
+  // Pinned mini task panel.
+  ipcMain.handle('sarn:tasks:pin', (_event, value) => ctx.tasksPin?.(Boolean(value)) || { ok: false });
+  ipcMain.handle('sarn:tasks:unpin', () => ctx.tasksUnpin?.() || { ok: false });
+  ipcMain.handle('sarn:tasks:refresh', () => ctx.tasksRefresh?.() || { ok: false });
+  ipcMain.handle('sarn:tasks:expand', () => ctx.tasksExpand?.() || { ok: false });
+  ipcMain.on('sarn:tasks:fit', (_event, height) => ctx.fitTasks?.(height));
 
   ipcMain.handle('sarn:clipboard:read', async () => {
     const text = await readClipboardText();

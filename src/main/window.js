@@ -200,6 +200,61 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
 
 /* ---------------- price popup ---------------- */
 
+const TASKS = { width: 312, height: 214 };
+
+/**
+ * The pinned task panel: a small, always-on-top window that survives click-away and
+ * shows the current area's checklist. Position is remembered like the lens.
+ */
+function createTasksWindow({ preloadPath, settings, onBoundsChange }) {
+  const stored = settings.tasks || {};
+  const { width, height } = TASKS;
+  const position = placeOnDisplay({
+    x: stored.x,
+    y: stored.y,
+    width,
+    height,
+    fallback: (area) => ({ x: area.width - width - 24, y: 64 })
+  });
+
+  const panel = new BrowserWindow({
+    ...position,
+    width,
+    height,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    focusable: true,
+    show: false,
+    title: 'Sarn — Tasks',
+    webPreferences: webPreferences(preloadPath)
+  });
+
+  panel.setAlwaysOnTop(true, 'screen-saver');
+  panel.loadFile(path.join(__dirname, '..', 'renderer', 'tasks.html'));
+  panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  panel.webContents.on('will-navigate', (event) => event.preventDefault());
+  panel.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+
+  if (onBoundsChange) {
+    const remember = () => {
+      const [x, y] = panel.getPosition();
+      onBoundsChange({ x, y });
+    };
+    panel.on('move', remember);
+    panel.on('moved', remember);
+  }
+
+  return panel;
+}
+
 function createPriceWindow({ preloadPath }) {
   const win = new BrowserWindow({
     width: PRICE.width,
@@ -264,6 +319,7 @@ module.exports = {
   createCompanionWindow,
   createIconWindow,
   createPriceWindow,
+  createTasksWindow,
   positionNearCursor,
   fitPriceWindow,
   placeOnDisplay,

@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-039 — Area changes drive display, never input
+
+Reading Client.txt and re-rendering on "You have entered …" is passive: no game memory,
+no client modification, no synthetic input. Input is only used for the user's own
+price-check hotkey (clipboard copy), same as Awakened PoE Trade. That is why the pinned
+panel can follow the area automatically: it is a display update, not gameplay automation.
+Anything that plays the game for the user (auto-flask, auto-click, auto-trade) would be
+against GGG's third-party policy and is out of scope.
+
+## Pinned mini panel
+
+When "always on" is active the Companion collapses into a small always-on-top task panel
+on click-away/S. This trades some screen space for a permanent reminder; the panel can be
+unpinned at any time and its position is remembered.
+
 ## D-038 — Sequence beats level; catch-up covers late starts
 
 Act detection replays the log's zone sequence and only lets a level band pick between

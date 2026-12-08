@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.50.0 — 2026-12-08 — pinned task panel
+
+- **"always on"** button in the Companion hero pins a small task panel
+  (`always on` → `tasks pinned`). While pinned:
+  - click-away or **S** collapses the full Companion into the mini panel instead of
+    closing everything;
+  - `S` again expands the full Companion and hides the mini;
+  - the mini has a **refresh** button (re-reads Client.txt), an **expand** button, and an
+    **unpin** button; double-clicking its body expands too;
+  - it is draggable, remembers its position (`settings.tasks`), sizes itself to its
+    content, and pushes live updates on every area change.
+- The mini shows the current area, act, character, unchecked tasks here, and the next
+  objective. Pinned state survives restarts.
+
 ## 0.49.2 — 2026-12-08 — notes back
 
 The Companion rewrite dropped the Notes card; it is restored below *Next up* (same

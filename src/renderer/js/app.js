@@ -31,6 +31,7 @@ const ctx = {
   createCampaignCharacter,
   deleteCampaignCharacter,
   completeEarlier,
+  togglePinned,
   toggleObjective,
   refreshCampaign,
   openExternal,
@@ -147,6 +148,13 @@ async function createCampaignCharacter(name) {
   ctx.tracker = next;
   ctx.campaignNew = false;
   ctx.campaignDraft = '';
+  renderActive();
+}
+
+async function togglePinned() {
+  const pinned = Boolean(ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned);
+  ctx.state = await window.sarn.pinTasks(!pinned);
+  renderChrome();
   renderActive();
 }
 

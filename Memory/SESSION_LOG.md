@@ -1,5 +1,13 @@
 # Session log
 
+## 2026-12-08 (night) — pinned task panel
+
+- "always on" pins a mini task window: Companion collapses into it on click-away/S, refresh
+  re-reads the log, expand/unpin return to the full panel. Position persisted, content
+  fitted, live updates from the campaign service.
+- Smoke covers the pinned panel (opens, renders, unpins).
+- Recorded the policy reasoning: passive log display is fine; input automation is not.
+
 ## 2026-12-08 (late) — Companion dashboard
 
 - Companion is the only checklist: character hero, Here now, Missed, Next up; act list and

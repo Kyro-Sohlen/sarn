@@ -68,7 +68,12 @@ function characterHero(tracker, ctx) {
   const chips = [
     tracker.watching
       ? '<span class="chip chip-good">watching Client.txt</span>'
-      : `<span class="chip chip-warn">${esc(tracker.logError || (tracker.logPath ? 'not watching' : 'no log path'))}</span>`
+      : `<span class="chip chip-warn">${esc(tracker.logError || (tracker.logPath ? 'not watching' : 'no log path'))}</span>`,
+    `<button class="chip chip-btn ${
+      ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned ? 'chip-good' : ''
+    }" data-action="pin-tasks" title="Keep a small always-on task panel on screen">${
+      ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned ? 'tasks pinned' : 'always on'
+    }</button>`
   ].join('');
 
   return `
@@ -231,6 +236,10 @@ export function bind(panel, ctx) {
 
   panel.querySelector('[data-action="catch-up"]')?.addEventListener('click', () => {
     ctx.completeEarlier();
+  });
+
+  panel.querySelector('[data-action="pin-tasks"]')?.addEventListener('click', () => {
+    ctx.togglePinned();
   });
 
   const notes = panel.querySelector('#notes');

@@ -606,3 +606,15 @@ kbd {
   color: var(--text);
   border-color: var(--brass-line);
 }
+
+.chip-btn {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.chip-btn.chip-good {
+  border-color: var(--brass-line);
+  background: var(--brass-soft);
+}

@@ -1,5 +1,13 @@
 # Architecture
 
+## Pinned task panel
+
+`src/main/window.js#createTasksWindow` is a fourth window: small, frameless, always on
+top, position persisted in `settings.tasks`. `src/renderer/tasks.html` + `js/tasks.js`
+render the live campaign state pushed over `sarn:campaign:changed`. Pinned mode is stored
+in `settings.companion.tasksPinned`; while on, hiding the Companion shows the mini instead,
+and the lens toggles between the two.
+
 ## Campaign tracking
 
 - `src/main/log/tail.js` — one-off tail reader for the health-check button.
@@ -177,3 +185,11 @@ category with icons. Icons are local (`sarn-icon://`), see *Item icons are local
 - Transparent windows occasionally skip `ready-to-show`; a 1.5 s fallback shows the window.
 - Global hotkeys are system-wide by nature; a combo already owned by another app is reported in
   Settings rather than silently dropped.
+
+
+## Third-party policy note
+
+GGG's third-party policy forbids automating gameplay, modifying the client, or reading
+game memory. Sarn only tails the client's own log file, reads the clipboard when the user
+presses the price-check hotkey, and displays information. Area-driven updates are display
+updates, not actions. See https://www.pathofexile.com/developer/docs#third-party.

@@ -30,7 +30,9 @@ const DEFAULTS = {
     iconOpacity: 1
   },
   // Companion panel behaviour. closeOnClickAway: clicking in the game hides it.
-  companion: { closeOnClickAway: true },
+  companion: { closeOnClickAway: true, tasksPinned: false },
+  // Pinned mini task panel position (per machine).
+  tasks: { x: null, y: null },
   window: { width: 420, height: 780, x: null, y: null },
   // Where the always-visible lens button sits. Per-machine, per-user.
   icon: { x: null, y: null },
@@ -109,9 +111,23 @@ function sanitize(patch) {
   }
 
   if (patch.companion && typeof patch.companion === 'object') {
+    const companion = {};
     if (typeof patch.companion.closeOnClickAway === 'boolean') {
-      clean.companion = { closeOnClickAway: patch.companion.closeOnClickAway };
+      companion.closeOnClickAway = patch.companion.closeOnClickAway;
     }
+    if (typeof patch.companion.tasksPinned === 'boolean') {
+      companion.tasksPinned = patch.companion.tasksPinned;
+    }
+    if (Object.keys(companion).length) clean.companion = companion;
+  }
+
+  if (patch.tasks && typeof patch.tasks === 'object') {
+    const tasks = {};
+    for (const key of ['x', 'y']) {
+      const value = patch.tasks[key];
+      if (typeof value === 'number' && Number.isFinite(value)) tasks[key] = Math.round(value);
+    }
+    if (Object.keys(tasks).length) clean.tasks = tasks;
   }
 
   if (patch.appearance && typeof patch.appearance === 'object') {
