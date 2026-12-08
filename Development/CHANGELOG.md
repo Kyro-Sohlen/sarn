@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.39.0 — 2026-12-08 — clean lens, and the S can no longer vanish
+
+- **Rectangle halo around the lens**: the circular button carried an outer box-shadow
+  (`0 8px 22px`), and a 56×56 window clips it into a visible square. The lens now uses
+  inset shadows only; the circle is a circle on any background.
+- **"Click the S once and it never comes back"**: the companion was being opened while
+  click-through was on. The panel then ignored the mouse, so it could not be closed, and
+  the lens was hidden while it was open — the app looked gone. Opening the companion now
+  turns click-through off first (opening it is an explicit request for the mouse), and
+  closing restores the lens.
+- Smoke asserts the recovery: with click-through forced on, `showCompanion()` must leave
+  it off with a visible panel, and the lens must return after hiding.
+
 ## 0.38.3 — 2026-12-08 — shorter listing rows, more on screen
 
 - Row padding 8 → 4 px vertical, list gap 6 → 4 px, the price column 64 → 58 px and the

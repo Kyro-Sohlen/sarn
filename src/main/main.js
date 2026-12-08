@@ -173,6 +173,10 @@ function setClickThrough(value) {  clickThrough = Boolean(value);
 
 function showCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
+  // Opening the panel on purpose must hand the mouse back: a click-through panel
+  // cannot be closed, and the lens hides while the panel is open, which used to
+  // make the whole app look gone after one click.
+  if (clickThrough) setClickThrough(false);
   if (!companionWindow.isVisible()) {
     if (clickThrough) companionWindow.showInactive();
     else companionWindow.show();
@@ -641,11 +645,21 @@ async function runSmoke() {
     await wait(300);
     const lensRestored = iconWindow.isVisible();
 
+    // Opening the panel while click-through is on must hand the mouse back, or the
+    // panel cannot be closed and the lens stays hidden — the "S disappeared" bug.
+    setClickThrough(true);
+    showCompanion();
+    await wait(200);
+    const clickThroughRecovered = !clickThrough && companionWindow.isVisible();
+    hideCompanion();
+    await wait(200);
+
     const report = {
       shots,
       priceListings,
       lensHiddenWithPanel,
       lensRestored,
+      clickThroughRecovered,
       sessionRoundTrip,
       limitScopes,
       inputAvailable: inputAvailable(),
@@ -665,6 +679,7 @@ async function runSmoke() {
     if (rendererErrors.length) throw new Error(`renderer reported ${rendererErrors.length} error(s)`);
     if (!lensHiddenWithPanel) throw new Error('lens stayed visible while the panel was open');
     if (!lensRestored) throw new Error('lens did not come back after the panel closed');
+    if (!clickThroughRecovered) throw new Error('opening the panel left click-through on');
 
     console.log('SMOKE_OK');
     app.exit(0);
