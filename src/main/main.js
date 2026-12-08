@@ -34,7 +34,8 @@ const {
   createIconWindow,
   createPriceWindow,
   positionNearCursor,
-  fitPriceWindow
+  fitPriceWindow,
+  ICON_SIZE
 } = require('./window');
 const { registerIpc } = require('./ipc');
 
@@ -696,6 +697,14 @@ async function runSmoke() {
     const lensRestored = iconWindow.isVisible();
 
     // Position memory: Windows only reports 'move', so this regressed silently before.
+    // The drag path from the renderer ends in moveIcon(); exercise it directly too.
+    const moveBase = iconWindow.getPosition();
+    moveIcon({ x: moveBase[0] + 37, y: moveBase[1] + 19 });
+    const movedPos = iconWindow.getPosition();
+    const moveIconWorks = movedPos[0] === moveBase[0] + 37 && movedPos[1] === moveBase[1] + 19;
+    iconWindow.setPosition(moveBase[0], moveBase[1]);
+    await wait(900);
+
     const startPos = iconWindow.getPosition();
     iconWindow.setPosition(startPos[0] + 24, startPos[1] + 24);
     await wait(900);
@@ -719,6 +728,7 @@ async function runSmoke() {
       lensVisibleWithPanel,
       lensRestored,
       iconMovedPersisted,
+      moveIconWorks,
       opacityPresent,
       opacityStored,
       opacityWindow,
@@ -742,6 +752,7 @@ async function runSmoke() {
     if (rendererErrors.length) throw new Error(`renderer reported ${rendererErrors.length} error(s)`);
     if (!lensVisibleWithPanel) throw new Error('lens disappeared when the panel opened');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
+    if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!opacityPresent) throw new Error('lens opacity slider missing');
     if (!opacityStored || !opacityWindow) throw new Error('lens opacity did not apply');
     if (!lensRestored) throw new Error('lens did not come back after the panel closed');
