@@ -21,6 +21,12 @@ need is always there, and the part you only need for a second gets out of the wa
 
 Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 
+## Updates
+
+Installed builds check the GitHub releases feed on startup. **Settings → Updates** shows
+whether a newer version exists, downloads it in the background, and offers
+**Restart & update** when it is ready.
+
 ## Status: M0 + price checker + window model
 
 - Lens, companion and price popup as separate always-on-top windows, positions persisted

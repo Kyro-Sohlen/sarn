@@ -1034,6 +1034,7 @@ async function priceCheck({
   exactBase,
   fracturedOnly = false,
   corruptedOnly = false,
+  fromOcr = false,
   maxs = {}
 }) {
   const parsed = parseItem(itemText);
@@ -1159,21 +1160,36 @@ async function priceCheck({
 
   // Built before the search so a rate-limited check still shows the item and its
   // stats instead of a bare error card.
-  const filters = grouped.map((group) => ({
-    id: group.id,
-    text: group.text,
-    display: group.display,
-    tier: group.tier,
-    pseudo: group.pseudo,
-    implicit: group.mods.every((mod) => mod.type === 'implicit'),
-    fractured: group.mods.every((mod) => mod.type === 'fractured'),
-    mercenary: group.mercenary || null,
-    linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
-    enabled: defaultIds.includes(group.id),
-    min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
-    max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
-    bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null
-  }));
+  const filters = grouped.map((group) => {
+    const roll = group.roll;
+    // OCR text has no affix ranges, so the UI would show a bare number box. Give
+    // OCR-derived filters a visual band around the printed roll; the typed minimum
+    // still controls the search.
+    const bounds = group.bounds
+      ? { roll, min: group.bounds.min, max: group.bounds.max }
+      : fromOcr && Number.isFinite(roll) && roll !== 0
+        ? {
+            roll,
+            min: Math.min(0, roll * 2),
+            max: Math.max(1, roll * 2)
+          }
+        : null;
+    return {
+      id: group.id,
+      text: group.text,
+      display: group.display,
+      tier: group.tier,
+      pseudo: group.pseudo,
+      implicit: group.mods.every((mod) => mod.type === 'implicit'),
+      fractured: group.mods.every((mod) => mod.type === 'fractured'),
+      mercenary: group.mercenary || null,
+      linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
+      enabled: defaultIds.includes(group.id),
+      min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
+      max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
+      bounds
+    };
+  });
 
   const preview = {
     ok: false,

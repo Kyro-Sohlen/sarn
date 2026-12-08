@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const snip = require('./snip');
 const { focusGame } = require('./focus');
+const { initUpdater } = require('./updater');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
 // transparent always-on-top windows plus D3D swap chains can make the display
@@ -584,6 +585,7 @@ async function start() {
   app.setAppUserModelId('net.sarn.overlay');
   registerIconProtocol();
   Menu.setApplicationMenu(null);
+  initUpdater();
 
   // A GGG rate-limit block is per IP and outlives the process; remember it.
   tradeHttp.configure({ stateFile: path.join(app.getPath('userData'), 'rate-limit.json') });

@@ -237,6 +237,7 @@ async function runCheck() {
       widenLevel: ctx.widenLevel || 0,
       itemText: ctx.lastItemText || undefined,
       league: ctx.league || undefined,
+      fromOcr: ctx.fromOcr === true,
       mins: ctx.mins,
       maxs: ctx.maxs,
       exactBase: ctx.exactBase,
@@ -383,6 +384,7 @@ window.sarn.onPriceBegin((payload) => {
   }
 
   const text = payload && typeof payload.itemText === 'string' ? payload.itemText : '';
+  ctx.fromOcr = Boolean(payload && payload.fromScreen);
 
   if (payload && payload.copyFailed) {
     ctx.trade = null;

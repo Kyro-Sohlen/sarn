@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.62.0 — 2026-12-09 — OCR sliders + first installer
+
+- OCR-derived filters get a visual slider band around the printed roll, so the price
+  panel keeps its normal layout instead of showing bare number boxes.
+- Settings now has an **Updates** card: shows “up to date” or “update available”, downloads
+  automatically, shows progress, and offers **Restart & update** when ready.
+- Installed builds check GitHub releases on startup; portable/dev builds show
+  “Installed build only”.
+- First installable test build: NSIS setup + portable exe for a friend to test.
+  Unsigned, so Windows SmartScreen may warn once.
+
 ## 0.61.1 — 2026-12-09 — Electron 45 clipboard fix
 
 - `Alt+S` now actually opens the snipping overlay. Electron 45 removed

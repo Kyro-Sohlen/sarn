@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.61.1",
+  "version": "0.62.0",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",
@@ -25,6 +25,13 @@
   "build": {
     "appId": "net.sarn.overlay",
     "productName": "Sarn",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Kyro-Sohlen",
+        "repo": "sarn"
+      }
+    ],
     "files": [
       "src/**/*",
       "data/**/*",
@@ -72,6 +79,7 @@
     "electron-builder": "^26.18.0"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "uiohook-napi": "^1.5.5"
   }
 }

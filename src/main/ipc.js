@@ -220,6 +220,7 @@ function registerIpc(ctx) {
         itemText,
         league,
         cacheDir,
+        fromOcr: payload.fromOcr === true,
         enabledIds,
         widenLevel,
         mins,

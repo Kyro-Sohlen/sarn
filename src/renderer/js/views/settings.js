@@ -13,6 +13,23 @@ const HOTKEY_LABELS = {
   screenCheck: 'Screen check (select area)'
 };
 
+let updateUnsubscribe = null;
+let updateSnapshot = null;
+
+function updateCard(state) {
+  return `
+    <section class="card" id="update-card">
+      <div class="card-head">
+        <span class="eyebrow">Updates</span>
+        <span class="chip" id="update-version">v${esc(state.version)}</span>
+      </div>
+      <p class="small" id="update-status" style="margin:0">Checking for updates…</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="update-button" type="button">Check for updates</button>
+      </div>
+    </section>`;
+}
+
 function logLine(ctx) {
   const log = ctx.log;
   if (!log) return `<span class="faint">Not tested in this session.</span>`;
@@ -84,6 +101,7 @@ export function render(ctx) {
 
   return `
     <div class="stack settings-group">
+      ${updateCard(state)}
       <section class="card">
         <div class="card-head"><span class="eyebrow">Game profile</span></div>
         <div class="segmented" role="tablist" aria-label="Game profile">
@@ -227,6 +245,54 @@ export function render(ctx) {
 }
 
 export function bind(panel, ctx) {
+  const updateButton = panel.querySelector('#update-button');
+  const updateStatus = panel.querySelector('#update-status');
+
+  const drawUpdate = (update) => {
+    updateSnapshot = update || updateSnapshot;
+    if (!updateStatus || !updateButton || !updateSnapshot) return;
+    const current = updateSnapshot;
+    const version = current.availableVersion ? `v${current.availableVersion}` : '';
+    const labels = {
+      dev: ['Installed build only', 'Updates apply to the installed version.'],
+      idle: ['Check for updates', 'Not checked yet.'],
+      checking: ['Checking…', 'Checking for updates…'],
+      available: ['Downloading…', `Update ${version} is available — downloading…`],
+      downloading: [
+        'Downloading…',
+        `Downloading ${version}… ${current.percent || 0}%`
+      ],
+      downloaded: ['Restart & update', `Update ${version} is ready — restart to install.`],
+      current: ['Check again', `You are up to date (v${current.currentVersion}).`],
+      error: ['Try again', current.message || 'Update check failed.']
+    };
+    const [label, status] = labels[current.status] || ['Check for updates', current.message || ''];
+    updateButton.textContent = label;
+    updateButton.disabled = current.status === 'checking' || current.status === 'downloading' || current.status === 'available' || current.status === 'dev';
+    updateStatus.textContent = status;
+  };
+
+  if (updateUnsubscribe) updateUnsubscribe();
+  updateUnsubscribe = window.sarn.onUpdate(drawUpdate);
+  if (updateSnapshot) drawUpdate(updateSnapshot);
+  window.sarn.updateState().then(drawUpdate).catch(() => {});
+
+  if (updateButton) {
+    updateButton.addEventListener('click', async () => {
+      const current = updateSnapshot || {};
+      if (current.status === 'downloaded') {
+        await window.sarn.updateInstall();
+        return;
+      }
+      if (current.status === 'checking' || current.status === 'downloading' || current.status === 'available') return;
+      try {
+        drawUpdate(await window.sarn.updateCheck());
+      } catch (error) {
+        drawUpdate({ ...current, status: 'error', message: error.message });
+      }
+    });
+  }
+
   panel.querySelectorAll('[data-game]').forEach((button) => {
     button.addEventListener('click', () => ctx.setGame(button.dataset.game));
   });
