@@ -147,13 +147,13 @@
 .found-line {
   margin: 8px 0 0;
   color: var(--good, #7fbf6a);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.02em;
 }
 
 .price .coin {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   margin-left: 4px;
   vertical-align: -3px;
 }
@@ -323,24 +323,24 @@
 }
 
 .sibling-icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  flex: 0 0 22px;
+  flex: 0 0 24px;
 }
 
 .sibling-name {
   flex: 1;
   overflow: hidden;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sibling-price {
   color: var(--brass-bright);
-  font-size: 12px;
+  font-size: 13.5px;
   white-space: nowrap;
 }
 
@@ -352,13 +352,21 @@
 }
 
 .item-price strong {
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text);
 }
 
 .coin {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   margin-left: 4px;
   vertical-align: -2px;
+}
+
+.trend.up {
+  color: #7fbf6a;
+}
+
+.trend.down {
+  color: #d97b6c;
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.36.0 — 2026-12-08 — bigger text, leaner bulk cards, coloured trends
+
+- **Bulk popups lost the Search button** — there is nothing to filter on a currency, and
+  the data source ignores it. The "Press Alt+D…" hint is gone from every popup; the
+  hotkey is a one-time lesson, not a footer.
+- **Type scale up across the board** for laptop screens: body 13 → 14.5 px, item title
+  16 → 18 px, listing prices 15 → 17 px, the checked item's price 14 → 18 px, listing
+  names 12.5 → 14 px, sibling rows 12 → 13.5 px, small text 11.5 → 12.5 px, eyebrows
+  9.5 → 11 px.
+- **Coins and icons grew with the text**: price coins 14–15 → 16 px, sibling icons
+  22 → 24 px, so chaos and divine are distinguishable at a glance.
+- **Volume trend is coloured like a market board**: green `+27.32% 7d`, red `-6.11% 7d`
+  (`.trend.up` / `.trend.down`; swap the up colour for brass in one line if you prefer
+  gold for gains).
+
 ## 0.35.1 — 2026-12-08 — icon protocol actually serves
 
 The local icon path shipped in 0.35.0 had three small breakages that were invisible until

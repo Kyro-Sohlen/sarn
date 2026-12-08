@@ -143,8 +143,6 @@ function filtersHtml(result, ctx = {}) {
       </div>
       ${siblings ? `<div class="sibling-head">Other ${plural}</div><ul class="sibling-list">${siblings}</ul>` : ''}
       ${offers ? `<div class="sibling-head">Live offers</div><ul class="currency-offers">${offers}</ul>` : ''}
-      <p class="muted small" style="margin:12px 0 0">Press ${kbdHtml(ctx.state.settings.hotkeys.priceCheck)} while hovering the next item.</p>
-      ${searchButton}
     </section>`;
   }
 
@@ -291,7 +289,11 @@ function summaryHtml(result, compact = false, ctx = {}) {
     const detail =
       c.source === 'poe.ninja'
         ? `${Number(c.volume || 0).toLocaleString('en-US')} chaos traded/hour${
-            Number.isFinite(c.change) ? ` · ${c.change > 0 ? '+' : ''}${c.change}% 7d` : ''
+            Number.isFinite(c.change)
+              ? ` · <span class="trend ${c.change >= 0 ? 'up' : 'down'}">${
+                  c.change > 0 ? '+' : ''
+                }${c.change}% 7d</span>`
+              : ''
           }`
         : c.source === 'live'
           ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
@@ -438,7 +440,6 @@ export function render(ctx) {
         <span class="chip">${result.listings.length} shown</span>
       </div>
       <div class="listing-list">${listings || `<div class="empty"><span class="small">No priced listings came back.</span></div>`}</div>
-      <p class="muted small" style="margin:10px 0 0">Press ${kbdHtml(ctx.state.settings.hotkeys.priceCheck)} while hovering the next item.</p>
     </section>
   </div>`;
 }
