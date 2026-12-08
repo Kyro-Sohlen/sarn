@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.58.1 — 2026-12-09 — Alt+D focus after Alt+S
+
+- Root cause from the hotkey log: after `Alt+S` the game could lose foreground, so
+  `Alt+D` sent Ctrl+C to the desktop and reported “nothing copied”.
+- The price popup was calling `moveTop()` after `showInactive()`, which can activate the
+  popup on Windows. Removed — always-on-top already keeps it over the game.
+- Before every auto-copy and after OCR, Sarn now activates the game window explicitly
+  (WScript `AppActivate` on `Path of Exile` / `Path of Exile 2`).
+- OCR retries widen progressively: cursor crop → full-width band → full display, each
+  upscaled, keeping the read with the most name/mods. This covers wide unique tooltips.
+- Unique variants: `Foulborn Berek's Respite` is recognised as unique `Berek's Respite`
+  with the variant flag.
+
 ## 0.58.0 — 2026-12-09 — universal screen items
 
 - OCR base detection now uses the trade item index metadata (`base → group`) instead of

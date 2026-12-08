@@ -344,7 +344,10 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set(), meta 
   let name = choice.name ? (choice.embedded ? titleCaseName(choice.name) : titleCase(choice.name)) : '';
   if (name && norm(name) === norm(base)) name = '';
   const uniqueNames = new Set([...uniques].map((value) => String(value).toLowerCase()));
-  const knownUnique = name && uniqueNames.has(name.toLowerCase());
+  const strippedUnique = name.replace(/^(Foulborn|Vestigial)\s+/i, '');
+  const knownUnique =
+    name &&
+    (uniqueNames.has(name.toLowerCase()) || uniqueNames.has(strippedUnique.toLowerCase()));
   let rarity;
   if (explicitRarity) rarity = explicitRarity;
   else if (choice.group === 'currency') rarity = 'currency';

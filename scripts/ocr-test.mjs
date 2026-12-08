@@ -141,6 +141,22 @@ assert.throws(
   'a bare currency stash label is not a tooltip'
 );
 
+const variant = buildItemText(
+  [
+    "FOULBORN BEREK'S RESPITE",
+    'TWO-STONE RING',
+    'REQUIRES LEVEL 20',
+    '+15% TO FIRE AND LIGHTNING RESISTANCES',
+    '+37 TO MAXIMUM MANA'
+  ],
+  { bases: new Set([...bases, 'Two-Stone Ring']), uniques: new Set(["Berek's Respite"]), meta }
+);
+const variantItem = parseItem(variant);
+assert.equal(variantItem.ok, true);
+assert.equal(variantItem.item.rarity, 'unique');
+assert.equal(variantItem.item.name, "Berek's Respite");
+assert.equal(variantItem.item.variant, 'foulborn');
+
 assert.throws(() => buildItemText(['PRICE CHECK', 'LISTINGS', '2 buyable now'], { bases, uniques }), /No item tooltip found/);
 
 console.log('ocr tests passed: real tooltip, magic, white, UI-noise, currency label, copied text');

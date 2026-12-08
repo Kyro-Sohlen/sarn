@@ -28,7 +28,7 @@ function runPowerShell(args) {
   });
 }
 
-async function captureScreen({ crop = true, scale = 2, name = 'ocr-screen.png' } = {}) {
+async function captureScreen({ crop = 'focus', scale = 2, name = 'ocr-screen.png' } = {}) {
   const point = screen.getCursorScreenPoint();
   const display = screen.getDisplayNearestPoint(point);
   const scaleFactor = display.scaleFactor || 1;
@@ -46,16 +46,29 @@ async function captureScreen({ crop = true, scale = 2, name = 'ocr-screen.png' }
   let image = source.thumbnail;
   if (!image || image.isEmpty()) throw new Error('Screen capture came back empty.');
 
-  if (crop) {
+  if (crop !== 'full') {
     const size = image.getSize();
-    const cropWidth = Math.min(1300, size.width);
-    const cropHeight = Math.min(1000, size.height);
     const cursorX = Math.round((point.x - display.bounds.x) * (size.width / display.size.width));
     const cursorY = Math.round((point.y - display.bounds.y) * (size.height / display.size.height));
-    // PoE opens tooltips toward the screen centre; around the cursor, biased
-    // upward, keeps the whole tooltip and little else.
-    const x = Math.max(0, Math.min(size.width - cropWidth, Math.round(cursorX - cropWidth / 2)));
-    const y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.7)));
+
+    let cropWidth;
+    let cropHeight;
+    let x;
+    let y;
+    if (crop === 'wide') {
+      // Wide tooltips (uniques) extend far left of the cursor. Keep the full width
+      // and a tall band above the cursor.
+      cropWidth = size.width;
+      cropHeight = Math.min(1100, size.height);
+      x = 0;
+      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.75)));
+      scale = Math.min(scale, 1.5);
+    } else {
+      cropWidth = Math.min(1300, size.width);
+      cropHeight = Math.min(1000, size.height);
+      x = Math.max(0, Math.min(size.width - cropWidth, Math.round(cursorX - cropWidth / 2)));
+      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.7)));
+    }
     image = image.crop({ x, y, width: cropWidth, height: cropHeight });
     if (scale > 1) {
       image = image.resize({
@@ -127,19 +140,20 @@ async function readScreenItemText() {
 
   let best = null;
   let error = null;
-  try {
-    best = await attempt({ crop: true, scale: 2, name: 'ocr-crop.png' });
-  } catch (caught) {
-    error = caught;
-  }
+  const attempts = [
+    { crop: 'focus', scale: 2, name: 'ocr-focus.png' },
+    { crop: 'wide', scale: 1.5, name: 'ocr-wide.png' },
+    { crop: 'full', scale: 1.5, name: 'ocr-full.png' }
+  ];
 
-  // If the cursor-centred crop missed the tooltip, retry the full display.
-  if (!best || best.score < 3) {
+  for (const options of attempts) {
     try {
-      const full = await attempt({ crop: false, scale: 1, name: 'ocr-full.png' });
-      if (!best || full.score > best.score) best = full;
+      const result = await attempt(options);
+      if (!best || result.score > best.score) best = result;
+      // A name plus a handful of mods is a confident read; stop early.
+      if (best.score >= 6) break;
     } catch (caught) {
-      if (!best) throw caught;
+      if (!error) error = caught;
     }
   }
 

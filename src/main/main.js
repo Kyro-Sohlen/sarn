@@ -12,6 +12,7 @@ const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen
 const fs = require('node:fs');
 const path = require('node:path');
 const ocr = require('./ocr');
+const { focusGame } = require('./focus');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
 // transparent always-on-top windows plus D3D swap chains can make the display
@@ -358,36 +359,39 @@ async function openPriceCheck(options = {}) {
   const ownWindow =
     focused && [iconWindow, companionWindow, tasksWindow, priceWindow].includes(focused);
   if (!fromScreen && !itemText && settings.trade && settings.trade.autoCopy && !SMOKE) {
-    if (focused && !ownWindow) {
-      // Another app has focus; Ctrl+C would go there instead of the game.
-      copyFailed = true;
-      options.errorText =
-        options.errorText ||
-        'Sarn does not have the game focused. Click the game window, hover the item, and press the hotkey again.';
-    } else {
-      if (ownWindow) {
-        // A Sarn window was focused. Give focus back to the game before copying.
-        focused.blur();
-        await new Promise((resolve) => setTimeout(resolve, 120));
-      }
-      const started = Date.now();
-      // Never leave the popup stuck on "copying": a hung hook becomes a failure.
-      const captured = await Promise.race([
-        copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
-        new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
-      ]);
-      if (captured.ok) itemText = captured.text;
-      else copyFailed = true;
-      writeCopyDebug({
-        at: new Date().toISOString(),
-        ok: captured.ok,
-        reason: captured.reason || null,
-        attempts: captured.attempts || 0,
-        method: captured.method === undefined ? null : captured.method,
-        elapsedMs: Date.now() - started,
-        itemChars: captured.text ? captured.text.length : 0
-      });
+    const restored = await focusGame(settings.gameProfile);
+    writeHotkeyDebug({ event: 'focus-game', restored: restored.ok, title: restored.title || null });
+
+    if (ownWindow) {
+      // A Sarn window was focused; blur it before sending Ctrl+C.
+      focused.blur();
+      await new Promise((resolve) => setTimeout(resolve, 120));
     }
+
+    const started = Date.now();
+    // Never leave the popup stuck on "copying": a hung hook becomes a failure.
+    const captured = await Promise.race([
+      copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
+      new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
+    ]);
+    if (captured.ok) itemText = captured.text;
+    else {
+      copyFailed = true;
+      if (!restored.ok) {
+        options.errorText =
+          options.errorText ||
+          'Sarn could not bring the game to the foreground. Click the game window, hover the item, and press the hotkey again.';
+      }
+    }
+    writeCopyDebug({
+      at: new Date().toISOString(),
+      ok: captured.ok,
+      reason: captured.reason || null,
+      attempts: captured.attempts || 0,
+      method: captured.method === undefined ? null : captured.method,
+      elapsedMs: Date.now() - started,
+      itemChars: captured.text ? captured.text.length : 0
+    });
   }
 
   fitPriceWindow(win);
@@ -413,7 +417,9 @@ async function openPriceCheck(options = {}) {
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
   win.showInactive();
-  win.moveTop();
+  // Do not call moveTop() here: on Windows it can activate the popup and take focus
+  // from the game, which makes a second Alt+D fail to copy. alwaysOnTop already
+  // keeps it above the game.
   writeHotkeyDebug({
     event: 'shown',
     visible: win.isVisible(),
@@ -433,6 +439,9 @@ async function openScreenCheck() {
     errorText = `Screen check could not read an item: ${error.message}`;
     writeHotkeyDebug({ event: 'ocr-error', error: error.message });
   }
+  // OCR runs a hidden PowerShell; make sure the game gets focus back so the next
+  // Alt+D copy lands in the game, not the desktop.
+  await focusGame(settingsStore.get().gameProfile).catch(() => {});
   await openPriceCheck({ itemText: itemText || '', errorText, fromScreen: true });
 }
 
