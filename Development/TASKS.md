@@ -62,7 +62,7 @@
 | M3-13 | Rarity policy: Any for rare/magic/normal, unique for uniques | done | warrants have no trade rarity |
 | M3-14 | Complexity degradation | done | single `and` group; halve + retry on "too complex"; `reduced` chip |
 | M3-15 | Auto-fit window height inside the work area | done | renderer measures, main clamps and nudges up |
-| M3-19 | Class-aware default stats | done | weapon/caster/armour/shield/quiver/jewellery/jewel/cluster/flask rulesets, scored by roll quality |
+| M3-19 | Class-aware default stats | done | weapon/caster/armour/shield/quiver/jewellery/jewel/cluster/flask rulesets, DoT multiplier included, scored by roll quality |
 
 ## M1 — log depth — open
 

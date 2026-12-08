@@ -8,7 +8,9 @@ A generic weight list treated a wand and a pair of boots the same, so the first 
 could tick "+20 to maximum Mana" on a wand whose value is spell damage and cast speed.
 Defaults now pick a ruleset from the base class (`weapon`, `casterWeapon`, `armour`,
 `shield`, `quiver`, `jewellery`, `jewel`, `cluster`, `flask`) and score the resolved
-stat families with roll quality.
+stat families with roll quality. Damage over Time is part of those families
+(`Damage over Time Multiplier` 0.9, `increased Damage over Time` 0.7) — it is
+value-defining when present and harmless when absent.
 **Cost:** a small rule table to maintain per class; unknown classes fall back to the old
 generic weights.
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.42.1 — 2026-12-08 — Damage over Time in the defaults
+
+DoT was only half-covered: `increased Damage over Time` matched the generic
+"increased damage" rule on jewellery and jewels, but **`to Damage over Time Multiplier`
+was never ticked**, and weapon DoT rolls fell below the threshold entirely.
+
+- `Damage over Time Multiplier` now scores **0.9** (same tier as attack speed) and
+  `increased Damage over Time` **0.7** on every base that can carry them: weapons,
+  caster weapons, quivers, jewellery, jewels, cluster jewels, generic fallback.
+- Life/res remain 1.0, so they still lead; DoT is ticked when the item actually has it,
+  which is exactly the case where it defines the price.
+- Audit covers a DoT amulet and a hybrid phys/DoT bow.
+
 ## 0.42.0 — 2026-12-08 — defaults follow the base
 
 The first search used one generic weight list, so it could tick mana on a wand or skip

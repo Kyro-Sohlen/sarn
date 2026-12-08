@@ -447,6 +447,40 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   );
   const bootsStats = selectedText(boots);
   if (!bootsStats.some((entry) => /Movement Speed/i.test(entry))) problems.push('defaults: boots missed movement speed');
+
+  // Damage over Time: value-defining when it rolls, so it is ticked on the bases that
+  // can carry it — but it must not outrank life/res into the limited slot count.
+  const amulet = makeRare(
+    'Amulets',
+    'Onyx Amulet',
+    [
+      '{ Prefix Modifier "Rotund" (Tier: 1) — Life }',
+      '{ Suffix Modifier "of the DoT" (Tier: 1) — Damage, DoT }'
+    ],
+    ['+90 to maximum Life', '+28% to Damage over Time Multiplier']
+  );
+  const amuletStats = selectedText(amulet);
+  if (!amuletStats.some((entry) => /maximum Life/i.test(entry))) problems.push('defaults: DoT amulet missed life');
+  if (!amuletStats.some((entry) => /Damage over Time Multiplier/i.test(entry))) {
+    problems.push('defaults: DoT multiplier not ticked on an amulet');
+  }
+
+  const bow = makeRare(
+    'Bows',
+    'Thicket Bow',
+    [
+      '{ Prefix Modifier "Heavy" (Tier: 1) — Damage, Physical }',
+      '{ Suffix Modifier "of Skill" (Tier: 1) — Speed }',
+      '{ Suffix Modifier "of the DoT" (Tier: 1) — Damage, DoT }'
+    ],
+    ['45% increased Physical Damage', '17% increased Attack Speed', '+25% to Damage over Time Multiplier']
+  );
+  if (archetypeFor(bow) !== 'weapon') problems.push('defaults: bow archetype');
+  const bowStats = selectedText(bow);
+  if (!bowStats.some((entry) => /increased Physical Damage/i.test(entry))) problems.push('defaults: bow missed physical');
+  if (!bowStats.some((entry) => /Damage over Time Multiplier/i.test(entry))) {
+    problems.push('defaults: DoT multiplier not ticked on a bow');
+  }
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

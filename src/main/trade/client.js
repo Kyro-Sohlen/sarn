@@ -246,6 +246,8 @@ function archetypeFor(item) {
 
 const STAT_WEIGHTS = {
   weapon: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /increased Physical Damage|Adds # to # Physical Damage/i, weight: 1 },
     { match: /increased Attack Speed/i, weight: 0.9 },
     { match: /increased Critical Strike Chance/i, weight: 0.85 },
@@ -254,6 +256,8 @@ const STAT_WEIGHTS = {
     { match: /Leech/i, weight: 0.4 }
   ],
   casterWeapon: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /to Level of Socketed/i, weight: 1 },
     { match: /Spell Damage/i, weight: 1 },
     { match: /increased Cast Speed/i, weight: 0.9 },
@@ -282,6 +286,8 @@ const STAT_WEIGHTS = {
     { match: /Regeneration/i, weight: 0.4 }
   ],
   quiver: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /maximum Life/i, weight: 1 },
     { match: /increased Attack Speed/i, weight: 0.95 },
     { match: /Adds # to # Physical Damage/i, weight: 0.9 },
@@ -291,6 +297,8 @@ const STAT_WEIGHTS = {
     { match: /Accuracy Rating/i, weight: 0.5 }
   ],
   jewellery: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /maximum Life/i, weight: 1 },
     { match: /total Elemental Resistance/i, weight: 1 },
     { match: /Critical Strike Multiplier|Critical Strike Chance/i, weight: 0.9 },
@@ -302,6 +310,8 @@ const STAT_WEIGHTS = {
     { match: /maximum Mana/i, weight: 0.5 }
   ],
   jewel: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /increased maximum Life|to maximum Life/i, weight: 1 },
     { match: /Critical Strike Multiplier/i, weight: 1 },
     { match: /increased Attack Speed/i, weight: 0.85 },
@@ -311,6 +321,8 @@ const STAT_WEIGHTS = {
     { match: /increased .*Damage/i, weight: 0.6 }
   ],
   cluster: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /increased maximum Life/i, weight: 1 },
     { match: /Critical Strike Multiplier/i, weight: 0.95 },
     { match: /increased Attack Speed|increased Cast Speed/i, weight: 0.8 },
@@ -325,6 +337,8 @@ const STAT_WEIGHTS = {
     { match: /Resistance/i, weight: 0.55 }
   ],
   generic: [
+        { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /maximum Life|Elemental Resistance|Chaos Resistance|Attack Speed/i, weight: 1 },
     { match: /Adds # to # .*Damage|increased .*Damage|Spell Damage|Critical/i, weight: 0.8 },
     { match: /to (Strength|Dexterity|Intelligence)|maximum Mana|Energy Shield|Armour|Evasion/i, weight: 0.5 },

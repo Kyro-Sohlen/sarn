@@ -38,7 +38,9 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 - Default ticks follow the base: weapons tick damage, attack speed and crit (or spell
   damage, cast speed and gem levels for caster bases), armour life/res/suppression/
   movement speed, quivers attack speed/added physical/res, jewels crit multi/life,
-  flasks effect/charge recovery. You can override any of them before searching.
+  flasks effect/charge recovery. `Damage over Time Multiplier` is included on bases
+  that can roll it (weapons, quivers, jewellery, jewels). You can override any of them
+  before searching.
 - Every stat has a **min/max** pair and a slider for ranged affixes; mercenary warrants
   list their **skills and support gems** as selectable presence filters, grouped by skill.
 - **Gems** are priced by name, exact level, quality and corruption; **maps** by category,
