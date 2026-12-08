@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.40.3 — 2026-12-08 — drag crash fixed
+
+`moveIcon()` used `ICON_SIZE` but `main.js` never imported it, so the first drag threw
+`ReferenceError: ICON_SIZE is not defined` and Electron showed the main-process crash
+dialog. Imported from `window.js`; smoke now calls `moveIcon()` directly and asserts the
+window moved (`moveIconWorks`), so the drag path cannot rot untested again.
+
+(0.40.1–0.40.2 were the opacity row layout pass: full-width slider under the label.)
+
 ## 0.40.0 — 2026-12-08 — move the lens anywhere, dim it, and it stays
 
 - **Drag the S anywhere**: press-and-drag on the circle moves the window (4 px movement
