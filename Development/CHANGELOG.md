@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.38.2 — 2026-12-08 — readable mod rows, aligned coins
+
+- Expanded listing text: mod rows 11.5 → **13.5 px**, the account/base line 10 → **12.5
+  px**, roll deltas 10.5 → **12.5 px**. On a high-DPI laptop this is the difference
+  between "mod list" and "grey mush".
+- Price coins are now centred against the number (`.price` is an inline-flex row with
+  `align-items: center`); they were baseline-aligned flex items, which put the icon above
+  the digits. Inline coins elsewhere use `vertical-align: -0.18em` for the same reason.
+
 ## 0.38.1 — 2026-12-08 — clean shutdown
 
 Two shutdown-time races caused an intermittent native abort (`exit 134`) *after* a

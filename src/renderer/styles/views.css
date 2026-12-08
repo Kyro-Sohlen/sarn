@@ -233,9 +233,9 @@
 }
 
 .price {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .price strong {
@@ -293,7 +293,7 @@
 }
 
 .listing-account {
-  font-size: 10px;
+  font-size: 12.5px;
   color: var(--faint);
   margin-bottom: 6px;
 }
@@ -301,14 +301,14 @@
 .mod-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .mod-row {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 .mod-row.mod-implicit .mod-text,
@@ -322,7 +322,7 @@
 
 .delta {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   flex: none;
 }
 
