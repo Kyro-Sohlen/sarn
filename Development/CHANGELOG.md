@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.24.0 — 2026-12-07 — click fast, search once
+
+Ticking eight stats in two seconds used to cost eight searches. Now:
+
+- Every click updates the checkbox **immediately** (optimistic), and a small spinner
+  sits on the row you touched.
+- A 400 ms debounce collapses a burst of clicks into **one** search using the final
+  selection; a check already running holds the next one until it returns, then runs the
+  pending state once.
+- Before sending, the renderer reads the remaining search budget. Short waits are
+  waited out with a "waiting Ns" line; a long block is not — the main process answers
+  with the rate-limited preview (item + filters) without spending a request.
+- The main-process limiter remains the authority, so even a buggy UI cannot exceed it.
+
+Result: rapid selection is one request instead of one per click, which is the behaviour
+that was tripping the long bans.
+
 ## 0.23.0 — 2026-12-07 — rarity is always "any"
 
 A warrant has no trade rarity, so `rarity: normal` matched **zero** listings; the site

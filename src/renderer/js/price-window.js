@@ -16,6 +16,7 @@ const ctx = {
   openListings: new Set(),
   busy: null,
   maxs: {},
+  widenLevel: 0,
   compact: true,
   lastItemText: '',
   toast,
@@ -54,118 +55,175 @@ function updateFooter() {
   }
 }
 
-async function priceCheck(overrides = {}) {
-  if (ctx.tradeStatus === 'loading' || ctx.busy) return;
+/* ---------------- scheduling ---------------- */
 
-  const opts = {
-    enabledIds: ctx.enabledIds,
-    widenLevel: 0,
-    itemText: ctx.lastItemText,
-    mins: ctx.mins,
-    maxs: ctx.maxs,
-    exactBase: ctx.exactBase,
-    fracturedOnly: ctx.fracturedOnly,
-    corruptedOnly: ctx.corruptedOnly,
-    ...overrides
-  };
+// Rapid clicking must not cost one request per click. Every input updates the
+// state immediately; a short debounce collapses bursts into one search, and a
+// check already in flight holds the next one until it returns. The remaining
+// budget is read before sending, so the app waits instead of tripping a 429.
+const DEBOUNCE_MS = 400;
 
-  // undefined means "pick the valuable stats for me"; an array (even empty) is the
-  // user's own choice.
-  ctx.enabledIds = opts.enabledIds === undefined ? undefined : Array.isArray(opts.enabledIds) ? opts.enabledIds : [];
-  ctx.mins = opts.mins && typeof opts.mins === 'object' ? opts.mins : {};
-  ctx.maxs = opts.maxs && typeof opts.maxs === 'object' ? opts.maxs : {};
-  // undefined means "let the main process decide" (magic items default to their
-  // exact base); true/false means the user chose.
-  ctx.exactBase = opts.exactBase === undefined || opts.exactBase === null ? undefined : Boolean(opts.exactBase);
-  ctx.fracturedOnly = Boolean(opts.fracturedOnly);
-  ctx.corruptedOnly = Boolean(opts.corruptedOnly);
+let checkTimer = null;
+let checkPending = false;
+let checkInFlight = false;
+let pendingBusyId = null;
 
-  // A change to the filters refreshes behind the existing result: only a small
-  // spinner appears, the item card and listings stay put. A new item still gets
-  // the full loading state.
-  const background = Boolean(opts.background) && ctx.trade && ctx.trade.ok;
-  if (background) {
-    ctx.busy = opts.busyId ? { id: opts.busyId } : { all: true };
-    draw();
-  } else {
-    ctx.busy = null;
+function applyOptions(opts) {
+  if ('enabledIds' in opts) {
+    ctx.enabledIds =
+      opts.enabledIds === undefined ? undefined : Array.isArray(opts.enabledIds) ? opts.enabledIds : [];
+  }
+  if (opts.mins && typeof opts.mins === 'object') ctx.mins = opts.mins;
+  if (opts.maxs && typeof opts.maxs === 'object') ctx.maxs = opts.maxs;
+  if ('exactBase' in opts) {
+    ctx.exactBase =
+      opts.exactBase === undefined || opts.exactBase === null ? undefined : Boolean(opts.exactBase);
+  }
+  if ('fracturedOnly' in opts) ctx.fracturedOnly = Boolean(opts.fracturedOnly);
+  if ('corruptedOnly' in opts) ctx.corruptedOnly = Boolean(opts.corruptedOnly);
+  if ('widenLevel' in opts) ctx.widenLevel = Number(opts.widenLevel) || 0;
+  if (typeof opts.itemText === 'string') ctx.lastItemText = opts.itemText;
+}
+
+function scheduleCheck({ busyId = null, immediate = false } = {}) {
+  checkPending = true;
+  if (busyId) pendingBusyId = busyId;
+
+  ctx.busy = pendingBusyId ? { id: pendingBusyId } : { all: true };
+  if (!(ctx.trade && ctx.trade.ok)) {
     ctx.tradeStatus = 'loading';
     ctx.tradeStep = 'reading clipboard';
-    draw();
   }
+  draw();
+
+  if (checkTimer) clearTimeout(checkTimer);
+  checkTimer = null;
+
+  if (immediate) {
+    void runCheck();
+    return;
+  }
+  checkTimer = setTimeout(() => {
+    checkTimer = null;
+    void runCheck();
+  }, DEBOUNCE_MS);
+}
+
+async function waitForBudget() {
+  try {
+    const cooldown = await window.sarn.tradeCooldown();
+    const wait = Math.max(cooldown.search || 0, cooldown.fetch || 0);
+    if (wait <= 250) return;
+
+    ctx.busy = pendingBusyId ? { id: pendingBusyId } : { all: true };
+    ctx.tradeStep = `waiting ${Math.ceil(wait / 1000)}s for the search budget`;
+    if (!(ctx.trade && ctx.trade.ok)) ctx.tradeStatus = 'loading';
+    draw();
+
+    // Short waits are worth sitting through. A long block is not: the main process
+    // answers with the rate-limited preview (item + filters) without a request.
+    if (wait > 6000) return;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(wait + 120, 6000)));
+  } catch {
+    /* the budget is advisory only */
+  }
+}
+
+async function runCheck() {
+  if (checkInFlight || !checkPending) return;
+  checkPending = false;
+  checkInFlight = true;
 
   try {
+    await waitForBudget();
     const result = await window.sarn.priceCheck({
       enabledIds: ctx.enabledIds,
-      widenLevel: opts.widenLevel,
-      itemText: opts.itemText || undefined,
+      widenLevel: ctx.widenLevel || 0,
+      itemText: ctx.lastItemText || undefined,
       mins: ctx.mins,
       maxs: ctx.maxs,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly
     });
+
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();
-    // Adopt whatever the check actually used (defaults on a fresh item), so the
-    // next toggle starts from the visible state.
     if (result.ok && Array.isArray(result.filters)) {
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
     }
 
     if (result.ok) toast(`${result.total} buyable now`, 'good');
     else if (result.reason === 'not-an-item') toast('Clipboard is not an item.', 'error');
-    else if (result.reason === 'rate-limited') toast('GGG rate limit — wait a moment.', 'error');
+    else if (result.reason === 'rate-limited') toast('GGG rate limit — waiting.', 'error');
   } catch (error) {
     ctx.tradeStatus = 'error';
     ctx.tradeError = error.message;
   } finally {
+    checkInFlight = false;
     ctx.busy = null;
+    pendingBusyId = null;
+    if (checkPending) {
+      checkTimer = setTimeout(() => {
+        checkTimer = null;
+        void runCheck();
+      }, 150);
+    }
+    draw();
   }
+}
 
-  draw();
+function priceCheck(overrides = {}) {
+  applyOptions(overrides);
+  scheduleCheck({ immediate: overrides.immediate === true, busyId: overrides.busyId || null });
 }
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck({ widenLevel: Math.min(4, current + 1), background: true });
+  ctx.widenLevel = Math.min(4, current + 1);
+  scheduleCheck({});
 }
 
 function toggleFilter(id) {
-  const enabled = new Set(ctx.enabledIds);
+  const enabled = new Set(ctx.enabledIds || []);
   if (enabled.has(id)) enabled.delete(id);
   else enabled.add(id);
-  priceCheck({ enabledIds: [...enabled], widenLevel: 0, background: true, busyId: id });
+  ctx.enabledIds = [...enabled];
+  scheduleCheck({ busyId: id });
 }
 
 function setMin(id, value) {
   if (!Number.isFinite(value)) return;
-  const level = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck({ mins: { ...ctx.mins, [id]: Math.round(value) }, widenLevel: level, background: true, busyId: id });
+  ctx.mins = { ...ctx.mins, [id]: Math.round(value) };
+  scheduleCheck({ busyId: id });
 }
 
 function setMax(id, value) {
   const next = { ...ctx.maxs };
   if (Number.isFinite(value)) next[id] = Math.round(value);
   else delete next[id];
-  const level = (ctx.trade && ctx.trade.widenLevel) || 0;
-  priceCheck({ maxs: next, widenLevel: level, background: true, busyId: id });
+  ctx.maxs = next;
+  scheduleCheck({ busyId: id });
 }
 
 function toggleBase() {
-  const current = ctx.exactBase === undefined || ctx.exactBase === null
-    ? Boolean(ctx.trade && ctx.trade.exactBase)
-    : Boolean(ctx.exactBase);
-  priceCheck({ exactBase: !current, widenLevel: 0, background: true });
+  const current =
+    ctx.exactBase === undefined || ctx.exactBase === null
+      ? Boolean(ctx.trade && ctx.trade.exactBase)
+      : Boolean(ctx.exactBase);
+  ctx.exactBase = !current;
+  scheduleCheck({});
 }
 
 function toggleFractured() {
-  priceCheck({ fracturedOnly: !ctx.fracturedOnly, widenLevel: 0, background: true });
+  ctx.fracturedOnly = !ctx.fracturedOnly;
+  scheduleCheck({});
 }
 
 function toggleCorrupted() {
-  priceCheck({ corruptedOnly: !ctx.corruptedOnly, widenLevel: 0, background: true });
+  ctx.corruptedOnly = !ctx.corruptedOnly;
+  scheduleCheck({});
 }
 
 function toggleListing(id) {
@@ -224,9 +282,9 @@ window.sarn.onPriceBegin((payload) => {
   ctx.exactBase = undefined;
   ctx.tradeStatus = 'idle';
   ctx.tradeStep = '';
-  // priceCheck() refuses to start while a check is running; the "copying" state
-  // set exactly that, so clear it before handing over.
-  priceCheck({ itemText: text, enabledIds: undefined, mins: {}, maxs: {}, widenLevel: 0 });
+  // A new item is not a filter tweak: run immediately and show the full loading
+  // state instead of the debounced background refresh.
+  priceCheck({ itemText: text, enabledIds: undefined, mins: {}, maxs: {}, widenLevel: 0, immediate: true });
   // Tell the main process the first frame is painted so it can show the window
   // already filled — avoids the empty flash when it appears.
   requestAnimationFrame(() => {
