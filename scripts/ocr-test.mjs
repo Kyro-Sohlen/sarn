@@ -114,6 +114,33 @@ assert.equal(flaskItem.item.baseType, 'Jade Flask');
 assert.equal(flaskItem.item.itemClass, 'Flasks');
 assert.ok(flaskItem.item.mods.length >= 3);
 
+const meta = new Map([
+  ['two-toned boots', { group: 'armour', label: 'Armour' }],
+  ['jade flask', { group: 'flask', label: 'Flasks' }],
+  ['scroll of wisdom', { group: 'currency', label: 'Currency' }]
+]);
+
+const white = buildItemText(['Two-Toned Boots'], {
+  bases: new Set([...bases, 'Scroll of Wisdom']),
+  uniques,
+  meta
+});
+const whiteItem = parseItem(white);
+assert.equal(whiteItem.ok, true, 'one-line white item must parse');
+assert.equal(whiteItem.item.rarity, 'normal');
+assert.equal(whiteItem.item.baseType, 'Two-Toned Boots');
+
+assert.throws(
+  () =>
+    buildItemText(['Scroll of Wisdom'], {
+      bases: new Set(['Scroll of Wisdom']),
+      uniques,
+      meta
+    }),
+  /No item tooltip found/,
+  'a bare currency stash label is not a tooltip'
+);
+
 assert.throws(() => buildItemText(['PRICE CHECK', 'LISTINGS', '2 buyable now'], { bases, uniques }), /No item tooltip found/);
 
-console.log('ocr tests passed: real tooltip, UI-noise rejection, copied text, currency');
+console.log('ocr tests passed: real tooltip, magic, white, UI-noise, currency label, copied text');

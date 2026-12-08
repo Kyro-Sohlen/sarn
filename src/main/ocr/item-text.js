@@ -87,6 +87,29 @@ const CAP_WORDS = new Set([
   'hit'
 ]);
 
+const META_CLASS = {
+  currency: 'Currency',
+  card: 'Divination Cards',
+  gem: 'Gems',
+  flask: 'Flasks',
+  jewel: 'Jewels',
+  map: 'Maps',
+  tincture: 'Tinctures',
+  heistequipment: 'Heist Equipment',
+  heistmission: 'Heist Missions',
+  logbook: 'Expedition Logbooks',
+  sanctum: 'Sanctum Relics',
+  corpse: 'Itemised Corpses',
+  idol: 'Idols',
+  graft: 'Grafts',
+  wombgift: 'Wombgifts',
+  enshrouded: 'Enshrouded Items',
+  chart: 'Charts',
+  viscera: 'Viscera'
+};
+
+const SPECIAL_GROUPS = new Set(['currency', 'card', 'gem']);
+
 const CLASS_SUFFIXES = [
   [/\b(body armours?|body armour)$/i, 'Body Armours'],
   [/\b(two handed swords?|two hand swords?)$/i, 'Two Handed Swords'],
@@ -204,7 +227,7 @@ function sentenceCase(value) {
  * actual mod lines around it (so stash labels and UI panels are rejected), then
  * rebuild the item text the normal parser understands.
  */
-function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}) {
+function buildItemText(rawLines, { bases = new Set(), uniques = new Set(), meta = new Map() } = {}) {
   const lines = rawLines.map(clean).filter(Boolean);
   if (!lines.length) throw new Error('No text recognised on screen.');
 
@@ -269,7 +292,7 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
     }
 
     let name = embedded ? lines[index] : '';
-    if (!embedded) {
+    if (!embedded && (stats > 0 || requiresNearby)) {
       for (let previous = index - 1; previous >= 0 && previous >= index - 3; previous -= 1) {
         const line = lines[previous];
         if (isNoise(line) || isModLine(line)) continue;
@@ -281,7 +304,8 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
       }
     }
 
-    candidates.push({ index, base, name, stats, requiresNearby, blockEnded, embedded });
+    const group = (meta.get(base.toLowerCase()) || {}).group || '';
+    candidates.push({ index, base, name, stats, requiresNearby, blockEnded, embedded, group });
   }
 
   candidates.sort(
@@ -295,8 +319,25 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
   if (!choice) {
     throw new Error('No item tooltip found on screen. Hover the item so its tooltip is visible.');
   }
+  const special = SPECIAL_GROUPS.has(choice.group);
   if (!explicitClass && !explicitRarity && choice.stats < 1 && !choice.requiresNearby) {
-    throw new Error('No item tooltip found on screen. Hover the item so its tooltip is visible.');
+    if (special) {
+      // Currency/card/gem labels in a stash are one line; a real tooltip carries a
+      // description or property lines. Refuse the bare label.
+      const hasDescription = lines
+        .slice(choice.index + 1, choice.index + 8)
+        .some(
+          (line) =>
+            !isNoise(line) &&
+            !META.test(line) &&
+            !isModLine(line) &&
+            !/^\d+$/.test(line)
+        );
+      if (!hasDescription) {
+        throw new Error('No item tooltip found on screen. Hover the item so its tooltip is visible.');
+      }
+    }
+    // One-line equipment is a normal/white item; price its base type.
   }
 
   const { base } = choice;
@@ -306,10 +347,20 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
   const knownUnique = name && uniqueNames.has(name.toLowerCase());
   let rarity;
   if (explicitRarity) rarity = explicitRarity;
+  else if (choice.group === 'currency') rarity = 'currency';
+  else if (choice.group === 'card') rarity = 'divination card';
+  else if (choice.group === 'gem') rarity = 'gem';
   else if (choice.embedded) rarity = knownUnique ? 'unique' : 'magic';
   else rarity = knownUnique ? 'unique' : name ? 'rare' : 'normal';
-  const itemClass = explicitClass || classForBase(base) || (rarity === 'currency' ? 'Currency' : '');
-  const displayName = rarity === 'normal' || rarity === 'currency' ? base : name || base;
+  const itemClass =
+    explicitClass ||
+    classForBase(base) ||
+    META_CLASS[choice.group] ||
+    (rarity === 'currency' ? 'Currency' : '');
+  const displayName =
+    rarity === 'normal' || rarity === 'currency' || rarity === 'divination card' || rarity === 'gem'
+      ? base
+      : name || base;
 
   const mods = [];
   let misses = 0;

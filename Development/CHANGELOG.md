@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.58.0 — 2026-12-09 — universal screen items
+
+- OCR base detection now uses the trade item index metadata (`base → group`) instead of
+  assuming a tooltip shape:
+  - exact base line (white/normal, rare/unique base line)
+  - embedded base in a magic name (`Continuous Jade Flask of the Hare`)
+  - suffix fallback for OCR-garbled bases
+- Rarity/class inferred from the group: currency, cards, gems, flasks, jewels, maps,
+  weapons/armour; white one-line items are priced by base.
+- Bare stash labels are refused: a currency/card/gem name with no tooltip description is
+  not treated as an item (stops the “Scroll of Wisdom” false positive).
+- Tests cover rare, unique, magic flask, white one-line, currency label and UI noise.
+
 ## 0.57.1 — 2026-12-09 — magic item tooltips
 
 - Magic items print the base **inside the name** (`Continuous Jade Flask of the Hare`),

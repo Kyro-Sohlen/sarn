@@ -108,7 +108,8 @@ async function readScreenItemText() {
       const lines = await ocrImage(file);
       const text = buildItemText(lines, {
         bases: catalog ? catalog.bases : new Set(),
-        uniques: catalog ? catalog.uniques : new Set()
+        uniques: catalog ? catalog.uniques : new Set(),
+        meta: catalog ? catalog.meta : new Map()
       });
       const parsed = parseItem(text);
       const score = parsed.ok

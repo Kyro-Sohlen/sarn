@@ -63,14 +63,20 @@ async function loadItems({ cacheDir, force = false } = {}) {
 function build(groups, fetchedAt) {
   const bases = new Set();
   const uniques = new Set();
+  const meta = new Map();
   for (const group of groups) {
     for (const entry of group.entries || []) {
       const type = entry.type || '';
-      if (type) bases.add(type);
+      if (type) {
+        bases.add(type);
+        if (!meta.has(type.toLowerCase())) {
+          meta.set(type.toLowerCase(), { group: group.id, label: group.label || group.id });
+        }
+      }
       if (entry.flags && entry.flags.unique && entry.name) uniques.add(entry.name);
     }
   }
-  return { bases, uniques, fetchedAt };
+  return { bases, uniques, meta, fetchedAt };
 }
 
 /**
