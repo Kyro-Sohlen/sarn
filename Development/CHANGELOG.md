@@ -2,8 +2,9 @@
 
 ## 0.53.0 — 2026-12-08 — every organ is tracked
 
-- **Harvest is fully split**: Piety → **Doedre (Lungs)** → **Maligaro (Heart)** →
-  **Shavronne (Entrails)** → deliver the organs to Piety → **Malachai in The Black Core**.
+- **Harvest is fully split**: Piety (not an organ) → the **three organ guardians** —
+  **Doedre (Lungs)**, **Maligaro (Heart)**, **Shavronne (Entrails)** → deliver the three
+  organs to Piety → **Malachai in The Black Core**.
 - Each organ has its logged death text as a trigger:
   - Maligaro: "You have murdered... an artist" / "I could have made you... into a wonder"
   - Shavronne: Mora of Umbra — "So ends a traitor"
