@@ -178,7 +178,7 @@ function registerIpc(ctx) {
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
           if (typeof id === 'string' && id.length <= 80 && Number.isFinite(value)) {
-            mins[id] = Math.round(value);
+            mins[id] = Math.max(0, Math.round(value));
           }
         }
       }
@@ -186,9 +186,13 @@ function registerIpc(ctx) {
       if (payload.maxs && typeof payload.maxs === 'object') {
         for (const [id, value] of Object.entries(payload.maxs).slice(0, 30)) {
           if (typeof id === 'string' && id.length <= 80 && Number.isFinite(value)) {
-            maxs[id] = Math.round(value);
+            maxs[id] = Math.max(0, Math.round(value));
           }
         }
+      }
+      // A ceiling below the floor is not a query GGG accepts; treat it as no ceiling.
+      for (const id of Object.keys(maxs)) {
+        if (Number.isFinite(mins[id]) && maxs[id] < mins[id]) delete maxs[id];
       }
       return await priceCheck({
         itemText,

@@ -109,6 +109,13 @@ function filtersHtml(result, ctx = {}) {
     const hasSlider = enabled && hasValue && Boolean(filter.bounds);
     const value = Number.isFinite(minValue) ? minValue : 0;
 
+    // The fields accept any value; the slider only spans the affix band. Mark a
+    // typed value that sits outside the band so "worse than my roll" is visible.
+    const outsideBand =
+      Boolean(filter.bounds) &&
+      Number.isFinite(minValue) &&
+      (minValue < filter.bounds.min || minValue > filter.bounds.max);
+
     const slider = hasSlider
       ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
            value="${value}" data-range="${esc(filter.id)}" title="Minimum accepted value" />`
@@ -116,8 +123,9 @@ function filtersHtml(result, ctx = {}) {
 
     const numberInput = enabled && hasValue
       ? `<span class="stat-range-fields">
-           <input class="stat-number" type="number" min="0" step="1" value="${value}"
-             data-min="${esc(filter.id)}" placeholder="min" title="Minimum accepted value" />
+           <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" min="0" step="1" value="${value}"
+             data-min="${esc(filter.id)}" placeholder="min"
+             title="${outsideBand ? 'Outside this affix tier — the search still uses this value' : 'Minimum accepted value'}" />
            <input class="stat-number" type="number" min="0" step="1" value="${Number.isFinite(maxValue) ? maxValue : ''}"
              data-max="${esc(filter.id)}" placeholder="max" title="Maximum accepted value (leave empty for none)" />
          </span>`

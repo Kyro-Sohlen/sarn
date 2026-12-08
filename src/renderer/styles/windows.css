@@ -269,3 +269,8 @@
   justify-content: center;
   text-align: center;
 }
+
+.stat-number.is-custom {
+  border-color: var(--brass);
+  color: var(--brass-bright);
+}

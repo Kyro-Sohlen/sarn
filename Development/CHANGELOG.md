@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.28.2 — 2026-12-08 — free values in the min/max fields
+
+The slider spans the affix tier only; the number fields were always free-form, and now say
+so:
+
+- A typed value outside the tier band is highlighted in brass, with a tooltip explaining
+  that the search uses it anyway. Typing **above** your roll asks for better items;
+  typing below includes worse ones.
+- The max field is an optional ceiling (`max 40` excludes 41+), removed from the query
+  when left empty.
+- Guards: values are clamped to ≥ 0, and a ceiling below the floor is dropped instead of
+  sending an invalid range.
+
 ## 0.28.1 — 2026-12-08 — resistance aggregation locked by a test
 
 No behaviour change: the audit now builds a 40-cold item and fails if it does not resolve
