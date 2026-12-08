@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.40.6 — 2026-12-08 — quiet exit
+
+Smoke sometimes aborted with `exit 134` *after* printing `SMOKE_OK`. The harness calls
+`app.exit()` directly, which skips `before-quit` — so the `sarn-icon` protocol handler
+was still registered while Node tore the environment down. Shutdown is now one
+`shutdownCleanly()` routine used by `before-quit` **and** by the smoke exit paths
+(unhandle protocol, flush icon manifests). Three consecutive smoke runs exit 0.
+
 ## 0.40.5 — 2026-12-08 — Hide overlay → S reopens it reliably
 
 The rail's "Hide overlay" button hid the panel, and clicking the lens afterwards did

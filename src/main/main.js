@@ -418,6 +418,19 @@ function watchRenderer(win, label) {
   });
 }
 
+function shutdownCleanly() {
+  try {
+    protocol.unhandle('sarn-icon');
+  } catch {
+    /* not registered */
+  }
+  try {
+    require('./trade/icon-store').flushManifests();
+  } catch {
+    /* best effort */
+  }
+}
+
 function registerIconProtocol() {
   const { iconsDir } = require('./trade/icon-store');
   protocol.handle('sarn-icon', async (request) => {
@@ -434,18 +447,7 @@ function registerIconProtocol() {
   });
 }
 
-app.on('before-quit', () => {
-  try {
-    protocol.unhandle('sarn-icon');
-  } catch {
-    /* not registered */
-  }
-  try {
-    require('./trade/icon-store').flushManifests();
-  } catch {
-    /* best effort */
-  }
-});
+app.on('before-quit', shutdownCleanly);
 
 async function start() {
   app.setAppUserModelId('net.sarn.overlay');
@@ -797,10 +799,12 @@ async function runSmoke() {
     if (!clickThroughRecovered) throw new Error('opening the panel left click-through on');
 
     console.log('SMOKE_OK');
+    shutdownCleanly();
     app.exit(0);
   } catch (error) {
     console.error('SMOKE_FAIL ' + error.message);
     console.error(error.stack);
+    shutdownCleanly();
     app.exit(1);
   }
 }
