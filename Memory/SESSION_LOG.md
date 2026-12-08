@@ -1,5 +1,30 @@
 # Session log
 
+## 2026-12-07 (night) — price-check UX and mercenary warrants
+
+**Explicit search replaced auto-search.** Every filter change used to spend a request;
+ten ticks were ten searches and the fastest way into GGG's long bans. The popup now does
+one general search on `Alt+D`, then nothing while the user fine-tunes; a `Search` button
+(or Enter) sends the final selection. Rapid clicks also shared the limiter history with
+scripts (D-022), which is what actually caused the 1 800 s bans during verification.
+
+**Rarity is always Any.** A mercenary warrant has no trade rarity, so `rarity: normal`
+returned zero while the site's `Any` returned hundreds. Deleted the rarity filter for
+rare/magic/normal and the "retry without rarity" query with it (D-025).
+
+**Mercenary warrants.** The clipboard prints one section per skill group and spells tiers
+as `(Tier: 3)` — the colon made our line filter treat every support as metadata, so no
+support ever appeared. Fixed by stripping the tier before the metadata check and grouping
+by section. 6 skills + 13 supports parse from the real Stormhand sample.
+
+**Query shape.** One `and` group, never extra AND/OR/NOT groups; audited. GGG's
+"too complex" ceiling is handled by halving and retrying with a `reduced` chip (D-024).
+
+**UI.** League dropdown (PC realm only, de-duplicated), Search centred under the stats,
+auto-fit window height clamped to the work area, presence filters without value boxes,
+min/max fields, currency icons from GGG's static data, listing details fixed (mods are
+objects with `description`).
+
 ## 2026-12-07 (night, correction) — Awakened uses no token
 
 **Corrected:** I claimed Awakened PoE Trade uses `POESESSID` for account limits. Its source

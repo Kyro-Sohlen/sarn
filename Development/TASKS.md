@@ -47,11 +47,16 @@
 | M3-03 | Query builder + bounded relaxation ladder | done | 10% → 30% → drop last mod; every step surfaced as a chip |
 | M3-04 | Rate-aware HTTP client | done | serialised, spaced, honours `Retry-After`, waits on reported cooldown |
 | M3-05 | Results UI: expandable item cards, roll deltas | done | verified against a captured API response |
-| M3-06 | Filter chips, toggle and re-search | done | one user-initiated search per toggle |
+| M3-06 | Explicit **Search** button (filter changes cost no request) | done | `Search` / `Enter`; dirty state shown as `Search •` |
 | M3-07 | Open in browser with the exact search id | done | `shell.openExternal`, https only |
-| M3-08 | **Live end-to-end verification** | blocked | IP hit GGG's 1800 s search lockout during development probing — retry after cooldown |
-| M3-09 | League selector in Settings | open | league resolves automatically; no picker yet |
+| M3-08 | **Live end-to-end verification** | done | verified against GGG for uniques, rares, magic, mercenary warrants, fractured and twice-corrupted items |
+| M3-09 | League selector | done | dropdown in the popup header; PC realm only, de-duplicated; choice persisted |
 | M3-10 | Gems / currency / maps | open | parser marks them unsupported on purpose |
+| M3-11 | Mercenary warrants: skills + supports as presence filters | done | 6 skills + 13 supports parse from a real sample; supports grouped by skill |
+| M3-12 | Local vs global stat resolution | done | equipment prefers `(Local)` twins; quivers excluded |
+| M3-13 | Rarity policy: Any for rare/magic/normal, unique for uniques | done | warrants have no trade rarity |
+| M3-14 | Complexity degradation | done | single `and` group; halve + retry on "too complex"; `reduced` chip |
+| M3-15 | Auto-fit window height inside the work area | done | renderer measures, main clamps and nudges up |
 
 ## M1 — log depth — open
 

@@ -16,7 +16,7 @@ need is always there, and the part you only need for a second gets out of the wa
 | --- | --- | --- | --- |
 | **Lens** | always | 56×56 | Sits where you put it, never takes focus from the game. Click the middle to open the companion; drag the rim to move it. |
 | **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
-| **Price check** | on `Alt+D` | 400×560 | Appears at your cursor with the listings, closes when you click away or press `Esc`. |
+| **Price check** | on `Alt+D` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
 
 Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 
@@ -28,9 +28,18 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   build notes, settings.
 - Price check: hover an item, press `Alt+D`. Sarn sends the game's own copy shortcut, reads
   the clipboard once, searches, and returns the cheapest listings as expandable item cards
-  with per-mod deltas against your item. Every stat has a **slider** for the minimum value
-  you will accept; releasing it runs one search. "Open in browser" lands on the exact search
-  on the official trade site.
+  with per-mod deltas against your item.
+- **The popup opens with one general search, then charges nothing for fine-tuning.** Stat
+  rows are ticked immediately; the `Search` button (or `Enter`) runs the single query that
+  matches your selection. Rapid clicking cannot spend requests — a burst becomes one
+  search, and the remaining budget is checked before sending.
+- Every stat has a **min/max** pair and a slider for ranged affixes; mercenary warrants
+  list their **skills and support gems** as selectable presence filters, grouped by skill.
+- **League dropdown** in the header: switch the search to any PC league in one click; the
+  choice is remembered. The list is de-duplicated across GGG's platform realms.
+- Rares and magic items search by base/category with **no rarity filter** (some items,
+  like warrants, have no trade rarity at all); uniques search by name with `unique`.
+- **Open in browser** lands on the exact search on the official trade site.
 - Requests are paced by a sliding-window limiter that tracks GGG's published buckets
   (5/10s, 15/60s, 30/300s for search; 12/4s for fetch) and remembers a 429 block across
   restarts, so the tool does not get you rate limited. `npm run rate:test` proves it.

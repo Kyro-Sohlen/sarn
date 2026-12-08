@@ -74,6 +74,48 @@ and the Refresh button through `executeJavaScript`, captures each view with `cap
 counts opaque pixels (blank-window guard), collects any renderer error, and exits 1 on failure.
 Output: `.smoke/sarn-*.png`.
 
+## Price-check scheduling
+
+Three layers keep request use in proportion to deliberate actions:
+
+1. **Renderer state first.** Ticking a stat, dragging a slider or changing base/corrupted
+   updates `ctx` and re-renders immediately; it never sends a request. The `Search`
+   button (or `Enter`) is the only thing that asks the main process for a price.
+2. **Budget gate.** Before sending, the renderer asks `sarn:trade:cooldown`. Short waits
+   are waited out with a status line; a block longer than 6 s is not waited on at all —
+   the main process answers with the rate-limited preview (parsed item + filters) and no
+   request is made.
+3. **Main-process limiter** (see TRADE-API.md) remains the hard ceiling, backed by a
+   persisted history shared with any script using the same HTTP module.
+
+The popup opens with one general search using the default important stats, so there is
+always something on screen while the user decides what to tick.
+
+## Window sizing
+
+The price popup is not a fixed size. After every render the renderer measures
+`header + content + footer` and calls `sarn:price:fit`; the main process clamps the
+height to the work area under the cursor (`display height − 56 px`, minimum 320 px) and
+nudges the window up if growing would push the bottom off-screen. Measuring is skipped
+while the loading card is visible and debounced by 80 ms so a burst of renders costs one
+resize.
+
+## Mercenary warrants
+
+Warrants are not affix items. The clipboard prints one section per skill group:
+
+```
+--------
+Conductivity
+Greater More Duration (Tier: 3)
+--------
+```
+
+`mercenaryMods()` mines those lines against GGG's `mercenary` stat group
+(`mercenary.skill_*`, `mercenary.support_*`), strips the game's `(Tier: 3)` spelling,
+matches it to the trade site's `(Tier 3)`, and assigns each support to the skill of its
+section. They become presence filters: ticked means "must have", no value to set.
+
 ## Known constraints
 
 - Exclusive fullscreen cannot be overlaid by any external app. Windowed Fullscreen required.

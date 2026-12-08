@@ -150,6 +150,42 @@ filters — their mods are fixed, rolls are compared in the UI instead.
   in scripts. Global `fetch` in the Electron main process proved unreliable here —
   see KNOWN_ISSUES.
 
+## Status and rarity policy
+
+- Status is always `available` — the trade site's **Instant Buyout and In Person**. `any`
+  and the online-only modes are deliberately not offered; offline sellers trade through
+  Faustus, and `any` only adds unbuyable noise.
+- **No rarity filter for rare / magic / normal items.** Several kinds (mercenary
+  warrants, for one) carry no trade rarity at all, so `rarity: normal` matched zero
+  listings while the site's `Any` matched hundreds. Uniques keep `rarity: unique`,
+  because the name already identifies them.
+
+## One stat group, always
+
+```json
+"stats": [ { "type": "and", "filters": [ … ] } ]
+```
+
+Never `AND` / `OR` / `NOT` groups — those are what tips a query over GGG's complexity
+line. The audit (`scripts/audit-items.mjs`) asserts the shape. When GGG still answers
+"too complex" (seen around 6–8 filters), the client halves the filter list and retries,
+keeping skills ahead of supports, and reports `reducedFrom` so the UI can say so.
+
+## Mercenary warrants
+
+The `mercenary` stat group holds 273 skills (`mercenary.skill_*`) and 266 support gems
+(`mercenary.support_*`), named like `Greater More Duration (Tier 3)`. The clipboard
+prints `(Tier: 3)` and one section per skill group, so the parser normalises the colon,
+matches tier-aware names, and attaches supports to the skill of their section. Supports
+are presence filters (no value). The same support can appear under two skills; it is
+de-duplicated to one filter because our query is a single flat `and` group.
+
+## League list
+
+`/api/trade/data/leagues` returns every platform realm (pc, xbox, sony): 24 rows for 8
+leagues. Sarn keeps `realm === 'pc'` and de-duplicates by id. The popup's league dropdown
+searches the chosen league in one request and persists it as the default.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.1 — 2026-12-07 — centred Search label
+
+`.btn` is an inline-flex box without `justify-content`, so a button wider than its label
+left-aligns the text. The Search button now centres it.
+
 ## 0.27.0 — 2026-12-07 — compact Search, right-aligned footer, auto height
 
 - **Search is a small centred button** under the stat list instead of a full-width bar.

@@ -2,6 +2,47 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-026 — Explicit Search instead of auto-search per click
+
+Every filter change used to fire a query; ten quick ticks meant ten requests and a real
+risk of GGG's long bans. The popup now opens with one general search, fine-tuning is
+free, and one press of `Search` (or `Enter`) runs the selection. The renderer asks the
+main process for the remaining budget first and waits out short cooldowns rather than
+sending into a block.
+**Cost:** results lag a tick behind the UI by one deliberate action. Accepted: the user
+asked for it, and it is the only shape that keeps request count proportional to intent.
+
+## D-025 — No rarity filter, ever (except uniques)
+
+`rarity: normal` on a mercenary warrant returned zero while the trade site's `Any`
+returned hundreds — warrants have no trade rarity. Searching without a rarity filter
+also deleted the "retry without rarity" fallback, halving the cost of those checks.
+Uniques keep `rarity: unique` because the name already identifies them.
+**Cost:** a rare's market includes magic/normal copies of the same category. The trade
+site behaves the same way when rarity is left on Any.
+
+## D-024 — One stat group, and degrade by halving
+
+`AND/OR/NOT` groups are the fast road to "search is too complex". Every Sarn query is a
+single `and` group (audited). If GGG still refuses, the client halves the filter list and
+retries, keeping skills ahead of supports, and reports `reducedFrom`.
+**Cost:** a very specific search silently becomes a broader one — but visibly, via the
+`reduced` chip, and only after GGG refused the full set.
+
+## D-023 — Mercenary skills are presence filters
+
+Warrants print skills and supports as plain lines; GGG indexes them as
+`mercenary.skill_*` / `mercenary.support_*`. They are matched by name (tolerating the
+game's `(Tier: 3)` and the site's `(Tier 3)`) and attached to the skill of their section.
+**Cost:** the same support under two skills appears once (our query is a flat AND).
+
+## D-022 — Rate-limit history is shared with scripts
+
+Every process that loads the trade HTTP module restores `%APPDATA%\Sarn\rate-limit.json`
+by default. Verification scripts were starting with an empty budget and bursting into
+1 800 s bans that the app itself would never cause.
+**Cost:** a script can now be blocked by the app's recent activity — which is the point.
+
 ## D-021 — Price checks start unfiltered
 
 Six stats ANDed at the affix band floor still matched **zero** quivers, while the

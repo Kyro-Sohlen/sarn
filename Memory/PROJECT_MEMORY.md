@@ -131,6 +131,21 @@ Facts worth not rediscovering. Update in place; do not let this become a diary.
   with a relaxation ladder.
 - Query shape, constraints and observations live in `Documentation/TRADE-API.md`.
 
+## Verified 2026-12-07 (night)
+
+- **Status**: only `available` (Instant Buyout and In Person). `any` and online-only are
+  not used; offline trading exists via Faustus.
+- **Rarity**: no filter for rare/magic/normal — warrants have no trade rarity and a
+  `normal` filter returns zero. Uniques keep `unique`.
+- **Mercenary warrants**: club sections per skill group; supports print `(Tier: 3)` and
+  map to `mercenary.support_*` (266 of them) / `mercenary.skill_*` (273).
+- **Complexity**: GGG refuses very large stat sets ("too complex") around 6–8 filters;
+  the client halves and retries, UI shows `reduced`.
+- **Leagues**: `/data/leagues` returns 24 rows for 8 leagues (pc/xbox/sony); filter to pc
+  and de-dupe.
+- **Limiter**: history is shared with scripts via `%APPDATA%\Sarn\rate-limit.json`;
+  long bans were caused by scripts starting with an empty budget.
+
 ## Product
 
 - Name: **Sarn** (Welsh for causeway). Backronym for the About screen: Stats · Acts · Rates · Notes.

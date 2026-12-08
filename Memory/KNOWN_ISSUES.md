@@ -10,6 +10,10 @@ Status: open / watching / fixed. Keep the list short and honest.
 | 4 | Hotkeys are display-only | open | Whole keys can be registered from settings.json, but there is no capture UI yet (M2) |
 | 5 | About card overflows the viewport | open | Cosmetic; the view scrolls. Tighten once real settings rows exist |
 | 6 | No icon / no code signing | open | M5. Unsigned builds will trigger SmartScreen |
+| 7 | Mercenary supports de-duplicated | by design | The same support under two skills appears once; our query is one flat AND group, so a second row would change nothing and risk the complexity cap |
+| 8 | "Too complex" degradation | watching | GGG refused queries around 6–8 filters. The client halves and retries, showing a `reduced` chip; the threshold may shift with GGG's backend |
+| 9 | Long rate-limit bans from probing | fixed | Scripts used to start with an empty limiter history. They now share `%APPDATA%\Sarn\rate-limit.json` (D-022) |
+| 10 | League list realms | fixed | `/data/leagues` returns pc/xbox/sony duplicates; filtered to PC and de-duplicated |
 | 7 | PoE 2 zone can be a hideout name | watching | `[SCENE]` values include things like `Plateau of the Gods Hideout`; filtered by the `Hideout` suffix rule |
 | 8 | Path field shows the tail of long paths | open | `direction: rtl` truncation. Reads oddly but keeps the filename visible; tooltip has the full path |
 | 9 | Settings file is written on first launch | fixed | Defaults are materialised so the file is inspectable (`settings.js` `load`) |
