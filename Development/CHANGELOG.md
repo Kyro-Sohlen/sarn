@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.3 — 2026-12-08 — shorter listing rows, more on screen
+
+- Row padding 8 → 4 px vertical, list gap 6 → 4 px, the price column 64 → 58 px and the
+  expanded detail's padding trimmed. A row is now ~32 px instead of ~48 px, so roughly
+  half again as many listings fit before scrolling.
+- The 22 px coin and the 13.5 px mod text stay as they are — this only takes back the
+  empty space around them.
+
 ## 0.38.2 — 2026-12-08 — readable mod rows, aligned coins
 
 - Expanded listing text: mod rows 11.5 → **13.5 px**, the account/base line 10 → **12.5
