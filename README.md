@@ -14,8 +14,8 @@ need is always there, and the part you only need for a second gets out of the wa
 
 | Window | When | Size | Behaviour |
 | --- | --- | --- | --- |
-| **Lens** | while Path of Exile is running | 56×56 | Never hides while the game runs. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. When the game exits, the lens hides and the tray icon remains. Opacity slider in Settings. |
-| **Tray** | always | — | Tray icon with **Open Sarn** and **Exit Sarn**, tooltip shows whether Path of Exile is running. |
+| **Lens** | while Path of Exile is focused | 56×56 | Never hides while the game is focused. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. Alt-tab away and the lens hides; the tray icon remains. Opacity slider in Settings. |
+| **Tray** | always | — | Tray icon with **Open Sarn** and **Exit Sarn**; tooltip distinguishes focused / running / not running. |
 | **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
 | **Price check** | on `Alt+D` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
 | **Screen check** | on `Alt+S` | same popup | Opens the Windows snipping overlay; drag a box around a tooltip the game will not copy (glass cases, previews) and only that image is OCR'd. |

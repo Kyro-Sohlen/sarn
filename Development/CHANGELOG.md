@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.64.0 — 2026-12-09 — lens follows game focus
+
+- The lens now tracks the **foreground window**, not just the game process. Alt-tabbing
+  out hides the S; focusing Path of Exile brings it back. The tray icon remains.
+- Tray tooltip/menu distinguishes **focused**, **running (not focused)** and **not running**.
+- Game focus now uses Win32 `SetForegroundWindow` with the Alt/thread-input unlock;
+  `AppActivate` could report success without actually focusing. This also makes the
+  synthetic copy after `Alt+S` reliable.
+
 ## 0.63.0 — 2026-12-09 — lens icon, tray, game-aware visibility
 
 - App and installer now use the same circular S lens icon (`build/icon.ico`).

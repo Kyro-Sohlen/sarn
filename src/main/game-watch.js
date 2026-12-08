@@ -1,59 +1,74 @@
 'use strict';
 
-const { execFile } = require('node:child_process');
+const { spawn } = require('node:child_process');
+const readline = require('node:readline');
 
-const GAME_PROCESS = /^PathOfExile.*\.exe$/i;
-const LAUNCHER = /launcher/i;
-
-function detect(callback) {
-  execFile(
-    'tasklist.exe',
-    ['/FO', 'CSV', '/NH'],
-    { windowsHide: true, timeout: 5000 },
-    (error, stdout) => {
-      if (error) {
-        callback(false);
-        return;
-      }
-      const running = String(stdout)
-        .split(/\r?\n/)
-        .some((line) => {
-          const match = /^"([^"]+)"/.exec(line);
-          return match && GAME_PROCESS.test(match[1]) && !LAUNCHER.test(match[1]);
-        });
-      callback(running);
-    }
-  );
+const SCRIPT = `
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class SarnForeground {
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
 }
+"@
+while ($true) {
+  $handle = [SarnForeground]::GetForegroundWindow()
+  $procId = [uint32]0
+  [void][SarnForeground]::GetWindowThreadProcessId($handle, [ref]$procId)
+  $name = ''
+  try { $name = (Get-Process -Id $procId -ErrorAction Stop).ProcessName } catch {}
+  $procs = @(Get-Process -Name 'PathOfExile*' -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -notmatch 'Launcher' })
+  $running = $procs.Count -gt 0
+  $focused = $running -and ($name -match '^PathOfExile') -and ($name -notmatch 'Launcher')
+  Write-Output ("{0}|{1}" -f [int]$running, [int]$focused)
+  Start-Sleep -Milliseconds 800
+}
+`;
 
 /**
- * Calls onChange whenever a Path of Exile client process appears/disappears.
+ * Persistent foreground watcher: emits { running, focused } when either changes.
  * Returns a stop function.
  */
-function startGameWatch(onChange, intervalMs = 4000) {
+function startGameWatch(onChange) {
   let stopped = false;
-  let last = null;
-  let timer = null;
+  let last = '';
+  let child = null;
 
-  const tick = () => {
-    if (stopped) return;
-    detect((running) => {
-      if (stopped) return;
-      if (running !== last) {
-        last = running;
-        onChange(running);
-      }
-    });
-  };
+  try {
+    child = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SCRIPT],
+      { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }
+    );
+  } catch {
+    onChange({ running: false, focused: false });
+    return () => {};
+  }
 
-  tick();
-  timer = setInterval(tick, intervalMs);
-  timer.unref?.();
+  const lines = readline.createInterface({ input: child.stdout });
+  lines.on('line', (line) => {
+    const match = /^([01])\|([01])$/.exec(line.trim());
+    if (!match) return;
+    const state = { running: match[1] === '1', focused: match[2] === '1' };
+    const key = `${Number(state.running)}${Number(state.focused)}`;
+    if (key === last) return;
+    last = key;
+    onChange(state);
+  });
+
+  child.on('error', () => {
+    if (!stopped) onChange({ running: false, focused: false });
+  });
+  child.on('exit', () => {
+    if (!stopped) onChange({ running: false, focused: false });
+  });
 
   return () => {
     stopped = true;
-    if (timer) clearInterval(timer);
+    lines.close();
+    if (child && !child.killed) child.kill();
   };
 }
 
-module.exports = { startGameWatch, detect };
+module.exports = { startGameWatch };

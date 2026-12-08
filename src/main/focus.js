@@ -1,36 +1,35 @@
 'use strict';
 
 const { execFile } = require('node:child_process');
+const path = require('node:path');
+
+function scriptPath() {
+  const base = __dirname.includes('app.asar')
+    ? __dirname.replace('app.asar', 'app.asar.unpacked')
+    : __dirname;
+  return path.join(base, 'assets', 'focus.ps1');
+}
 
 /**
- * Activate the game by process name, not window title: a browser tab called
- * "Path of Exile Wiki" must never steal the copy.
+ * Bring the game window to the foreground. WScript.AppActivate can report success
+ * without changing focus, so this uses Win32 SetForegroundWindow with the
+ * AttachThreadInput/Alt unlock instead.
  */
-function activate() {
+function focusGame() {
   return new Promise((resolve) => {
-    const script = [
-      '$ws = New-Object -ComObject WScript.Shell',
-      "$p = Get-Process | Where-Object { $_.ProcessName -like 'PathOfExile*' -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1",
-      "if ($p -and $ws.AppActivate($p.Id)) { 'ok' } else { 'no' }"
-    ].join('; ');
     execFile(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-Command', script],
-      { windowsHide: true, timeout: 3000 },
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', scriptPath()],
+      { windowsHide: true, timeout: 5000 },
       (error, stdout) => {
         if (error) {
-          resolve(false);
+          resolve({ ok: false });
           return;
         }
-        resolve(String(stdout).trim() === 'ok');
+        resolve({ ok: String(stdout).trim() === 'ok' });
       }
     );
   });
-}
-
-async function focusGame() {
-  const ok = await activate();
-  return ok ? { ok: true } : { ok: false };
 }
 
 module.exports = { focusGame };
