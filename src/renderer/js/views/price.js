@@ -87,26 +87,8 @@ function filtersHtml(result, ctx = {}) {
   if (result.currency) {
     const c = result.currency;
     const round = (value) => (Number.isFinite(value) ? Math.round(value * 100) / 100 : null);
-    const fmt = (chaos, divine) => {
-      if (Number.isFinite(divine) && divine >= 1) return `${divine.toFixed(2)} div`;
-      if (!Number.isFinite(chaos)) return '—';
-      return chaos < 1 ? `${chaos.toFixed(2)}c` : `${round(chaos)}c`;
-    };
     const source =
       c.source === 'poe.ninja' ? 'poe.ninja' : c.source === 'live' ? 'live offers' : 'reference';
-    const detail =
-      c.source === 'poe.ninja'
-        ? `${Number(c.volume || 0).toLocaleString()} chaos traded/hour${
-            Number.isFinite(c.change) ? ` · ${c.change > 0 ? '+' : ''}${c.change}% 7d` : ''
-          }`
-        : c.source === 'live'
-          ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
-          : 'Prices are quoted in chaos';
-    const range =
-      c.lowest !== c.highest ? `range ${fmt(c.lowest)}–${fmt(c.highest)} · ` : '';
-    const offers = (c.offers || [])
-      .map((offer) => `<li>${offer.get} for ${offer.pay} ${offer.currency} · stock ${offer.stock}</li>`)
-      .join('');
     const plural =
       {
         Oil: 'oils',
@@ -117,6 +99,25 @@ function filtersHtml(result, ctx = {}) {
         Resonator: 'resonators',
         Currency: 'currency'
       }[c.category] || 'prices';
+
+    // Prices carry their unit: chaos coin under one divine, divine coin above it.
+    const priceCell = (chaos, divine) => {
+      const useDivine = Number.isFinite(divine) && divine >= 1;
+      const value = useDivine
+        ? divine.toFixed(2)
+        : Number.isFinite(chaos)
+          ? chaos < 1
+            ? chaos.toFixed(2)
+            : round(chaos)
+          : '—';
+      const icon = useDivine ? c.divineIcon : c.chaosIcon;
+      return `${value}${
+        icon
+          ? `<img class="coin" src="${esc(icon)}" alt="" title="${useDivine ? 'Divine Orb' : 'Chaos Orb'}" />`
+          : ''
+      }`;
+    };
+
     const siblings = (c.siblings || [])
       .map(
         (entry) => `<li class="sibling">
@@ -126,9 +127,13 @@ function filtersHtml(result, ctx = {}) {
               : '<span class="sibling-icon"></span>'
           }
           <span class="sibling-name" title="${esc(entry.name)}">${esc(entry.name)}</span>
-          <span class="sibling-price" title="${entry.chaos} chaos">${fmt(entry.chaos, entry.divine)}</span>
+          <span class="sibling-price" title="${entry.chaos} chaos">${priceCell(entry.chaos, entry.divine)}</span>
         </li>`
       )
+      .join('');
+
+    const offers = (c.offers || [])
+      .map((offer) => `<li>${offer.get} for ${offer.pay} ${offer.currency} · stock ${offer.stock}</li>`)
       .join('');
 
     return `<section class="card">
@@ -136,10 +141,8 @@ function filtersHtml(result, ctx = {}) {
         <span class="eyebrow">Bulk exchange</span>
         <span class="chip">${source}</span>
       </div>
-      <p class="found-line">${c.source === 'base' ? 'Reference currency' : `Buy ≈ ${fmt(c.lowest, c.divine)} each`}</p>
-      <p class="muted small" style="margin:4px 0 0">${range}${detail}</p>
-      ${offers ? `<ul class="currency-offers">${offers}</ul>` : ''}
       ${siblings ? `<div class="sibling-head">Other ${plural}</div><ul class="sibling-list">${siblings}</ul>` : ''}
+      ${offers ? `<div class="sibling-head">Live offers</div><ul class="currency-offers">${offers}</ul>` : ''}
       <p class="muted small" style="margin:12px 0 0">Press ${kbdHtml(ctx.state.settings.hotkeys.priceCheck)} while hovering the next item.</p>
       ${searchButton}
     </section>`;
@@ -270,14 +273,47 @@ function summaryHtml(result, compact = false, ctx = {}) {
   const item = result.item;
 
   // Bulk items: the name is the item, and "buyable now" is meaningless — there is
-  // no item search behind a currency check.
+  // no item search behind a currency check. The price lives with the name, not in
+  // a separate card.
   if (result.currency) {
-    const title = item.baseType || item.name || result.currency.name;
+    const c = result.currency;
+    const title = item.baseType || item.name || c.name;
+    const useDivine = Number.isFinite(c.divine) && c.divine >= 1;
+    const value = useDivine
+      ? c.divine.toFixed(2)
+      : Number.isFinite(c.lowest)
+        ? c.lowest < 1
+          ? c.lowest.toFixed(2)
+          : Math.round(c.lowest * 100) / 100
+        : '—';
+    const unitIcon = useDivine ? c.divineIcon : c.chaosIcon;
+    const unitName = useDivine ? 'Divine Orb' : 'Chaos Orb';
+    const detail =
+      c.source === 'poe.ninja'
+        ? `${Number(c.volume || 0).toLocaleString('en-US')} chaos traded/hour${
+            Number.isFinite(c.change) ? ` · ${c.change > 0 ? '+' : ''}${c.change}% 7d` : ''
+          }`
+        : c.source === 'live'
+          ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
+          : '';
+
     return `
     <section class="card">
       <div class="item-head">
-        ${result.currency.icon ? `<img class="item-icon" src="${esc(result.currency.icon)}" alt="" title="${esc(title)}" />` : ''}
-        <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
+        ${c.icon ? `<img class="item-icon" src="${esc(c.icon)}" alt="" title="${esc(title)}" />` : ''}
+        <div class="item-meta">
+          <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
+          ${
+            c.source === 'base'
+              ? '<div class="muted small">Reference currency — everything is quoted in it</div>'
+              : `<div class="item-price"><span class="muted small">Buy ≈</span> <strong>${value}</strong>${
+                  unitIcon
+                    ? `<img class="coin" src="${esc(unitIcon)}" alt="" title="${unitName}" />`
+                    : ''
+                } <span class="muted small">each</span></div>`
+          }
+          ${detail ? `<div class="muted small">${detail}</div>` : ''}
+        </div>
       </div>
     </section>`;
   }

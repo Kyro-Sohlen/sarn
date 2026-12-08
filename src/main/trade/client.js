@@ -541,6 +541,17 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
     listings: []
   };
 
+  // Unit icons for the price line (chaos/divine coins).
+  let chaosIcon = null;
+  let divineIcon = null;
+  try {
+    const staticData = await loadStaticData({ cacheDir });
+    chaosIcon = staticData.icons.chaos || null;
+    divineIcon = staticData.icons.divine || null;
+  } catch {
+    /* icons are decoration */
+  }
+
   if (id === 'chaos') {
     return {
       ...base,
@@ -551,6 +562,8 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
         lowest: 1,
         highest: 1,
         volume: 0,
+        chaosIcon,
+        divineIcon,
         source: 'base'
       }
     };
@@ -612,6 +625,8 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
               : null,
           category: ninja.type,
           icon: icons[id] || null,
+          chaosIcon,
+          divineIcon,
           siblings,
           source: 'poe.ninja'
         }
@@ -655,6 +670,8 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
           highest: round2(shown[shown.length - 1].unit),
           volume: 0,
           stock: shown.reduce((sum, offer) => sum + offer.stock, 0),
+          chaosIcon,
+          divineIcon,
           offers: shown,
           source: 'live',
           league

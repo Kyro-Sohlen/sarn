@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.34.0 — 2026-12-08 — the price belongs to the item
+
+- The checked currency's price now sits in the **item card**, directly under its name:
+  `Buy ≈ 20.27 [chaos coin] each`, with the volume/trend line beneath it.
+- The bulk card no longer repeats the price — it only lists the **other items in the
+  category** (`Other oils`), which is what it was for.
+- Prices now show their **unit coin**: chaos icon under one divine, divine icon above
+  it (`9.30 [divine]`, `184.7 [chaos]`), each with a tooltip. The sibling item icons
+  already carried titles.
+- Volume formatting pinned to `en-US` so `5,876` does not become `5 876` on a
+  non-English locale.
+
 ## 0.33.0 — 2026-12-08 — currency popup uses the space
 
 - The item card for bulk items is just the **name and its icon** — no "Stackable

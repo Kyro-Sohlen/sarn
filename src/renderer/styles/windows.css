@@ -343,3 +343,22 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+.item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item-price strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.coin {
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  vertical-align: -2px;
+}
