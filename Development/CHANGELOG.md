@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.40.4 — 2026-12-08 — opening the panel no longer tabs you out
+
+Clicking the S used `companionWindow.show()`, which **activates the panel**. Activating a
+window above a fullscreen-ish game makes Windows deactivate the game and reveal the
+taskbar/Start menu — exactly the "I got alt-tabbed" effect.
+
+- The panel is now opened with `showInactive()`: it appears, stays on top, and leaves the
+  game in the foreground. The first real click inside the panel focuses it as usual, so
+  typing still works when you want it.
+- Disabling click-through during that open uses `setClickThrough(false, { focus: false })`
+  so the recovery path does not steal focus either.
+- Smoke hides and re-opens the panel, then asserts it is **not** focused
+  (`panelStaysInactive: true`).
+
 ## 0.40.3 — 2026-12-08 — drag crash fixed
 
 `moveIcon()` used `ICON_SIZE` but `main.js` never imported it, so the first drag threw
