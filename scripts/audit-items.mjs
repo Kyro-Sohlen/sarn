@@ -226,6 +226,23 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   }
 }
 
+// Resistance aggregation: GGG's total Elemental Resistance counts a mod once per
+// element it covers (verified live: all-res stops matching above 3 × its roll).
+{
+  const { pseudoFor } = require('../src/main/trade/pseudo');
+  const cases = [
+    ['+#% to Cold Resistance', 1],
+    ['+#% to Fire and Lightning Resistances', 2],
+    ['+#% to all Elemental Resistances', 3]
+  ];
+  for (const [text, factor] of cases) {
+    const rule = pseudoFor(text);
+    if (!rule || rule.factor !== factor) {
+      problems.push(`pseudo factor: "${text}" should count ×${factor}, got ${rule ? rule.factor : 'none'}`);
+    }
+  }
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

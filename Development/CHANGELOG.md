@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.28.0 — 2026-12-08 — resistances aggregate like the trade site
+
+A cold-res roll already searched the pseudo aggregate, but combined rolls
+(`Fire and Lightning`) did not, and `all Elemental Resistances` was counted once instead
+of once per element. The aggregate now follows GGG's own arithmetic:
+
+| Mod | Contributes to `total Elemental Resistance` |
+| --- | --- |
+| `+20% to Cold Resistance` | 20 |
+| `+15% to Fire and Lightning Resistances` | 30 |
+| `+18% to all Elemental Resistances` | 54 |
+
+Verified against the live API: Thief's Torment (two all-res lines) only stops matching a
+pseudo search above **3 ×** its roll, which pins the factor.
+
+Consequences:
+
+- an item with 20 cold res searches `total ≥ 16` and therefore includes all-res and
+  combined-res items — the thing you asked for;
+- an all-res item searches `total ≥ 48` and compares against genuinely comparable rolls,
+  instead of the old `≥ 16` which matched almost everything;
+- `Fire and Lightning`-style mods are aggregated instead of matching only their own
+  explicit stat.
+
+The audit asserts the three factors (1 / 2 / 3).
+
 ## 0.27.1 — 2026-12-07 — centred Search label
 
 `.btn` is an inline-flex box without `justify-content`, so a button wider than its label

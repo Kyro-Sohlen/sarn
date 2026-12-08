@@ -186,6 +186,23 @@ de-duplicated to one filter because our query is a single flat `and` group.
 leagues. Sarn keeps `realm === 'pc'` and de-duplicates by id. The popup's league dropdown
 searches the chosen league in one request and persists it as the default.
 
+## Pseudo aggregation of resistances
+
+`pseudo_total_elemental_resistance` is the sum over elements, so a multi-element roll
+counts once per element:
+
+| Mod | Contributes |
+| --- | --- |
+| `+20% to Cold Resistance` | 20 |
+| `+15% to Fire and Lightning Resistances` | 30 |
+| `+18% to all Elemental Resistances` | 54 |
+
+Verified live: Thief's Torment (two all-res lines) only drops out of a pseudo search above
+3 × its roll, proving the ×3 factor. Consequence: an item with 20 cold res searches
+`total ≥ 16` (band floor) and therefore includes all-res and combined-res items, while an
+all-res item searches `total ≥ 48` and compares against genuinely comparable rolls.
+Chaos resistance stays its own aggregate.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

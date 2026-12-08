@@ -9,23 +9,43 @@
  * comparable quivers where filtering the raw local rolls finds one.
  */
 
+/**
+ * GGG's "total Elemental Resistance" is the sum over elements, so a mod that covers
+ * several elements contributes its value once per element:
+ *   "+20% to Cold Resistance"                → 20
+ *   "+15% to Fire and Lightning Resistances" → 30
+ *   "+18% to all Elemental Resistances"      → 54
+ * Verified against the live API: Thief's Torment (two all-res lines, 16–26 + 10) only
+ * stops matching at pseudo totals above 3 × its roll.
+ */
 const PSEUDO_RULES = [
-  { id: 'pseudo.pseudo_total_life', match: /to maximum Life$/i },
-  { id: 'pseudo.pseudo_total_mana', match: /to maximum Mana$/i },
-  { id: 'pseudo.pseudo_total_energy_shield', match: /to maximum Energy Shield$/i },
-  { id: 'pseudo.pseudo_total_attack_speed', match: /increased Attack Speed$/i },
+  { id: 'pseudo.pseudo_total_life', match: /to maximum Life$/i, factor: 1 },
+  { id: 'pseudo.pseudo_total_mana', match: /to maximum Mana$/i, factor: 1 },
+  { id: 'pseudo.pseudo_total_energy_shield', match: /to maximum Energy Shield$/i, factor: 1 },
+  { id: 'pseudo.pseudo_total_attack_speed', match: /increased Attack Speed$/i, factor: 1 },
   {
     id: 'pseudo.pseudo_total_elemental_resistance',
-    match: /to (Fire|Cold|Lightning|all Elemental) Resistances?$/i
+    match: /to all Elemental Resistances?$/i,
+    factor: 3
   },
-  { id: 'pseudo.pseudo_total_chaos_resistance', match: /to Chaos Resistance$/i }
+  {
+    id: 'pseudo.pseudo_total_elemental_resistance',
+    match: /to (?:Fire and Lightning|Cold and Lightning|Fire and Cold) Resistances?$/i,
+    factor: 2
+  },
+  {
+    id: 'pseudo.pseudo_total_elemental_resistance',
+    match: /to (?:Fire|Cold|Lightning) Resistance$/i,
+    factor: 1
+  },
+  { id: 'pseudo.pseudo_total_chaos_resistance', match: /to Chaos Resistance$/i, factor: 1 }
 ];
 
-/** @returns {string|null} pseudo stat id for a resolved explicit stat text */
+/** @returns {{id: string, factor: number}|null} */
 function pseudoFor(statText) {
   const text = String(statText || '');
   for (const rule of PSEUDO_RULES) {
-    if (rule.match.test(text)) return rule.id;
+    if (rule.match.test(text)) return { id: rule.id, factor: rule.factor };
   }
   return null;
 }

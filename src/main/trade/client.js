@@ -271,8 +271,10 @@ function groupFilters(resolutions, stats) {
   for (const { mod, stat } of resolutions) {
     if (!stat) continue;
 
-    const pseudoId = pseudoFor(stat.text);
-    const usePseudo = Boolean(pseudoId && stats.byId.has(pseudoId));
+    const pseudo = pseudoFor(stat.text);
+    const pseudoId = pseudo && stats.byId.has(pseudo.id) ? pseudo.id : null;
+    const usePseudo = Boolean(pseudoId);
+    const factor = usePseudo ? pseudo.factor : 1;
     const id = usePseudo ? pseudoId : `${stat.id}#${explicitIndex++}`;
 
     let group = groups.get(id);
@@ -298,8 +300,9 @@ function groupFilters(resolutions, stats) {
     const roll = mod.values.length
       ? Math.floor(mod.values.reduce((sum, value) => sum + value, 0) / mod.values.length)
       : 0;
-    group.rolls.push(roll);
-    if (mod.bounds) group.bands.push(mod.bounds);
+    // A multi-element resistance counts once per element in the total.
+    group.rolls.push(roll * factor);
+    if (mod.bounds) group.bands.push({ min: mod.bounds.min * factor, max: mod.bounds.max * factor });
     group.mods.push(mod);
   }
 
