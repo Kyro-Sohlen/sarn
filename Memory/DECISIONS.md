@@ -7,7 +7,9 @@ Newest first. Each entry: what, why, and what it costs.
 For bases whose type carries the value (Simplex Amulet, grown Wombgift items), a
 stats-only search under-reports the market: with tight roll defaults the sample returned 0
 while the base market held 3,326 listings. Normal items now default to exact base, grown
-normals tick their explicit rolls, and a "base only" chip clears all stats for one search.
+normals tick their explicit rolls, and a "base item" chip clears all rolled stats for one
+search, keeping fractured ones by default (fractured mods cannot be rerolled — Awakened
+shows them under its BASE ITEM tab for the same reason).
 
 ## D-034 — Wombgifts by type, Valdo maps by fixed base
 
