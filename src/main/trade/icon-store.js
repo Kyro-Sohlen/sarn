@@ -148,8 +148,8 @@ async function warmIcons(entries, { cacheDir, concurrency = 3 } = {}) {
   return done;
 }
 
-// Persist anything the debounce has not written yet before the process exits.
-process.on('exit', () => {
+/** Write every pending manifest now (called on quit, never during teardown). */
+function flushManifests() {
   for (const [cacheDir, manifest] of manifests) {
     try {
       fs.writeFileSync(manifestPath(cacheDir), JSON.stringify(manifest));
@@ -157,6 +157,6 @@ process.on('exit', () => {
       /* best effort */
     }
   }
-});
+}
 
-module.exports = { ensureIcon, resolveIcon, warmIcons, localUrl, isCached, iconsDir };
+module.exports = { ensureIcon, resolveIcon, warmIcons, localUrl, isCached, iconsDir, flushManifests };

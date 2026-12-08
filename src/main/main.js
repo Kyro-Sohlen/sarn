@@ -384,6 +384,19 @@ function registerIconProtocol() {
   });
 }
 
+app.on('before-quit', () => {
+  try {
+    protocol.unhandle('sarn-icon');
+  } catch {
+    /* not registered */
+  }
+  try {
+    require('./trade/icon-store').flushManifests();
+  } catch {
+    /* best effort */
+  }
+});
+
 async function start() {
   app.setAppUserModelId('net.sarn.overlay');
   registerIconProtocol();

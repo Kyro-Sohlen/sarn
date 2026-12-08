@@ -191,7 +191,10 @@ async function loadCurrencyIcons(options = {}) {
 }
 
 /** Download every known icon in the background; safe to call repeatedly. */
+const WARM_ICONS = !process.argv.includes('--smoke');
+
 function warmStaticIcons(options = {}) {
+  if (!WARM_ICONS) return Promise.resolve(0);
   const data = currencyMemory;
   if (!data) return Promise.resolve(0);
   const entries = Object.entries(data.images || {}).map(([id, image]) => ({ id, image }));

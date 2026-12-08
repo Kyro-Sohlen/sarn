@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.38.1 — 2026-12-08 — clean shutdown
+
+Two shutdown-time races caused an intermittent native abort (`exit 134`) *after* a
+successful run:
+
+- the icon manifest was written from a `process.on('exit')` handler, i.e. during Node
+  teardown;
+- the `sarn-icon` protocol handler was still registered while the environment went away.
+
+Both now happen in `before-quit` instead (flush manifests, `protocol.unhandle`), and
+smoke runs skip icon warming entirely so a test does not fight 635 background downloads
+on exit. Three consecutive smoke runs exit 0.
+
 ## 0.38.0 — 2026-12-08 — listing rows fit on one line, bigger coins
 
 - The listing row is now a single line: price, then the item name, then `ilvl · listed`
