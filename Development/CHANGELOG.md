@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.56.0 — 2026-12-08 — screen check (Alt+S)
+
+- **New global hotkey `Alt+S`**: screen check for items whose tooltip cannot be copied
+  (glass-case previews, heist reward displays). It captures the display, runs Windows'
+  built-in OCR locally, rebuilds the item name/base/mods and sends it through the normal
+  price pipeline. `Alt+D` is untouched.
+- OCR needs the tooltip visible; it refuses to price arbitrary screen text. The temporary
+  screenshot is deleted after reading.
+- OCR is strongest on item names and base types; mods are best-effort because PoE's font
+  produces occasional character errors.
+- Hotkey is editable in Settings; the OCR helper is packaged outside the asar.
+- `npm run ocr:test` covers unique / rare / currency / no-tooltip parsing.
+
 ## 0.55.1 — 2026-12-08 — price colour, not weight
 
 - Listing price amount keeps the brass colour, but drops to 400 weight (was 500/white).

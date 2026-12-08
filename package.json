@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.55.1",
+  "version": "0.56.0",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",
@@ -18,7 +18,8 @@
     "dist": "electron-builder --win portable nsis",
     "data:campaign": "node scripts/build-campaign-data.mjs",
     "data:rewards": "node scripts/fetch-wiki-rewards.mjs",
-    "data:quests": "node scripts/fetch-quests-db.mjs"
+    "data:quests": "node scripts/fetch-quests-db.mjs",
+    "ocr:test": "node scripts/ocr-test.mjs"
   },
   "build": {
     "appId": "net.sarn.overlay",
@@ -37,7 +38,8 @@
     },
     "npmRebuild": false,
     "asarUnpack": [
-      "**/*.node"
+      "**/*.node",
+      "src/main/ocr/**"
     ],
     "win": {
       "target": [

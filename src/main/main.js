@@ -11,6 +11,7 @@
 const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const ocr = require('./ocr');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
 // transparent always-on-top windows plus D3D swap chains can make the display
@@ -341,18 +342,19 @@ function ensurePriceWindow() {
   return loaded;
 }
 
-async function openPriceCheck() {
+async function openPriceCheck(options = {}) {
   const win = await ensurePriceWindow();
   if (!win || win.isDestroyed()) return;
 
   const settings = settingsStore.get();
-  let itemText = null;
+  const fromScreen = Boolean(options.fromScreen);
+  let itemText = typeof options.itemText === 'string' && options.itemText ? options.itemText : null;
   let copyFailed = false;
 
   // Copy first, show second. Showing the popup before the copy — even with
   // showInactive — can pull focus off the game, and the synthetic Ctrl+C then
-  // lands nowhere.
-  if (settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
+  // lands nowhere. The screen path never touches the clipboard.
+  if (!fromScreen && !itemText && settings.trade && settings.trade.autoCopy && !SMOKE && !BrowserWindow.getFocusedWindow()) {
     const started = Date.now();
     // Never leave the popup stuck on "copying": a hung hook becomes a failure.
     const captured = await Promise.race([
@@ -386,7 +388,12 @@ async function openPriceCheck() {
     setTimeout(done, 600);
   });
 
-  win.webContents.send('sarn:price-begin', { itemText, copyFailed });
+  win.webContents.send('sarn:price-begin', {
+    itemText,
+    copyFailed: copyFailed || (fromScreen && !itemText),
+    errorText: options.errorText || null,
+    fromScreen
+  });
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
   win.showInactive();
@@ -398,6 +405,19 @@ async function openPriceCheck() {
     top: win.isAlwaysOnTop(),
     bounds: win.getBounds()
   });
+}
+
+async function openScreenCheck() {
+  writeHotkeyDebug({ event: 'fired', action: 'screenCheck' });
+  let itemText = null;
+  let errorText = null;
+  try {
+    itemText = await ocr.readScreenItemText();
+  } catch (error) {
+    errorText = `Screen check could not read an item: ${error.message}`;
+    writeHotkeyDebug({ event: 'ocr-error', error: error.message });
+  }
+  await openPriceCheck({ itemText: itemText || '', errorText, fromScreen: true });
 }
 
 function closePrice() {
@@ -444,6 +464,9 @@ function registerHotkeys() {
     priceCheck: () => {
       writeHotkeyDebug({ event: 'fired', action: 'priceCheck' });
       openPriceCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
+    },
+    screenCheck: () => {
+      openScreenCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
     }
   };
 

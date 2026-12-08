@@ -26,9 +26,9 @@ are currently closed, so Sarn uses no OAuth and no account data.
 | Rule | How Sarn complies |
 | --- | --- |
 | User aware of what is read | The feed states it in plain words; Settings repeats it in About; the read only happens on an explicit press |
-| One read per manual key press | Refresh button / `Ctrl+Shift+R` → exactly one tail read. `Alt+D` → exactly one clipboard read |
+| One read per manual key press | Refresh button / `Ctrl+Shift+R` → exactly one tail read. `Alt+D` → one clipboard read; `Alt+S` → one local screen capture/OCR, no network from OCR |
 | No automated invocation | No `fs.watch`, no interval, no boot-time read. The log is opened only from a user action |
-| No game interaction | No keystroke injection, no clicks, no packets, no memory access. Log and clipboard are the only inputs |
+| No game interaction | No keystroke injection, no clicks, no packets, no memory access. Log, clipboard and (Alt+S) local screen capture are the only inputs |
 | No game files | `logs/Client.txt` only. Nothing else in the install directory is opened |
 | Identifiable User-Agent | Set on every trade API call (M3) |
 | Non-affiliation notice | Settings → About, and the README |

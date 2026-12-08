@@ -387,7 +387,9 @@ window.sarn.onPriceBegin((payload) => {
   if (payload && payload.copyFailed) {
     ctx.trade = null;
     ctx.tradeStatus = 'error';
-    ctx.tradeError = 'Nothing was copied — hover an item in game and press the hotkey again.';
+    ctx.tradeError =
+      (payload && payload.errorText) ||
+      'Nothing was copied — hover an item in game and press the hotkey again.';
     ctx.lastItemText = '';
     draw();
     return;
