@@ -8,7 +8,7 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut, BrowserWindow, ipcMain, screen } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow, ipcMain, protocol, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -17,6 +17,12 @@ const path = require('node:path');
 // driver flip modes, which shows up as both monitors blanking for a moment.
 // Sarn has no GPU-heavy content, so software compositing costs nothing.
 app.disableHardwareAcceleration();
+
+// Custom scheme for locally cached item icons (see trade/icon-store.js). It must be
+// registered before the app is ready, and only the icon cache directory is served.
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'sarn-icon', privileges: { standard: true, secure: true, supportFetchAPI: true } }
+]);
 
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
@@ -361,8 +367,26 @@ function watchRenderer(win, label) {
   });
 }
 
+function registerIconProtocol() {
+  const { iconsDir } = require('./trade/icon-store');
+  protocol.handle('sarn-icon', async (request) => {
+    try {
+      const { pathname } = new URL(request.url);
+      const name = path.basename(decodeURIComponent(pathname));
+      if (!/^[a-z0-9._-]+\.png$/i.test(name)) return new Response('bad request', { status: 400 });
+      const data = await fs.promises.readFile(path.join(iconsDir(path.join(app.getPath('userData'), 'cache')), name));
+      return new Response(data, {
+        headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' }
+      });
+    } catch {
+      return new Response('not found', { status: 404 });
+    }
+  });
+}
+
 async function start() {
   app.setAppUserModelId('net.sarn.overlay');
+  registerIconProtocol();
   Menu.setApplicationMenu(null);
 
   // A GGG rate-limit block is per IP and outlives the process; remember it.
@@ -550,6 +574,17 @@ async function runSmoke() {
     // starve the reply and look exactly like a hung network request.
     await wait(6000);
     await capture(priceWin, 'price');
+
+    // Local icon cache: only assert when the file exists on this machine, so a fresh
+    // checkout does not fail the smoke run.
+    const chaosIconFile = path.join(app.getPath('userData'), 'cache', 'icons', 'chaos.png');
+    if (fs.existsSync(chaosIconFile)) {
+      const served = await priceWin.webContents.executeJavaScript(
+        "new Promise((resolve) => { const img = new Image(); img.onload = () => resolve(img.naturalWidth > 0); img.onerror = () => resolve(false); img.src = 'sarn-icon://icons/chaos.png'; })"
+      );
+      if (!served) throw new Error('sarn-icon protocol did not serve chaos.png');
+    }
+
 
     // The league switcher is a real dropdown; capture it open so the menu and its
     // animation are covered by the screenshot check too.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.35.0 — 2026-12-08 — icons live in Sarn, not on the CDN
+
+Every currency, fragment, card and oil icon from GGG's static data is now downloaded
+into `%APPDATA%\Sarn\cache\icons\` and served locally.
+
+- A privileged `sarn-icon://` protocol serves only that directory (`Content-Type:
+  image/png`, immutable-ish caching), and the price window's CSP allows the scheme.
+- 635 icons, three downloads at a time, warmed in the background as soon as the static
+  catalogue loads; entries refresh monthly.
+- Uncached icons fall back to the CDN URL while the download runs, so the first popup
+  after install is never empty.
+- Manifest is flushed on exit even if the 400 ms debounce has not fired.
+- Smoke asserts the protocol really serves `chaos.png` when the file is cached (skipped
+  on a fresh machine).
+
 ## 0.34.0 — 2026-12-08 — the price belongs to the item
 
 - The checked currency's price now sits in the **item card**, directly under its name:

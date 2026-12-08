@@ -10,6 +10,7 @@
  */
 
 const { request } = require('./http');
+const { resolveIcon, warmIcons } = require('./icon-store');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -124,8 +125,16 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
   if (!force && cacheDir) {
     try {
       const cached = JSON.parse(fs.readFileSync(path.join(cacheDir, STATIC_FILE), 'utf8'));
-      if (cached && cached.icons && cached.ids && cached.meta && cached.names && Date.now() - cached.at < MAX_AGE_MS) {
-        currencyMemory = { fetchedAt: cached.at, icons: cached.icons, ids: cached.ids, names: cached.names || {}, meta: cached.meta || {} };
+      if (cached && cached.icons && cached.images && cached.ids && cached.meta && cached.names && Date.now() - cached.at < MAX_AGE_MS) {
+        currencyMemory = {
+          fetchedAt: cached.at,
+          icons: cached.icons,
+          images: cached.images || {},
+          ids: cached.ids,
+          names: cached.names || {},
+          meta: cached.meta || {}
+        };
+        setImmediate(() => warmStaticIcons({ cacheDir }).catch(() => {}));
         return currencyMemory;
       }
     } catch {
@@ -135,13 +144,17 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
 
   const { json } = await request(STATIC_URL, { policy: 'data' });
   const icons = {};
+  const images = {};
   const ids = {};
   const names = {};
   const meta = {};
   for (const group of json.result || []) {
     for (const entry of group.entries || []) {
       if (!entry.id) continue;
-      if (entry.image) icons[entry.id] = `https://web.poecdn.com${entry.image}`;
+      if (entry.image) {
+        icons[entry.id] = `https://web.poecdn.com${entry.image}`;
+        images[entry.id] = entry.image;
+      }
       if (entry.text) {
         ids[entry.text.toLowerCase()] = entry.id;
         names[entry.id] = entry.text;
@@ -151,13 +164,14 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
     }
   }
 
-  currencyMemory = { fetchedAt: Date.now(), icons, ids, names, meta };
+  currencyMemory = { fetchedAt: Date.now(), icons, images, ids, names, meta };
+  setImmediate(() => warmStaticIcons({ cacheDir }).catch(() => {}));
   if (cacheDir) {
     try {
       fs.mkdirSync(cacheDir, { recursive: true });
       fs.writeFileSync(
         path.join(cacheDir, STATIC_FILE),
-        JSON.stringify({ at: Date.now(), icons, ids, names, meta }),
+        JSON.stringify({ at: Date.now(), icons, images, ids, names, meta }),
         'utf8'
       );
     } catch {
@@ -169,7 +183,19 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
 
 async function loadCurrencyIcons(options = {}) {
   const data = await loadStaticData(options);
-  return data.icons;
+  const resolved = {};
+  for (const [id, remote] of Object.entries(data.icons || {})) {
+    resolved[id] = resolveIcon(id, (data.images || {})[id], options) || remote;
+  }
+  return resolved;
+}
+
+/** Download every known icon in the background; safe to call repeatedly. */
+function warmStaticIcons(options = {}) {
+  const data = currencyMemory;
+  if (!data) return Promise.resolve(0);
+  const entries = Object.entries(data.images || {}).map(([id, image]) => ({ id, image }));
+  return warmIcons(entries, options).catch(() => 0);
 }
 
 /** Trade id for a printed currency name ("Opalescent Oil" → "opalescent-oil"). */
@@ -185,4 +211,4 @@ async function currencyMetaFor(text, options = {}) {
   return id ? data.meta[id] || null : null;
 }
 
-module.exports = { loadItems, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor, metadataPath, baseFromName, ITEMS_URL, STATIC_URL };
+module.exports = { loadItems, loadCurrencyIcons, loadStaticData, warmStaticIcons, currencyIdFor, currencyMetaFor, metadataPath, baseFromName, ITEMS_URL, STATIC_URL };

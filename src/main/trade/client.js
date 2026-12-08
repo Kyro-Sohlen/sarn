@@ -545,9 +545,9 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
   let chaosIcon = null;
   let divineIcon = null;
   try {
-    const staticData = await loadStaticData({ cacheDir });
-    chaosIcon = staticData.icons.chaos || null;
-    divineIcon = staticData.icons.divine || null;
+    const iconMap = await loadCurrencyIcons({ cacheDir });
+    chaosIcon = iconMap.chaos || null;
+    divineIcon = iconMap.divine || null;
   } catch {
     /* icons are decoration */
   }
@@ -580,8 +580,11 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
       let icons = {};
       let names = {};
       try {
-        const staticData = await loadStaticData({ cacheDir });
-        icons = staticData.icons || {};
+        const [staticData, resolvedIcons] = await Promise.all([
+          loadStaticData({ cacheDir }),
+          loadCurrencyIcons({ cacheDir }).catch(() => ({}))
+        ]);
+        icons = resolvedIcons || {};
         names = staticData.names || {};
       } catch {
         /* names/icons are decoration */

@@ -116,6 +116,16 @@ Greater More Duration (Tier: 3)
 matches it to the trade site's `(Tier 3)`, and assigns each support to the skill of its
 section. They become presence filters: ticked means "must have", no value to set.
 
+## Item icons are local
+
+GGG's static data grants every currency, fragment, card and oil a small PNG. Sarn
+downloads them once into `%APPDATA%\Sarn\cache\icons\` and serves them through a
+privileged `sarn-icon://` protocol that only exposes that directory. The renderer's CSP
+allows the scheme; a missing icon falls back to the CDN URL and is queued for download,
+so the first popup after a fresh install still paints. Entries refresh monthly, the
+whole catalogue (635 ids) warms in the background after the static data loads, and the
+manifest is flushed on exit even if the debounce has not fired.
+
 ## Known constraints
 
 - Exclusive fullscreen cannot be overlaid by any external app. Windowed Fullscreen required.
