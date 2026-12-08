@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.63.0 — 2026-12-09 — lens icon, tray, game-aware visibility
+
+- App and installer now use the same circular S lens icon (`build/icon.ico`).
+- A tray icon is always present: **Open Sarn** and **Exit Sarn**, with a tooltip that
+  shows whether Path of Exile is running. This is also the exit path when the lens is
+  hidden.
+- The lens is visible **only while a `PathOfExile*` client process is running**; when the
+  game exits, the lens/companion/task/price overlays hide. When the game starts, the lens
+  comes back. `Ctrl+Shift+H` still opens the companion when the lens is hidden.
+- Launcher processes are ignored; PoE 1 and PoE 2 client names both match.
+- Installer wizard/shortcuts now carry the S icon instead of the default Electron icon.
+
 ## 0.62.0 — 2026-12-09 — OCR sliders + first installer
 
 - OCR-derived filters get a visual slider band around the printed roll, so the price

@@ -14,6 +14,8 @@ const path = require('node:path');
 const snip = require('./snip');
 const { focusGame } = require('./focus');
 const { initUpdater } = require('./updater');
+const { startGameWatch } = require('./game-watch');
+const { createTray, updateTray, destroyTray } = require('./tray');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
 // transparent always-on-top windows plus D3D swap chains can make the display
@@ -62,6 +64,8 @@ const PRELOAD = path.join(__dirname, '..', 'preload', 'preload.js');
 
 let companionWindow = null;
 let iconWindow = null;
+let gameRunning = SMOKE;
+let stopGameWatch = null;
 let campaignService = null;
 let tasksWindow = null;
 let tasksPinned = Boolean(settingsStore.get().companion && settingsStore.get().companion.tasksPinned);
@@ -222,6 +226,8 @@ function showCompanion() {
 
 /** Show the lens if something hid it; never destroys the only way back in. */
 function revealLens() {
+  // The lens only exists while a PoE client is running.
+  if (!gameRunning) return;
   if (!iconWindow || iconWindow.isDestroyed()) return;
   if (!iconWindow.isVisible()) iconWindow.showInactive();
 }
@@ -706,12 +712,40 @@ async function start() {
   iconWindow = createIconWindow({
     preloadPath: PRELOAD,
     settings: settingsStore.get(),
+    autoShow: gameRunning,
     onBoundsChange: (position) => settingsStore.update({ icon: position })
   });
   watchRenderer(iconWindow, 'icon');
+  iconWindow.once('ready-to-show', () => {
+    if (gameRunning) revealLens();
+  });
   iconWindow.on('closed', () => {
     iconWindow = null;
   });
+
+  if (!SMOKE) {
+    stopGameWatch = startGameWatch((running) => {
+      gameRunning = running;
+      updateTray(running);
+      if (running) {
+        revealLens();
+        return;
+      }
+      // No game: hide the overlay surfaces until it comes back. The companion
+      // hotkey still opens Settings when the lens is hidden.
+      if (iconWindow && !iconWindow.isDestroyed()) iconWindow.hide();
+      if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+        companionWindow.hide();
+      }
+      if (tasksWindow && !tasksWindow.isDestroyed() && tasksWindow.isVisible()) tasksWindow.hide();
+      if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) priceWindow.hide();
+    });
+    createTray({
+      onOpen: showCompanion,
+      onExit: () => app.quit(),
+      isGameRunning: () => gameRunning
+    });
+  }
 
   registerHotkeys();
 
@@ -1064,6 +1098,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
     stopInput();
+    if (stopGameWatch) stopGameWatch();
+    destroyTray();
   });
 
   app.whenReady().then(start).catch((error) => {

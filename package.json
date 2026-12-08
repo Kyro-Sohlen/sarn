@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",
@@ -47,9 +47,11 @@
     "npmRebuild": false,
     "asarUnpack": [
       "**/*.node",
-      "src/main/ocr/**"
+      "src/main/ocr/**",
+      "src/main/assets/**"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "portable",
@@ -70,6 +72,8 @@
     },
     "nsis": {
       "artifactName": "Sarn-${version}-setup.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }

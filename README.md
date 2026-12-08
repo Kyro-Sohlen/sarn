@@ -14,7 +14,8 @@ need is always there, and the part you only need for a second gets out of the wa
 
 | Window | When | Size | Behaviour |
 | --- | --- | --- | --- |
-| **Lens** | always | 56×56 | Never hides. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. Opacity slider in Settings. |
+| **Lens** | while Path of Exile is running | 56×56 | Never hides while the game runs. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. When the game exits, the lens hides and the tray icon remains. Opacity slider in Settings. |
+| **Tray** | always | — | Tray icon with **Open Sarn** and **Exit Sarn**, tooltip shows whether Path of Exile is running. |
 | **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
 | **Price check** | on `Alt+D` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
 | **Screen check** | on `Alt+S` | same popup | Opens the Windows snipping overlay; drag a box around a tooltip the game will not copy (glass cases, previews) and only that image is OCR'd. |
@@ -30,8 +31,9 @@ whether a newer version exists, downloads it in the background, and offers
 ## Status: M0 + price checker + window model
 
 - Lens, companion and price popup as separate always-on-top windows, positions persisted
-  per display. **The lens never hides**: drag the S itself to move it (position is
-  remembered), click it to open the panel, opacity slider in Settings.
+  per display. **The lens only shows while a PoE client is running**; drag the S itself to
+  move it (position remembered), click it to open the panel, opacity slider in Settings.
+  A tray icon provides **Open Sarn** / **Exit Sarn** when the lens is hidden.
 - Companion: zone progress from `Client.txt` (manual refresh only), quest checklist,
   build notes, settings. Opens **without taking focus** from the game; clicking in the
   game closes it again unless *Close when clicking away* is switched off.

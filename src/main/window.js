@@ -139,7 +139,7 @@ function lensShape(size) {
   return rects;
 }
 
-function createIconWindow({ preloadPath, settings, onBoundsChange }) {
+function createIconWindow({ preloadPath, settings, onBoundsChange, autoShow = true }) {
   const stored = settings.icon || {};
   const position = placeOnDisplay({
     x: stored.x,
@@ -181,7 +181,7 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   rememberPosition(win, (bounds) => onBoundsChange({ x: bounds.x, y: bounds.y }));
 
-  // The lens is the app's only permanent surface — it must appear on its own.
+  // The lens appears by itself only when it should (a game is running, or smoke).
   win.once('ready-to-show', () => {
     if (win.isDestroyed()) return;
     try {
@@ -189,10 +189,10 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
     } catch {
       /* shaping is cosmetic; a plain window still works */
     }
-    win.showInactive();
+    if (autoShow) win.showInactive();
   });
   setTimeout(() => {
-    if (!win.isDestroyed() && !win.isVisible()) win.showInactive();
+    if (autoShow && !win.isDestroyed() && !win.isVisible()) win.showInactive();
   }, 1500).unref?.();
 
   return win;
