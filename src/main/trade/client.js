@@ -216,29 +216,139 @@ function mapListing(entry, userModsByText) {
  * property of the base), and the two most valuable affixes are enabled so the first
  * result is a comparable market rather than the whole category.
  */
-const STAT_WEIGHTS = [
-  { match: /maximum Life|Elemental Resistance|Chaos Resistance|Attack Speed/i, weight: 1 },
-  { match: /Adds # to # .*Damage|increased .*Damage|Spell Damage|Critical/i, weight: 0.8 },
-  { match: /to (Strength|Dexterity|Intelligence)|maximum Mana|Energy Shield|Armour|Evasion/i, weight: 0.5 },
-  { match: /Stun|Leech|Regeneration|Block/i, weight: 0.3 }
-];
+/*
+ * What a price check should tick first depends on the base, not on a generic list: a
+ * wand is worth its local spell damage and gem levels, boots their movement speed and
+ * life/res, jewels their crit multi and life. These families are matched against the
+ * resolved stat text and scored by the roll quality.
+ */
+function archetypeFor(item) {
+  const klass = String(item.itemClass || '').toLowerCase();
+  const base = String(item.baseType || '').toLowerCase();
 
-function statWeight(text) {
-  for (const rule of STAT_WEIGHTS) {
-    if (rule.match.test(text || '')) return rule.weight;
+  if (/jewel/.test(klass)) return /cluster/.test(base) ? 'cluster' : 'jewel';
+  if (/flask/.test(klass)) return 'flask';
+  if (/quiver/.test(klass) || /quiver/.test(base)) return 'quiver';
+  if (/ring|amulet|belt/.test(klass)) return 'jewellery';
+  if (/shield/.test(klass) || /shield/.test(base)) return 'shield';
+  if (
+    /boots|gloves|helmet|armour|body|robe|garb|vest|coat|plate|scale|mail|leather|silk|hunter|assassin|sadist/.test(
+      klass
+    )
+  ) {
+    return 'armour';
   }
-  return 0.4;
+  if (/wand|sceptre|staff|dagger|claw|sword|axe|mace|bow/i.test(base + ' ' + klass)) {
+    return /wand|sceptre|staff/i.test(base + ' ' + klass) ? 'casterWeapon' : 'weapon';
+  }
+  return 'generic';
 }
 
-function defaultEnabledIds(grouped, limit = 4) {
+const STAT_WEIGHTS = {
+  weapon: [
+    { match: /increased Physical Damage|Adds # to # Physical Damage/i, weight: 1 },
+    { match: /increased Attack Speed/i, weight: 0.9 },
+    { match: /increased Critical Strike Chance/i, weight: 0.85 },
+    { match: /Adds # to # .*Damage/i, weight: 0.75 },
+    { match: /increased Accuracy Rating/i, weight: 0.5 },
+    { match: /Leech/i, weight: 0.4 }
+  ],
+  casterWeapon: [
+    { match: /to Level of Socketed/i, weight: 1 },
+    { match: /Spell Damage/i, weight: 1 },
+    { match: /increased Cast Speed/i, weight: 0.9 },
+    { match: /increased Critical Strike Chance for Spells/i, weight: 0.85 },
+    { match: /increased Physical Damage|Adds # to # Physical Damage/i, weight: 0.95 },
+    { match: /increased Attack Speed/i, weight: 0.85 },
+    { match: /increased Critical Strike Chance/i, weight: 0.8 },
+    { match: /Adds # to # .*Damage/i, weight: 0.7 }
+  ],
+  armour: [
+    { match: /maximum Life/i, weight: 1 },
+    { match: /total Elemental Resistance/i, weight: 1 },
+    { match: /Spell Suppression/i, weight: 0.9 },
+    { match: /increased Armour|increased Evasion|maximum Energy Shield|increased Energy Shield/i, weight: 0.85 },
+    { match: /Movement Speed/i, weight: 0.85 },
+    { match: /Chaos Resistance/i, weight: 0.7 },
+    { match: /to (Strength|Dexterity|Intelligence)/i, weight: 0.5 },
+    { match: /Regeneration|Block/i, weight: 0.4 }
+  ],
+  shield: [
+    { match: /maximum Life/i, weight: 1 },
+    { match: /total Elemental Resistance/i, weight: 1 },
+    { match: /maximum Energy Shield|increased Armour|increased Evasion/i, weight: 0.9 },
+    { match: /increased Block|Chance to Block|Spell Suppression/i, weight: 0.85 },
+    { match: /Chaos Resistance/i, weight: 0.7 },
+    { match: /Regeneration/i, weight: 0.4 }
+  ],
+  quiver: [
+    { match: /maximum Life/i, weight: 1 },
+    { match: /increased Attack Speed/i, weight: 0.95 },
+    { match: /Adds # to # Physical Damage/i, weight: 0.9 },
+    { match: /total Elemental Resistance/i, weight: 0.9 },
+    { match: /increased Critical Strike Chance/i, weight: 0.85 },
+    { match: /increased Damage with Bow Skills/i, weight: 0.7 },
+    { match: /Accuracy Rating/i, weight: 0.5 }
+  ],
+  jewellery: [
+    { match: /maximum Life/i, weight: 1 },
+    { match: /total Elemental Resistance/i, weight: 1 },
+    { match: /Critical Strike Multiplier|Critical Strike Chance/i, weight: 0.9 },
+    { match: /increased Attack Speed|increased Cast Speed/i, weight: 0.8 },
+    { match: /Adds # to # .*Damage/i, weight: 0.8 },
+    { match: /to (Strength|Dexterity|Intelligence)/i, weight: 0.7 },
+    { match: /Chaos Resistance/i, weight: 0.7 },
+    { match: /increased .*Damage/i, weight: 0.65 },
+    { match: /maximum Mana/i, weight: 0.5 }
+  ],
+  jewel: [
+    { match: /increased maximum Life|to maximum Life/i, weight: 1 },
+    { match: /Critical Strike Multiplier/i, weight: 1 },
+    { match: /increased Attack Speed/i, weight: 0.85 },
+    { match: /increased Cast Speed/i, weight: 0.85 },
+    { match: /Adds # to # .*Damage/i, weight: 0.7 },
+    { match: /Elemental Resistance/i, weight: 0.65 },
+    { match: /increased .*Damage/i, weight: 0.6 }
+  ],
+  cluster: [
+    { match: /increased maximum Life/i, weight: 1 },
+    { match: /Critical Strike Multiplier/i, weight: 0.95 },
+    { match: /increased Attack Speed|increased Cast Speed/i, weight: 0.8 },
+    { match: /to (Strength|Dexterity|Intelligence)/i, weight: 0.6 },
+    { match: /Elemental Resistance/i, weight: 0.6 }
+  ],
+  flask: [
+    { match: /Charge Recovery/i, weight: 1 },
+    { match: /increased Effect/i, weight: 0.95 },
+    { match: /increased Duration/i, weight: 0.8 },
+    { match: /Charges per Use|Charges when/i, weight: 0.7 },
+    { match: /Resistance/i, weight: 0.55 }
+  ],
+  generic: [
+    { match: /maximum Life|Elemental Resistance|Chaos Resistance|Attack Speed/i, weight: 1 },
+    { match: /Adds # to # .*Damage|increased .*Damage|Spell Damage|Critical/i, weight: 0.8 },
+    { match: /to (Strength|Dexterity|Intelligence)|maximum Mana|Energy Shield|Armour|Evasion/i, weight: 0.5 },
+    { match: /Stun|Leech|Regeneration|Block/i, weight: 0.3 }
+  ]
+};
+
+function statWeight(text, archetype) {
+  const rules = STAT_WEIGHTS[archetype] || STAT_WEIGHTS.generic;
+  for (const rule of rules) {
+    if (rule.match.test(text || '')) return rule.weight;
+  }
+  return 0.35;
+}
+
+function defaultEnabledIds(grouped, item = {}, limit = 4) {
+  const archetype = archetypeFor(item);
   const scored = grouped
     .filter((group) => !group.mods.every((mod) => mod.type === 'implicit'))
     .filter((group) => group.roll > 0 || group.bounds)
     .map((group) => {
-      const quality = group.bounds && group.bounds.max > 0
-        ? Math.min(1, group.roll / group.bounds.max)
-        : 0.6;
-      return { id: group.id, score: statWeight(group.text) * (0.5 + 0.5 * quality) };
+      const quality =
+        group.bounds && group.bounds.max > 0 ? Math.min(1, group.roll / group.bounds.max) : 0.6;
+      return { id: group.id, archetype, score: statWeight(group.text, archetype) * (0.5 + 0.5 * quality) };
     })
     .sort((a, b) => b.score - a.score);
 
@@ -944,7 +1054,7 @@ async function priceCheck({
   const defaultIds =
     enabledIds === undefined
       ? item.rarity === 'rare'
-        ? defaultEnabledIds(grouped)
+        ? defaultEnabledIds(grouped, item)
         : []
       : enabledIds;
   // Support gems follow their skill in the clipboard when it prints links, but the
@@ -1187,5 +1297,7 @@ module.exports = {
   widenSteps,
   probeScopes,
   groupFilters,
-  mercenaryMods
+  mercenaryMods,
+  defaultEnabledIds,
+  archetypeFor
 };

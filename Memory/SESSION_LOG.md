@@ -16,6 +16,8 @@
   and closes on a click in the game; S re-presents an unfocused panel; Escape closes.
 - Fixed a crash where `ICON_SIZE` was not imported, and the intermittent `exit 134` by
   buffering icon responses and quitting gracefully.
+- **Default ticks now follow the base**: weapon/caster/armour/shield/quiver/jewellery/
+  jewel/cluster/flask rulesets (D-031), verified on the real Sharktooth quiver.
 ## 2026-12-07 (night) — price-check UX and mercenary warrants
 
 **Explicit search replaced auto-search.** Every filter change used to spend a request;

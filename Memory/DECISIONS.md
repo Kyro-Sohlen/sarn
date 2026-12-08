@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-031 — First search ticks stats by item class
+
+A generic weight list treated a wand and a pair of boots the same, so the first search
+could tick "+20 to maximum Mana" on a wand whose value is spell damage and cast speed.
+Defaults now pick a ruleset from the base class (`weapon`, `casterWeapon`, `armour`,
+`shield`, `quiver`, `jewellery`, `jewel`, `cluster`, `flask`) and score the resolved
+stat families with roll quality.
+**Cost:** a small rule table to maintain per class; unknown classes fall back to the old
+generic weights.
+
 ## D-030 — The lens is permanent, the panel never steals focus
 
 The lens is the only way back into Sarn, so hiding it was always a trap: restoring it

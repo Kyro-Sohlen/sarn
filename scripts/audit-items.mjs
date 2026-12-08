@@ -360,6 +360,95 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   if (typesFor('Broken Truce', 'Divination Cards')[0] !== 'DivinationCard') problems.push('ninja type: cards');
 }
 
+// Class-aware defaults: the first search must tick what makes that base valuable.
+{
+  const { defaultEnabledIds, archetypeFor } = require('../src/main/trade/client');
+
+  const rareGroups = (item) =>
+    groupFilters(
+      item.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+      statData
+    );
+
+  const makeRare = (klass, base, headers, mods) =>
+    parseItem(
+      [
+        `Item Class: ${klass}`,
+        'Rarity: Rare',
+        'Audit Name',
+        base,
+        '--------',
+        'Item Level: 80',
+        '--------',
+        ...headers.flatMap((header, index) => [header, mods[index]]),
+        ''
+      ].join('\n')
+    ).item;
+
+  const selectedText = (item) => {
+    const groups = rareGroups(item);
+    const ids = defaultEnabledIds(groups, item);
+    return groups.filter((group) => ids.includes(group.id)).map((group) => group.text);
+  };
+
+  const wand = makeRare(
+    'One Handed Weapons',
+    'Imbued Wand',
+    [
+      '{ Prefix Modifier "Paragon\'s" (Tier: 1) — Damage, Caster }',
+      '{ Suffix Modifier "of Skill" (Tier: 1) — Speed, Caster }',
+      '{ Prefix Modifier "of the Apt" (Tier: 1) — Mana }'
+    ],
+    ['32% increased Spell Damage', '17% increased Cast Speed', '+20 to maximum Mana']
+  );
+  if (archetypeFor(wand) !== 'casterWeapon') problems.push('defaults: wand archetype');
+  const wandStats = selectedText(wand);
+  if (!wandStats.some((entry) => /Spell Damage/i.test(entry))) problems.push('defaults: weapon missed spell damage');
+  if (!wandStats.some((entry) => /Cast Speed/i.test(entry))) problems.push('defaults: weapon missed cast speed');
+  if (wandStats.some((entry) => /maximum Mana/i.test(entry))) problems.push('defaults: weapon ticked mana');
+
+  const armour = makeRare(
+    'Body Armours',
+    'Astral Plate',
+    [
+      '{ Prefix Modifier "Rotund" (Tier: 1) — Life }',
+      '{ Suffix Modifier "of the Whelpling" (Tier: 1) — Resistance }',
+      '{ Suffix Modifier "of the Ice" (Tier: 1) — Resistance }'
+    ],
+    ['+90 to maximum Life', '+40% to Fire Resistance', '+38% to Cold Resistance']
+  );
+  if (archetypeFor(armour) !== 'armour') problems.push('defaults: armour archetype');
+  const armourStats = selectedText(armour);
+  if (!armourStats.some((entry) => /maximum Life/i.test(entry))) problems.push('defaults: armour missed life');
+  if (!armourStats.some((entry) => /Elemental Resistance/i.test(entry))) problems.push('defaults: armour missed resistances');
+
+  const jewel = makeRare(
+    'Jewels',
+    'Crimson Jewel',
+    [
+      '{ Prefix Modifier "Vivid" (Tier: 1) — Life }',
+      '{ Suffix Modifier "of the Assassin" (Tier: 1) — Critical }'
+    ],
+    ['+15% increased maximum Life', '+30% to Critical Strike Multiplier']
+  );
+  if (archetypeFor(jewel) !== 'jewel') problems.push('defaults: jewel archetype');
+  const jewelStats = selectedText(jewel);
+  if (!jewelStats.some((entry) => /maximum Life/i.test(entry))) problems.push('defaults: jewel missed life');
+  if (!jewelStats.some((entry) => /Critical Strike Multiplier/i.test(entry))) problems.push('defaults: jewel missed crit multi');
+
+  const boots = makeRare(
+    'Boots',
+    'Two-Toned Boots',
+    [
+      '{ Prefix Modifier "Rotund" (Tier: 1) — Life }',
+      '{ Suffix Modifier "of Haste" (Tier: 1) — Speed }'
+    ],
+    ['+85 to maximum Life', '25% increased Movement Speed']
+  );
+  const bootsStats = selectedText(boots);
+  if (!bootsStats.some((entry) => /Movement Speed/i.test(entry))) problems.push('defaults: boots missed movement speed');
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

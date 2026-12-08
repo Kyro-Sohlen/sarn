@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.42.0 — 2026-12-08 — defaults follow the base
+
+The first search used one generic weight list, so it could tick mana on a wand or skip
+movement speed on boots. Defaults now choose a ruleset from the item class:
+
+| Base | First ticks |
+| --- | --- |
+| weapon | physical damage, attack speed, crit, added damage |
+| caster weapon | gem levels, spell damage, cast speed, spell crit (then weapon stats) |
+| armour | life, elemental res, suppression, armour/ES/evasion, movement speed |
+| shield | life/res, defences, block/suppression |
+| quiver | life, attack speed, added physical, res, crit |
+| jewellery | life/res, crit multi, speed, added damage, attributes |
+| jewel | life%, crit multi, speed, added damage |
+| flask | charge recovery, increased effect, duration |
+
+Roll quality still scales each weight, only rares get defaults, and the audit checks a
+wand, body armour, jewel, boots and the real Sharktooth quiver.
+
 ## 0.41.0 — 2026-12-08 — panel behaviour: on top, one click, closes when you play
 
 - **The panel can no longer slide behind the game.** It used the default always-on-top

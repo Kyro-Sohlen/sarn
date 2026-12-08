@@ -35,6 +35,10 @@ Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
   rows are ticked immediately; the `Search` button (or `Enter`) runs the single query that
   matches your selection. Rapid clicking cannot spend requests — a burst becomes one
   search, and the remaining budget is checked before sending.
+- Default ticks follow the base: weapons tick damage, attack speed and crit (or spell
+  damage, cast speed and gem levels for caster bases), armour life/res/suppression/
+  movement speed, quivers attack speed/added physical/res, jewels crit multi/life,
+  flasks effect/charge recovery. You can override any of them before searching.
 - Every stat has a **min/max** pair and a slider for ranged affixes; mercenary warrants
   list their **skills and support gems** as selectable presence filters, grouped by skill.
 - **Gems** are priced by name, exact level, quality and corruption; **maps** by category,
