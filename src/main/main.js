@@ -37,6 +37,7 @@ const {
   ICON_SIZE
 } = require('./window');
 const { registerIpc } = require('./ipc');
+const { createCampaignService } = require('./game/service');
 
 const SMOKE = process.argv.includes('--smoke');
 
@@ -57,6 +58,7 @@ const PRELOAD = path.join(__dirname, '..', 'preload', 'preload.js');
 
 let companionWindow = null;
 let iconWindow = null;
+let campaignService = null;
 let priceWindow = null;
 
 let clickThrough = false;
@@ -420,6 +422,11 @@ function watchRenderer(win, label) {
 
 function shutdownCleanly() {
   try {
+    campaignService?.stop();
+  } catch {
+    /* stopping is best effort */
+  }
+  try {
     protocol.unhandle('sarn-icon');
   } catch {
     /* not registered */
@@ -515,7 +522,11 @@ async function start() {
     moveIcon,
     applyAppearance,
     closePrice,
-    onSettingsChanged: registerHotkeys,
+    campaign: () => campaignService,
+    onSettingsChanged: () => {
+      registerHotkeys();
+      campaignService?.restartIfNeeded();
+    },
     onRendererError: reportRendererError,
     mockPrice: SMOKE && !process.argv.includes('--live')
   });
@@ -540,6 +551,20 @@ async function start() {
     companionWindow = null;
   });
 
+  // Campaign tracking: Client.txt is watched for area/level lines, progress is per
+  // character. Smoke runs do not tail the real log so screenshots stay deterministic.
+  campaignService = createCampaignService({
+    settings: settingsStore,
+    userDataDir: app.getPath('userData'),
+    tail: !SMOKE,
+    onChanged: (state) => {
+      if (companionWindow && !companionWindow.isDestroyed()) {
+        companionWindow.webContents.send('sarn:campaign:changed', state);
+      }
+    }
+  });
+  campaignService.start();
+
   iconWindow = createIconWindow({
     preloadPath: PRELOAD,
     settings: settingsStore.get(),
@@ -563,6 +588,7 @@ async function runSmoke() {
   const shots = [];
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let priceListings = false;
+  let campaignViewReady = false;
   let sessionRoundTrip = false;
   let limitScopes = '';
 
@@ -599,6 +625,16 @@ async function runSmoke() {
     await click(companionWindow, '[data-view="feed"]');
     await wait(250);
     await capture(companionWindow, 'feed');
+
+    await click(companionWindow, '[data-view="campaign"]');
+    await wait(450);
+    campaignViewReady =
+      (await companionWindow.webContents.executeJavaScript(
+        "document.querySelectorAll('#view-campaign .card').length"
+      )) > 0;
+    await capture(companionWindow, 'campaign');
+    await click(companionWindow, '[data-view="feed"]');
+    await wait(200);
 
     await click(companionWindow, '#btn-refresh');
     await wait(900);
@@ -804,6 +840,7 @@ async function runSmoke() {
       panelReopened,
       panelTopmost,
       panelStaysInactive,
+      campaignViewReady,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
@@ -835,6 +872,7 @@ async function runSmoke() {
     if (!panelHiddenByButton) throw new Error('hide button did not hide the panel');
     if (!panelReopened) throw new Error('panel did not reopen after Hide overlay');
     if (!panelTopmost) throw new Error('panel is not always-on-top after reopening');
+    if (!campaignViewReady) throw new Error('campaign view did not render');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');

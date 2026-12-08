@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-037 — Campaign tracking is log-only, per character, manual ticks
+
+Client.txt gives area entries and your level-ups, no objective confirmations. So the
+tracker never claims an objective is done by itself; it shows what is *here* and what was
+*forgotten*, and the player ticks. Character identity comes from level-up lines (the only
+reliable self-name signal in the log); deaths and party joins are ignored. Repeated zone
+names are resolved by level and a forward-only act cursor, and the resolved act is stored
+with each visit so forgotten lists cannot drift later.
+
 ## D-036 — Maps are rolls, not tiers
 
 Maps previously sent category + tier only, so every rare map of a tier looked the same.

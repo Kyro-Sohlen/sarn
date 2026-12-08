@@ -1,5 +1,22 @@
 # Architecture
 
+## Campaign tracking
+
+- `src/main/log/tail.js` — one-off tail reader for the health-check button.
+- `src/main/game/log-watcher.js` — incremental watcher (prime, append, truncation,
+  partial lines).
+- `src/main/game/campaign-tracker.js` — parses area/level lines, resolves repeated zone
+  names by level + act cursor, keeps per-character progress in
+  `%APPDATA%/Sarn/campaign-progress.json`.
+- `src/main/game/service.js` — owns both, restarts when the game profile or log path
+  changes, exposes state/actions to IPC.
+- `data/poe1-campaign.json` — acts → zones → objectives (skill / trial / lab / respec /
+  quest), overridable from the userData `data` directory.
+- `src/renderer/js/views/campaign.js` — Here now, Forgotten, Acts.
+
+IPC: `sarn:campaign:*` (state, character, create, delete, toggle, refresh) plus the
+`sarn:campaign:changed` push.
+
 ## Process split
 
 ```

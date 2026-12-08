@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.49.0 — 2026-12-08 — campaign tracking (M2)
+
+The companion now follows the campaign from Client.txt instead of asking for a manual
+Refresh:
+
+- **Watcher**: `fs.watch` plus a 2 s size poll, incremental reads, partial trailing lines
+  held until their newline, and truncation/rotation handling (a cleared or deleted
+  Client.txt re-primes instead of corrupting state).
+- **Per-character progress**: characters are learned from level-up lines
+  (`<Name> is now level N`), party join lines and death lines are ignored. Progress is
+  keyed by character, switchable, and deletable; the store survives log deletion because
+  it lives apart from the log.
+- **Act disambiguation**: area names repeat between campaign halves (The Lower Prison is
+  Act 1 and Act 6). The tracker uses the character's level (>= 40 = second half) and a
+  forward-only act cursor, and records the resolved act with each visit.
+- **Campaign view** (new rail tab): *Here now* objectives with tick boxes, *Forgotten* —
+  unfinished objectives from visited zones and from acts already behind you (so skipped
+  optional zones surface too), per-act progress bars, character picker.
+- **Campaign data v1**: 10 acts, 45 objectives — 22 skill-point quests worth 24 points,
+  6 normal / 3 cruel / 3 merciless trials, 3 labs, respec quests and act-gating quests.
+  Facts from the PoE Wiki trial table and the Exile Companion campaign guide; the file is
+  overridable from `%APPDATA%/Sarn/data/poe1-campaign.json`.
+- The feed's old manual checklist is gone; it now shows the live campaign summary and
+  links to the Campaign tab. The one-off "Read log" button remains as a health check.
+
+Limitations recorded: objectives are ticked by hand (the log does not confirm kills),
+PoE 2 data is still the skeleton, and character identity depends on a level-up line
+appearing in the log (manual add covers a fresh log).
+
 ## 0.48.0 — 2026-12-08 — maps are their rolls
 
 Rare, magic and normal maps now go through the same stat pipeline as any other item

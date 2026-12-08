@@ -1,5 +1,15 @@
 # Known issues
 
+## Campaign
+
+- Objectives are ticked by hand: Client.txt does not log quest/trial completion.
+- Character identity needs a level-up line; a brand-new log or a returning character can
+  be added manually from the Campaign tab.
+- PoE 2 has no watcher patterns beyond `[SCENE] Set Source` and its campaign data is still
+  the skeleton.
+- The campaign dataset is marked `verified: false` (facts sourced from the wiki/guide,
+  but not yet checked zone-by-zone in game).
+
 Status: open / watching / fixed. Keep the list short and honest.
 
 | # | Issue | Status | Notes |

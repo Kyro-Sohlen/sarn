@@ -1,26 +1,39 @@
 import { esc, toast, debounce } from './lib.js';
 import * as feedView from './views/feed.js';
+import * as campaignView from './views/campaign.js';
 import * as settingsView from './views/settings.js';
 
-const VIEWS = { feed: feedView, settings: settingsView };
-const TITLES = { feed: 'Companion', settings: 'Settings' };
+const VIEWS = { feed: feedView, campaign: campaignView, settings: settingsView };
+const TITLES = { feed: 'Companion', campaign: 'Campaign', settings: 'Settings' };
 
 const panels = {
   feed: document.getElementById('view-feed'),
+  campaign: document.getElementById('view-campaign'),
   settings: document.getElementById('view-settings')
 };
 
 const ctx = {
   state: null,
   campaign: null,
+  tracker: null,
   log: null,
   view: 'feed',
+  campaignNew: false,
+  campaignDraft: '',
+  campaignDeleteArm: false,
+  render: renderActive,
   toast,
   save,
   refresh,
   pickLog,
   setGame,
   toggleQuest,
+  setCampaignCharacter,
+  openCampaign,
+  createCampaignCharacter,
+  deleteCampaignCharacter,
+  toggleObjective,
+  refreshCampaign,
   openExternal,
   saveSession,
   clearSession,
@@ -95,12 +108,81 @@ function applyState(next, { renderView = false } = {}) {
 function setView(name, { persist = true } = {}) {
   if (!panels[name]) name = 'feed';
   ctx.view = name;
+  ctx.campaignDeleteArm = false;
   renderChrome();
   renderActive();
+
+  if (name === 'campaign') {
+    loadTracker().then(() => {
+      if (ctx.view === 'campaign') renderActive();
+    });
+  }
 
   if (persist && ctx.state && ctx.state.settings.ui.lastView !== name) {
     window.sarn.updateSettings({ ui: { lastView: name } }).catch(() => {});
   }
+}
+
+/* ---------- campaign tracking ---------- */
+
+function openCampaign() {
+  setView('campaign');
+}
+
+async function loadTracker() {
+  try {
+    ctx.tracker = await window.sarn.campaignState();
+  } catch {
+    ctx.tracker = { ok: false, reason: 'error' };
+  }
+}
+
+async function setCampaignCharacter(id) {
+  ctx.tracker = await window.sarn.campaignSetCharacter(id);
+  ctx.campaignDeleteArm = false;
+  renderActive();
+}
+
+async function createCampaignCharacter(name) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) {
+    toast('Enter a character name.', 'error');
+    return;
+  }
+  const next = await window.sarn.campaignCreateCharacter(trimmed);
+  if (next.created === false) {
+    toast(next.reason === 'too-long' ? 'That name is too long.' : 'Could not add that character.', 'error');
+    return;
+  }
+  ctx.tracker = next;
+  ctx.campaignNew = false;
+  ctx.campaignDraft = '';
+  renderActive();
+}
+
+async function deleteCampaignCharacter() {
+  if (!ctx.campaignDeleteArm) {
+    ctx.campaignDeleteArm = true;
+    renderActive();
+    return;
+  }
+  ctx.campaignDeleteArm = false;
+  if (!ctx.tracker || !ctx.tracker.activeId) return;
+  ctx.tracker = await window.sarn.campaignDeleteCharacter(ctx.tracker.activeId);
+  renderActive();
+  toast('Character removed');
+}
+
+async function toggleObjective(id, done) {
+  if (!id) return;
+  ctx.tracker = await window.sarn.campaignToggle({ objectiveId: id, done });
+  renderActive();
+}
+
+async function refreshCampaign() {
+  ctx.tracker = await window.sarn.campaignRefresh();
+  renderActive();
+  toast('Reconnected to Client.txt');
 }
 
 async function save(patch) {
@@ -156,6 +238,7 @@ async function setGame(game) {
   if (game === ctx.state.settings.gameProfile) return;
   await save({ gameProfile: game });
   ctx.campaign = await window.sarn.getCampaign(game);
+  await loadTracker();
   // The previous game's log read must not be shown as if it were this game's.
   ctx.log = null;
   renderActive();
@@ -315,6 +398,7 @@ function bindChrome() {
 async function boot() {
   ctx.state = await window.sarn.getState();
   ctx.campaign = await window.sarn.getCampaign(ctx.state.settings.gameProfile);
+  await loadTracker();
 
   bindChrome();
   setView(ctx.state.settings.ui.lastView || 'feed', { persist: false });
@@ -345,9 +429,22 @@ window.addEventListener('unhandledrejection', (event) => {
 window.sarn.onState((next) => {
   const gameChanged = !ctx.state || ctx.state.settings.gameProfile !== next.settings.gameProfile;
   applyState(next, { renderView: gameChanged });
+  if (gameChanged) {
+    loadTracker().then(() => {
+      if (ctx.view === 'campaign') renderActive();
+    });
+  }
 });
 
 window.sarn.onRefresh(() => refresh());
+
+window.sarn.onCampaign((next) => {
+  ctx.tracker = next;
+  // Do not rebuild the view under the user's fingers while they are naming a character.
+  const focused = document.activeElement;
+  if (ctx.campaignNew && focused && focused.id === 'campaign-new-name') return;
+  if (ctx.view === 'campaign') renderActive();
+});
 
 boot().catch((error) => {
   document.body.innerHTML = `<div style="padding:24px;color:#d97070;font:13px system-ui">Sarn failed to start: ${esc(error.message)}</div>`;

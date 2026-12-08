@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-12-08 (night) — campaign tracking (M2 start)
+
+- Client.txt watcher with truncation/rotation handling and partial-line buffering; a
+  deleted log re-primes instead of corrupting progress.
+- Characters learned from level-up lines, per-character stores, manual add/switch/delete.
+- Act disambiguation for repeated zone names (level + forward-only cursor).
+- Campaign dataset v1 (10 acts, 45 objectives: 24 skill points, 6/3/3 trials, 3 labs) and
+  the Campaign rail view with Here now / Forgotten / Acts.
+- Audit script covers log parsing, character switching, repeated zones, forgotten logic
+  and watcher truncation; smoke captures the Campaign tab.
+
 ## 2026-12-08 (late) — unique jewels
 
 - Unidentified uniques cannot be searched by name: type + unique rarity + `identified:

@@ -80,6 +80,15 @@ function registerIpc(ctx) {
     return campaigns.load(target);
   });
 
+  // Live campaign tracking (Client.txt watcher + per-character progress).
+  const campaign = () => (ctx.campaign ? ctx.campaign() : null);
+  ipcMain.handle('sarn:campaign:state', () => campaign()?.state() || { ok: false, reason: 'not-started' });
+  ipcMain.handle('sarn:campaign:character', (_event, id) => campaign()?.setCharacter(id) || { ok: false });
+  ipcMain.handle('sarn:campaign:create', (_event, name) => campaign()?.createCharacter(name) || { ok: false });
+  ipcMain.handle('sarn:campaign:delete', (_event, id) => campaign()?.deleteCharacter(id) || { ok: false });
+  ipcMain.handle('sarn:campaign:toggle', (_event, payload) => campaign()?.toggle(payload || {}) || { ok: false });
+  ipcMain.handle('sarn:campaign:refresh', () => campaign()?.refresh() || { ok: false });
+
   ipcMain.handle('sarn:clipboard:read', async () => {
     const text = await readClipboardText();
     return { ok: true, text, length: text.length };
