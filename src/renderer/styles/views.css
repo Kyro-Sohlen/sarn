@@ -241,8 +241,8 @@
 .price-amount {
   font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 500;
-  color: var(--text);
+  font-weight: 400;
+  color: var(--brass-bright);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.015em;
 }
