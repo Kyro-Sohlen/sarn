@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.38.0 — 2026-12-08 — listing rows fit on one line, bigger coins
+
+- The listing row is now a single line: price, then the item name, then `ilvl · listed`
+  pinned to the right. **The name truncates with `…`** (full name in the tooltip) while
+  the ilvl and age always stay visible.
+- Listing currency coins grew from 16 → **22 px** so `3 [divine]` reads as one unit
+  instead of a number with a speck next to it.
+- Expanded rows unchanged: account · base type, then the mod list.
+
 ## 0.37.1 — 2026-12-08 — filters pinned with the item
 
 The stat filter card moved into the pinned area, as requested: the item name **and** its

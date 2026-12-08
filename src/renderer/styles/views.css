@@ -253,11 +253,15 @@
 
 .listing-main {
   display: flex;
-  flex-direction: column;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
 }
 
 .listing-name {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -265,8 +269,10 @@
 }
 
 .listing-meta {
-  font-size: 10.5px;
+  flex: 0 0 auto;
   color: var(--faint);
+  font-size: 12.5px;
+  white-space: nowrap;
 }
 
 .chevron {

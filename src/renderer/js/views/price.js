@@ -59,7 +59,7 @@ function listingHtml(listing, openSet) {
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
         <span class="listing-main">
-          <span class="listing-name rarity-${esc(listing.rarity)}">${esc(listing.name || listing.typeLine)}</span>
+          <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(listing.name || listing.typeLine)}">${esc(listing.name || listing.typeLine)}</span>
           <span class="listing-meta" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(meta)}</span>
         </span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
