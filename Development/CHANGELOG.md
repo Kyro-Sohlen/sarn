@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.2 — 2026-12-07 — presence filters and support matching
+
+- Mercenary skills and supports are **presence filters**: they no longer render empty
+  min/max boxes full of zeros. The same applies to any numberless mod.
+- Supports are listed **flat** rather than hidden behind their skill — clipboard order
+  does not reliably show the pairing, and hiding them lost real information. Ticked
+  supports are sent exactly as ticked.
+- Name matching is more forgiving: leading bullets (`•`, `-`), a trailing `x2`, a
+  `Support` suffix and `(Tier N)` anywhere are stripped before lookup.
+
+Still unknown: how a warrant with supports prints them. One raw paste will settle it.
+
 ## 0.21.1 — 2026-12-07 — one stat group, permanently
 
 The trade site's "+ Add Stat Filter" panel is a single `and` group; the extra AND / OR /

@@ -194,17 +194,24 @@ function mercenaryMods(item, stats) {
   let currentGroup = null;
 
   for (const line of String(item.rawText || '').split(/\r?\n/)) {
-    const text = line.trim();
+    const text = line
+      .trim()
+      .replace(/^[\s•·\-–—*]+/u, '')
+      .replace(/\s+x\d+$/i, '')
+      .trim();
     if (!text || text.length > 64 || text.includes(':') || text.startsWith('{')) continue;
 
-    const key = text.toLowerCase();
+    const key = text.toLowerCase().replace(/\s+/g, ' ');
     // Printed names vary: "Faster Casting", "Faster Casting Support",
-    // "Faster Casting (Tier 2)".
+    // "Faster Casting (Tier 2)", "Faster Casting Support (Tier 2)".
+    const noTier = key.replace(/\s*\(tier \d+\)/i, '').trim();
     const variants = new Set([
       key,
+      noTier,
       key.replace(/\s+support$/i, ''),
+      noTier.replace(/\s+support$/i, ''),
       key.replace(/^support:\s*/i, ''),
-      key.replace(/\s*\(tier \d+\)$/i, '')
+      noTier.replace(/^support:\s*/i, '')
     ]);
 
     let hit = null;
@@ -463,21 +470,10 @@ async function priceCheck({
         ? defaultEnabledIds(grouped)
         : []
       : enabledIds;
-  // A support only applies when its skill is also selected (Mercenary Skill Group).
-  const enabledSkillGroups = new Set(
-    grouped
-      .filter((group) => group.mercenary === 'skill' && defaultIds.includes(group.id))
-      .map((group) => String(group.linkGroup))
-  );
-  const isSelected = (group) => {
-    if (!defaultIds.includes(group.id)) return false;
-    if (group.mercenary === 'support' && group.linkGroup !== null) {
-      return enabledSkillGroups.has(String(group.linkGroup));
-    }
-    return true;
-  };
-
-  const active = grouped.filter(isSelected);
+  // Support gems follow their skill in the clipboard when it prints links, but the
+  // order is not guaranteed; never drop a support from the query because its skill
+  // is unticked — the user's ticks are the truth.
+  const active = grouped.filter((group) => defaultIds.includes(group.id));
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
@@ -509,7 +505,7 @@ async function priceCheck({
     fractured: group.mods.every((mod) => mod.type === 'fractured'),
     mercenary: group.mercenary || null,
     linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
-    enabled: isSelected(group),
+    enabled: defaultIds.includes(group.id),
     min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
     max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
     bounds: group.bounds ? { roll: group.roll, min: group.bounds.min, max: group.bounds.max } : null

@@ -78,7 +78,10 @@ function filtersHtml(result, ctx = {}) {
   const busy = ctx.busy || null;
   const rowHtml = (filter) => {
     const enabled = Boolean(filter.enabled);
-    const hasSlider = enabled && filter.bounds && Number.isFinite(filter.min);
+    // Presence filters (mercenary skills/supports, "Cannot be Frozen") have no
+    // value to set — showing min/max boxes full of zeros is noise.
+    const hasValue = Number.isFinite(filter.min) || Boolean(filter.bounds);
+    const hasSlider = enabled && hasValue && Boolean(filter.bounds);
     const value = Number.isFinite(filter.min) ? filter.min : 0;
 
     const slider = hasSlider
@@ -86,7 +89,7 @@ function filtersHtml(result, ctx = {}) {
            value="${value}" data-range="${esc(filter.id)}" title="Minimum accepted value" />`
       : '';
 
-    const numberInput = enabled
+    const numberInput = enabled && hasValue
       ? `<span class="stat-range-fields">
            <input class="stat-number" type="number" min="0" step="1" value="${value}"
              data-min="${esc(filter.id)}" placeholder="min" title="Minimum accepted value" />
@@ -121,20 +124,10 @@ function filtersHtml(result, ctx = {}) {
       </div>`;
   };
 
-  const enabledSkillGroups = new Set(
-    result.filters
-      .filter((filter) => filter.enabled && filter.mercenary === 'skill' && filter.linkGroup !== null)
-      .map((filter) => String(filter.linkGroup))
-  );
-  // A support gem only shows once its skill is ticked (Mercenary Skill Group).
-  const visible = (filter) =>
-    filter.mercenary !== 'support' ||
-    filter.linkGroup === null ||
-    filter.linkGroup === undefined ||
-    enabledSkillGroups.has(String(filter.linkGroup));
-
-  const implicit = result.filters.filter((filter) => filter.implicit && visible(filter));
-  const explicit = result.filters.filter((filter) => !filter.implicit && visible(filter));
+  // Supports are listed flat for now: the clipboard order does not reliably pair
+  // them with their skill, and hiding them removed real information.
+  const implicit = result.filters.filter((filter) => filter.implicit);
+  const explicit = result.filters.filter((filter) => !filter.implicit);
   const divider = implicit.length && explicit.length ? '<div class="stat-divider"></div>' : '';
   const rows = implicit.map(rowHtml).join('') + divider + explicit.map(rowHtml).join('');
 
