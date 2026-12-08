@@ -63,6 +63,9 @@ function rememberPosition(win, onChange, delay = 600) {
       onChange({ x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height });
     }, delay);
   };
+  // 'moved' is only emitted on macOS; Windows reports continuous 'move' events, so
+  // the position was never persisted there. Debounce both.
+  win.on('move', schedule);
   win.on('moved', schedule);
   win.on('resized', schedule);
 }
@@ -167,6 +170,10 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
   });
 
   win.setAlwaysOnTop(true, 'screen-saver');
+  const lensOpacity = Number(settings.appearance && settings.appearance.iconOpacity);
+  if (Number.isFinite(lensOpacity)) {
+    win.setOpacity(Math.min(1, Math.max(0.3, lensOpacity)));
+  }
   win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());

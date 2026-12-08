@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.40.0 — 2026-12-08 — move the lens anywhere, dim it, and it stays
+
+- **Drag the S anywhere**: press-and-drag on the circle moves the window (4 px movement
+  threshold), a press without movement still opens the companion. Position is clamped to
+  the display under the cursor.
+- **Position is actually remembered now**: `rememberPosition()` listened only to Electron's
+  `moved` event, which is macOS-only — on Windows the lens position was never saved. It
+  now listens to `move` as well, debounced.
+- **Lens opacity slider** in Settings → Appearance (30–100 %, default 100). Applied live
+  through `setOpacity()`, persisted in `appearance.iconOpacity`. Opacity changes are
+  window compositing only — no display-mode change, so none of the earlier monitor
+  flicker risk.
+- Smoke asserts the slider exists, that 60 % reaches both the settings file and the real
+  window, and that a moved lens lands in `settings.icon`.
+
 ## 0.39.1 — 2026-12-08 — the S never leaves
 
 The lens is the only way into Sarn, and hiding it depended on `showInactive()`

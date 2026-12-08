@@ -197,6 +197,26 @@ function hideCompanion() {
   broadcast();
 }
 
+/** Move the lens to a screen position, clamped to the display under the pointer. */
+function moveIcon(position) {
+  if (!iconWindow || iconWindow.isDestroyed() || !position) return;
+  const x = Math.round(Number(position.x));
+  const y = Math.round(Number(position.y));
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  const display = screen.getDisplayNearestPoint({ x: x + ICON_SIZE / 2, y: y + ICON_SIZE / 2 });
+  const area = display.workArea;
+  const nextX = Math.max(area.x, Math.min(x, area.x + area.width - ICON_SIZE));
+  const nextY = Math.max(area.y, Math.min(y, area.y + area.height - ICON_SIZE));
+  iconWindow.setPosition(nextX, nextY);
+}
+
+/** Re-apply appearance values that can change at runtime. */
+function applyAppearance() {
+  if (!iconWindow || iconWindow.isDestroyed()) return;
+  const value = Number(settingsStore.get().appearance && settingsStore.get().appearance.iconOpacity);
+  if (Number.isFinite(value)) iconWindow.setOpacity(Math.min(1, Math.max(0.3, value)));
+}
+
 function toggleCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   if (companionWindow.isVisible()) hideCompanion();
@@ -446,6 +466,8 @@ async function start() {
     setClickThrough,
     toggleCompanion,
     hideCompanion,
+    moveIcon,
+    applyAppearance,
     closePrice,
     onSettingsChanged: registerHotkeys,
     onRendererError: reportRendererError,
@@ -539,6 +561,36 @@ async function runSmoke() {
     await click(companionWindow, '[data-view="settings"]');
     await wait(300);
     await capture(companionWindow, 'settings');
+
+    // Lens opacity: the slider must exist, persist, and change the real window.
+    const opacityPresent = await companionWindow.webContents.executeJavaScript(
+      "Boolean(document.querySelector('#icon-opacity'))"
+    );
+    await companionWindow.webContents.executeJavaScript(`(() => {
+      const el = document.querySelector('#icon-opacity');
+      if (!el) return false;
+      el.value = '60';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await wait(500);
+    const opacityStored = Math.abs((settingsStore.get().appearance.iconOpacity || 1) - 0.6) < 0.02;
+    const opacityWindow = Math.abs(iconWindow.getOpacity() - 0.6) < 0.02;
+    settingsStore.update({ appearance: { iconOpacity: 1 } });
+    applyAppearance();
+    await wait(200);
+
+    // Bring the appearance card into view for the screenshot.
+    await companionWindow.webContents.executeJavaScript(`(() => {
+      const scroller = [...document.querySelectorAll('*')].find(
+        (el) => el.scrollHeight > el.clientHeight + 40 && getComputedStyle(el).overflowY !== 'visible'
+      );
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      return true;
+    })()`);
+    await wait(250);
+    await capture(companionWindow, 'settings-appearance');
+
 
     // Session storage round trip through the real UI: save an encrypted token,
     // confirm the UI flips to "set", then remove it.
@@ -643,6 +695,15 @@ async function runSmoke() {
     await wait(300);
     const lensRestored = iconWindow.isVisible();
 
+    // Position memory: Windows only reports 'move', so this regressed silently before.
+    const startPos = iconWindow.getPosition();
+    iconWindow.setPosition(startPos[0] + 24, startPos[1] + 24);
+    await wait(900);
+    const storedIcon = settingsStore.get().icon || {};
+    const iconMovedPersisted = storedIcon.x === startPos[0] + 24 && storedIcon.y === startPos[1] + 24;
+    iconWindow.setPosition(startPos[0], startPos[1]);
+    await wait(900);
+
     // Opening the panel while click-through is on must hand the mouse back, or the
     // panel cannot be closed and the lens stays hidden — the "S disappeared" bug.
     setClickThrough(true);
@@ -657,6 +718,10 @@ async function runSmoke() {
       priceListings,
       lensVisibleWithPanel,
       lensRestored,
+      iconMovedPersisted,
+      opacityPresent,
+      opacityStored,
+      opacityWindow,
       clickThroughRecovered,
       sessionRoundTrip,
       limitScopes,
@@ -676,6 +741,9 @@ async function runSmoke() {
     }
     if (rendererErrors.length) throw new Error(`renderer reported ${rendererErrors.length} error(s)`);
     if (!lensVisibleWithPanel) throw new Error('lens disappeared when the panel opened');
+    if (!iconMovedPersisted) throw new Error('lens position was not persisted');
+    if (!opacityPresent) throw new Error('lens opacity slider missing');
+    if (!opacityStored || !opacityWindow) throw new Error('lens opacity did not apply');
     if (!lensRestored) throw new Error('lens did not come back after the panel closed');
     if (!clickThroughRecovered) throw new Error('opening the panel left click-through on');
 

@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('sarn', {
   openExternal: (url) => ipcRenderer.invoke('sarn:open-external', url),
   hideWindow: () => ipcRenderer.invoke('sarn:window:hide'),
   toggleCompanion: () => ipcRenderer.invoke('sarn:companion:toggle'),
+  moveIcon: (position) => ipcRenderer.send('sarn:icon:move', position),
   closePrice: () => ipcRenderer.invoke('sarn:price:close'),
   fitPrice: (height) => ipcRenderer.invoke('sarn:price:fit', height),
   appInfo: () => ipcRenderer.invoke('sarn:app:info'),

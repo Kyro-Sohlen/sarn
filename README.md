@@ -14,7 +14,7 @@ need is always there, and the part you only need for a second gets out of the wa
 
 | Window | When | Size | Behaviour |
 | --- | --- | --- | --- |
-| **Lens** | always | 56×56 | Sits where you put it, never takes focus from the game. Click the middle to open the companion; drag the rim to move it. |
+| **Lens** | always | 56×56 | Never hides. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. Opacity slider in Settings. |
 | **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
 | **Price check** | on `Alt+D` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
 

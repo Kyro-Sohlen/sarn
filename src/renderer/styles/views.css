@@ -543,3 +543,20 @@
   border-left: 1px solid rgba(255, 255, 255, 0.06);
   margin-left: 9px;
 }
+
+.opacity-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.opacity-control input[type='range'] {
+  width: 130px;
+}
+
+.opacity-control span {
+  width: 38px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: right;
+}

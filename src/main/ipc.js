@@ -49,6 +49,7 @@ function registerIpc(ctx) {
     }
     ctx.settings.update(known);
     onSettingsChanged?.();
+    ctx.applyAppearance?.();
     return getState();
   });
 
@@ -133,6 +134,8 @@ function registerIpc(ctx) {
     win.setBounds({ x, y: nextY, width, height: nextHeight });
     return true;
   });
+
+  ipcMain.on('sarn:icon:move', (_event, position) => ctx.moveIcon?.(position));
 
   ipcMain.handle('sarn:app:info', () => ({
     version: app.getVersion(),

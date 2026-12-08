@@ -193,6 +193,17 @@ export function render(ctx) {
             <span class="track"></span>
           </label>
         </div>
+        <div class="row-between" style="margin-top:14px">
+          <div>
+            <div>Lens opacity</div>
+            <div class="muted small">How solid the S is. Lower values keep the game readable behind it.</div>
+          </div>
+          <div class="opacity-control">
+            <input type="range" id="icon-opacity" min="30" max="100" step="5"
+              value="${Math.round((settings.appearance.iconOpacity ?? 1) * 100)}" />
+            <span id="icon-opacity-label">${Math.round((settings.appearance.iconOpacity ?? 1) * 100)}%</span>
+          </div>
+        </div>
       </section>
 
       <section class="card">
@@ -240,6 +251,17 @@ export function bind(panel, ctx) {
   panel.querySelectorAll('[data-rebind]').forEach((button) => {
     button.addEventListener('click', () => ctx.startCapture(button.dataset.rebind));
   });
+
+  const opacity = panel.querySelector('#icon-opacity');
+  const opacityLabel = panel.querySelector('#icon-opacity-label');
+  if (opacity) {
+    opacity.addEventListener('input', () => {
+      if (opacityLabel) opacityLabel.textContent = `${opacity.value}%`;
+    });
+    opacity.addEventListener('change', () => {
+      ctx.save({ appearance: { iconOpacity: Number(opacity.value) / 100 } });
+    });
+  }
 
   const acrylic = panel.querySelector('#acrylic');
   if (acrylic) {

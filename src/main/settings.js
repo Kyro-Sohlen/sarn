@@ -25,7 +25,9 @@ const DEFAULTS = {
   appearance: {
     // Windows 11 native acrylic. Off by default: on a transparent always-on-top
     // window it is a coin flip whether DWM samples the game or nothing at all.
-    nativeAcrylic: false
+    nativeAcrylic: false,
+    // Lens opacity: 1 is fully solid, 0.3 keeps the S visible but unobtrusive.
+    iconOpacity: 1
   },
   window: { width: 420, height: 780, x: null, y: null },
   // Where the always-visible lens button sits. Per-machine, per-user.
@@ -105,9 +107,14 @@ function sanitize(patch) {
   }
 
   if (patch.appearance && typeof patch.appearance === 'object') {
+    const appearance = {};
     if (typeof patch.appearance.nativeAcrylic === 'boolean') {
-      clean.appearance = { nativeAcrylic: patch.appearance.nativeAcrylic };
+      appearance.nativeAcrylic = patch.appearance.nativeAcrylic;
     }
+    if (Number.isFinite(patch.appearance.iconOpacity)) {
+      appearance.iconOpacity = Math.min(1, Math.max(0.3, Math.round(patch.appearance.iconOpacity * 100) / 100));
+    }
+    if (Object.keys(appearance).length) clean.appearance = appearance;
   }
 
   if (patch.ui && typeof patch.ui === 'object') {
