@@ -349,20 +349,15 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   if (uniqueQuery.name !== 'Rewritten Distant Memory') problems.push('map query: unique name missing');
 }
 
-// Currency price maths: the cheapest seller determines the buy price.
+// Currency: poe.ninja name routing (their overview categories) must be predictable.
 {
-  const { priceFromPair } = require('../src/main/trade/client');
-  const market = {
-    market_pair: ['item', 'chaos'],
-    lowest_ratio: { item: 2, chaos: 40 },
-    highest_ratio: { item: 2, chaos: 60 },
-    volume_traded: { item: 12 },
-    lowest_stock: { item: 7 }
-  };
-  const price = priceFromPair(market, 'item', 'chaos');
-  if (!price || price.lowest !== 20 || price.highest !== 30 || price.volume !== 12 || price.stock !== 7) {
-    problems.push(`currency price: got ${JSON.stringify(price)} expected 20/30`);
-  }
+  const { slug, typesFor } = require('../src/main/trade/ninja');
+  if (slug('Opalescent Oil') !== 'opalescent-oil') problems.push('ninja slug: Opalescent Oil');
+  if (slug('Intrinsic Catalyst') !== 'intrinsic-catalyst') problems.push('ninja slug: Intrinsic Catalyst');
+  if (typesFor('Opalescent Oil', 'Stackable Currency')[0] !== 'Oil') problems.push('ninja type: oils');
+  if (typesFor('Chaos Orb', 'Stackable Currency')[0] !== 'Currency') problems.push('ninja type: currency');
+  if (typesFor('Intrinsic Catalyst', 'Stackable Currency')[0] !== 'Currency') problems.push('ninja type: catalysts');
+  if (typesFor('Broken Truce', 'Divination Cards')[0] !== 'DivinationCard') problems.push('ninja type: cards');
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

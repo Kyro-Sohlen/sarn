@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.32.0 — 2026-12-08 — poe.ninja average is the currency price
+
+A single cheapest listing is not a price: it is often one unit at a bait rate. poe.ninja
+publishes the average from real trades, which is what a price check should show.
+
+- **Primary source**: poe.ninja's documented economy overview
+  (`/poe1/api/economy/exchange/current/overview?league=…&type=…`). Category is chosen
+  from the item class and name (Oil, Fossil, Essence, DivinationCard, Fragment, …), the
+  line is matched by slug (`Opalescent Oil` → `opalescent-oil`), and the price is
+  `primaryValue` in chaos plus the hourly volume and 7-day change.
+- Cached 15 minutes on disk and in memory, with a descriptive User-Agent — their docs ask
+  for exactly that.
+- **Fallback**: live bulk-exchange offers (cheapest five), then `unsupported-kind`.
+  Exchange limits still apply and are guarded.
+- Divination cards and map fragments now go through the same path.
+
+Verified live:
+
+| Item | poe.ninja | Live cheapest was |
+| --- | --- | --- |
+| Opalescent Oil | **20.27 chaos** · 5,876/h · +27% 7d | 10 chaos (1 in stock) |
+| Intrinsic Catalyst | **0.62 chaos** · 3,036/h | 0.5 chaos |
+| Ritual Splinter | **0.23 chaos** · -15% 7d | — |
+
 ## 0.31.0 — 2026-12-08 — currency priced at what it costs to buy
 
 Currency checks now answer the question Awakened answers: **what does one cost?**

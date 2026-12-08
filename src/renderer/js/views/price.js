@@ -88,15 +88,18 @@ function filtersHtml(result, ctx = {}) {
     const c = result.currency;
     const round = (value) => (Number.isFinite(value) ? Math.round(value * 100) / 100 : null);
     const unit = c.base || 'chaos';
-    const source = c.source === 'live' ? 'live offers' : 'last hour';
+    const source =
+      c.source === 'poe.ninja' ? 'poe.ninja' : c.source === 'live' ? 'live offers' : 'reference';
     const detail =
-      c.source === 'live'
-        ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
-        : `${c.volume} traded · ${c.stock} in stock`;
+      c.source === 'poe.ninja'
+        ? `${Number(c.volume || 0).toLocaleString()} chaos traded/hour${
+            Number.isFinite(c.change) ? ` · ${c.change > 0 ? '+' : ''}${c.change}% 7d` : ''
+          }`
+        : c.source === 'live'
+          ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
+          : 'Prices are quoted in chaos';
     const range =
-      c.lowest !== c.highest
-        ? `range ${round(c.lowest)}–${round(c.highest)} ${unit} · `
-        : '';
+      c.lowest !== c.highest ? `range ${round(c.lowest)}–${round(c.highest)} ${unit} · ` : '';
     const offers = (c.offers || [])
       .map((offer) => `<li>${offer.get} for ${offer.pay} ${offer.currency} · stock ${offer.stock}</li>`)
       .join('');
@@ -106,7 +109,7 @@ function filtersHtml(result, ctx = {}) {
         <span class="eyebrow">Bulk exchange</span>
         <span class="chip">${source}</span>
       </div>
-      <p class="found-line">Buy ≈ ${round(c.lowest)} ${unit} each</p>
+      <p class="found-line">${c.source === 'base' ? 'Reference currency' : `Buy ≈ ${round(c.lowest)} ${unit} each`}</p>
       <p class="muted small" style="margin:4px 0 0">${range}${detail}</p>
       ${offers ? `<ul class="currency-offers">${offers}</ul>` : ''}
       ${searchButton}

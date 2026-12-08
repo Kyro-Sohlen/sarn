@@ -235,9 +235,23 @@ is the tier/base market.
 ## Currency: what one costs to buy
 
 The bulk exchange answers a different question than item search: what does **one unit
-cost**. Two sources, in order:
+cost**. The cheapest live listing is not the answer — it can be a one-unit bait offer —
+so the average from real trades comes first.
 
-1. **Live offers** (authoritative):
+1. **poe.ninja economy overview** (primary):
+
+```
+GET https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Oil
+```
+
+`lines[].primaryValue` is the trade-weighted average in the overview's primary currency
+(chaos), `volumePrimaryValue` the hourly volume and `sparkline.totalChange` the 7-day
+trend. The line id is the slug of the name (`opalescent-oil`); the category comes from
+the item class and name (`Oil`, `Currency`, `Fragment`, `Fossil`, `Essence`,
+`DivinationCard`, …). Their docs ask for a descriptive User-Agent and caching, so
+responses are cached for 15 minutes on disk and in memory.
+
+2. **Live offers** (fallback when ninja has no line):
 
 ```json
 POST /api/trade/exchange/{league}
@@ -253,11 +267,6 @@ Each result carries `listing.offers[]` with `exchange` (what the seller wants) a
 `exchange.amount / item.amount`; the cheapest offer is the buy price. Note the body key
 is `exchange`, not `query` — a `query` body returns an empty result rather than an error.
 The endpoint has no working sort key and returns at most ten offers.
-
-2. **Hourly digest** (best effort): `GET https://web.poecdn.com/api/currency-exchange/<hour>`
-returns `lowest_ratio`/`highest_ratio` per market pair for that hour. It regularly 404s
-for recent hours and does not cover every commodity, so a miss falls through to live
-offers.
 
 Exchange limits are their own: `5:15:60, 10:90:300, 30:300:1800` (the "Rate Limiting"
 footer on the trade site). The limiter is seeded with them, offers are cached for two
