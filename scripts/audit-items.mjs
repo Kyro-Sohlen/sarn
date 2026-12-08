@@ -156,7 +156,9 @@ const fixtures = [
   ['viscera-flaming-furnace.txt', (item) => item.visceraSlot === 'body' && item.tradeBase === 'Flaming Furnace'],
   ['brutal-restraint.txt', (item) => item.name === 'Brutal Restraint' && item.baseType === 'Timeless Jewel'],
   ['timeless-unidentified-85.txt', (item) => item.rarity === 'unique' && item.unidentified === true],
-  ['watchers-eye-a.txt', (item) => item.name === "Watcher's Eye" && item.mods.length === 5]
+  ['watchers-eye-a.txt', (item) => item.name === "Watcher's Eye" && item.mods.length === 5],
+  ['wombgift-provisioning.txt', (item) => item.itemClass === 'Wombgifts' && item.hiveblood === 1239],
+  ['valdo-death-vault.txt', (item) => item.mapArea === 'Maze' && /Foil Veil of the Night/.test(item.reward || '')]
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -563,6 +565,26 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   const seedQuery = buildQuery(brutal, [{ id: seed.id, min: 4195, max: 4195 }], { category: null });
   const value = seedQuery.query.stats[0].filters[0].value;
   if (value.min !== 4195 || value.max !== 4195) problems.push('timeless jewel: seed must be an exact value');
+}
+
+// Wombgifts and Valdo maps: tradeable despite their class/rarity.
+{
+  const { categoryFor } = require('../src/main/trade/categories');
+  const { buildMapQuery } = require('../src/main/trade/client');
+  const womb = parseItem(
+    readFileSync(new URL('../test/fixtures/wombgift-provisioning.txt', import.meta.url), 'utf8')
+  ).item;
+  if (categoryFor(womb.itemClass) !== 'wombgift') problems.push('wombgift: category');
+  if (womb.growsInto !== 'Armour or Jewellery') problems.push('wombgift: grows-into line lost');
+
+  const valdo = parseItem(
+    readFileSync(new URL('../test/fixtures/valdo-death-vault.txt', import.meta.url), 'utf8')
+  ).item;
+  if (!valdo.flags.includes('Unmodifiable')) problems.push('valdo: unmodifiable flag');
+  const mapQuery = buildMapQuery(valdo);
+  if (mapQuery.type !== 'Valdo Map') problems.push('valdo: query type');
+  if (mapQuery.filters.type_filters.filters.category.option !== 'map') problems.push('valdo: query category');
+  if (mapQuery.name) problems.push('valdo: rare map name must not be searched');
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

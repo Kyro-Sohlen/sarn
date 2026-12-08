@@ -1,0 +1,44 @@
+Item Class: Maps
+Rarity: Rare
+Death Vault
+Valdo Map
+--------
+Map Area: Maze
+Reward: Foil Veil of the Night
+Atlas Drops: +90% (augmented)
+Item Rarity: +28% (augmented)
+Monster Pack Size: +14% (augmented)
+--------
+Chance for dropped Maps to convert to:
+Shaper Map: 9% (augmented)
+Elder Map: 9% (augmented)
+Conqueror Map: 16% (augmented)
+Unique Map: 10% (augmented)
+Threads: 28% (augmented)
+--------
+Item Level: 100
+--------
+Monster Level: 84
+--------
+{ Unique Modifier }
+Players who Die in area are sent to the Void
+(Characters sent to Void Leagues are no longer playable, and cannot be restored for any reason)
+{ Unique Modifier }
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+{ Unique Modifier }
+Monsters can only be Damaged while within 2 metres of a Player
+Players' modifiers to Light Radius also apply to this range
+{ Unique Modifier }
+Players deal 10% less Damage per Equipped Item
+Players' Minions deal 10% less Damage per Item Equipped by their Master
+{ Unique Modifier }
+Rare and Unique Monsters in Area are Possessed by 3 to 4 Tormented Spirits and their Minions are Touched
+{ Unique Modifier }
+Area contains The Feared
+--------
+Travel to this Map by using it in a personal Map Device. Maps can only be used once. Defeat 90% of all monsters in this Map, including all Rare and Unique enemies to obtain the Reward. The area created is not affected by your Atlas Passive Tree, and cannot be augmented via the Map Device.
+--------
+Unmodifiable
+--------
+Foil (Celestial Amethyst)

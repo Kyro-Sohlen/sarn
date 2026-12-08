@@ -303,6 +303,15 @@ are excluded from the player-resistance pseudo aggregate.
   `…_balbala` for "Denoted service of # dekhara in the akhara of Balbala"). The seed is
   an exact value: send `{ min: seed, max: seed }` (4195 → 8 listings).
 
+## Wombgifts and Valdo maps
+
+- **Wombgifts** are currency-rarity but tradeable: category `wombgift` + `type` =
+  "Provisioning Wombgift" (all five names exist in GGG's item index). `ilvl` filters do
+  not narrow the market, so none is sent.
+- **Valdo maps** are rare maps on the fixed base `Valdo Map`: type + category `map`.
+  Their rare names are not in GGG's name index ("Death Vault" → "Unknown item name"), so
+  only the type is searched. Reward/area are printed properties, not filters here.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

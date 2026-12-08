@@ -55,7 +55,7 @@ function unsupportedKind(item) {
 function buildMapQuery(item) {
   const tier = Number.isFinite(item.mapTier) ? item.mapTier : null;
   const cleanBase = (item.baseType || '').replace(/\s*\(Tier \d+\)/i, '').trim();
-  const fixedBase = /guardian|invitation|breachstone|scarab/i.test(cleanBase);
+  const fixedBase = /guardian|invitation|breachstone|scarab|valdo/i.test(cleanBase);
   const blighted = /blight/i.test(item.baseType || '');
   const ravaged = /ravaged/i.test(item.baseType || '');
 
@@ -965,6 +965,31 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) 
   });
 }
 
+async function priceWombgift(item, { league, cacheDir, onProgress = () => {} } = {}) {
+  return priceWithBody(item, {
+    league,
+    cacheDir,
+    onProgress,
+    body: {
+      query: {
+        status: { option: 'available' },
+        type: item.baseType,
+        stats: [{ type: 'and', filters: [] }],
+        filters: { type_filters: { filters: { category: { option: 'wombgift' } } } }
+      },
+      sort: { price: 'asc' }
+    },
+    meta: {
+      category: 'wombgift',
+      wombgift: {
+        ilvl: item.itemLevel,
+        hiveblood: item.hiveblood || null,
+        growsInto: item.growsInto || null
+      }
+    }
+  });
+}
+
 async function priceMap(item, { league, cacheDir, onProgress = () => {} } = {}) {
   return priceWithBody(item, {
     league,
@@ -1004,6 +1029,9 @@ async function priceCheck({
   const item = parsed.item;
   if (item.rarity === 'gem') {
     return priceGem(item, { league, cacheDir, onProgress });
+  }
+  if (/^wombgifts$/i.test(item.itemClass || '')) {
+    return priceWombgift(item, { league, cacheDir, onProgress });
   }
   if (/^maps$/i.test(item.itemClass || '')) {
     return priceMap(item, { league, cacheDir, onProgress });

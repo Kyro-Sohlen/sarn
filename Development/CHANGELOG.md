@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.45.0 — 2026-12-08 — wombgifts and Valdo maps
+
+Two more tradeable shapes, both verified live in Covens:
+
+- **Wombgifts** (currency rarity, "grow into an X item on the Genesis Tree") are searched
+  by category `wombgift` + type (`Provisioning Wombgift`). The popup shows the Hiveblood
+  cost and what it grows into: 10,000+ listings, first 1 alch. Item level is not a usable
+  filter here (min/exact both return the whole market), so the listing rows carry it.
+- **Valdo maps** are rare maps on a fixed base: type `Valdo Map` + category `map`. The
+  rare name ("Death Vault") is not searchable — GGG answers "Unknown item name" — so it
+  is not sent. Map area and the reward line are shown in the subtitle. 10,000+ listings,
+  first 1 alt.
+
 ## 0.44.0 — 2026-12-08 — unique jewels
 
 Three jewel shapes that needed their own handling, all verified live in Covens:

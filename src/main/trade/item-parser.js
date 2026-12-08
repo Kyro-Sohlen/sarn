@@ -257,6 +257,14 @@ function parseItem(raw) {
       item.twiceCorrupted = true;
     }
     if (/^Mirrored$/i.test(trimmed)) item.mirrored = true;
+    const hiveblood = /^Requires\s+(\d+)\s*(?:\(unmet\)\s*)?Hiveblood/i.exec(trimmed);
+    if (hiveblood) item.hiveblood = Number(hiveblood[1]);
+    const grows = /Can grow into an? (.+?) item on the Genesis Tree/i.exec(trimmed);
+    if (grows) item.growsInto = grows[1];
+    const mapArea = /^Map Area:\s*(.+)$/i.exec(trimmed);
+    if (mapArea) item.mapArea = mapArea[1].trim();
+    const reward = /^Reward:\s*(.+)$/i.exec(trimmed);
+    if (reward) item.reward = reward[1].trim();
     if (/^(Split|Unidentified|Synthesised Item|Unmodifiable)$/i.test(trimmed)) item.flags.push(trimmed);
     if (/^Unidentified$/i.test(trimmed)) item.unidentified = true;
     if (/^Fractured Item$/i.test(trimmed)) item.fractured = true;

@@ -53,7 +53,7 @@ const CATEGORY_BY_CLASS = {
   Tinctures: 'tincture',
   Charms: 'azmeri.charm',
   'Sanctum Relics': 'sanctum.relic',
-  Viscera: 'viscera.body'
+  Wombgifts: 'wombgift',
 };
 
 const VISCERA_CATEGORY = {

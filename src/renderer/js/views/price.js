@@ -327,6 +327,10 @@ function summaryHtml(result, compact = false, ctx = {}) {
     item.mercenaryBuild ? item.mercenaryBuild : '',
     item.visceraSlotLabel ? item.visceraSlotLabel : '',
     item.unidentified ? 'unidentified' : '',
+    item.hiveblood ? `${item.hiveblood} Hiveblood` : '',
+    item.growsInto ? `grows ${item.growsInto}` : '',
+    item.mapArea ? `area ${item.mapArea}` : '',
+    item.reward ? `reward ${item.reward}` : '',
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 

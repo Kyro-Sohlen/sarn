@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-034 — Wombgifts by type, Valdo maps by fixed base
+
+Wombgifts look like currency to the parser (rarity: Currency) but are listed under the
+`wombgift` category, so they get their own path instead of the currency/poe.ninja one.
+Valdo maps are rare maps on a fixed base; their generated names are not searchable, so the
+query sends the type only and shows the area/reward as information.
+
 ## D-033 — Unidentified uniques search by type, Timeless seeds are exact
 
 An unidentified unique prints only its base type, so `name` is invalid — the query uses
