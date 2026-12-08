@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.56.1 — 2026-12-08 — screen check reads real tooltips
+
+- Fixed why `Alt+S` failed on a normal quiver: in-game tooltips have **no `Rarity:` or
+  `Item Class:` line**. The parser now finds the base type from the trade item index (or a
+  class suffix), takes the line above it as the item name, infers rare/unique/normal, and
+  maps the class (Quivers, Bows, Boots, …).
+- Uniques are recognised against the trade item index; rares search by base + mods.
+- Copied-text metadata still works when present.
+- Added a test for the real tooltip shape (name + base + stats, no metadata).
+
 ## 0.56.0 — 2026-12-08 — screen check (Alt+S)
 
 - **New global hotkey `Alt+S`**: screen check for items whose tooltip cannot be copied
