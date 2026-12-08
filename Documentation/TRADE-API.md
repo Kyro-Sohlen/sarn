@@ -232,6 +232,37 @@ Tier comes from the printed type line. Unique maps add `name`; fixed bases
 (`Shaper Guardian Map`) add `type`. Map affixes are not stat-filtered yet, so the price
 is the tier/base market.
 
+## Currency: what one costs to buy
+
+The bulk exchange answers a different question than item search: what does **one unit
+cost**. Two sources, in order:
+
+1. **Live offers** (authoritative):
+
+```json
+POST /api/trade/exchange/{league}
+{ "exchange": {
+    "status": { "option": "online" },
+    "have": ["chaos"],            // what I pay
+    "want": ["opalescent-oil"],   // what I want
+    "minimum": 1 } }
+```
+
+Each result carries `listing.offers[]` with `exchange` (what the seller wants) and
+`item` (what they give, plus `stock`). The price per unit is
+`exchange.amount / item.amount`; the cheapest offer is the buy price. Note the body key
+is `exchange`, not `query` — a `query` body returns an empty result rather than an error.
+The endpoint has no working sort key and returns at most ten offers.
+
+2. **Hourly digest** (best effort): `GET https://web.poecdn.com/api/currency-exchange/<hour>`
+returns `lowest_ratio`/`highest_ratio` per market pair for that hour. It regularly 404s
+for recent hours and does not cover every commodity, so a miss falls through to live
+offers.
+
+Exchange limits are their own: `5:15:60, 10:90:300, 30:300:1800` (the "Rate Limiting"
+footer on the trade site). The limiter is seeded with them, offers are cached for two
+minutes, and a cooldown above 5 s returns the rate-limited preview without sending.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

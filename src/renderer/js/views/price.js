@@ -84,6 +84,35 @@ function filtersHtml(result, ctx = {}) {
         </button>
       </div>`;
 
+  if (result.currency) {
+    const c = result.currency;
+    const round = (value) => (Number.isFinite(value) ? Math.round(value * 100) / 100 : null);
+    const unit = c.base || 'chaos';
+    const source = c.source === 'live' ? 'live offers' : 'last hour';
+    const detail =
+      c.source === 'live'
+        ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
+        : `${c.volume} traded · ${c.stock} in stock`;
+    const range =
+      c.lowest !== c.highest
+        ? `range ${round(c.lowest)}–${round(c.highest)} ${unit} · `
+        : '';
+    const offers = (c.offers || [])
+      .map((offer) => `<li>${offer.get} for ${offer.pay} ${offer.currency} · stock ${offer.stock}</li>`)
+      .join('');
+
+    return `<section class="card">
+      <div class="card-head">
+        <span class="eyebrow">Bulk exchange</span>
+        <span class="chip">${source}</span>
+      </div>
+      <p class="found-line">Buy ≈ ${round(c.lowest)} ${unit} each</p>
+      <p class="muted small" style="margin:4px 0 0">${range}${detail}</p>
+      ${offers ? `<ul class="currency-offers">${offers}</ul>` : ''}
+      ${searchButton}
+    </section>`;
+  }
+
   if (!result.filters.length) {
     const description = result.gem
       ? `Gem — ${[

@@ -349,6 +349,22 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   if (uniqueQuery.name !== 'Rewritten Distant Memory') problems.push('map query: unique name missing');
 }
 
+// Currency price maths: the cheapest seller determines the buy price.
+{
+  const { priceFromPair } = require('../src/main/trade/client');
+  const market = {
+    market_pair: ['item', 'chaos'],
+    lowest_ratio: { item: 2, chaos: 40 },
+    highest_ratio: { item: 2, chaos: 60 },
+    volume_traded: { item: 12 },
+    lowest_stock: { item: 7 }
+  };
+  const price = priceFromPair(market, 'item', 'chaos');
+  if (!price || price.lowest !== 20 || price.highest !== 30 || price.volume !== 12 || price.stock !== 7) {
+    problems.push(`currency price: got ${JSON.stringify(price)} expected 20/30`);
+  }
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

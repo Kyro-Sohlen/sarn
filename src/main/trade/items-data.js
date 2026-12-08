@@ -93,20 +93,40 @@ function baseFromName(name, bases) {
 }
 
 /**
- * Currency id → icon URL, from GGG's own static data (the same images the trade
- * site shows). Cached for a day like the item index.
+ * The exchange endpoints use internal item paths ("Metadata/Items/Currency/
+ * CurrencyRerollRare"), while the trade site's static data only exposes a base64
+ * image payload that contains it. Decode it instead of hard-coding a table that
+ * would rot with every league.
  */
-async function loadCurrencyIcons({ cacheDir, force = false } = {}) {
+function metadataPath(image) {
+  if (!image) return null;
+  const segment = String(image).split('/')[3];
+  if (!segment) return null;
+  try {
+    const decoded = Buffer.from(segment, 'base64').toString('utf8');
+    const match = /"f":"([^"]+)"/.exec(decoded);
+    return match ? match[1].replace('2DItems', 'Metadata/Items') : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * GGG's static trade data: id → icon URL and lowercase trade name → id. The ids are
+ * what the bulk exchange endpoint expects ("opalescent-oil", "chaos", "divine"),
+ * the icons are what the price list shows. Cached for a day like the item index.
+ */
+async function loadStaticData({ cacheDir, force = false } = {}) {
   if (!force && currencyMemory && Date.now() - currencyMemory.fetchedAt < MAX_AGE_MS) {
-    return currencyMemory.icons;
+    return currencyMemory;
   }
 
   if (!force && cacheDir) {
     try {
       const cached = JSON.parse(fs.readFileSync(path.join(cacheDir, STATIC_FILE), 'utf8'));
-      if (cached && cached.icons && Date.now() - cached.at < MAX_AGE_MS) {
-        currencyMemory = { fetchedAt: cached.at, icons: cached.icons };
-        return currencyMemory.icons;
+      if (cached && cached.icons && cached.ids && cached.meta && Date.now() - cached.at < MAX_AGE_MS) {
+        currencyMemory = { fetchedAt: cached.at, icons: cached.icons, ids: cached.ids, meta: cached.meta || {} };
+        return currencyMemory;
       }
     } catch {
       /* no cache */
@@ -115,23 +135,50 @@ async function loadCurrencyIcons({ cacheDir, force = false } = {}) {
 
   const { json } = await request(STATIC_URL, { policy: 'data' });
   const icons = {};
+  const ids = {};
+  const meta = {};
   for (const group of json.result || []) {
     for (const entry of group.entries || []) {
-      if (entry.id && entry.image) icons[entry.id] = `https://web.poecdn.com${entry.image}`;
+      if (!entry.id) continue;
+      if (entry.image) icons[entry.id] = `https://web.poecdn.com${entry.image}`;
+      if (entry.text) ids[entry.text.toLowerCase()] = entry.id;
+      const metadata = metadataPath(entry.image);
+      if (metadata) meta[entry.id] = metadata;
     }
   }
 
+  currencyMemory = { fetchedAt: Date.now(), icons, ids, meta };
   if (cacheDir) {
     try {
       fs.mkdirSync(cacheDir, { recursive: true });
-      fs.writeFileSync(path.join(cacheDir, STATIC_FILE), JSON.stringify({ at: Date.now(), icons }), 'utf8');
+      fs.writeFileSync(
+        path.join(cacheDir, STATIC_FILE),
+        JSON.stringify({ at: Date.now(), icons, ids, meta }),
+        'utf8'
+      );
     } catch {
       /* cache is best effort */
     }
   }
-
-  currencyMemory = { fetchedAt: Date.now(), icons };
-  return icons;
+  return currencyMemory;
 }
 
-module.exports = { loadItems, loadCurrencyIcons, baseFromName, ITEMS_URL, STATIC_URL };
+async function loadCurrencyIcons(options = {}) {
+  const data = await loadStaticData(options);
+  return data.icons;
+}
+
+/** Trade id for a printed currency name ("Opalescent Oil" → "opalescent-oil"). */
+async function currencyIdFor(text, options = {}) {
+  const data = await loadStaticData(options);
+  return data.ids[String(text || '').toLowerCase()] || null;
+}
+
+/** Internal exchange path for a printed currency name. */
+async function currencyMetaFor(text, options = {}) {
+  const data = await loadStaticData(options);
+  const id = data.ids[String(text || '').toLowerCase()];
+  return id ? data.meta[id] || null : null;
+}
+
+module.exports = { loadItems, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor, metadataPath, baseFromName, ITEMS_URL, STATIC_URL };

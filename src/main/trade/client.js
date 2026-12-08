@@ -18,7 +18,7 @@ const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
 const { categoryFor, isEquipment } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
-const { loadItems, baseFromName, loadCurrencyIcons } = require('./items-data');
+const { loadItems, baseFromName, loadCurrencyIcons, currencyIdFor, currencyMetaFor } = require('./items-data');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -452,6 +452,258 @@ async function runSearch(item, specs, league, category, options = {}) {
   return searchCache.set(key, json);
 }
 
+/* ---------------- currency price check ---------------- */
+
+const CHAOS_META = 'Metadata/Items/Currency/CurrencyRerollRare';
+const DIVINE_META = 'Metadata/Items/Currency/CurrencyModValues';
+const MARKETS_URL = 'https://web.poecdn.com/api/currency-exchange';
+const MARKETS_TTL_MS = 10 * 60 * 1000;
+
+const marketsCache = new Map();
+
+async function loadMarkets(hour) {
+  const cached = marketsCache.get(hour);
+  if (cached && Date.now() - cached.at < MARKETS_TTL_MS) return cached.json;
+  const { json } = await request(`${MARKETS_URL}/${hour}`, { policy: 'data' });
+  marketsCache.set(hour, { at: Date.now(), json });
+  return json;
+}
+
+/**
+ * Chaos price per unit from a market pair. GGG's digest stores the amounts of each
+ * side of the trade for the hour; dividing the chaos side by the item side gives the
+ * price. "lowest" is the cheapest seller, "highest" the most expensive.
+ */
+function priceFromPair(market, itemMeta, chaosMeta) {
+  const itemAmount = market.lowest_ratio?.[itemMeta];
+  const chaosAmount = market.lowest_ratio?.[chaosMeta];
+  const itemHigh = market.highest_ratio?.[itemMeta];
+  const chaosHigh = market.highest_ratio?.[chaosMeta];
+  if (!itemAmount || !chaosAmount) return null;
+
+  const lowest = chaosAmount / itemAmount;
+  const highest = itemHigh && chaosHigh ? chaosHigh / itemHigh : lowest;
+  return {
+    lowest: Math.round(lowest * 100) / 100,
+    highest: Math.round(highest * 100) / 100,
+    volume: market.volume_traded?.[itemMeta] || 0,
+    stock: market.lowest_stock?.[itemMeta] || 0
+  };
+}
+
+const OFFER_CACHE_MS = 2 * 60 * 1000;
+const offerCache = new Map();
+
+/**
+ * Live buy-side offers: exchange "chaos (or divine) that I pay" for "the item I
+ * want". Each offer is what a seller asks per unit; the cheapest is the buy price.
+ * Only used when GGG's hourly aggregate has no market for the pair (oils, fossils,
+ * catalysts …).
+ */
+async function liveBuyOffers({ league, wantId, payId, cacheDir }) {
+  const key = `${league}|${wantId}|${payId}`;
+  const cached = offerCache.get(key);
+  if (cached && Date.now() - cached.at < OFFER_CACHE_MS) return cached.result;
+
+  const { json } = await request(
+    `https://www.pathofexile.com/api/trade/exchange/${encodeURIComponent(league)}`,
+    {
+      method: 'POST',
+      body: {
+        exchange: {
+          status: { option: 'online' },
+          have: [payId],
+          want: [wantId],
+          minimum: 1
+        }
+      },
+      policy: 'exchange'
+    }
+  );
+
+  const offers = [];
+  for (const entry of Object.values(json.result || {})) {
+    for (const offer of entry.listing?.offers || []) {
+      if (offer.exchange?.currency !== payId) continue;
+      if (offer.item?.currency !== wantId) continue;
+      if (!offer.item.amount) continue;
+      offers.push({
+        pay: offer.exchange.amount,
+        currency: offer.exchange.currency,
+        get: offer.item.amount,
+        stock: offer.item.stock || 0,
+        unit: offer.exchange.amount / offer.item.amount,
+        account: entry.listing?.account?.name || null
+      });
+    }
+  }
+  offers.sort((a, b) => a.unit - b.unit);
+
+  const result = { offers, total: typeof json.total === 'number' ? json.total : offers.length };
+  offerCache.set(key, { at: Date.now(), result });
+  return result;
+}
+
+async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } = {}) {
+  const name = item.baseType || item.name;
+  const [id, meta] = await Promise.all([
+    currencyIdFor(name, { cacheDir }),
+    currencyMetaFor(name, { cacheDir })
+  ]);
+
+  const base = {
+    ok: true,
+    item,
+    league,
+    category: 'currency',
+    isWarrant: false,
+    reducedFrom: null,
+    statusOption: 'available',
+    offlineFallback: false,
+    exactBase: true,
+    filters: [],
+    unmatched: [],
+    total: 0,
+    url: `https://www.pathofexile.com/trade/exchange/${encodeURIComponent(league || '')}`,
+    margin: 1,
+    relaxed: false,
+    widenLevel: 0,
+    canWiden: false,
+    statsCount: 0,
+    listings: []
+  };
+
+  if (!meta) {
+    return { ...base, ok: false, reason: 'unsupported-kind', kind: 'currency' };
+  }
+  if (meta === CHAOS_META) {
+    return {
+      ...base,
+      currency: { id, name, base: 'chaos', unit: 1, lowest: 1, highest: 1, volume: 0, stock: 0 }
+    };
+  }
+
+  onProgress('search');
+  const hourNow = Math.floor(Date.now() / 3600) * 3600;
+  let payload = null;
+  let hour = null;
+  for (let back = 1; back <= 3 && !payload; back += 1) {
+    const candidate = hourNow - back * 3600;
+    try {
+      const json = await loadMarkets(candidate);
+      if ((json.markets || []).some((market) => market.league === league)) {
+        payload = json;
+        hour = candidate;
+      }
+    } catch {
+      /* try an older hour */
+    }
+  }
+
+  // The hourly aggregate is best-effort: the endpoint regularly 404s for recent
+  // hours, and it does not cover every commodity. Live offers below are the
+  // authoritative buy price.
+  const markets = payload ? (payload.markets || []).filter((market) => market.league === league) : [];
+  const findPair = (a, b) =>
+    markets.find((market) => market.market_pair?.includes(a) && market.market_pair?.includes(b));
+
+  let price = null;
+  const pair = findPair(meta, CHAOS_META);
+  if (pair) price = priceFromPair(pair, meta, CHAOS_META);
+
+  if (!price) {
+    const divinePair = findPair(meta, DIVINE_META);
+    const ratePair = findPair(DIVINE_META, CHAOS_META);
+    const inDivine = divinePair ? priceFromPair(divinePair, meta, DIVINE_META) : null;
+    const rate = ratePair ? priceFromPair(ratePair, DIVINE_META, CHAOS_META) : null;
+    if (inDivine && rate) {
+      price = {
+        lowest: Math.round(inDivine.lowest * rate.lowest * 100) / 100,
+        highest: Math.round(inDivine.highest * rate.highest * 100) / 100,
+        volume: inDivine.volume,
+        stock: inDivine.stock
+      };
+    }
+  }
+
+  if (!price) {
+    const exchangeWait = cooldownFor('exchange');
+    if (exchangeWait > 5000) {
+      const seconds = Math.ceil(exchangeWait / 1000);
+      return {
+        ...base,
+        ok: false,
+        reason: 'rate-limited',
+        retryAfter: seconds,
+        message: `Exchange rate limit — ${seconds}s to go.`
+      };
+    }
+
+    for (const payId of ['chaos', 'divine']) {
+      if (payId === id) continue;
+      try {
+        const live = await liveBuyOffers({ league, wantId: id, payId, cacheDir });
+        if (!live.offers.length) continue;
+        // The cheapest five are a fair range; a single joke listing at 280c should
+        // not stretch it.
+        const shown = live.offers.slice(0, 5);
+        const cheapest = shown[0];
+        const dearest = shown[shown.length - 1];
+        return {
+          ...base,
+          currency: {
+            id,
+            name,
+            base: cheapest.currency,
+            lowest: Math.round(cheapest.unit * 100) / 100,
+            highest: Math.round(dearest.unit * 100) / 100,
+            volume: 0,
+            stock: live.offers.reduce((sum, offer) => sum + offer.stock, 0),
+            offers: shown,
+            source: 'live',
+            league
+          }
+        };
+      } catch (error) {
+        if (error.code === 'rate-limited') {
+          const seconds = error.retryAfter || Math.ceil(cooldownFor('exchange') / 1000);
+          return {
+            ...base,
+            ok: false,
+            reason: 'rate-limited',
+            retryAfter: seconds,
+            message: error.message
+          };
+        }
+        /* try the next currency */
+      }
+    }
+
+    return {
+      ...base,
+      ok: false,
+      reason: 'no-market-data',
+      message: 'No bulk trades or live offers for this item.'
+    };
+  }
+
+  return {
+    ...base,
+    currency: {
+      id,
+      name,
+      base: 'chaos',
+      lowest: price.lowest,
+      highest: price.highest,
+      volume: price.volume,
+      stock: price.stock,
+      hour,
+      source: 'history',
+      league
+    }
+  };
+}
+
 /* ---------------- non-affix price checks ---------------- */
 
 /**
@@ -623,6 +875,9 @@ async function priceCheck({
   }
   if (/^maps$/i.test(item.itemClass || '')) {
     return priceMap(item, { league, cacheDir, onProgress });
+  }
+  if (item.rarity === 'currency') {
+    return priceCurrency(item, { league, cacheDir, onProgress });
   }
 
   // Kinds the trade item search cannot answer. Maps need their own tier/category
@@ -918,6 +1173,8 @@ async function probeScopes(league = 'Standard') {
 
 module.exports = {
   priceCheck,
+  priceFromPair,
+  liveBuyOffers,
   getLeagues,
   unsupportedKind,
   buildGemQuery,

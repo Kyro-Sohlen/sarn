@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.31.0 — 2026-12-08 — currency priced at what it costs to buy
+
+Currency checks now answer the question Awakened answers: **what does one cost?**
+
+- Primary source: the live bulk exchange, buy side — `have: chaos`, `want: item`.
+  Each offer is a seller's asking price per unit; the cheapest is shown as
+  `Buy ≈ 10 chaos each`, with the cheapest five offers listed and their stock.
+- GGG's hourly exchange digest is used first when it has the pair (it gives
+  `lowest_ratio`/`highest_ratio` for the whole hour), but the endpoint is flaky and
+  does not cover every commodity, so a miss falls through to live offers.
+- Exchange requests have their own limit (`5:15`, `10:90`, `30:300`, penalties
+  60/300/1800 s), so it is seeded in the limiter, offers are cached for 2 minutes, and
+  a cooldown above 5 s returns the rate-limited preview without a request.
+- A currency the static data does not know (e.g. divination cards) still refuses with
+  `unsupported-kind` and zero requests.
+
+Verified: Opalescent Oil → **10 chaos each** (offers 10/18/20/25, stock 29);
+Intrinsic Catalyst → **0.5 chaos each** (1c for 2, stock 931).
+
 ## 0.30.0 — 2026-12-08 — maps priced by category and tier
 
 Maps are not affix items: the trade site identifies them by **category `map` + tier**,

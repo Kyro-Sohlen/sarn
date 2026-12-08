@@ -28,6 +28,11 @@ const DEFAULT_RULES = {
     { hits: 12, period: 4 },
     { hits: 16, period: 12 }
   ],
+  exchange: [
+    { hits: 5, period: 15, penalty: 60 },
+    { hits: 10, period: 90, penalty: 300 },
+    { hits: 30, period: 300, penalty: 1800 }
+  ],
   data: [],
   leagues: []
 };
