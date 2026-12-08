@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.61.1 — 2026-12-09 — Electron 45 clipboard fix
+
+- `Alt+S` now actually opens the snipping overlay. Electron 45 removed
+  `clipboard.readImage()`, so the baseline read threw **before** `ms-screenclip:` was
+  launched. Switched to the async `clipboard.read()` / `ClipboardItem.getType()` API.
+- Verified: `ms-screenclip:` opens the Windows overlay, and a clipboard image is read
+  back through the new API.
+- `Alt+D` is unchanged (exact copy only).
+
 ## 0.61.0 — 2026-12-09 — Alt+D exact, Alt+S select
 
 - Corrected the split: `Alt+D` is strictly the exact clipboard price check again, with no

@@ -1,15 +1,38 @@
 'use strict';
 
-const { app, clipboard } = require('electron');
+const { app, clipboard, nativeImage } = require('electron');
 const { execFile } = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const ocr = require('./ocr');
 
-function imageSignature() {
-  const image = clipboard.readImage();
-  if (!image || image.isEmpty()) return { hash: '', image: null };
+/**
+ * Electron 45 removed clipboard.readImage(); the async clipboard.read() returns
+ * ClipboardItem entries whose image payload is a Blob.
+ */
+async function readClipboardImage() {
+  if (typeof clipboard.readImage === 'function') {
+    const image = clipboard.readImage();
+    if (image && !image.isEmpty()) return image;
+  }
+
+  const items = await clipboard.read();
+  for (const item of items || []) {
+    const type = (item.types || []).find((entry) => entry.startsWith('image/'));
+    if (!type) continue;
+    const payload = await item.getType(type);
+    if (!payload || typeof payload.arrayBuffer !== 'function') continue;
+    const buffer = Buffer.from(await payload.arrayBuffer());
+    const image = nativeImage.createFromBuffer(buffer);
+    if (image && !image.isEmpty()) return image;
+  }
+  return null;
+}
+
+async function imageSignature() {
+  const image = await readClipboardImage();
+  if (!image) return { hash: '', image: null };
   const png = image.toPNG();
   return { hash: crypto.createHash('sha1').update(png).digest('hex'), image };
 }
@@ -23,7 +46,7 @@ function launchSnippingTool() {
 async function waitForSnip(beforeHash, timeoutMs = 25000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    const current = imageSignature();
+    const current = await imageSignature();
     if (current.image && current.hash !== beforeHash) return current.image;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
@@ -35,7 +58,7 @@ async function waitForSnip(beforeHash, timeoutMs = 25000) {
  * 2× PNG path so the OCR sees the same enlarged pixels as the auto capture.
  */
 async function captureSnip() {
-  const before = imageSignature();
+  const before = await imageSignature();
   await launchSnippingTool();
   const image = await waitForSnip(before.hash);
   const size = image.getSize();
@@ -62,4 +85,5 @@ async function readSnipItemText() {
   }
 }
 
-module.exports = { captureSnip, readSnipItemText };
+module.exports = { captureSnip, readSnipItemText, readClipboardImage };
+
