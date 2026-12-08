@@ -167,7 +167,10 @@
             {
               "id": "a1-merveils-lair-kill-merveil-the-siren-0",
               "type": "quest",
-              "text": "Kill Merveil, the Siren"
+              "text": "Kill Merveil, the Siren",
+              "provenBy": [
+                "The Southern Forest"
+              ]
             }
           ]
         }
@@ -318,7 +321,10 @@
             {
               "id": "a2-the-ancient-pyramid-kill-the-vaal-oversoul-0",
               "type": "quest",
-              "text": "Kill the Vaal Oversoul"
+              "text": "Kill the Vaal Oversoul",
+              "provenBy": [
+                "The City of Sarn"
+              ]
             }
           ]
         }
@@ -412,7 +418,14 @@
         },
         {
           "name": "The Solaris Temple Level 2",
-          "objectives": []
+          "objectives": [
+            {
+              "id": "a3-dialla-deliver",
+              "type": "quest",
+              "text": "Deliver the Ribbon Spool and Thaumetic Sulphite to Lady Dialla",
+              "optional": false
+            }
+          ]
         },
         {
           "name": "The Ebony Barracks",
@@ -480,7 +493,10 @@
             {
               "id": "a3-the-upper-sceptre-of-god-kill-dominus-0",
               "type": "quest",
-              "text": "Kill Dominus"
+              "text": "Kill Dominus",
+              "provenBy": [
+                "The Aqueduct"
+              ]
             }
           ]
         },
@@ -553,7 +569,10 @@
             {
               "id": "a4-the-crystal-veins-use-both-eyes-to-open-the-path-0",
               "type": "quest",
-              "text": "Use both Eyes to open the path"
+              "text": "Use both Eyes to open the path",
+              "provenBy": [
+                "The Belly of the Beast Level 1"
+              ]
             }
           ]
         },
@@ -567,7 +586,10 @@
             {
               "id": "a4-kaoms-stronghold-kill-king-kaom-get-eye-of-fury-0",
               "type": "quest",
-              "text": "Kill King Kaom, get Eye of Fury"
+              "text": "Kill King Kaom, get Eye of Fury",
+              "provenBy": [
+                "The Belly of the Beast Level 1"
+              ]
             }
           ]
         },
@@ -581,7 +603,10 @@
             {
               "id": "a4-the-grand-arena-kill-daresso-get-eye-of-desire-0",
               "type": "quest",
-              "text": "Kill Daresso, get Eye of Desire"
+              "text": "Kill Daresso, get Eye of Desire",
+              "provenBy": [
+                "The Belly of the Beast Level 1"
+              ]
             }
           ]
         },
@@ -599,7 +624,10 @@
             {
               "id": "a4-the-harvest-kill-piety-abomination-then-malachai-0",
               "type": "quest",
-              "text": "Kill Piety (Abomination), then Malachai"
+              "text": "Kill Piety (Abomination), then Malachai",
+              "provenBy": [
+                "The Slave Pens"
+              ]
             }
           ]
         },
@@ -841,7 +869,10 @@
               "id": "a6-the-brine-kings-reef-kill-the-brine-king-0",
               "type": "pantheon",
               "text": "Kill the Brine King — Soul of the Brine King",
-              "optional": true
+              "optional": true,
+              "provenBy": [
+                "The Bridge Encampment"
+              ]
             }
           ]
         }
@@ -854,7 +885,14 @@
       "zones": [
         {
           "name": "The Bridge Encampment",
-          "objectives": []
+          "objectives": [
+            {
+              "id": "a7-venom-yeena",
+              "type": "quest",
+              "text": "Bring the Black Venom to Yeena",
+              "optional": false
+            }
+          ]
         },
         {
           "name": "The Broken Bridge",
@@ -960,7 +998,10 @@
               "id": "a7-the-temple-of-decay-level-2-kill-arakaali-queen-of-spiders-0",
               "type": "pantheon",
               "text": "Kill Arakaali, Queen of Spiders — Pantheon power (The Mother of Spiders)",
-              "optional": true
+              "optional": true,
+              "provenBy": [
+                "The Sarn Ramparts"
+              ]
             }
           ]
         }
@@ -973,7 +1014,14 @@
       "zones": [
         {
           "name": "The Sarn Encampment",
-          "objectives": []
+          "objectives": [
+            {
+              "id": "a8-ankh-clarissa",
+              "type": "quest",
+              "text": "Return the Ankh of Eternity to Clarissa",
+              "optional": false
+            }
+          ]
         },
         {
           "name": "The Sarn Ramparts",
@@ -1074,7 +1122,10 @@
             {
               "id": "a8-the-harbour-bridge-kill-solaris-lunaris-0",
               "type": "quest",
-              "text": "Kill Solaris & Lunaris"
+              "text": "Kill Solaris & Lunaris",
+              "provenBy": [
+                "The Blood Aqueduct"
+              ]
             }
           ]
         },
@@ -1196,7 +1247,10 @@
             {
               "id": "a9-the-rotting-core-kill-the-depraved-trinity-maligaro-doedre-shavronne-then-kil-0",
               "type": "quest",
-              "text": "Kill the Depraved Trinity (Maligaro, Doedre, Shavronne) then kill the Dark Ember"
+              "text": "Kill the Depraved Trinity (Maligaro, Doedre, Shavronne) then kill the Dark Ember",
+              "provenBy": [
+                "Oriath Docks"
+              ]
             }
           ]
         }

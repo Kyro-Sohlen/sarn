@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-041 — Only gated progression is auto-ticked
+
+Client.txt records where you went, not what you killed. So auto-completion is limited to
+steps a later area proves by construction: entering the Belly means both Eyes were used,
+entering the next act means the act boss died. Everything else stays a manual tick, with a
+"visited" marker to show the app knows you were there. This avoids silently marking skipped
+bosses as done.
+
 ## D-040 — Campaign data comes from a route source, not hand-curated lists
 
 The v1 checklist only knew permanent rewards, so ordinary story zones showed "No tasks

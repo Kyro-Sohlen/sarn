@@ -1,5 +1,14 @@
 # Session log
 
+## 2026-12-08 (late) — stages and proofs
+
+- Added explicit hand-in stages (Dialla, Yeena, Clarissa) so multi-area quests list every
+  step in the area where it happens.
+- Gated auto-complete: Belly of the Beast proves Kaom/Daresso/Eyes; act transitions prove
+  act bosses. Auto ticks carry an "auto-detected" label and unticking sticks.
+- Missed rows show "visited" when the character has physically been in that area; the log
+  still cannot prove kills, so the rest stays manual.
+
 ## 2026-12-08 (late) — full campaign data
 
 - Rebuilt the campaign from the Exile Companion route (per-zone steps + reward tags):

@@ -147,6 +147,32 @@ check('catch-up: reported how many were added', caughtUp.ok && caughtUp.added > 
 check('catch-up: nothing left before this area', afterCatchUp.earlierUndone === 0);
 check('catch-up: current area not force-completed', afterCatchUp.here?.every((objective) => !objective.done) === true);
 
+/* ---------- auto proofs ---------- */
+const proof = new CampaignTracker({ storePath: join(dir, 'progress-proof.json'), campaign: data });
+proof.prime([
+  '2026/12/08 20:30:00 40 cffb06be [INFO Client 40] : Proofer is now level 40',
+  '2026/12/08 20:31:00 41 cffb06be [INFO Client 40] : You have entered The Grand Arena.'
+]);
+proof.applyLine('2026/12/08 20:32:00 42 cffb06be [INFO Client 40] : You have entered The Belly of the Beast Level 1.');
+let proofState = proof.state();
+check('proof: Eyes quest steps auto-done', proofState.character?.auto >= 3, String(proofState.character?.auto));
+
+const daressoId = objectives.find((objective) => /Kill Daresso/.test(objective.text)).id;
+proof.toggle(daressoId, false);
+check('proof: untick sticks', proof.state().character.done === proofState.character.done - 1);
+proof.applyLine('2026/12/08 20:33:00 43 cffb06be [INFO Client 40] : You have entered The Belly of the Beast Level 1.');
+check(
+  'proof: re-entering the proof zone does not re-tick',
+  proof.state().character.done === proofState.character.done - 1
+);
+
+const transition = new CampaignTracker({ storePath: join(dir, 'progress-transition.json'), campaign: data });
+transition.prime([
+  '2026/12/08 20:40:00 50 cffb06be [INFO Client 50] : Mover is now level 13',
+  '2026/12/08 20:41:00 51 cffb06be [INFO Client 50] : You have entered The Southern Forest.'
+]);
+check('proof: act transition marks the act boss', transition.state().character?.auto >= 1);
+
 /* ---------- tracker: second half repeated zone ---------- */
 const late = new CampaignTracker({ storePath: join(dir, 'progress-late.json'), campaign: data });
 late.prime([

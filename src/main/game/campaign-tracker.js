@@ -125,7 +125,11 @@ function buildZoneIndex(campaign) {
   }
   for (const list of zonesByAct.values()) list.sort((a, b) => a.zoneIndex - b.zoneIndex);
 
-  return { byName, acts, zonesByAct };
+  const entries = [];
+  for (const list of zonesByAct.values()) entries.push(...list);
+  for (const entry of entries) entry.proven = Boolean(entry.provenBy);
+
+  return { byName, acts, zonesByAct, entries };
 }
 
 function emptyStore() {
@@ -176,6 +180,8 @@ function sanitize(store) {
           ? { actIndex: value.position.actIndex, zoneIndex: value.position.zoneIndex }
           : null,
       visits: sanitizeVisits(value.visits),
+      auto: Array.isArray(value.auto) ? value.auto.filter((item) => typeof item === 'string') : [],
+      proofs: Array.isArray(value.proofs) ? value.proofs.filter((item) => typeof item === 'string') : [],
       done: Array.isArray(value.done) ? value.done.filter((item) => typeof item === 'string') : []
     };
   }
@@ -302,7 +308,9 @@ class CampaignTracker {
         actCursor: 0,
         position: null,
         visits: [],
-        done: []
+        done: [],
+        auto: [],
+        proofs: []
       };
       this.store.characters[id] = character;
     }
@@ -386,7 +394,39 @@ class CampaignTracker {
     );
     if (!duplicate) character.visits.push({ zone: zoneName, actId: entry ? entry.actId : null });
     if (character.visits.length > 250) character.visits.splice(0, character.visits.length - 250);
+    this.#applyProofs(character, entry ? entry.name : zoneName);
     return entry;
+  }
+
+  /**
+   * Objectives with a provenBy list are proven by entering that area. The proof zone is
+   * recorded once; unticking the objective afterwards sticks.
+   */
+  #applyProofs(character, zoneName) {
+    const proofKey = normalizeZone(zoneName);
+    if (!proofKey) return;
+    const done = new Set(character.done);
+    const auto = new Set(character.auto);
+    const proofs = new Set(character.proofs);
+    if (proofs.has(proofKey)) return;
+
+    let matched = false;
+    for (const entry of this.index.entries) {
+      for (const objective of entry.objectives) {
+        if (!objective.provenBy) continue;
+        if (!objective.provenBy.some((zone) => normalizeZone(zone) === proofKey)) continue;
+        matched = true;
+        if (!done.has(objective.id)) {
+          done.add(objective.id);
+          auto.add(objective.id);
+        }
+      }
+    }
+    if (!matched) return;
+    proofs.add(proofKey);
+    character.done = [...done];
+    character.auto = [...auto];
+    character.proofs = [...proofs];
   }
 
   /** Apply one parsed event. Returns true when state changed. */
@@ -530,6 +570,7 @@ class CampaignTracker {
     if (done) set.add(objectiveId);
     else set.delete(objectiveId);
     character.done = [...set];
+    if (!done) character.auto = character.auto.filter((id) => id !== objectiveId);
     this.#touch(character);
     return { ok: true, done: Boolean(done) };
   }
@@ -549,7 +590,11 @@ class CampaignTracker {
     const actIndex = position ? position.actIndex : null;
 
     const here = zoneEntry
-      ? zoneEntry.objectives.map((objective) => ({ ...objective, done: done.has(objective.id) }))
+      ? zoneEntry.objectives.map((objective) => ({
+          ...objective,
+          done: done.has(objective.id),
+          auto: Boolean(active && active.auto && active.auto.includes(objective.id))
+        }))
       : null;
 
     // Missed = objectives in earlier areas of the current act that are still undone.
@@ -564,7 +609,12 @@ class CampaignTracker {
           for (const objective of zone.objectives) {
             if (done.has(objective.id) || seen.has(objective.id)) continue;
             seen.add(objective.id);
-            missed.push({ ...objective, done: false });
+            missed.push({
+        ...objective,
+        done: false,
+        visited: active.visits.some((visit) => normalizeZone(visit.zone) === normalizeZone(zone.name)),
+        auto: Boolean(active && active.auto && active.auto.includes(objective.id))
+      });
           }
         }
       }
@@ -593,7 +643,11 @@ class CampaignTracker {
           if (zone.actIndex * 1000 + zone.zoneIndex <= current) continue;
           for (const objective of zone.objectives) {
             if (done.has(objective.id) || objective.optional) continue;
-            next = { ...objective, done: false };
+            next = {
+              ...objective,
+              done: false,
+              auto: Boolean(active && active.auto && active.auto.includes(objective.id))
+            };
             break outer;
           }
         }
@@ -632,7 +686,8 @@ class CampaignTracker {
             className: active.className || null,
             level: active.level,
             zone: active.currentZone,
-            done: active.done.length
+            done: active.done.length,
+            auto: active.auto.length
           }
         : null,
       pendingZone: active ? null : this.store.pendingZone,

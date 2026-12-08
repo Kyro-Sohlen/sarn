@@ -245,6 +245,43 @@ for (let act = 1; act <= 10; act += 1) {
   acts.push({ id: `act${act}`, name: actNames[act], town: towns[act], zones });
 }
 
+// Multi-area quest stages the walkthrough keeps implicit: where the item is handed in.
+// Added explicitly so every stage has a home.
+const EXTRA_STAGES = [
+  { act: 3, zone: 'The Solaris Temple Level 2', id: 'a3-dialla-deliver', type: 'quest', text: 'Deliver the Ribbon Spool and Thaumetic Sulphite to Lady Dialla' },
+  { act: 7, zone: 'The Bridge Encampment', id: 'a7-venom-yeena', type: 'quest', text: 'Bring the Black Venom to Yeena' },
+  { act: 8, zone: 'The Sarn Encampment', id: 'a8-ankh-clarissa', type: 'quest', text: 'Return the Ankh of Eternity to Clarissa' }
+];
+
+for (const stage of EXTRA_STAGES) {
+  const act = acts.find((entry) => entry.id === 'act' + stage.act);
+  const zone = act && act.zones.find((entry) => entry.name === stage.zone);
+  if (zone) zone.objectives.push({ id: stage.id, type: stage.type, text: stage.text, optional: false });
+}
+
+// Progression proofs: entering one of these areas is only possible after the step,
+// so the log proves it without a manual tick.
+const PROOFS = [
+  { match: /Kill King Kaom|Kill Daresso|Use both Eyes/i, provenBy: ['The Belly of the Beast Level 1'] },
+  { match: /Kill Merveil/i, provenBy: ['The Southern Forest'] },
+  { match: /Kill the Vaal Oversoul/i, provenBy: ['The City of Sarn'] },
+  { match: /Kill Dominus/i, provenBy: ['The Aqueduct'] },
+  { match: /Kill Piety \(Abomination\), then Malachai/i, provenBy: ['The Slave Pens'] },
+  { match: /Kill the Brine King/i, provenBy: ['The Bridge Encampment'] },
+  { match: /Kill Arakaali/i, provenBy: ['The Sarn Ramparts'] },
+  { match: /Kill Solaris & Lunaris/i, provenBy: ['The Blood Aqueduct'] },
+  { match: /Kill the Depraved Trinity/i, provenBy: ['Oriath Docks'] }
+];
+
+for (const act of acts) {
+  for (const zone of act.zones) {
+    for (const objective of zone.objectives) {
+      const proof = PROOFS.find((entry) => entry.match.test(objective.text));
+      if (proof) objective.provenBy = proof.provenBy;
+    }
+  }
+}
+
 const data = {
   schemaVersion: 2,
   game: 'poe1',

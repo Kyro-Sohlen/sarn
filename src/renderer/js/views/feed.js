@@ -14,9 +14,10 @@ function objectiveRow(objective, { showZone = false } = {}) {
   const bits = [TYPE_LABEL[objective.type] || objective.type];
   if (objective.lab) bits.push(`${objective.lab} lab`);
   if (objective.optional) bits.push('optional');
-  const meta = showZone
+  const baseMeta = showZone
     ? `${esc(objective.actName || '')} · ${esc(objective.zone || '')} · ${esc(bits.join(' · '))}`
     : esc(bits.join(' · '));
+  const meta = `${baseMeta}${objective.auto ? ' · auto-detected' : ''}`;
 
   return `
     <li class="check-item ${done ? 'is-done' : ''}">

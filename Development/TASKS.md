@@ -92,7 +92,8 @@
 | M2-02 | Quest + reward tables with sources | done: 87 objectives from the route source |
 | M2-03 | Ascendancy trials | done: 6 / 3 / 3, plus three labs |
 | M2-04 | Canonical reward order | done: 24 skill points validated |
-| M2-05 | In-game verification pass | next: flip `verified` after checking zone by zone |
+| M2-05 | Multi-area quest stages + proofs | done: turn-ins per zone, gated auto-completion |
+| M2-06 | In-game verification pass | next: flip `verified` after checking zone by zone |
 
 ## M4 — PoE 2 — open
 

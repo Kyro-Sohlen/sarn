@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.51.1 — 2026-12-08 — quest stages and proof-based ticks
+
+- **Multi-area quest stages are explicit.** Turn-ins that happen in a later area now have
+  their own objective: Ribbon Spool + Thaumetic Sulphite → Lady Dialla (Solaris Temple 2),
+  Black Venom → Yeena (Bridge Encampment), Ankh of Eternity → Clarissa (Sarn Encampment).
+  Pickup and hand-in therefore both appear in the right zone.
+- **Proof-based auto-completion.** Some steps are guaranteed by later areas: entering
+  **The Belly of the Beast Level 1** proves both Eyes were placed (Kaom, Daresso and
+  "Use both Eyes" tick together), and the first zone of the next act proves the previous
+  act boss. These arrive marked **auto-detected**; unticking one sticks (the proof is
+  remembered).
+- Missed objectives you have physically visited are marked **visited**, so "I was there"
+  is visible even when the kill is not in the log.
+- The log has area entries and level-ups, not boss kills; everything not proven by a gate
+  still needs a tick.
+
 ## 0.51.0 — 2026-12-08 — full campaign, quiet mini panel
 
 **Campaign data v2** is built from the Exile Companion act walkthroughs (per-zone steps with
