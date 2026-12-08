@@ -140,6 +140,19 @@ function missedCard(tracker) {
     </section>`;
 }
 
+function notesCard(ctx) {
+  return `
+    <section class="card">
+      <div class="card-head">
+        <span class="eyebrow">Notes</span>
+        <span class="muted small" id="notes-status">saved</span>
+      </div>
+      <textarea class="notes" id="notes" spellcheck="false" placeholder="Build notes, shopping list, what to do next…">${esc(
+        ctx.state.settings.ui.notes || ''
+      )}</textarea>
+    </section>`;
+}
+
 function nextCard(tracker) {
   const next = tracker.next;
   return `
@@ -175,7 +188,8 @@ export function render(ctx) {
     characterHero(tracker, ctx),
     hereCard(tracker),
     missedCard(tracker),
-    nextCard(tracker)
+    nextCard(tracker),
+    notesCard(ctx)
   ].join('');
 }
 
@@ -218,6 +232,16 @@ export function bind(panel, ctx) {
   panel.querySelector('[data-action="catch-up"]')?.addEventListener('click', () => {
     ctx.completeEarlier();
   });
+
+  const notes = panel.querySelector('#notes');
+  if (notes) {
+    const save = ctx.debouncedSaveNotes();
+    notes.addEventListener('input', () => {
+      const status = panel.querySelector('#notes-status');
+      if (status) status.textContent = 'saving…';
+      save(notes.value);
+    });
+  }
 
   panel.querySelectorAll('[data-objective]').forEach((button) => {
     button.addEventListener('click', () => {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.49.2 — 2026-12-08 — notes back
+
+The Companion rewrite dropped the Notes card; it is restored below *Next up* (same
+autosave, same field).
+
 ## 0.49.1 — 2026-12-08 — Companion is the dashboard
 
 - **S always lands on the Companion.** The Campaign tab is gone; the Companion is the
