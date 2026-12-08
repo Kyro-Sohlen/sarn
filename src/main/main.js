@@ -551,6 +551,27 @@ async function runSmoke() {
     await wait(6000);
     await capture(priceWin, 'price');
 
+    // The league switcher is a real dropdown; capture it open so the menu and its
+    // animation are covered by the screenshot check too.
+    await click(priceWin, '#league-chip');
+    await wait(300);
+    const leagueMenuState = await priceWin.webContents.executeJavaScript(
+      "(() => { const m = document.getElementById('league-menu'); const r = m.getBoundingClientRect(); return { hidden: m.hidden, open: m.classList.contains('is-open'), items: m.children.length, width: r.width, height: r.height }; })()"
+    );
+    await capture(priceWin, 'league-menu');
+    await priceWin.webContents.executeJavaScript(
+      "document.getElementById('league-chip').click(); true"
+    );
+    await wait(250);
+    if (leagueMenuState.items < 1) throw new Error('league menu did not populate');
+    if (!leagueMenuState.open || leagueMenuState.width < 80) throw new Error('league menu did not open');
+
+    await priceWin.webContents.executeJavaScript(
+      "document.getElementById('league-chip').click(); true"
+    );
+    await wait(250);
+    if (leagueMenuState.items < 1) throw new Error('league menu did not populate');
+
     // A live market may have zero listings for a given item; that is a valid
     // result, not a harness failure.
     const hasListing = await priceWin.webContents.executeJavaScript(

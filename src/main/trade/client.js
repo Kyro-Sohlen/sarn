@@ -41,7 +41,18 @@ let lastBody = null;
 async function getLeagues() {
   if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
   const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
-  const list = (json.result || []).map((league) => ({ id: league.id, text: league.text, realm: league.realm }));
+
+  // The endpoint lists every platform realm (pc, xbox, sony), so the same league
+  // appears three times. Keep the PC realm and de-duplicate by id.
+  const seen = new Set();
+  const list = [];
+  for (const league of json.result || []) {
+    if (league.realm && league.realm !== 'pc') continue;
+    if (!league.id || seen.has(league.id)) continue;
+    seen.add(league.id);
+    list.push({ id: league.id, text: league.text || league.id, realm: league.realm || 'pc' });
+  }
+
   leaguesCache = { at: Date.now(), list };
   return list;
 }

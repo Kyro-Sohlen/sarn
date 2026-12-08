@@ -36,10 +36,7 @@ const ctx = {
 
 function draw() {
   const scroll = root.scrollTop;
-  if (ctx.state) {
-    const league = (ctx.trade && ctx.trade.league) || (ctx.state.settings.trade && ctx.state.settings.trade.league) || '—';
-    leagueChip.textContent = league;
-  }
+  leagueChip.textContent = currentLeague() || '—';
   root.innerHTML = render(ctx);
   bind(root, ctx);
   root.scrollTop = scroll;
@@ -50,24 +47,87 @@ function updateFooter() {
   const trade = ctx.trade;
   const openButton = document.getElementById('btn-open-trade');
   const widenButton = document.getElementById('btn-widen');
-  const searchButton = document.getElementById('btn-search');
-  const searchLabel = document.getElementById('btn-search-label');
 
   if (openButton) openButton.disabled = !(trade && trade.ok && trade.url);
   if (widenButton) {
     widenButton.hidden = !(trade && trade.ok && trade.total === 0 && trade.canWiden);
   }
-  if (searchButton) {
-    const busy = ctx.tradeStatus === 'loading' || ctx.busy !== null;
-    const hasItem = Boolean(ctx.lastItemText) || Boolean(trade && trade.item);
-    searchButton.disabled = busy || !hasItem;
-    searchButton.classList.toggle('is-dirty', Boolean(ctx.dirty) && !busy);
-    if (searchLabel) searchLabel.textContent = ctx.dirty ? 'Search •' : 'Search';
-    searchButton.title = ctx.dirty
-      ? 'Filters changed — press Search to run them'
-      : 'Run a search with the current filters';
-  }
 }
+
+/* ---------------- league switcher ---------------- */
+
+const leagueMenu = document.getElementById('league-menu');
+let leagueListPromise = null;
+
+function currentLeague() {
+  return (
+    ctx.league ||
+    (ctx.trade && ctx.trade.league) ||
+    (ctx.state && ctx.state.settings.trade && ctx.state.settings.trade.league) ||
+    ''
+  );
+}
+
+async function openLeagueMenu() {
+  if (!leagueListPromise) {
+    leagueListPromise = window.sarn.getLeagues().catch(() => []);
+  }
+  const response = await leagueListPromise;
+  const leagues = Array.isArray(response)
+    ? response
+    : response && Array.isArray(response.leagues)
+      ? response.leagues
+      : [];
+  const active = currentLeague();
+
+  leagueMenu.replaceChildren(
+    ...(leagues.length
+      ? leagues.map((league) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `league-item${league.id === active ? ' is-current' : ''}`;
+          button.dataset.league = league.id;
+          button.textContent = league.id;
+          return button;
+        })
+      : [Object.assign(document.createElement('div'), { className: 'league-empty', textContent: 'No leagues' })])
+  );
+
+  leagueMenu.hidden = false;
+  requestAnimationFrame(() => leagueMenu.classList.add('is-open'));
+  leagueChip.setAttribute('aria-expanded', 'true');
+}
+
+function closeLeagueMenu() {
+  leagueMenu.classList.remove('is-open');
+  leagueChip.setAttribute('aria-expanded', 'false');
+  setTimeout(() => {
+    if (!leagueMenu.classList.contains('is-open')) leagueMenu.hidden = true;
+  }, 150);
+}
+
+leagueChip.addEventListener('click', (event) => {
+  event.stopPropagation();
+  if (leagueMenu.hidden) openLeagueMenu();
+  else closeLeagueMenu();
+});
+
+leagueMenu.addEventListener('click', (event) => {
+  const item = event.target.closest('[data-league]');
+  if (!item) return;
+  ctx.league = item.dataset.league;
+  closeLeagueMenu();
+  draw();
+  void runCheck();
+});
+
+document.addEventListener('click', (event) => {
+  if (leagueMenu.hidden) return;
+  if (!event.target || !event.target.closest) return;
+  if (event.target.closest('.popup-header')) return;
+  if (leagueMenu.contains(event.target) || leagueChip.contains(event.target)) return;
+  closeLeagueMenu();
+});
 
 /* ---------------- explicit search ---------------- */
 
@@ -138,6 +198,7 @@ async function runCheck() {
       enabledIds: ctx.enabledIds,
       widenLevel: ctx.widenLevel || 0,
       itemText: ctx.lastItemText || undefined,
+      league: ctx.league || undefined,
       mins: ctx.mins,
       maxs: ctx.maxs,
       exactBase: ctx.exactBase,
@@ -243,7 +304,6 @@ document.getElementById('btn-open-trade').addEventListener('click', () => {
 });
 
 document.getElementById('btn-widen').addEventListener('click', () => widen());
-document.getElementById('btn-search').addEventListener('click', () => searchNow());
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') close();

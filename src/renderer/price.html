@@ -30,15 +30,13 @@
       <header class="popup-head">
         <span class="eyebrow">Price check</span>
         <div class="popup-actions">
-          <span class="chip" id="league-chip">—</span>
+          <button class="chip chip-btn" id="league-chip" aria-haspopup="listbox" aria-expanded="false" title="Change league">—</button>
           <button class="popup-close" id="btn-close" title="Close (Esc)" aria-label="Close">✕</button>
         </div>
+        <div class="league-menu" id="league-menu" hidden role="listbox" aria-label="Leagues"></div>
       </header>
       <div class="popup-body" id="price-root"></div>
       <footer class="popup-foot">
-        <button class="btn btn-primary" id="btn-search" disabled>
-          <span id="btn-search-label">Search</span>
-        </button>
         <button class="btn" id="btn-open-trade" disabled>
           <svg class="icon"><use href="#i-external" /></svg>
           <span>Open in browser</span>

@@ -73,9 +73,25 @@ function listingHtml(listing, openSet) {
 }
 
 function filtersHtml(result, ctx = {}) {
-  if (!result.filters.length) return '';
+  const busy = ctx.tradeStatus === 'loading' || Boolean(ctx.busy);
+  const hasItem = Boolean(ctx.lastItemText) || Boolean(result.item);
+  const searchDisabled = busy || !hasItem;
+  const searchButton = `
+      <div class="stat-actions">
+        <button class="btn btn-primary ${ctx.dirty ? 'is-dirty' : ''}" data-action="search" ${searchDisabled ? 'disabled' : ''}
+          title="${ctx.dirty ? 'Filters changed — run the search' : 'Run a search with these filters'}">
+          ${ctx.dirty ? 'Search •' : 'Search'}
+        </button>
+      </div>`;
 
-  const busy = ctx.busy || null;
+  if (!result.filters.length) {
+    return `<section class="card">
+      <div class="card-head"><span class="eyebrow">Stat filters</span></div>
+      <p class="muted small" style="margin:0">No stat filters for this item.</p>
+      ${searchButton}
+    </section>`;
+  }
+
   const rowHtml = (filter) => {
     // While the selection is dirty (changed but not searched), render from the
     // pending state so ticks and values are visible immediately.
@@ -156,6 +172,7 @@ function filtersHtml(result, ctx = {}) {
       </div>
       <div class="stat-list">${rows}</div>
       <p class="found-line">${Number.isFinite(result.total) ? (result.total >= 10000 ? '10,000+' : esc(result.total)) : '—'} buyable now${result.cached ? ' · cached' : ''}</p>
+      ${searchButton}
     </section>`;
 }
 
@@ -285,6 +302,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-filter]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleFilter(button.dataset.filter));
+  });
+
+  panel.querySelectorAll('[data-action="search"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.searchNow && ctx.searchNow());
   });
 
   panel.querySelectorAll('[data-action="base"]').forEach((button) => {

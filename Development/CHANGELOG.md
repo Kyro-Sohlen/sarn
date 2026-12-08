@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.26.0 — 2026-12-07 — league switcher and the Search button where it belongs
+
+- **Search moved under the stats**: a full-width button at the bottom of the stat card,
+  always present (even for items with no filters). It reads `Search •` while the
+  selection is dirty. The footer keeps `Open in browser` / `Search wider`.
+- **League chip is a dropdown**: click `Covens ▾` for an animated list of leagues;
+  picking one searches that league in a single request and remembers it.
+- The leagues endpoint returns every platform realm (pc, xbox, sony), so the same
+  league appeared three times — 24 rows for 8 leagues. It now keeps the PC realm and
+  de-dupes: `Covens, Hardcore Covens, Ruthless Covens, HC Ruthless Covens, Standard,
+  Hardcore, Ruthless, Hardcore Ruthless`.
+- The 3-league list you saw was the smoke mock leaking into the harness; the mock now
+  mirrors the real list.
+- Smoke clicks the chip and asserts the menu opens with items and a real size.
+
 ## 0.25.0 — 2026-12-07 — explicit Search button
 
 Filter changes no longer spend a request at all. The flow is now:

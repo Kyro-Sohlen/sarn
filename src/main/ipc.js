@@ -140,7 +140,9 @@ function registerIpc(ctx) {
     }
 
     try {
-      const league = await resolveLeague(settings.trade?.league);
+      const requestedLeague =
+        typeof payload.league === 'string' && payload.league.length <= 64 ? payload.league : null;
+      const league = await resolveLeague(requestedLeague || settings.trade?.league);
       if (league && league !== settings.trade?.league) {
         ctx.settings.update({ trade: { league } });
       }
@@ -188,6 +190,21 @@ function registerIpc(ctx) {
   });
 
   ipcMain.handle('sarn:trade:leagues', async () => {
+    if (ctx.mockPrice) {
+      return {
+        ok: true,
+        leagues: [
+          { id: 'Covens', text: 'Covens' },
+          { id: 'Hardcore Covens', text: 'Hardcore Covens' },
+          { id: 'Ruthless Covens', text: 'Ruthless Covens' },
+          { id: 'HC Ruthless Covens', text: 'HC Ruthless Covens' },
+          { id: 'Standard', text: 'Standard' },
+          { id: 'Hardcore', text: 'Hardcore' },
+          { id: 'Ruthless', text: 'Ruthless' },
+          { id: 'Hardcore Ruthless', text: 'Hardcore Ruthless' }
+        ]
+      };
+    }
     try {
       return { ok: true, leagues: await getLeagues() };
     } catch (error) {
