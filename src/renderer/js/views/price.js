@@ -369,29 +369,33 @@ export function render(ctx) {
       </div>
     </section>`;
 
+  // Compact popup: the item card stays pinned, everything below scrolls. That keeps
+  // the name, price and filters visible while a long listing list scrolls past.
+  const layout = (fixed, content) =>
+    ctx.compact
+      ? `<div class="price-fixed">${fixed}</div><div class="price-scroll"><div class="stack">${content}</div></div>`
+      : `<div class="stack">${fixed}${content}</div>`;
+
   if (status === 'loading') {
-    return `<div class="stack">${head}
+    return layout(``, `${head}
       <section class="card"><div class="loading-row"><span class="spinner"></span>
-      <span class="muted small">${esc(ctx.tradeStep || 'reading clipboard')}…</span></div></section>
-    </div>`;
+      <span class="muted small">${esc(ctx.tradeStep || 'reading clipboard')}…</span></div></section>`);
   }
 
   if (status === 'error') {
-    return `<div class="stack">${head}
+    return layout(``, `${head}
       <section class="card">
         <div class="card-head"><span class="eyebrow">Could not check</span><span class="chip chip-warn">error</span></div>
         <p class="muted small" style="margin:0">${esc(ctx.tradeError || 'Unknown error.')}</p>
-      </section>
-    </div>`;
+      </section>`);
   }
 
   if (!result) {
-    return `<div class="stack">${head}
+    return layout(``, `${head}
       <section class="card">
         <div class="card-head"><span class="eyebrow">Clipboard</span><span class="chip">waiting</span></div>
         <pre class="clip is-empty">Nothing checked yet. Hover an item in game, press Ctrl+C, then the hotkey above.</pre>
-      </section>
-    </div>`;
+      </section>`);
   }
 
   if (!result.ok) {
@@ -405,43 +409,43 @@ export function render(ctx) {
       'mock-missing': 'Smoke fixture missing.'
     };
 
-    // A rate-limited check still parsed the item — show it and its stats so the
-    // filters can be inspected (and adjusted) while the limit runs out.
-    const preview = result.filters && result.filters.length
-      ? `${summaryHtml(result, Boolean(ctx.compact), ctx)}${filtersHtml(result, ctx)}`
-      : '';
+    // A rate-limited check still parsed the item — pin it and its stats so filters can
+    // be inspected (and adjusted) while the limit runs out.
+    const fixed = result.item ? summaryHtml(result, Boolean(ctx.compact), ctx) : '';
+    const preview = result.filters && result.filters.length ? filtersHtml(result, ctx) : '';
 
-    return `<div class="stack">${head}${preview}
+    return layout(
+      fixed,
+      `${head}${preview}
       <section class="card">
         <div class="card-head"><span class="eyebrow">Not priced</span><span class="chip chip-warn">${esc(result.reason || 'error')}</span></div>
         <p class="muted small" style="margin:0">${esc(reasons[result.reason] || result.message || 'Unknown reason.')}</p>
-      </section>
-    </div>`;
+      </section>`
+    );
+  }
+
+  const fixed = summaryHtml(result, Boolean(ctx.compact), ctx);
+
+  // A currency check has no item listings: the merged bulk card carries everything.
+  if (result.currency) {
+    return layout(fixed, filtersHtml(result, ctx));
   }
 
   const listings = result.listings
     .map((listing) => listingHtml(listing, ctx.openListings))
     .join('');
 
-  // A currency check has no item listings: the merged bulk card carries everything.
-  if (result.currency) {
-    return `<div class="stack">
-    ${summaryHtml(result, Boolean(ctx.compact), ctx)}
-    ${filtersHtml(result, ctx)}
-  </div>`;
-  }
-
-  return `<div class="stack">
-    ${summaryHtml(result, Boolean(ctx.compact), ctx)}
-    ${filtersHtml(result, ctx)}
+  return layout(
+    fixed,
+    `${filtersHtml(result, ctx)}
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Listings</span>
         <span class="chip">${result.listings.length} shown</span>
       </div>
       <div class="listing-list">${listings || `<div class="empty"><span class="small">No priced listings came back.</span></div>`}</div>
-    </section>
-  </div>`;
+    </section>`
+  );
 }
 
 export function bind(panel, ctx) {

@@ -35,11 +35,13 @@ const ctx = {
 };
 
 function draw() {
-  const scroll = root.scrollTop;
+  const scroller = root.querySelector('.price-scroll');
+  const scroll = scroller ? scroller.scrollTop : 0;
   leagueChip.textContent = currentLeague() || '—';
   root.innerHTML = render(ctx);
   bind(root, ctx);
-  root.scrollTop = scroll;
+  const nextScroller = root.querySelector('.price-scroll');
+  if (nextScroller) nextScroller.scrollTop = scroll;
   updateFooter();
   requestFit();
 }
@@ -57,9 +59,14 @@ function requestFit() {
   fitTimer = setTimeout(() => {
     fitTimer = null;
     try {
-      const header = document.querySelector('.popup-header');
+      const header = document.querySelector('.popup-head');
       const footer = document.querySelector('.popup-foot');
-      const content = root.scrollHeight;
+      const fixed = root.querySelector('.price-fixed');
+      const scroller = root.querySelector('.price-scroll');
+      const inner = scroller ? scroller.firstElementChild : null;
+      const content = scroller
+        ? (fixed ? fixed.offsetHeight + 8 : 0) + (inner ? inner.offsetHeight : scroller.scrollHeight)
+        : root.scrollHeight;
       if (!content) return;
       const height = Math.ceil((header ? header.offsetHeight : 0) + content + (footer ? footer.offsetHeight : 0));
       window.sarn.fitPrice(height);

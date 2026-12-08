@@ -93,12 +93,15 @@ always something on screen while the user decides what to tick.
 
 ## Window sizing
 
-The price popup is not a fixed size. After every render the renderer measures
-`header + content + footer` and calls `sarn:price:fit`; the main process clamps the
-height to the work area under the cursor (`display height − 56 px`, minimum 320 px) and
-nudges the window up if growing would push the bottom off-screen. Measuring is skipped
-while the loading card is visible and debounced by 80 ms so a burst of renders costs one
-resize.
+The price popup is not a fixed size. After every render the renderer measures `header +
+pinned item card + scroll content + footer` and calls `sarn:price:fit`; the main process
+clamps the height to the work area under the cursor (`display height − 56 px`, minimum
+320 px) and nudges the window up if growing would push the bottom off-screen. Measuring
+is skipped while the loading card is visible and debounced by 80 ms so a burst of renders
+costs one resize.
+
+Inside the window, the item card lives in a pinned `.price-fixed` block and everything
+below it (stat filters, listings, other-currency prices) scrolls in `.price-scroll`.
 
 ## Mercenary warrants
 

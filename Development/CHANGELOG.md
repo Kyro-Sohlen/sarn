@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.37.0 — 2026-12-08 — the item stays put while the list scrolls
+
+Long results no longer drag the whole popup under the cursor:
+
+- The item card (name, and for currency the price and trend) is **pinned** at the top;
+  only the stat filters and listing list scroll beneath it.
+- Filters stay in the scrolling region, so the pinned area stays small and the item
+  can't disappear while you nudge a slider.
+- Scroll position is preserved across redraws (it now lives on the inner scroller, not
+  the popup body).
+- The auto-fit measurement was wrong for the new layout — it read the scroll viewport
+  instead of the content, so a short list over-sized the window (832 px for 718 px of
+  content). It now measures the inner stack.
+
 ## 0.36.0 — 2026-12-08 — bigger text, leaner bulk cards, coloured trends
 
 - **Bulk popups lost the Search button** — there is nothing to filter on a currency, and
