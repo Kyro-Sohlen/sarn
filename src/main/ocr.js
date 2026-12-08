@@ -76,7 +76,17 @@ async function readScreenItemText() {
   const file = await captureScreen();
   try {
     const lines = await ocrImage(file);
-    return buildItemText(lines);
+    let catalog = null;
+    try {
+      const { loadItems } = require('./trade/items-data');
+      catalog = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache') });
+    } catch {
+      /* item index is optional; suffix detection still works */
+    }
+    return buildItemText(lines, {
+      bases: catalog ? catalog.bases : new Set(),
+      uniques: catalog ? catalog.uniques : new Set()
+    });
   } finally {
     try {
       fs.unlinkSync(file);
