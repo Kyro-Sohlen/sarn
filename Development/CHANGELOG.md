@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.40.5 — 2026-12-08 — Hide overlay → S reopens it reliably
+
+The rail's "Hide overlay" button hid the panel, and clicking the lens afterwards did
+nothing on a real machine. `showInactive()` does not always resurrect a hidden
+always-on-top window on Windows — the same quirk that lost the lens earlier.
+
+- `presentCompanion()` now owns the open path: try `showInactive()`, then, if the window
+  still is not visible, `setFocusable(false)` → `show()` → `setFocusable(true)` (a
+  window that cannot be focused cannot take the game's foreground) and `moveTop()`.
+- The click-through recovery uses the same helper.
+- Smoke drives the exact user path: click `#btn-hide`, assert it hid the panel, then open
+  from the lens and assert it is visible again without being focused
+  (`panelHiddenByButton`, `panelReopened`, `panelStaysInactive`).
+
 ## 0.40.4 — 2026-12-08 — opening the panel no longer tabs you out
 
 Clicking the S used `companionWindow.show()`, which **activates the panel**. Activating a

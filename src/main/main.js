@@ -166,11 +166,30 @@ function setClickThrough(value, { focus = true } = {}) {
   // forward:true keeps mouse move events flowing while click-through is on.
   companionWindow.setIgnoreMouseEvents(clickThrough, { forward: true });
   if (!clickThrough && focus) {
-    if (!companionWindow.isVisible()) companionWindow.showInactive();
+    presentCompanion();
     companionWindow.focus();
   }
   broadcast();
   return clickThrough;
+}
+
+/**
+ * Bring the panel on screen without activating it. showInactive() alone can fail to
+ * resurrect a hidden always-on-top window on Windows (the same quirk that lost the
+ * lens). The fallback shows the window with focusable temporarily off: a window that
+ * cannot be focused cannot steal the game's foreground.
+ */
+function presentCompanion() {
+  if (!companionWindow || companionWindow.isDestroyed()) return;
+  if (!companionWindow.isVisible()) {
+    companionWindow.showInactive();
+    if (!companionWindow.isVisible()) {
+      companionWindow.setFocusable(false);
+      companionWindow.show();
+      companionWindow.setFocusable(true);
+    }
+  }
+  companionWindow.moveTop();
 }
 
 function showCompanion() {
@@ -180,7 +199,7 @@ function showCompanion() {
   // game's fullscreen state and reveal the taskbar/Start menu. showInactive() draws
   // the panel; the first real click inside it focuses it as usual.
   if (clickThrough) setClickThrough(false, { focus: false });
-  if (!companionWindow.isVisible()) companionWindow.showInactive();
+  presentCompanion();
   // The lens never hides. Hiding it and restoring it later depended on
   // showInactive() reliably resurrecting an always-on-top, focusable:false window,
   // which is exactly the path that could leave the app with no lens and no panel.
@@ -692,12 +711,17 @@ async function runSmoke() {
 
     // The lens must disappear with the panel and come back when the panel closes,
     // whichever path closed it.
-    // Fresh open: hide first so this measures the show path, not focus left over from
-    // an earlier interaction.
+    // Real path: the rail's "Hide overlay" button, then reopening from the lens.
     hideCompanion();
     await wait(250);
     showCompanion();
     await wait(300);
+    await click(companionWindow, '#btn-hide');
+    await wait(350);
+    const panelHiddenByButton = !companionWindow.isVisible();
+    showCompanion();
+    await wait(350);
+    const panelReopened = companionWindow.isVisible();
     const lensVisibleWithPanel = iconWindow.isVisible();
     const panelStaysInactive = !companionWindow.isFocused();
     hideCompanion();
@@ -734,6 +758,8 @@ async function runSmoke() {
       shots,
       priceListings,
       lensVisibleWithPanel,
+      panelHiddenByButton,
+      panelReopened,
       panelStaysInactive,
       lensRestored,
       iconMovedPersisted,
@@ -761,6 +787,8 @@ async function runSmoke() {
     if (rendererErrors.length) throw new Error(`renderer reported ${rendererErrors.length} error(s)`);
     if (!lensVisibleWithPanel) throw new Error('lens disappeared when the panel opened');
     if (!panelStaysInactive) throw new Error('opening the panel stole focus from the game');
+    if (!panelHiddenByButton) throw new Error('hide button did not hide the panel');
+    if (!panelReopened) throw new Error('panel did not reopen after Hide overlay');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!opacityPresent) throw new Error('lens opacity slider missing');
