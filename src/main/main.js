@@ -679,6 +679,7 @@ async function runSmoke() {
   let priceListings = false;
   let homeReady = false;
   let tasksShown = false;
+  let taskToggleWorks = false;
   let sessionRoundTrip = false;
   let limitScopes = '';
 
@@ -719,6 +720,17 @@ async function runSmoke() {
     homeReady = await companionWindow.webContents.executeJavaScript(
       "!!document.querySelector('#view-feed .campaign-hero')"
     );
+
+    // Manual tick path: IPC toggle must round-trip and persist, then be undone.
+    taskToggleWorks = await companionWindow.webContents.executeJavaScript(`(async () => {
+      const before = await window.sarn.campaignState();
+      const target = (before.here || []).find((objective) => !objective.done) || before.next;
+      if (!target) return true;
+      const after = await window.sarn.campaignToggle({ objectiveId: target.id, done: true });
+      const worked = Boolean(after.character && after.character.done > before.character.done);
+      await window.sarn.campaignToggle({ objectiveId: target.id, done: false });
+      return worked;
+    })()`);
 
     // Pinned mini task panel: opens, renders, and unpins again.
     setTasksPinned(true);
@@ -934,6 +946,7 @@ async function runSmoke() {
       panelStaysInactive,
       homeReady,
       tasksShown,
+      taskToggleWorks,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
@@ -967,6 +980,7 @@ async function runSmoke() {
     if (!panelTopmost) throw new Error('panel is not always-on-top after reopening');
     if (!homeReady) throw new Error('companion home did not render');
     if (!tasksShown) throw new Error('pinned task panel did not show');
+    if (!taskToggleWorks) throw new Error('manual task toggle did not round-trip');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');

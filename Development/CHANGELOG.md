@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.52.0 — 2026-12-08 — dialogue-driven progress
+
+NPC dialogue is in Client.txt, so it is now a first-class progress source:
+
+- **Completion triggers**: 38 objectives have a logged dialogue line — Sin's post-kill lines
+  (Tukohama, Abberath, Tsoagoth/Brine King, Ralakesh, Gruthkul, Arakaali, Yugul,
+  Solaris/Lunaris) and 30 quest turn-ins mined from the wiki walkthroughs (Tarkleigh,
+  Nessa, Yeena, Lani, Irasha, …). Boss intro taunts are deliberately not used: they do not
+  prove a kill.
+- **Startup replay**: the log tail is replayed for dialogue and point lines, so quests
+  finished before Sarn started still tick.
+- **Passive points**: "You have received a Passive Skill Point / 2 Passive Respec Points."
+  ticks the next matching quest objective in the current act.
+- **Harvest split** into *Defeat Piety (Abomination)* → *Collect the organs to open the path
+  to Malachai* → *Defeat Malachai*. Piety's logged transformation line ticks her step
+  automatically, and the organ step is no longer implicit.
+- **Pinned mini panel has checkboxes** now; ticking a task round-trips through the tracker
+  (covered by a smoke assertion).
+- Data v3: 92 objectives, 158 zones.
+
+Note: not every quest prints completion dialogue, and old data IDs are not migrated — after
+this update, start once so the log replay can re-tick what it can, then use "Mark earlier
+objectives done" / the checkboxes for the rest.
+
 ## 0.51.3 — 2026-12-08 — loot stops are optional and honest
 
 - Random-loot stops now say what they give: "Kill The Great White Beast — reward: random

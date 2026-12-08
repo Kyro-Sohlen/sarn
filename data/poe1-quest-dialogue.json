@@ -1,0 +1,506 @@
+[
+  {
+    "quest": "A Dirty Job",
+    "act": 1,
+    "boss": "Kadavrus the Defiler",
+    "objective": "Clear the Fetid Pool of all undead and any other monsters",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Tarkleigh",
+    "quote": "A necromancer? Just the one, was it? Guess the bastard got a bit lonely, decided to make himself some pets."
+  },
+  {
+    "quest": "Breaking Some Eggs",
+    "act": 1,
+    "boss": "",
+    "objective": "Travel to Mud Flats and open the Submerged Passage",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Tarkleigh",
+    "quote": "Now that you’ve drained that passage, best I warn you about something."
+  },
+  {
+    "quest": "Deal with the Bandits",
+    "act": 2,
+    "boss": "3",
+    "objective": "Kill or side with the bandits",
+    "completion": "Talk to Eramir",
+    "speaker": "Eramir",
+    "quote": "I’m so sorry, my friend. Are you well? Yes, you are apparently intact. Remarkable considering… for the barest moment there you were something altogether different. I’m not afraid to admit it… a rather unnerving version of yourself."
+  },
+  {
+    "quest": "Enemy at the Gate",
+    "act": 1,
+    "boss": "Hillock",
+    "objective": "Kill Hillock",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Tarkleigh",
+    "quote": "Fine work with Hillock. Where'd you learn to fight like that? No, don't tell me. We exiles have no history. Dominus took it from us the moment his Blackguards dumped us in the water out there. It's just live or die, now. Here, have one of these, and no need to thank me. I'm thinking of myself, and the others here. The longer we fighters live, the longer everyone lives."
+  },
+  {
+    "quest": "Intruders in Black",
+    "act": 2,
+    "boss": "Fidelitas, the Mourning",
+    "objective": "Investigate the Blackguards in the Chamber of Sins",
+    "completion": "Talk to Greust",
+    "speaker": "Greust",
+    "quote": "The Oriathan girl... she is alive. She wants to stay with us, not to go back to her people. I say we take her traitor's heart to their chief. Ask that the warriors in black leave us be. I sleep less, but know more... thanks to you. Helena gave me this. Use it, or cast it away. I do not care. I have no time for Helena's breed of peace."
+  },
+  {
+    "quest": "Lost in Love",
+    "act": 3,
+    "boss": "Piety of Theopolis",
+    "objective": "Rescue Clarissa and Tolman",
+    "completion": "Talk to Clarissa",
+    "speaker": "Maramoa",
+    "quote": "Tolman’s dead then. Another victim of Piety’s cruelty. Perhaps he escaped lightly. Look upon Grigor to see what life entails under Piety’s influence."
+  },
+  {
+    "quest": "Mercy Mission",
+    "act": 1,
+    "boss": "Hailrake",
+    "objective": "Find the {{il|Medicine Chest}}",
+    "completion": "Talk to Nessa Talk to Bestel",
+    "speaker": "Bestel",
+    "quote": "So, you managed to salvage Shaky Hands' druggery? Nicely done. Nessa will put it to good use. More than that benumbed quack, Opden, ever did."
+  },
+  {
+    "quest": "Shadow of the Vaal",
+    "act": 2,
+    "boss": "Vaal Oversoul",
+    "objective": "Kill the Vaal Oversoul",
+    "completion": "Enter The City of Sarn",
+    "speaker": "Yeena",
+    "quote": "I dreamed this. A vast creature, a thing of shadow. I saw it escape from a black prison and climb a man-crafted mountain, drifting up its four, sheer sides like the mist that reaches for the clouds. It gathered at the peak of that mountain and ate the heart from the sun."
+  },
+  {
+    "quest": "Sharp and Cruel",
+    "act": 2,
+    "boss": "The Weaver",
+    "objective": "Kill The Weaver",
+    "completion": "Talk to Silk",
+    "speaker": "Silk",
+    "quote": "That spear… yes, that is my best spear, the one I stuck in eye of old Mother Eight-leg. I think you keep it now. Let the beasts and bandits fear you even more. It is my gift to you. From one hero to another."
+  },
+  {
+    "quest": "The Caged Brute",
+    "act": 1,
+    "boss": "Brutus, Lord Incarcerator",
+    "objective": "Kill Brutus",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Nessa",
+    "quote": "For some, death is welcomed with open arms. Did you end Brutus' suffering out of avarice, or mercy? Only you know the answer to that one."
+  },
+  {
+    "quest": "The Dweller of the Deep",
+    "act": 1,
+    "boss": "The Dweller of the Deep (monster)",
+    "objective": "The Dweller of the Deep, a giant crab lurking in the Flooded Depths",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Tarkleigh",
+    "quote": "You managed to kill a Grandaddy Crab? A pity you couldn't lug it up out of the caves for us. Could have made quite the chowder out of it. No matter. We've got one less reason to fear the dark, and I've got one more thing to thank you for."
+  },
+  {
+    "quest": "The Great White Beast",
+    "act": 2,
+    "boss": "The Great White Beast",
+    "objective": "Yeena has asked you hunt down The Great White Beast",
+    "completion": "Talk to Yeena",
+    "speaker": "Yeena",
+    "quote": "The white beast's spirit is at rest. No more pain. Take this, in thanks from me, and from the suffering animal that you have helped."
+  },
+  {
+    "quest": "The Root of the Problem",
+    "act": 2,
+    "boss": "",
+    "objective": "Poison the tree, Lorrata",
+    "completion": "You have reached The Vaal Ruins",
+    "speaker": "Helena",
+    "quote": "Piety would’ve concurred with Eramir’s theory about that north-western ruin. The Vaal were a powerful civilization predating even the Eternal Empire and Piety very much wanted to see what toys the Vaal might have left for her to play with behind those stone doors. Yet we couldn’t budge them, not with that giant of a tree holding them fast in her roots."
+  },
+  {
+    "quest": "The Siren's Cadence",
+    "act": 1,
+    "boss": "Merveil, the Siren",
+    "objective": "Kill Merveil, in her lair",
+    "completion": "Enter the Forest",
+    "speaker": "Tarkleigh",
+    "quote": "Damn me! I didn't think it possible. All those souls Merveil and her brood have consumed over the years... you've done right by those that are dead, and by those who still might live."
+  },
+  {
+    "quest": "The Way Forward",
+    "act": 1,
+    "boss": "Captain Arteri",
+    "objective": "Tarkleigh wants you to find a path to the Emperor's Road and the inland forest it leads to",
+    "completion": "Talk to Bestel",
+    "speaker": "Bestel",
+    "quote": "There, thought you deserved one of my finest poems, written to commemorate such a mighty feat. Oh, and this. Been keeping it for a very special occasion. Consider yourself just such an occasion."
+  },
+  {
+    "quest": "Through Sacred Ground",
+    "act": 2,
+    "boss": "Archbishop Geofri the Abashed",
+    "objective": "Yeena has asked you to locate the Hand of the 'good man'",
+    "completion": "Talk to Yeena",
+    "speaker": "Yeena",
+    "quote": "You are Dream Tender, my new name for you. Badness is everywhere around us. You bring us something good. Now, I promised to share. Let us awaken this spirit, bring even more good into this life."
+  },
+  {
+    "quest": "A Fixture of Fate",
+    "act": 3,
+    "boss": "",
+    "objective": "Find the four Golden Pages",
+    "completion": "Talk to Siosa",
+    "speaker": "Siosa",
+    "quote": "By the Ancestors, it's good to see fresh words in front of me. Now, my translation skills are not what Icius' were. I can achieve a meagre paraphrase, at best. But a little knowledge is better than none, is it not? Let us begin. This tapestry of truth is a threadbare cloth indeed. But at least you have allowed me to begin the first few stitches in its restoration... and to settle the memory of a dear friend. In return, allow me to give you this. A little practical wisdom to improve your lot."
+  },
+  {
+    "quest": "An Indomitable Spirit",
+    "act": 4,
+    "boss": "",
+    "objective": "Find the spirit of Deshret in the mines and free it",
+    "completion": "Talk to Tasuni",
+    "speaker": "Tasuni",
+    "quote": "I felt it, saw it... the storm of her release. Our Red Sekhema is free to mingle once more with the red earth of our birthplace."
+  },
+  {
+    "quest": "Breaking the Seal",
+    "act": 4,
+    "boss": "Voll, Emperor of Purity",
+    "objective": "Kill Voll",
+    "completion": "Talk to Oyun",
+    "speaker": "Oyun",
+    "quote": "The gate is open, and the darkness calls. Good hunting, Curse-breaker."
+  },
+  {
+    "quest": "Fiery Dust",
+    "act": 3,
+    "boss": "",
+    "objective": "Find and deliver the {{il|Thaumetic Sulphite}}, and burn away the Undying Blockage with the {{il|Infernal Talc}}",
+    "completion": "Talk to Lady Dialla",
+    "speaker": "Lady Dialla",
+    "quote": "You have {{il|Thaumetic Sulphite}}? You are a resourceful Unbug, now aren't you? Give it to me. I was all eyes and ears Malachai worked. I know exactly what to do."
+  },
+  {
+    "quest": "In Service to Science",
+    "act": null,
+    "boss": "",
+    "objective": "",
+    "completion": "",
+    "speaker": "Vilenta",
+    "quote": "I simply can’t express how wondrous it is to see you. What? No… not you, exile. The {{il|Miasmeter}}. The hope of humanity lies in this beautiful device and the precious knowledge it shall divulge."
+  },
+  {
+    "quest": "The Gemling Queen",
+    "act": null,
+    "boss": "",
+    "objective": "",
+    "completion": "",
+    "speaker": "Grigor",
+    "quote": "The Gemling Queen, she’s impossible. How did she survive? Why is she not one of the Undying? No, no, these questions can wait. There’s a more pressing one. Is she safe from the Ebony Legion?"
+  },
+  {
+    "quest": "The King's Feast",
+    "act": 5,
+    "boss": "Utula, Stone and Steel",
+    "objective": "Kill Utula to prevent him from completing the ritual",
+    "completion": "You have killed Utula, but failed to prevent him from completing the ritual",
+    "speaker": "Bannon",
+    "quote": "The high priest is dead yet the object of his devotion remains. There’s no doubt, you did alright bringing that man-turned-monster to heel, but you weren’t able to stop him fishing his master out of a river of blood."
+  },
+  {
+    "quest": "Bestel's Epic",
+    "act": 6,
+    "boss": "",
+    "objective": "Find his Manuscript",
+    "completion": "Return his Manuscript",
+    "speaker": "Bestel",
+    "quote": "Marvelous! Ah yes, yes, it’s all here. Ahem, Act One, Scene One:"
+  },
+  {
+    "quest": "Essence of Umbra",
+    "act": 6,
+    "boss": "Shavronne the Returned",
+    "objective": "Kill Shavronne",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Tarkleigh",
+    "quote": "Good work clearing another path through Axiom Prison. I’m starting to think those stories I’ve heard about you might be true."
+  },
+  {
+    "quest": "Essence of the Hag",
+    "act": null,
+    "boss": "Doedre the Vile",
+    "objective": "Find and kill Doedre the Vile",
+    "completion": "Talk to Hargan",
+    "speaker": "Hargan",
+    "quote": "You’d suppose someone as crafty as Doedre would‘ve kept her ugly head under wraps, soon as she saw you coming. I guess death robs us of many things, including our common sense."
+  },
+  {
+    "quest": "Fallen from Grace",
+    "act": 6,
+    "boss": "",
+    "objective": "Clear the Twilight Strand of undead",
+    "completion": "Cleared Twilight Strand from all undead",
+    "speaker": "Lilly Roth",
+    "quote": "A wretched sight, so many drowned Oriathans, cast into undeath… You’ve freed them from their torment and I’m sure they be grateful."
+  },
+  {
+    "quest": "In Memory of Greust",
+    "act": 7,
+    "boss": "",
+    "objective": "Bring {{il|Greust's Necklace}} to the Azmeri shrine in the Northern Forest",
+    "completion": "Talk to Helena",
+    "speaker": "Helena",
+    "quote": "I feel I have failed my poor Greust, not being able to return his bones to the resting place of his people. Still, we have done all we could, considering the circumstances. Greust was a practical man at heart. He would understand."
+  },
+  {
+    "quest": "Kishara's Star",
+    "act": 7,
+    "boss": "",
+    "objective": "Deliver Kishara's Star to Weylam",
+    "completion": "Talk to Weylam",
+    "speaker": "Weylam Roth",
+    "quote": "So this is Kishara’s famed Star. Hmmm, just as I reckoned, it won’t point me in any one direction, it can’t make up its mind I suspect due to me not being able to make up mine. I feel a tremor of prophecy coming over me, like some scallywag’s just stomped over me grave. If I go see Lilly , there’s to be only disappointment and sorrow."
+  },
+  {
+    "quest": "Kitava's Torments",
+    "act": null,
+    "boss": "",
+    "objective": "Find Kitava's Torments",
+    "completion": "Talk to Lani",
+    "speaker": "Lani",
+    "quote": "Not all slaves believed Utula’s lies. Some I know have managed to steal a ship and are soon to set sail for Ngamakanui. Hopefully, with these treasures onboard, Valako will bless their voyage and breathe deeply into their sails."
+  },
+  {
+    "quest": "Lighting the Way",
+    "act": 7,
+    "boss": "",
+    "objective": "Search Fireflies in the Dread Thicket and deliver them to Yeena",
+    "completion": "Talk to Yeena",
+    "speaker": "Yeena",
+    "quote": "Fireflies! So bright and juicy with flame. Now for the rite. I warn you, stand back and be not afraid of what you see. And be not afraid for me. The Spirit guides and protects. Though I may change, I shall still be, will always be, Yeena."
+  },
+  {
+    "quest": "Love is Dead",
+    "act": 8,
+    "boss": "",
+    "objective": "Find {{il|Ankh of Eternity}} and bring back to Clarissa",
+    "completion": "Talk to Clarissa in The Sarn Encampment (Act 8)",
+    "speaker": "Clarissa",
+    "quote": "Poor Tolman...he was never really with me, was he. Just the shell of a man I loved. Wherever he is now, I hope he is at peace, and that he can forgive me for not being able to let go."
+  },
+  {
+    "quest": "Queen of Despair",
+    "act": 7,
+    "boss": "Gruthkul, Mother of Despair",
+    "objective": "Kill Gruthkul",
+    "completion": "Talk to Eramir",
+    "speaker": "Eramir",
+    "quote": "So the grieving mother sleeps once more. Her story has come to fascinate me, and your conquest of her makes for a satisfying dramatic climax, don’t you think? I’m but an old man, living vicariously through your life. As history seems intent on repeating itself, I shall record it in a book, “A Historical Account Of The Goddess Gruthkul And The Legendary Champion Who Defeated Her.” Yes, the title needs a bit of work, but it will suffice for now. Here, consider this offering as an advance on the royalties we shall reap post-publication… that is, if there is anyone in Wraeclast who can read."
+  },
+  {
+    "quest": "The Cloven One",
+    "act": 6,
+    "boss": "Abberath, the Cloven One",
+    "objective": "Kill Abberath",
+    "completion": "Talk to Bestel",
+    "speaker": "Bestel",
+    "quote": "The old goat’s turned up his tootsies, has he? Oh wait… I feel a poem coming on."
+  },
+  {
+    "quest": "The Father of War",
+    "act": null,
+    "boss": "Tukohama, Karui God of War",
+    "objective": "Reach the Prison through the Karui Fortress",
+    "completion": "Talk to Tarkleigh after Tukohama is defeated",
+    "speaker": "Tarkleigh",
+    "quote": "You’ve killed the Karui war god? Can you kill a god?"
+  },
+  {
+    "quest": "The Master of a Million Faces",
+    "act": 7,
+    "boss": "Ralakesh, Master of a Million Faces",
+    "objective": "Defeat Ralakesh",
+    "completion": "Talk to Eramir",
+    "speaker": "Sin",
+    "quote": "When you try to control everything, you ultimately control nothing. Ralakesh has never quite been able to grasp that concept."
+  },
+  {
+    "quest": "The Mother of Spiders",
+    "act": 7,
+    "boss": "Arakaali, Spinner of Shadows",
+    "objective": "Find Silk and save him in the Arakaali's temple",
+    "completion": "Go to Act 8",
+    "speaker": "Yeena",
+    "quote": "You hear that? No? It is Spirit singing as does the fly who escapes the web. Yes, it is most happy with us… and with your strange friend there too."
+  },
+  {
+    "quest": "The Puppet Mistress",
+    "act": 6,
+    "boss": "Ryslatha, the Puppet Mistress",
+    "objective": "Defeat the Ryslatha at The Wetlands",
+    "completion": "Talk to Tarkleigh",
+    "speaker": "Tarkleigh",
+    "quote": "Another damned god, you say? Yeah, that figures. A primitive deity from a primitive time, crawling up out of the dirt with a view to enslaving us all with its creepy bloody offspring."
+  },
+  {
+    "quest": "The Ravenous God",
+    "act": 5,
+    "boss": "Kitava, the Insatiable",
+    "objective": "Kill Kitava",
+    "completion": "Kitava has destroyed the {{il|Sign of Purity}} and can no longer be defeated. Take the ship back to Wraeclast to begin Part II.",
+    "speaker": "Lilly Roth",
+    "quote": "I’m Captain Lilly Roth, and we sail… for Wraeclast. Better to live in exile than die on this psychotic bonfire of an island."
+  },
+  {
+    "quest": "The Silver Locket",
+    "act": 7,
+    "boss": "",
+    "objective": "Find the {{il|Silver Locket}}",
+    "completion": "Talk to Weylam Roth",
+    "speaker": "Weylam Roth",
+    "quote": "Me locket! Ohoh! Oh, me darling, my beautiful Meredith. How I miss your shuddering bosoms, your quivering thighs. She had a heart to melt an iceberg, and teats the size of… well, anyway, I thank you greatly."
+  },
+  {
+    "quest": "An End to Hunger",
+    "act": 10,
+    "boss": "Kitava, the Insatiable",
+    "objective": "Break past Kitava's horns and finally defeat him.",
+    "completion": "Talk to Lani in Oriath",
+    "speaker": "Lani",
+    "quote": "By the light of Ramako, you did it! You, a mortal have crossed the threshold between god and man and struck the ravenous one asunder!"
+  },
+  {
+    "quest": "Death and Rebirth",
+    "act": 10,
+    "boss": "",
+    "objective": "Find {{il|The Staff of Purity}} and deliver it to Bannon",
+    "completion": "Talk to Lani",
+    "speaker": "Lani",
+    "quote": "Bannon was a man whom I greatly admired, possibly even loved. My heart is grieved to see him depart from us and journey to the home of Hinekora. Yet, he sacrificed himself so that we might live, and stood true to his convictions. This god, this born-again Innocence fills me with unease. Though he appears repentant of his past transgressions, I do not believe he should be forgiven, nor that he should tread this earth any longer than is required."
+  },
+  {
+    "quest": "Lunar Eclipse",
+    "act": 8,
+    "boss": "Dusk, Harbinger of Lunaris",
+    "objective": "KIll Dusk, Harbinger of Lunaris and take the {{il|Moon Orb}} and bring it to Harbour Bridge to summon Lunaris.",
+    "completion": "You have reached Harbour Bridge summon and kill Solaris and Lunaris and gained access to Act 9.",
+    "speaker": "Sin",
+    "quote": "Sun and Moon return to their rightful places, leaving our path now clear. Highgate lies ahead, Beast Slayer, and a debt that is long overdue."
+  },
+  {
+    "quest": "Map to Tsoatha",
+    "act": 10,
+    "boss": "",
+    "objective": "Find and bring the {{il|The Teardrop}} to Lilly",
+    "completion": "Talk to Lilly in Oriath Docks",
+    "speaker": "Lilly Roth",
+    "quote": "Exile, you're a giant among men! You got no idea how long I have yearned to have this beauty once more in me hands. {{il|The Teardrop}} is surprisingly still in pretty good condition - not too typical of the baubles them Templars like to steal."
+  },
+  {
+    "quest": "No Love for Old Ghosts",
+    "act": 10,
+    "boss": "",
+    "objective": "Find and Bring the {{il|Elixir of Allure}} to Weylam",
+    "completion": "Talk to Weylam in Oriath Docks",
+    "speaker": "Weylam Roth",
+    "quote": "Yer found it! Bless yer boots exile! Me lady problems will be over at last! Let’s give her a go then... Hmm, hmmmm... I feel nothing... Blast it all to the ocean depths! Ruined! All them years sitting 'round in that damned Ossuary, the love magic’s fizzled right outta the damn thing."
+  },
+  {
+    "quest": "Queen of the Sands",
+    "act": 9,
+    "boss": "Shakari",
+    "objective": "Kill Shakari at The Oasis.",
+    "completion": "Talk to Irasha",
+    "speaker": "Irasha",
+    "quote": "You killed Shakari ? My sister’s death has finally been avenged. Shakari was supposed to be our divine teacher, said to guide us into womanhood. All she ever gave was death."
+  },
+  {
+    "quest": "Recurring Nightmare",
+    "act": 9,
+    "boss": "The Depraved Trinity",
+    "objective": "Search {{Il|Trarthan Powder}} and {{Il|Basilisk Acid}} in Refinery and Boiling Lake for these ingredients",
+    "completion": "You have killed The Depraved Trinity. Now talk to Lilly to gain access to Act 10.",
+    "speaker": "Lilly Roth",
+    "quote": "Well, I suppose you’ll be wanting us to ferry you over to Oriath… take care of that nasty cannibal god, Kitava, once and for all?"
+  },
+  {
+    "quest": "Reflection of Terror",
+    "act": 8,
+    "boss": "Yugul, Reflection of Terror",
+    "objective": "Kill Yugul, Reflection of Terror",
+    "completion": "Talk to Sin",
+    "speaker": "Hargan",
+    "quote": "So it was that bloody scholar after all, was it? Sick bastard. Well, he's gone now, and I hope you made sure he suffered like those poor kids he tormented. I'd've toasted him nice and slow like a spitted pig, see how he'd like them apples stuffed in his mouth."
+  },
+  {
+    "quest": "Safe Passage",
+    "act": 10,
+    "boss": "Plaguewing",
+    "objective": "Rescue Bannon in the Cathedral Rooftop",
+    "completion": "Talk to Lani",
+    "speaker": "Lani",
+    "quote": "Bannon is alive and well, in no small way thanks to you I would be willing to guess. Without him being here, I would have lost my sanity or my life a long time ago. Take this gift as a token of both our appreciation."
+  },
+  {
+    "quest": "Solar Eclipse",
+    "act": 8,
+    "boss": "Dawn, Harbinger of Solaris",
+    "objective": "KIll Dawn, Harbinger of Solaris and take the {{il|Sun Orb}} and go to Harbour Bridge to summon Solaris.",
+    "completion": "You have reached Harbour Bridge summon and kill Solaris and Lunaris and gained access to Act 9.",
+    "speaker": "Sin",
+    "quote": "Sun and Moon return to their rightful places, leaving our path now clear. Highgate lies ahead, Beast Slayer, and a debt that is long overdue."
+  },
+  {
+    "quest": "The Gemling Legion",
+    "act": 8,
+    "boss": "Gemling Legionnaire",
+    "objective": "Kill the Gemling Legionnaires at the Grain Gate.",
+    "completion": "Talk to Maramoa",
+    "speaker": "Maramoa",
+    "quote": "My courageous hawk removes yet another snake from the long grass. l offer you a reward, but my mind remains unsettled. The Captain lies rotting in the ground, buzzing with flies, but if gemling legionnaires can regain their sentience, then can all of the monstrosities of the Undying do the same?"
+  },
+  {
+    "quest": "The Ruler of Highgate",
+    "act": 9,
+    "boss": "Garukhan, Queen of the Winds",
+    "objective": "Rescue Oyun",
+    "completion": "Talk to Tasuni or Irasha",
+    "speaker": "Irasha",
+    "quote": "Not since the fall of Deshret has this akhara seen so sad a moment. Our gods are false. Our Sekhema is dead. But you, Outsider, you offer hope. Without the Feather, Tasuni will be unable to take control of Highgate, no matter how much he lies and whines. My people will never allow it."
+  },
+  {
+    "quest": "The Wings of Vastiri",
+    "act": 8,
+    "boss": "Hector Titucius, Eternal Servant",
+    "objective": "Deliver {{il|Wings of Vastiri}} to Hargan",
+    "completion": "Talk to Hargan",
+    "speaker": "Hargan",
+    "quote": "You found them! No easy feat, I'll bet. How's old Hector these days? Not so good after you crossed paths with him, am I right? I'll polish these wings up and get them back to their owners just as soon as my Maraketh friend can get her folks to pay the ransom... ahem, price, I mean."
+  },
+  {
+    "quest": "Vilenta's Vengeance",
+    "act": 10,
+    "boss": "",
+    "objective": "Kill Vilenta",
+    "completion": "Talk to Lani",
+    "speaker": "Lani",
+    "quote": "You return from your triumphant! Then Vilenta is dead. I wish I could say that a celebration is in order, but in our current existence, I have had all I can stomach of banquets and feasts. Here."
+  },
+  {
+    "quest": "Aiding an Archivist",
+    "act": 10,
+    "boss": "",
+    "objective": "Travel to the Ossuary Search the Ossuary for the Mortinomicon Return the Mortinomicon to Divinia at the Oriath Docks Speak to Divinia to travel to the Forbidden Sanctum Take a closer look at the Relic Altar",
+    "completion": "Return the Mortinomicon to Divinia at the Oriath Docks",
+    "speaker": "Divinia",
+    "quote": "I can see the energies shifting around you. The relic worked! Keep an eye out for more of them, especially the oldest ones, original artefacts from the time of the very founding of our religion. The Templars built this place to hide them... among other things."
+  },
+  {
+    "quest": "Toward the Future",
+    "act": 10,
+    "boss": "",
+    "objective": "It's time to sail away from Oriath. Talk to Lilly Roth to travel to the Epilogue.",
+    "completion": "Set Sail from Oriath",
+    "speaker": "Lilly Roth",
+    "quote": ": The world's saved then, it seems. I never doubted you, Scion. But what will you do now? Somehow, I think a woman like you thrives on a challenge. There's a whole world out there, and you can go anywhere, do anything. Me and this old ship of mine'll take you. Least I can do, what for saving our lives and all."
+  }
+]

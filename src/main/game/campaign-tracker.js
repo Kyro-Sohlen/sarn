@@ -24,6 +24,8 @@ const path = require('node:path');
 const AREA_RE = /\]\s*:\s*You have entered (.+?)\.?\s*$/;
 const SCENE_RE = /\[SCENE\] Set Source \[(.+?)\]/;
 const LEVEL_RE = /\]\s*:\s*(.+?)(?: \(([A-Za-z ]+)\))? is now level (\d+)\s*$/;
+const DIALOGUE_RE = /\]\s*([A-Z][A-Za-z' .-]{1,28}):\s+(.+)$/;
+const DIALOGUE_SKIP = /^(Failed to|Card drawn|Using backend|Single Buffered|Unable|Cannot|Error|Item |You )/;
 const NOISE_ZONE = /^(\(null\)|\(unknown\)|Unknown)$/;
 
 /** Rough level bands, used only as a tiebreak when a repeated zone name has no
@@ -56,6 +58,15 @@ function cleanZone(name) {
   return String(name || '').trim().replace(/\.$/, '');
 }
 
+function normalizeDialogue(value) {
+  return String(value || '')
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 function parseLogLine(line) {
   if (!line) return null;
   const zone = AREA_RE.exec(line) || SCENE_RE.exec(line);
@@ -72,6 +83,25 @@ function parseLogLine(line) {
     const className = level[2] ? String(level[2]).trim() : null;
     return { type: 'level', name, className, level: value };
   }
+
+  const points = /\]\s*:\s*You have received (a|\d+) Passive (Skill|Respec) Points?\./i.exec(line);
+  if (points) {
+    return {
+      type: 'points',
+      kind: points[2].toLowerCase(),
+      count: points[1].toLowerCase() === 'a' ? 1 : Number(points[1])
+    };
+  }
+
+  const dialogue = DIALOGUE_RE.exec(line);
+  if (dialogue && !DIALOGUE_SKIP.test(dialogue[1])) {
+    return {
+      type: 'dialogue',
+      speaker: dialogue[1].trim(),
+      text: dialogue[2].trim()
+    };
+  }
+
   return null;
 }
 
@@ -181,6 +211,9 @@ function sanitize(store) {
           : null,
       visits: sanitizeVisits(value.visits),
       auto: Array.isArray(value.auto) ? value.auto.filter((item) => typeof item === 'string') : [],
+      triggers: Array.isArray(value.triggers)
+        ? value.triggers.filter((item) => typeof item === 'string')
+        : [],
       proofs: Array.isArray(value.proofs) ? value.proofs.filter((item) => typeof item === 'string') : [],
       done: Array.isArray(value.done) ? value.done.filter((item) => typeof item === 'string') : []
     };
@@ -310,7 +343,8 @@ class CampaignTracker {
         visits: [],
         done: [],
         auto: [],
-        proofs: []
+        proofs: [],
+        triggers: []
       };
       this.store.characters[id] = character;
     }
@@ -402,6 +436,82 @@ class CampaignTracker {
    * Objectives with a provenBy list are proven by entering that area. The proof zone is
    * recorded once; unticking the objective afterwards sticks.
    */
+  /**
+   * Dialogue trigger: only lines that the game prints on quest completion (Sin naming
+   * a defeated god) are used. Boss intro taunts live in the same log and prove nothing.
+   */
+  /**
+   * "You have received a Passive Skill Point." comes from quest turn-ins. It does not
+   * name the quest, so it ticks the next undone skill/respec objective in the current
+   * act, in campaign order. Wrong-act points are left untouched rather than guessed.
+   */
+  #applyPoints(character, event) {
+    const actIndex = character.position
+      ? character.position.actIndex
+      : inferActIndex(character.level);
+    if (actIndex === null) return false;
+
+    const act = this.index.acts[actIndex];
+    if (!act) return false;
+    const targets = [];
+    for (const zone of this.index.zonesByAct.get(act.id) || []) {
+      for (const objective of zone.objectives) {
+        if (objective.type === (event.kind === 'skill' ? 'skill' : 'respec')) targets.push(objective);
+      }
+    }
+
+    const done = new Set(character.done);
+    const auto = new Set(character.auto);
+    let remaining = event.count;
+    let changed = false;
+    for (const objective of targets) {
+      if (remaining <= 0) break;
+      if (done.has(objective.id)) continue;
+      const cost = Number((/(\d+) (?:skill|respec) points?/i.exec(objective.text) || [])[1]) || 1;
+      if (cost > remaining) continue;
+      done.add(objective.id);
+      auto.add(objective.id);
+      remaining -= cost;
+      changed = true;
+    }
+    if (!changed) return false;
+
+    character.done = [...done];
+    character.auto = [...auto];
+    this.#touch(character);
+    return true;
+  }
+
+  #applyDialogue(character, event) {
+    const key = `${event.speaker}:${event.text}`;
+    if (character.triggers.includes(key)) return false;
+
+    let matched = false;
+    const done = new Set(character.done);
+    const auto = new Set(character.auto);
+    for (const zoneEntry of this.index.zonesByAct.values()) {
+      for (const entry of zoneEntry) {
+        for (const objective of entry.objectives) {
+          if (!objective.dialogue) continue;
+          if (objective.dialogue.speaker.toLowerCase() !== event.speaker.toLowerCase()) continue;
+          if (!normalizeDialogue(event.text).startsWith(normalizeDialogue(objective.dialogue.text))) continue;
+          matched = true;
+          if (!done.has(objective.id)) {
+            done.add(objective.id);
+            auto.add(objective.id);
+          }
+        }
+      }
+    }
+    if (!matched) return false;
+
+    character.done = [...done];
+    character.auto = [...auto];
+    character.triggers.push(key);
+    this.#touch(character);
+    return true;
+  }
+
   #applyProofs(character, zoneName) {
     const proofKey = normalizeZone(zoneName);
     if (!proofKey) return;
@@ -433,6 +543,18 @@ class CampaignTracker {
   applyLine(line) {
     const event = parseLogLine(line);
     if (!event) return false;
+
+    if (event.type === 'points') {
+      const active = this.store.activeId ? this.store.characters[this.store.activeId] : null;
+      if (!active) return false;
+      return this.#applyPoints(active, event);
+    }
+
+    if (event.type === 'dialogue') {
+      const active = this.store.activeId ? this.store.characters[this.store.activeId] : null;
+      if (!active) return false;
+      return this.#applyDialogue(active, event);
+    }
 
     if (event.type === 'level') {
       const character = this.#ensureCharacter(event.name, event.level, event.className);
@@ -475,25 +597,34 @@ class CampaignTracker {
       this.store.activeId = character.id;
     }
 
-    // Zones before the last level-up may belong to another character; replay from
-    // that point so sequence resolution starts from a known owner.
-    const zones = [];
-    for (const [index, line] of lines.entries()) {
-      if (index <= lastLevelAt && lastLevelName) continue;
-      const event = parseLogLine(line);
-      if (!event || event.type !== 'zone') continue;
-      zones.push(event.zone);
-    }
-
+    // Replay post-level events in order: zones move the position, dialogue and point
+    // rewards prove quest steps that happened before the app was started.
     let lastZone = null;
     if (character) {
-      for (const zone of zones) {
-        this.#visit(character, zone);
-        lastZone = zone;
+      for (const [index, line] of lines.entries()) {
+        if (index <= lastLevelAt && lastLevelName) continue;
+        const event = parseLogLine(line);
+        if (!event) continue;
+        if (event.type === 'zone') {
+          this.#visit(character, event.zone);
+          lastZone = event.zone;
+        } else if (event.type === 'dialogue') {
+          this.#applyDialogue(character, event);
+        } else if (event.type === 'points') {
+          this.#applyPoints(character, event);
+        }
       }
-    } else if (zones.length) {
-      this.store.pendingZone = zones[zones.length - 1];
-      lastZone = this.store.pendingZone;
+    } else {
+      const zones = [];
+      for (const [index, line] of lines.entries()) {
+        if (index <= lastLevelAt && lastLevelName) continue;
+        const event = parseLogLine(line);
+        if (event && event.type === 'zone') zones.push(event.zone);
+      }
+      if (zones.length) {
+        this.store.pendingZone = zones[zones.length - 1];
+        lastZone = this.store.pendingZone;
+      }
     }
 
     this.#write();

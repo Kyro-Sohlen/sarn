@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "game": "poe1",
-  "dataVersion": "3.27-campaign.2",
+  "dataVersion": "3.27-campaign.3",
   "league": "Covens",
   "verified": false,
   "updated": "2026-12-08",
@@ -42,7 +42,11 @@
             {
               "id": "a1-the-twilight-strand-kill-hillock-0",
               "type": "quest",
-              "text": "Kill Hillock — reward: starting skill gem"
+              "text": "Kill Hillock — reward: starting skill gem",
+              "dialogue": {
+                "speaker": "Tarkleigh",
+                "text": "Fine work with Hillock. Where'd you learn to fight like that? No, don't tell me. We exiles"
+              }
             }
           ]
         },
@@ -61,7 +65,11 @@
               "id": "a1-the-tidal-island-kill-hailrake-get-medicine-chest-0",
               "type": "quest",
               "text": "Kill Hailrake, get Medicine Chest — reward: support gem · Quicksilver Flask",
-              "optional": true
+              "optional": true,
+              "dialogue": {
+                "speaker": "Bestel",
+                "text": "So, you managed to salvage Shaky Hands' druggery? Nicely done. Nessa will put it to good u"
+              }
             }
           ]
         },
@@ -96,7 +104,11 @@
             {
               "id": "a1-the-flooded-depths-kill-the-dweller-of-the-deep-0",
               "type": "skill",
-              "text": "Kill the Dweller of the Deep — 1 skill point"
+              "text": "Kill the Dweller of the Deep — 1 skill point",
+              "dialogue": {
+                "speaker": "Tarkleigh",
+                "text": "You managed to kill a Grandaddy Crab? A pity you couldn't lug it up out of the caves for u"
+              }
             }
           ]
         },
@@ -126,7 +138,11 @@
             {
               "id": "a1-the-upper-prison-kill-brutus-the-warden-0",
               "type": "quest",
-              "text": "Kill Brutus, The Warden — reward: support gem"
+              "text": "Kill Brutus, The Warden — reward: support gem",
+              "dialogue": {
+                "speaker": "Nessa",
+                "text": "For some, death is welcomed with open arms. Did you end Brutus' suffering out of avarice, "
+              }
             }
           ]
         },
@@ -171,7 +187,11 @@
               "text": "Kill Merveil, the Siren",
               "provenBy": [
                 "The Southern Forest"
-              ]
+              ],
+              "dialogue": {
+                "speaker": "Tarkleigh",
+                "text": "Damn me! I didn't think it possible. All those souls Merveil and her brood have consumed o"
+              }
             }
           ]
         }
@@ -201,7 +221,11 @@
               "id": "a2-the-den-kill-the-great-white-beast-0",
               "type": "quest",
               "text": "Kill The Great White Beast — reward: random flask",
-              "optional": true
+              "optional": true,
+              "dialogue": {
+                "speaker": "Yeena",
+                "text": "The white beast's spirit is at rest. No more pain. Take this, in thanks from me, and from "
+              }
             }
           ]
         },
@@ -221,7 +245,11 @@
               "type": "trial",
               "text": "Kill Fidelitas, complete Trial of Ascendancy",
               "optional": true,
-              "lab": "normal"
+              "lab": "normal",
+              "dialogue": {
+                "speaker": "Greust",
+                "text": "The Oriathan girl... she is alive. She wants to stay with us, not to go back to her people"
+              }
             }
           ]
         },
@@ -255,7 +283,11 @@
             {
               "id": "a2-the-weavers-chambers-kill-the-weaver-get-maligaros-spike-0",
               "type": "quest",
-              "text": "Kill the Weaver, get Maligaro's Spike — reward: support gem"
+              "text": "Kill the Weaver, get Maligaro's Spike — reward: support gem",
+              "dialogue": {
+                "speaker": "Silk",
+                "text": "That spear… yes, that is my best spear, the one I stuck in eye of old Mother Eight-leg. I "
+              }
             }
           ]
         },
@@ -282,7 +314,11 @@
               "id": "a2-the-crypt-level-2-through-sacred-ground-quest-kill-archbishop-geofri-0",
               "type": "respec",
               "text": "Through Sacred Ground quest - kill Archbishop Geofri — 2 respec points",
-              "optional": true
+              "optional": true,
+              "dialogue": {
+                "speaker": "Yeena",
+                "text": "You are Dream Tender, my new name for you. Badness is everywhere around us. You bring us s"
+              }
             }
           ]
         },
@@ -326,7 +362,11 @@
               "text": "Kill the Vaal Oversoul",
               "provenBy": [
                 "The City of Sarn"
-              ]
+              ],
+              "dialogue": {
+                "speaker": "Yeena",
+                "text": "I dreamed this. A vast creature, a thing of shadow. I saw it escape from a black prison an"
+              }
             }
           ]
         }
@@ -364,7 +404,11 @@
               "type": "trial",
               "text": "Kill Piety, rescue Tolman (Lost in Love) — Trial of Ascendancy",
               "optional": true,
-              "lab": "normal"
+              "lab": "normal",
+              "dialogue": {
+                "speaker": "Maramoa",
+                "text": "Tolman's dead then. Another victim of Piety's cruelty. Perhaps he escaped lightly. Look up"
+              }
             }
           ]
         },
@@ -410,7 +454,11 @@
             {
               "id": "a3-the-docks-find-thaumetic-sulphite-fiery-dust-quest-0",
               "type": "quest",
-              "text": "Find Thaumetic Sulphite (Fiery Dust quest)"
+              "text": "Find Thaumetic Sulphite (Fiery Dust quest)",
+              "dialogue": {
+                "speaker": "Lady Dialla",
+                "text": "You have {{il|Thaumetic Sulphite}}? You are a resourceful Unbug, now aren't you? Give it t"
+              }
             }
           ]
         },
@@ -471,7 +519,11 @@
             {
               "id": "a3-the-library-a-fixture-of-fate-access-all-skill-gems-0",
               "type": "quest",
-              "text": "A Fixture of Fate - access all skill gems"
+              "text": "A Fixture of Fate - access all skill gems",
+              "dialogue": {
+                "speaker": "Siosa",
+                "text": "By the Ancestors, it's good to see fresh words in front of me. Now, my translation skills "
+              }
             }
           ]
         },
@@ -546,7 +598,11 @@
             {
               "id": "a4-the-dried-lake-kill-voll-get-the-deshret-banner-0",
               "type": "quest",
-              "text": "Kill Voll, get the Deshret Banner"
+              "text": "Kill Voll, get the Deshret Banner",
+              "dialogue": {
+                "speaker": "Oyun",
+                "text": "The gate is open, and the darkness calls. Good hunting, Curse-breaker."
+              }
             }
           ]
         },
@@ -624,9 +680,23 @@
           "name": "The Harvest",
           "objectives": [
             {
-              "id": "a4-the-harvest-kill-piety-abomination-then-malachai-0",
+              "id": "a4-harvest-1-piety",
               "type": "quest",
-              "text": "Kill Piety (Abomination), then Malachai — reward: skill gem",
+              "text": "Defeat Piety (Abomination)",
+              "dialogue": {
+                "speaker": "Piety",
+                "text": "You've just earned yourself some bigger prey"
+              }
+            },
+            {
+              "id": "a4-harvest-2-organs",
+              "type": "quest",
+              "text": "Collect the organs to open the path to Malachai"
+            },
+            {
+              "id": "a4-harvest-3-malachai",
+              "type": "quest",
+              "text": "Defeat Malachai",
               "provenBy": [
                 "The Slave Pens"
               ]
@@ -707,7 +777,11 @@
             {
               "id": "a5-the-ossuary-find-sign-of-purity-the-ravenous-god-quest-0",
               "type": "quest",
-              "text": "Find Sign of Purity (The Ravenous God quest)"
+              "text": "Find Sign of Purity (The Ravenous God quest)",
+              "dialogue": {
+                "speaker": "Lilly Roth",
+                "text": "I'm Captain Lilly Roth, and we sail… for Wraeclast. Better to live in exile than die on th"
+              }
             }
           ]
         },
@@ -749,7 +823,11 @@
               "id": "a6-the-twilight-strand-fallen-from-grace-retrieve-cache-0",
               "type": "respec",
               "text": "Fallen from Grace - retrieve cache — 2 respec points",
-              "optional": true
+              "optional": true,
+              "dialogue": {
+                "speaker": "Lilly Roth",
+                "text": "A wretched sight, so many drowned Oriathans, cast into undeath… You've freed them from the"
+              }
             }
           ]
         },
@@ -764,7 +842,11 @@
               "id": "a6-the-tidal-island-bestels-epic-find-manuscript-0",
               "type": "quest",
               "text": "Bestel's Epic - find manuscript — reward: rare amulet or belt",
-              "optional": true
+              "optional": true,
+              "dialogue": {
+                "speaker": "Bestel",
+                "text": "Marvelous! Ah yes, yes, it's all here. Ahem, Act One, Scene One:"
+              }
             }
           ]
         },
@@ -778,7 +860,11 @@
             {
               "id": "a6-the-karui-fortress-kill-tukohama-the-father-of-war-0",
               "type": "skill",
-              "text": "Kill Tukohama (The Father of War) — 1 skill point"
+              "text": "Kill Tukohama (The Father of War) — 1 skill point",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Tukohama!"
+              }
             }
           ]
         },
@@ -804,7 +890,11 @@
             {
               "id": "a6-shavronnes-tower-kill-brutus-shavronne-essence-of-umbra-0",
               "type": "quest",
-              "text": "Kill Brutus & Shavronne (Essence of Umbra)"
+              "text": "Kill Brutus & Shavronne (Essence of Umbra)",
+              "dialogue": {
+                "speaker": "Tarkleigh",
+                "text": "Good work clearing another path through Axiom Prison. I'm starting to think those stories "
+              }
             }
           ]
         },
@@ -818,7 +908,11 @@
             {
               "id": "a6-the-valley-of-the-fire-drinker-kill-abberath-the-cloven-one-0",
               "type": "skill",
-              "text": "Kill Abberath (The Cloven One) — 1 skill point"
+              "text": "Kill Abberath (The Cloven One) — 1 skill point",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Abberath!"
+              }
             }
           ]
         },
@@ -828,7 +922,11 @@
             {
               "id": "a6-the-western-forest-find-the-puppet-mistress-0",
               "type": "quest",
-              "text": "Find the Puppet Mistress"
+              "text": "Find the Puppet Mistress",
+              "dialogue": {
+                "speaker": "Tarkleigh",
+                "text": "Another damned god, you say? Yeah, that figures. A primitive deity from a primitive time, "
+              }
             }
           ]
         },
@@ -874,7 +972,11 @@
               "optional": true,
               "provenBy": [
                 "The Bridge Encampment"
-              ]
+              ],
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Tsoagoth!"
+              }
             }
           ]
         }
@@ -956,7 +1058,11 @@
             {
               "id": "a7-the-ashen-fields-kill-ralakesh-the-master-of-a-million-faces-0",
               "type": "skill",
-              "text": "Kill Ralakesh (The Master of a Million Faces) — 1 skill point"
+              "text": "Kill Ralakesh (The Master of a Million Faces) — 1 skill point",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Ralakesh!"
+              }
             }
           ]
         },
@@ -977,7 +1083,11 @@
             {
               "id": "a7-the-dread-thicket-kill-gruthkul-in-the-den-of-despair-queen-of-despair-0",
               "type": "skill",
-              "text": "Kill Gruthkul in the Den of Despair (Queen of Despair) — 1 skill point"
+              "text": "Kill Gruthkul in the Den of Despair (Queen of Despair) — 1 skill point",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Gruthkul!"
+              }
             }
           ]
         },
@@ -1003,7 +1113,11 @@
               "optional": true,
               "provenBy": [
                 "The Sarn Ramparts"
-              ]
+              ],
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Arakaali!"
+              }
             }
           ]
         }
@@ -1050,7 +1164,11 @@
               "id": "a8-the-quay-ankh-of-eternity-quest-love-is-dead-0",
               "type": "skill",
               "text": "Ankh of Eternity quest (Love is Dead) — 1 skill point · 2 respec points",
-              "optional": true
+              "optional": true,
+              "dialogue": {
+                "speaker": "Clarissa",
+                "text": "Poor Tolman...he was never really with me, was he. Just the shell of a man I loved. Wherev"
+              }
             }
           ]
         },
@@ -1060,7 +1178,11 @@
             {
               "id": "a8-the-grain-gate-kill-gemling-legionnaires-the-gemling-legion-0",
               "type": "skill",
-              "text": "Kill Gemling Legionnaires (The Gemling Legion) — 1 skill point"
+              "text": "Kill Gemling Legionnaires (The Gemling Legion) — 1 skill point",
+              "dialogue": {
+                "speaker": "Maramoa",
+                "text": "My courageous hawk removes yet another snake from the long grass. l offer you a reward, bu"
+              }
             }
           ]
         },
@@ -1090,7 +1212,11 @@
             {
               "id": "a8-the-solaris-temple-level-2-kill-dawn-solar-eclipse-0",
               "type": "quest",
-              "text": "Kill Dawn (Solar Eclipse) — reward: Sun Orb"
+              "text": "Kill Dawn (Solar Eclipse) — reward: Sun Orb",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Sun and Moon return to their rightful places, leaving our path now clear. Highgate lies ah"
+              }
             }
           ]
         },
@@ -1104,7 +1230,11 @@
             {
               "id": "a8-the-lunaris-temple-level-2-kill-dusk-lunar-eclipse-0",
               "type": "quest",
-              "text": "Kill Dusk (Lunar Eclipse) — reward: Moon Orb"
+              "text": "Kill Dusk (Lunar Eclipse) — reward: Moon Orb",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Sun and Moon return to their rightful places, leaving our path now clear. Highgate lies ah"
+              }
             }
           ]
         },
@@ -1114,7 +1244,11 @@
             {
               "id": "a8-the-high-gardens-kill-yugul-reflection-of-terror-0",
               "type": "skill",
-              "text": "Kill Yugul (Reflection of Terror) — 1 skill point"
+              "text": "Kill Yugul (Reflection of Terror) — 1 skill point",
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Yugul!"
+              }
             }
           ]
         },
@@ -1127,7 +1261,11 @@
               "text": "Kill Solaris & Lunaris",
               "provenBy": [
                 "The Blood Aqueduct"
-              ]
+              ],
+              "dialogue": {
+                "speaker": "Sin",
+                "text": "Solaris! Lunaris!"
+              }
             }
           ]
         },
@@ -1182,7 +1320,11 @@
             {
               "id": "a9-the-oasis-kill-shakari-queen-of-the-sands-0",
               "type": "skill",
-              "text": "Kill Shakari (Queen of the Sands) — 1 skill point"
+              "text": "Kill Shakari (Queen of the Sands) — 1 skill point",
+              "dialogue": {
+                "speaker": "Irasha",
+                "text": "You killed Shakari ? My sister's death has finally been avenged. Shakari was supposed to b"
+              }
             }
           ]
         },
@@ -1203,7 +1345,11 @@
             {
               "id": "a9-the-boiling-lake-kill-basilisk-get-basilisk-acid-recurring-nightmare-0",
               "type": "quest",
-              "text": "Kill Basilisk - get Basilisk Acid (Recurring Nightmare)"
+              "text": "Kill Basilisk - get Basilisk Acid (Recurring Nightmare)",
+              "dialogue": {
+                "speaker": "Lilly Roth",
+                "text": "Well, I suppose you'll be wanting us to ferry you over to Oriath… take care of that nasty "
+              }
             }
           ]
         },
@@ -1225,7 +1371,11 @@
             {
               "id": "a9-the-quarry-kill-garukhan-the-ruler-of-highgate-access-refinery-and-bell-0",
               "type": "skill",
-              "text": "Kill Garukhan (The Ruler of Highgate), access Refinery and Belly of the Beast — 1 skill point"
+              "text": "Kill Garukhan (The Ruler of Highgate), access Refinery and Belly of the Beast — 1 skill point",
+              "dialogue": {
+                "speaker": "Irasha",
+                "text": "Not since the fall of Deshret has this akhara seen so sad a moment. Our gods are false. Ou"
+              }
             }
           ]
         },
@@ -1281,7 +1431,11 @@
             {
               "id": "a10-the-torched-courts-kill-plaguewing-free-bannon-safe-passage-at-cathedral-roofto-0",
               "type": "quest",
-              "text": "Kill Plaguewing, free Bannon (Safe Passage) - at Cathedral Rooftop — reward: random flask"
+              "text": "Kill Plaguewing, free Bannon (Safe Passage) - at Cathedral Rooftop — reward: random flask",
+              "dialogue": {
+                "speaker": "Lani",
+                "text": "Bannon is alive and well, in no small way thanks to you I would be willing to guess. Witho"
+              }
             }
           ]
         },
@@ -1303,7 +1457,11 @@
             {
               "id": "a10-the-reliquary-find-elixir-of-allure-map-to-tsoatha-0",
               "type": "quest",
-              "text": "Find Elixir of Allure (Map to Tsoatha)"
+              "text": "Find Elixir of Allure (Map to Tsoatha)",
+              "dialogue": {
+                "speaker": "Lilly Roth",
+                "text": "Exile, you're a giant among men! You got no idea how long I have yearned to have this beau"
+              }
             }
           ]
         },
@@ -1313,7 +1471,11 @@
             {
               "id": "a10-the-control-blocks-kill-vilenta-vilentas-vengeance-0",
               "type": "skill",
-              "text": "Kill Vilenta (Vilenta's Vengeance) — 1 skill point"
+              "text": "Kill Vilenta (Vilenta's Vengeance) — 1 skill point",
+              "dialogue": {
+                "speaker": "Lani",
+                "text": "You return from your triumphant! Then Vilenta is dead. I wish I could say that a celebrati"
+              }
             }
           ]
         },
@@ -1341,7 +1503,11 @@
             {
               "id": "a10-kitavas-arena-kill-kitava-final-encounter-0",
               "type": "skill",
-              "text": "Kill Kitava (final encounter) — 2 skill points"
+              "text": "Kill Kitava (final encounter) — 2 skill points",
+              "dialogue": {
+                "speaker": "Lani",
+                "text": "By the light of Ramako, you did it! You, a mortal have crossed the threshold between god a"
+              }
             }
           ]
         }

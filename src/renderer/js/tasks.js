@@ -40,7 +40,7 @@ function render() {
           if (!forward && objective.lab) bits.push(`${objective.lab} lab`);
           if (!forward && objective.optional) bits.push('optional');
           return `<li class="tasks-item">
-            <span class="bullet"></span>
+            <button class="tasks-check" data-task-id="${esc(objective.id)}" title="Mark done" aria-label="Mark done">✓</button>
             <span>${esc(objective.text)}<span class="tasks-meta">${esc(bits.join(' · '))}</span></span>
           </li>`;
         })
@@ -63,6 +63,14 @@ document.querySelector('[data-action="expand"]').addEventListener('click', () =>
 
 document.querySelector('[data-action="unpin"]').addEventListener('click', () => {
   window.sarn.tasksUnpin();
+});
+
+document.getElementById('tasks-list').addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-task-id]');
+  if (!button) return;
+  event.stopPropagation();
+  state = (await window.sarn.campaignToggle({ objectiveId: button.dataset.taskId, done: true })) || state;
+  render();
 });
 
 document.getElementById('tasks-shell').addEventListener('dblclick', (event) => {

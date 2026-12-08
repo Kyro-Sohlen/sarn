@@ -85,7 +85,7 @@ body {
 
 .tasks-item {
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr);
+  grid-template-columns: 14px minmax(0, 1fr);
   gap: 7px;
   font-size: 12px;
   line-height: 1.35;
@@ -114,3 +114,22 @@ body {
   color: var(--muted);
 }
 
+
+.tasks-check {
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1px solid var(--brass-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--brass-bright);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tasks-check:hover {
+  border-color: var(--brass);
+  background: var(--brass-soft);
+}

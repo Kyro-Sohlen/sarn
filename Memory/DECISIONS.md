@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-042 — Dialogue is evidence only when the line is a completion line
+
+Client.txt logs NPC speech, including unique quest-completion quotes. Those lines are used
+as triggers; boss intro/combat taunts are not, because they occur before the outcome. The
+wiki walkthrough supplies the completion quote per quest, so triggers are generated rather
+than hand-guessed. Lines the game does not print (or the player skipped) simply leave the
+manual tick in place.
+
 ## D-041 — Only gated progression is auto-ticked
 
 Client.txt records where you went, not what you killed. So auto-completion is limited to

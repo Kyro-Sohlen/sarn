@@ -288,12 +288,48 @@ for (const stage of EXTRA_STAGES) {
 
 // Progression proofs: entering one of these areas is only possible after the step,
 // so the log proves it without a manual tick.
+// The walkthrough combines Piety, the organ gate and Malachai. Split them so the
+// tracker can advance after Piety (her transformation line is logged) and show the
+// organ step explicitly.
+{
+  const act4 = acts.find((entry) => entry.id === 'act4');
+  const harvest = act4 && act4.zones.find((entry) => entry.name === 'The Harvest');
+  if (harvest) {
+    const index = harvest.objectives.findIndex((objective) =>
+      /Kill Piety \(Abomination\), then Malachai/i.test(objective.text)
+    );
+    if (index >= 0) {
+      harvest.objectives.splice(index, 1);
+      harvest.objectives.push(
+        {
+          id: 'a4-harvest-1-piety',
+          type: 'quest',
+          text: 'Defeat Piety (Abomination)',
+          dialogue: { speaker: 'Piety', text: "You've just earned yourself some bigger prey" }
+        },
+        {
+          id: 'a4-harvest-2-organs',
+          type: 'quest',
+          text: 'Collect the organs to open the path to Malachai'
+        },
+        {
+          id: 'a4-harvest-3-malachai',
+          type: 'quest',
+          text: 'Defeat Malachai',
+          provenBy: ['The Slave Pens']
+        }
+      );
+      harvest.objectives.sort((a, b) => a.id.localeCompare(b.id));
+    }
+  }
+}
+
 const PROOFS = [
   { match: /Kill King Kaom|Kill Daresso|Use both Eyes/i, provenBy: ['The Belly of the Beast Level 1'] },
   { match: /Kill Merveil/i, provenBy: ['The Southern Forest'] },
   { match: /Kill the Vaal Oversoul/i, provenBy: ['The City of Sarn'] },
   { match: /Kill Dominus/i, provenBy: ['The Aqueduct'] },
-  { match: /Kill Piety \(Abomination\), then Malachai/i, provenBy: ['The Slave Pens'] },
+  { match: /Defeat Malachai/i, provenBy: ['The Slave Pens'] },
   { match: /Kill the Brine King/i, provenBy: ['The Bridge Encampment'] },
   { match: /Kill Arakaali/i, provenBy: ['The Sarn Ramparts'] },
   { match: /Kill Solaris & Lunaris/i, provenBy: ['The Blood Aqueduct'] },
@@ -309,10 +345,85 @@ for (const act of acts) {
   }
 }
 
+const DIALOGUE_TRIGGERS = [
+  { match: /Kill Tukohama/i, speaker: 'Sin', text: 'Tukohama!' },
+  { match: /Kill Abberath/i, speaker: 'Sin', text: 'Abberath!' },
+  { match: /Kill the Brine King/i, speaker: 'Sin', text: 'Tsoagoth!' },
+  { match: /Kill Ralakesh/i, speaker: 'Sin', text: 'Ralakesh!' },
+  { match: /Kill Gruthkul/i, speaker: 'Sin', text: 'Gruthkul!' },
+  { match: /Kill Arakaali/i, speaker: 'Sin', text: 'Arakaali!' },
+  { match: /Kill Yugul/i, speaker: 'Sin', text: 'Yugul!' },
+  { match: /Kill Solaris & Lunaris/i, speaker: 'Sin', text: 'Solaris! Lunaris!' }
+];
+
+for (const act of acts) {
+  for (const zone of act.zones) {
+    for (const objective of zone.objectives) {
+      const trigger = DIALOGUE_TRIGGERS.find((entry) => entry.match.test(objective.text));
+      if (trigger) objective.dialogue = { speaker: trigger.speaker, text: trigger.text };
+    }
+  }
+}
+
+const QUEST_DIALOGUE = JSON.parse(
+  fs.readFileSync(path.join(root, 'data', 'poe1-quest-dialogue.json'), 'utf8')
+);
+
+const STOP = new Set(['the', 'and', 'of', 'to', 'in', 'a', 'an', 'for', 'with', 'by', 'on']);
+const words = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .split(/\s+/)
+    .filter((word) => word.length > 3 && !STOP.has(word));
+
+const normalizeDialogue = (value) =>
+  String(value || '')
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+let dialogueMatched = 0;
+for (const entry of QUEST_DIALOGUE) {
+  const act = acts.find((item) => item.id === 'act' + entry.act);
+  if (!act) continue;
+  const boss = String(entry.boss || '').split(',')[0].replace(/\([^)]*\)/g, '').trim();
+  const npc = (/\[\[([^\]|]+)/.exec(entry.completion || '') || [])[1] || null;
+  const questWords = words(entry.quest);
+
+  let best = null;
+  let bestScore = 0;
+  for (const zone of act.zones) {
+    for (const objective of zone.objectives) {
+      if (objective.dialogue || objective.id.startsWith('a4-harvest')) continue;
+      const text = objective.text.toLowerCase();
+      let score = 0;
+      if (text.includes(entry.quest.toLowerCase())) score += 8;
+      if (boss.length > 2 && text.includes(boss.toLowerCase())) score += 6;
+      if (npc && text.includes(npc.toLowerCase())) score += 3;
+      for (const word of questWords) if (text.includes(word)) score += 1;
+      if (score > bestScore) {
+        best = objective;
+        bestScore = score;
+      }
+    }
+  }
+
+  if (best && bestScore >= 4) {
+    best.dialogue = {
+      speaker: entry.speaker,
+      text: normalizeDialogue(entry.quote).slice(0, 90)
+    };
+    dialogueMatched += 1;
+  }
+}
+console.log('quest dialogue attached:', dialogueMatched, '/', QUEST_DIALOGUE.length);
+
 const data = {
   schemaVersion: 2,
   game: 'poe1',
-  dataVersion: '3.27-campaign.2',
+  dataVersion: '3.27-campaign.3',
   league: 'Covens',
   verified: false,
   updated: '2026-12-08',

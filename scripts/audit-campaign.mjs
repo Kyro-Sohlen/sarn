@@ -76,6 +76,17 @@ check(
 );
 check('parse: party join ignored', parseLogLine(partyLine) === null);
 check('parse: poe2 scene', parseLogLine(poe2Line)?.zone === 'The Coast');
+check(
+  'parse: passive point line',
+  parseLogLine('2026/12/08 21:30:33 1 a [INFO Client 1] : You have received a Passive Skill Point.')
+    ?.type === 'points'
+);
+check(
+  'parse: NPC dialogue',
+  parseLogLine(
+    "2026/12/08 22:28:35 1 a [INFO Client 1] Piety: You've just earned yourself some bigger prey, huntress."
+  )?.speaker === 'Piety'
+);
 
 /* ---------- tracker: act 1 → act 2 ---------- */
 const dir = mkdtempSync(join(tmpdir(), 'sarn-campaign-'));
@@ -204,6 +215,48 @@ check('persistence: ticked objective survives', reloaded.state().character?.done
 const altId = reloaded.state().characters.find((character) => character.name === 'Alt').id;
 reloaded.deleteCharacter(altId);
 check('delete: character removed', reloaded.state().characters.length === 1);
+
+/* ---------- dialogue + points auto ---------- */
+const harvest = new CampaignTracker({ storePath: join(dir, 'harvest.json'), campaign: data });
+harvest.prime([
+  '2026/12/08 22:20:00 60 cffb06be [INFO Client 60] : Hunter is now level 42',
+  '2026/12/08 22:21:00 61 cffb06be [INFO Client 60] : You have entered The Harvest.'
+]);
+let harvestState = harvest.state();
+check(
+  'harvest: Piety, organs and Malachai are separate steps',
+  harvestState.here?.some((objective) => /Defeat Piety/.test(objective.text)) &&
+    harvestState.here?.some((objective) => /organs/.test(objective.text)) &&
+    harvestState.here?.some((objective) => /Defeat Malachai/.test(objective.text))
+);
+harvest.applyLine(
+  "2026/12/08 22:22:00 62 cffb06be [INFO Client 60] Piety: You've just earned yourself some bigger prey, huntress."
+);
+harvestState = harvest.state();
+check(
+  'harvest: Piety auto-ticks from her line',
+  harvestState.here?.find((objective) => /Defeat Piety/.test(objective.text))?.done === true
+);
+check(
+  'harvest: organs shown after Piety',
+  harvestState.here?.some((objective) => /organs/.test(objective.text) && !objective.done)
+);
+
+const pointTracker = new CampaignTracker({ storePath: join(dir, 'points.json'), campaign: data });
+pointTracker.prime([
+  '2026/12/08 22:30:00 70 cffb06be [INFO Client 70] : Pointed is now level 40',
+  '2026/12/08 22:31:00 71 cffb06be [INFO Client 70] : You have entered Highgate.'
+]);
+pointTracker.applyLine(
+  '2026/12/08 22:32:00 72 cffb06be [INFO Client 70] : You have received a Passive Skill Point.'
+);
+pointTracker.applyLine(
+  '2026/12/08 22:33:00 73 cffb06be [INFO Client 70] : You have entered The Mines Level 2.'
+);
+const pointState = pointTracker.state();
+const deshret = pointState.here?.find((objective) => /Deshret/.test(objective.text));
+check('points: skill quest auto-ticks', deshret?.done === true);
+check('points: marked auto', deshret?.auto === true);
 
 /* ---------- watcher ---------- */
 const logPath = join(dir, 'Client.txt');
