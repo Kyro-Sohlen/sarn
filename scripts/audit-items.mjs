@@ -147,7 +147,9 @@ const fixtures = [
   ['foulborn-bereks.txt', (item) => item.variant === 'foulborn' && item.mods.filter((m) => m.type === 'explicit').length === 5],
   ['somatic-wand.txt', (item) => item.rarity === 'magic'],
   ['mercenary-warrant.txt', (item) => item.mercenaryLevel === 68 && item.baseType === 'Mercenary Warrant'],
-  ['mercenary-warrant-real.txt', (item) => item.mercenaryLevel === 83 && item.mercenaryBuild === 'Stormhand']
+  ['mercenary-warrant-real.txt', (item) => item.mercenaryLevel === 83 && item.mercenaryBuild === 'Stormhand'],
+  // A unique whose only mods are unscalable/numberless: no stat filter can be built.
+  ['putrid-seed.txt', (item) => item.name === 'Putrid Seed' && item.rarity === 'unique']
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -266,6 +268,18 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   );
   if (!coldFilters.length || coldFilters[0].id !== 'pseudo.pseudo_total_elemental_resistance') {
     problems.push(`resistance aggregation: 40 cold resolved to ${coldFilters[0] ? coldFilters[0].id : 'nothing'}`);
+  }
+}
+
+// A unique with no scalable mods must not invent filters (there is nothing to vary).
+{
+  const seed = parseItem(readFileSync(new URL('../test/fixtures/putrid-seed.txt', import.meta.url), 'utf8')).item;
+  const seedFilters = groupFilters(
+    seed.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+    statData
+  );
+  if (seedFilters.length) {
+    problems.push(`unscalable unique produced ${seedFilters.length} stat filter(s): ${seedFilters.map((f) => f.id).join(', ')}`);
   }
 }
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.28.3 — 2026-12-08 — uniques with nothing to filter
+
+Putrid Seed (Mycelium Core) has only unscalable/word-number mods, so it cannot produce a
+stat filter — and it should not invent one.
+
+- The empty stat card now says "Unique — compared by name and base type." instead of the
+  generic "No stat filters for this item."
+- The audit keeps the item as a fixture and fails if an unscalable unique ever produces a
+  filter.
+- Verified live: name + base + `unique` + `available` returns 10,000+ listings, cheapest
+  1 alch, currency icons resolve — the checker was already right, only the copy was off.
+
 ## 0.28.2 — 2026-12-08 — free values in the min/max fields
 
 The slider spans the affix tier only; the number fields were always free-form, and now say

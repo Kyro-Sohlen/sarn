@@ -87,7 +87,11 @@ function filtersHtml(result, ctx = {}) {
   if (!result.filters.length) {
     return `<section class="card">
       <div class="card-head"><span class="eyebrow">Stat filters</span></div>
-      <p class="muted small" style="margin:0">No stat filters for this item.</p>
+      <p class="muted small" style="margin:0">${
+        result.item && result.item.rarity === 'unique'
+          ? 'Unique — compared by name and base type.'
+          : 'No stat filters for this item.'
+      }</p>
       ${searchButton}
     </section>`;
   }
