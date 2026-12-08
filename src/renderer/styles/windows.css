@@ -121,7 +121,10 @@
 
 /* The item card stays pinned; the stat filters and listings scroll under it. */
 .price-fixed {
+  display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8px;
   padding-bottom: 8px;
 }
 

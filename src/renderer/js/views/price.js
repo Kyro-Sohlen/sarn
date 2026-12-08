@@ -424,21 +424,23 @@ export function render(ctx) {
     );
   }
 
-  const fixed = summaryHtml(result, Boolean(ctx.compact), ctx);
+  const summary = summaryHtml(result, Boolean(ctx.compact), ctx);
+  const filters = filtersHtml(result, ctx);
 
   // A currency check has no item listings: the merged bulk card carries everything.
   if (result.currency) {
-    return layout(fixed, filtersHtml(result, ctx));
+    return layout(summary, filters);
   }
 
   const listings = result.listings
     .map((listing) => listingHtml(listing, ctx.openListings))
     .join('');
 
+  // The item and its filters stay pinned (you may be adjusting them while browsing);
+  // only the listings scroll.
   return layout(
-    fixed,
-    `${filtersHtml(result, ctx)}
-    <section class="card">
+    `${summary}${filters}`,
+    `<section class="card">
       <div class="card-head">
         <span class="eyebrow">Listings</span>
         <span class="chip">${result.listings.length} shown</span>

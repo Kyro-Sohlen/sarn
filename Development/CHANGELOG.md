@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.37.1 — 2026-12-08 — filters pinned with the item
+
+The stat filter card moved into the pinned area, as requested: the item name **and** its
+filters stay put while only the listing list scrolls. You can nudge a slider and the
+list stays where it is — the Search button never leaves the screen either.
+
+- `.price-fixed` stacks the summary and filter cards (8 px gap); `.price-scroll` now
+  contains the listings card alone for item checks, and the bulk card for currencies.
+- The auto-fit height includes both pinned cards, so the window grows for long filter
+  lists and the listing area gets what is left.
+
 ## 0.37.0 — 2026-12-08 — the item stays put while the list scrolls
 
 Long results no longer drag the whole popup under the cursor:
