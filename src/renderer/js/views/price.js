@@ -25,7 +25,7 @@ function priceHtml(price) {
     ? `<img class="coin" src="${esc(price.icon)}" alt="" title="${esc(label)}" />`
     : '';
   const text = price.icon ? '' : `<em>${esc(label)}</em>`;
-  return `<span class="price"><strong>${esc(rounded)}</strong>${icon}${text}</span>`;
+  return `<span class="price"><span class="price-amount">${esc(rounded)}</span>${icon}${text}</span>`;
 }
 
 function deltaClass(delta) {

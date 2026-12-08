@@ -11,13 +11,14 @@ const TYPE_LABEL = {
 
 function objectiveRow(objective, { showZone = false } = {}) {
   const done = Boolean(objective.done);
-  const bits = [TYPE_LABEL[objective.type] || objective.type];
+  const bits = [];
+  if (objective.type && objective.type !== 'quest') bits.push(TYPE_LABEL[objective.type] || objective.type);
   if (objective.lab) bits.push(`${objective.lab} lab`);
   if (objective.optional) bits.push('optional');
   const baseMeta = showZone
-    ? `${esc(objective.actName || '')} · ${esc(objective.zone || '')} · ${esc(bits.join(' · '))}`
+    ? [objective.actName, objective.zone, bits.join(' · ')].filter(Boolean).map(esc).join(' · ')
     : esc(bits.join(' · '));
-  const meta = `${baseMeta}${objective.auto ? ' · auto-detected' : ''}`;
+  const meta = [baseMeta, objective.auto ? 'auto-detected' : ''].filter(Boolean).join(' · ');
 
   return `
     <li class="check-item ${done ? 'is-done' : ''}">
@@ -27,7 +28,7 @@ function objectiveRow(objective, { showZone = false } = {}) {
       </button>
       <div class="check-body">
         <span class="check-name">${esc(objective.text)}</span>
-        <span class="check-meta">${meta}</span>
+        ${meta ? `<span class="check-meta">${meta}</span>` : ''}
       </div>
     </li>`;
 }
@@ -37,69 +38,38 @@ function empty(text) {
 }
 
 function characterHero(tracker, ctx) {
-  const characters = tracker.characters || [];
   const active = tracker.character;
 
-  const picker =
-    characters.length > 1
-      ? `<select class="input hero-select" id="campaign-character" aria-label="Active character">${characters
-          .map(
-            (character) =>
-              `<option value="${esc(character.id)}" ${
-                character.id === tracker.activeId ? 'selected' : ''
-              }>${esc(character.name)}</option>`
-          )
-          .join('')}</select>`
-      : `<span class="hero-name">${active ? esc(active.name) : 'No character yet'}</span>`;
-
-  const newRow = ctx.campaignNew
-    ? `<div class="campaign-row hero-new">
-        <input class="input" id="campaign-new-name" placeholder="Character name" value="${esc(
-          ctx.campaignDraft || ''
-        )}" autocomplete="off" />
-        <button class="btn btn-primary" data-action="campaign-create">Add</button>
-        <button class="btn btn-ghost" data-action="campaign-cancel">Cancel</button>
-      </div>`
-    : '';
+  const pinned = Boolean(ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned);
+  const watching = Boolean(tracker.watching);
+  const watchTitle = watching
+    ? 'Watching Client.txt'
+    : tracker.logError || (tracker.logPath ? 'Not watching Client.txt' : 'No Client.txt path set');
+  const pinTitle = pinned ? 'Task panel pinned — click to unpin' : 'Pin the task panel on screen';
 
   const zoneName = tracker.zone ? tracker.zone.name : tracker.pendingZone || 'Waiting for a zone…';
   const actName = tracker.zone ? tracker.zone.actName : null;
   const level = active && active.level ? `Level ${active.level}` : 'Level unknown';
   const klass = active && active.className ? ` · ${active.className}` : '';
 
-  const chips = [
-    tracker.watching
-      ? '<span class="chip chip-good">watching Client.txt</span>'
-      : `<span class="chip chip-warn">${esc(tracker.logError || (tracker.logPath ? 'not watching' : 'no log path'))}</span>`,
-    `<button class="chip chip-btn ${
-      ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned ? 'chip-good' : ''
-    }" data-action="pin-tasks" title="Keep a small always-on task panel on screen">${
-      ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned ? 'tasks pinned' : 'always on'
-    }</button>`
-  ].join('');
-
   return `
     <section class="card campaign-hero">
       <div class="hero-top">
         <div class="hero-ident">
-          ${picker}
+          <span class="hero-name">${active ? esc(active.name) : 'Waiting for your character…'}</span>
           <span class="hero-meta">${esc(level)}${klass}</span>
         </div>
         <div class="hero-actions">
-          ${chips}
-          <button class="btn btn-ghost btn-compact" data-action="campaign-new" title="Add a character">＋</button>
-          ${
-            active
-              ? `<button class="btn btn-ghost btn-compact ${
-                  ctx.campaignDeleteArm ? 'is-danger' : ''
-                }" data-action="campaign-delete" title="Delete this character">${
-                  ctx.campaignDeleteArm ? 'Sure?' : '✕'
-                }</button>`
-              : ''
-          }
+          <span class="hero-status ${watching ? 'is-on' : 'is-off'}" role="img"
+            title="${esc(watchTitle)}" aria-label="${esc(watchTitle)}">
+            <svg class="icon"><use href="#i-eye" /></svg>
+          </span>
+          <button class="hero-status ${pinned ? 'is-on' : 'is-off'}" data-action="pin-tasks"
+            title="${esc(pinTitle)}" aria-label="${esc(pinTitle)}" aria-pressed="${pinned}">
+            <svg class="icon"><use href="#i-pin" /></svg>
+          </button>
         </div>
       </div>
-      ${newRow}
       <div class="hero-location">${esc(zoneName)}</div>
       <div class="hero-sub">${actName ? esc(actName) : 'Path of Exile 1 campaign'}</div>
       ${
@@ -125,8 +95,7 @@ function hereCard(tracker) {
     body = `<ul class="checklist">${pending.map((objective) => objectiveRow(objective)).join('')}</ul>`;
   } else if (forward) {
     // No local checklist does not mean "nothing to do": the task is to move on.
-    body = `<p class="muted small" style="margin:0 0 8px">Nothing here — head on to the next step.</p>
-      <ul class="checklist">${objectiveRow(forward, { showZone: true })}</ul>`;
+    body = `<ul class="checklist">${objectiveRow(forward, { showZone: true })}</ul>`;
   } else {
     body = empty('Campaign complete — nothing queued.');
   }
@@ -215,41 +184,6 @@ export function render(ctx) {
 }
 
 export function bind(panel, ctx) {
-  panel.querySelector('#campaign-character')?.addEventListener('change', (event) => {
-    ctx.setCampaignCharacter(event.target.value);
-  });
-
-  panel.querySelector('[data-action="campaign-new"]')?.addEventListener('click', () => {
-    ctx.campaignNew = true;
-    ctx.campaignDraft = '';
-    ctx.render();
-  });
-
-  panel.querySelector('[data-action="campaign-cancel"]')?.addEventListener('click', () => {
-    ctx.campaignNew = false;
-    ctx.campaignDraft = '';
-    ctx.render();
-  });
-
-  panel.querySelector('[data-action="campaign-create"]')?.addEventListener('click', () => {
-    const input = panel.querySelector('#campaign-new-name');
-    ctx.createCampaignCharacter(input ? input.value : '');
-  });
-
-  panel.querySelector('#campaign-new-name')?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
-    event.preventDefault();
-    ctx.createCampaignCharacter(event.target.value);
-  });
-
-  panel.querySelector('#campaign-new-name')?.addEventListener('input', (event) => {
-    ctx.campaignDraft = event.target.value;
-  });
-
-  panel.querySelector('[data-action="campaign-delete"]')?.addEventListener('click', () => {
-    ctx.deleteCampaignCharacter();
-  });
-
   panel.querySelector('[data-action="catch-up"]')?.addEventListener('click', () => {
     ctx.completeEarlier();
   });

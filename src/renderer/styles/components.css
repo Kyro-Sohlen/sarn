@@ -174,10 +174,10 @@ kbd {
 
 .check-item {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 9px;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
   align-items: start;
-  padding: 7px 2px;
+  padding: 5px 2px;
   border-radius: var(--radius-sm);
 }
 
@@ -186,9 +186,9 @@ kbd {
 }
 
 .check {
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
   border-radius: 5px;
   border: 1px solid var(--stroke-strong);
   background: rgba(0, 0, 0, 0.25);
@@ -226,11 +226,13 @@ kbd {
 
 .check-name {
   font-size: 12.5px;
+  line-height: 1.35;
   color: var(--text);
 }
 
 .check-meta {
-  font-size: 10.5px;
+  font-size: 10px;
+  margin-top: 1px;
   color: var(--faint);
 }
 
@@ -519,35 +521,34 @@ kbd {
 .campaign-hero {
   background: linear-gradient(158deg, rgba(201, 169, 106, 0.14), rgba(255, 255, 255, 0.025) 48%);
   border-color: var(--brass-line);
+  padding: 13px 14px 14px;
 }
 
 .hero-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
 }
 
 .hero-ident {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .hero-name {
-  font-size: 17px;
+  font-size: 16px;
+  line-height: 1.2;
   font-weight: 600;
   color: var(--text);
   letter-spacing: 0.01em;
-}
-
-.hero-select {
-  max-width: 210px;
+  overflow-wrap: anywhere;
 }
 
 .hero-meta {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -555,29 +556,62 @@ kbd {
 
 .hero-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   align-items: center;
-  justify-content: flex-end;
+  flex: 0 0 auto;
 }
 
-.btn-compact {
+.hero-status {
   width: 28px;
+  height: 28px;
   padding: 0;
-  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--faint);
+  display: grid;
+  place-items: center;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+button.hero-status {
+  cursor: pointer;
+}
+
+.hero-status .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.hero-status.is-off {
+  color: var(--faint);
+}
+
+.hero-status.is-on {
+  color: #83d29c;
+  border-color: rgba(131, 210, 156, 0.4);
+  background: rgba(131, 210, 156, 0.08);
+}
+
+.hero-status:hover {
+  border-color: var(--brass-line);
+}
+
+.hero-status.is-on:hover {
+  border-color: rgba(131, 210, 156, 0.65);
 }
 
 .hero-location {
-  margin-top: 16px;
-  font-size: 26px;
-  line-height: 1.08;
+  margin-top: 10px;
+  font-size: 21px;
+  line-height: 1.12;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
 }
 
 .hero-sub {
-  margin-top: 3px;
-  font-size: 11px;
+  margin-top: 2px;
+  font-size: 10px;
   color: var(--brass);
   text-transform: uppercase;
   letter-spacing: 0.12em;

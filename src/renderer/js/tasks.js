@@ -36,12 +36,14 @@ function render() {
   listEl.innerHTML = items.length
     ? items
         .map((objective) => {
-          const bits = [forward ? 'next' : objective.type];
+          const bits = [];
+          if (forward) bits.push('next');
           if (!forward && objective.lab) bits.push(`${objective.lab} lab`);
           if (!forward && objective.optional) bits.push('optional');
+          if (!forward && objective.auto) bits.push('auto');
           return `<li class="tasks-item">
-            <button class="tasks-check" data-task-id="${esc(objective.id)}" title="Mark done" aria-label="Mark done">✓</button>
-            <span>${esc(objective.text)}<span class="tasks-meta">${esc(bits.join(' · '))}</span></span>
+            <button class="tasks-check" data-task-id="${esc(objective.id)}" title="Mark done" aria-label="Mark done"></button>
+            <span>${esc(objective.text)}${bits.length ? `<span class="tasks-meta">${esc(bits.join(' · '))}</span>` : ''}</span>
           </li>`;
         })
         .join('')
