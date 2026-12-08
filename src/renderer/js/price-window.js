@@ -18,7 +18,8 @@ const ctx = {
   maxs: {},
   widenLevel: 0,
   dirty: false,
-  keepFractured: true,
+  mode: 'stats',
+  savedStats: null,
   compact: true,
   lastItemText: '',
   toast,
@@ -31,8 +32,8 @@ const ctx = {
   setMin,
   setMax,
   toggleBase,
-  searchBaseOnly,
-  toggleFracturedStats,
+  switchToBase,
+  switchToStats,
   toggleFractured,
   toggleCorrupted
 };
@@ -312,18 +313,29 @@ function setMax(id, value) {
  * stats are part of the base's identity — they cannot be rerolled — so they are kept
  * unless the user turns that off.
  */
-function searchBaseOnly() {
-  const filters = (ctx.trade && Array.isArray(ctx.trade.filters) ? ctx.trade.filters : []);
-  ctx.enabledIds = ctx.keepFractured ? filters.filter((filter) => filter.fractured).map((filter) => filter.id) : [];
+/**
+ * Switch between "stats" (the item's rolled affixes) and "base" (the base type itself).
+ * Base mode keeps only fractured stats: they cannot be rerolled, so they are part of
+ * what the base is.
+ */
+function switchToBase() {
+  const filters = ctx.trade && Array.isArray(ctx.trade.filters) ? ctx.trade.filters : [];
+  if (ctx.mode !== 'base') ctx.savedStats = Array.isArray(ctx.enabledIds) ? [...ctx.enabledIds] : null;
+  ctx.mode = 'base';
+  ctx.enabledIds = filters.filter((filter) => filter.fractured).map((filter) => filter.id);
   ctx.mins = {};
   ctx.maxs = {};
   ctx.exactBase = true;
   void runCheck();
 }
 
-function toggleFracturedStats() {
-  ctx.keepFractured = !ctx.keepFractured;
-  searchBaseOnly();
+function switchToStats() {
+  ctx.mode = 'stats';
+  ctx.enabledIds = Array.isArray(ctx.savedStats) ? ctx.savedStats : undefined;
+  ctx.exactBase = undefined;
+  ctx.mins = {};
+  ctx.maxs = {};
+  void runCheck();
 }
 
 function toggleBase() {

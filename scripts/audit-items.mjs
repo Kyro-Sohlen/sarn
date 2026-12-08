@@ -458,6 +458,33 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   const bootsStats = selectedText(boots);
   if (!bootsStats.some((entry) => /Movement Speed/i.test(entry))) problems.push('defaults: boots missed movement speed');
 
+  // Belt defaults: life, energy shield, attributes, resistances (user report).
+  const belt = makeRare(
+    'Belts',
+    'Cloth Belt',
+    [
+      '{ Prefix Modifier "Rotund" (Tier: 1) — Life }',
+      '{ Prefix Modifier "Ghostly" (Tier: 1) — Defences }',
+      '{ Suffix Modifier "of the Bear" (Tier: 1) — Attribute }',
+      '{ Suffix Modifier "of the Whelpling" (Tier: 1) — Resistance }'
+    ],
+    [
+      '+90 to maximum Life',
+      '+32 to maximum Energy Shield',
+      '+35 to Strength and Dexterity',
+      '+40% to Fire Resistance'
+    ]
+  );
+  const beltStats = selectedText(belt);
+  for (const [label, re] of [
+    ['life', /maximum Life/i],
+    ['energy shield', /Energy Shield/i],
+    ['attributes', /Strength and Dexterity/i],
+    ['resistances', /Elemental Resistance/i]
+  ]) {
+    if (!beltStats.some((entry) => re.test(entry))) problems.push(`defaults: belt missed ${label}`);
+  }
+
   // Damage over Time: value-defining when it rolls, so it is ticked on the bases that
   // can carry it — but it must not outrank life/res into the limited slot count.
   const amulet = makeRare(

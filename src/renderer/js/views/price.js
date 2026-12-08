@@ -262,8 +262,11 @@ function filtersHtml(result, ctx = {}) {
         ${result.item.rarity === 'unique' || result.isWarrant ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
           ${result.exactBase ? 'exact base' : 'category'}
         </button>`}
-        ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<button class="chip ${baseItemMode ? 'chip-good' : ''}" data-action="base-only" title="Search the base item itself, with no rolled stats">base item</button>`}
-        ${result.filters.some((filter) => filter.fractured) ? `<button class="chip ${ctx.keepFractured ? 'chip-good' : ''}" data-action="fractured-stats" title="When searching the base, keep the fractured stat filters (fractured mods cannot be rerolled)">fractured stats</button>` : ''}
+        ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<div class="mode-switch" role="group" aria-label="Search mode">
+          <span class="mode-thumb ${baseItemMode ? 'is-base' : ''}"></span>
+          <button class="mode-option ${baseItemMode ? '' : 'is-active'}" data-action="mode-stats" title="Search the item's rolled stats">stats</button>
+          <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
+        </div>`}
         ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
         ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
         ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
@@ -482,12 +485,12 @@ export function bind(panel, ctx) {
     button.addEventListener('click', () => ctx.toggleBase && ctx.toggleBase());
   });
 
-  panel.querySelectorAll('[data-action="base-only"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.searchBaseOnly && ctx.searchBaseOnly());
+  panel.querySelectorAll('[data-action="mode-stats"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.switchToStats && ctx.switchToStats());
   });
 
-  panel.querySelectorAll('[data-action="fractured-stats"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.toggleFracturedStats && ctx.toggleFracturedStats());
+  panel.querySelectorAll('[data-action="mode-base"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.switchToBase && ctx.switchToBase());
   });
 
   panel.querySelectorAll('[data-action="fractured"]').forEach((button) => {

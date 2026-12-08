@@ -314,10 +314,11 @@ are excluded from the player-resistance pseudo aggregate.
 
 ## Base item searches
 
-A normal item has no affixes; its base type is the item. The popup's **base item** chip
-sends `type: <base>` with an empty stat list (Simplex Amulet → 3,326 listings). Exact
-base is also the default for normal and magic items; uniques use name + base; rares use
-category unless "exact base" is chosen.
+A normal item has no affixes; its base type is the item. The popup's **stats | base**
+switch sends `type: <base>` with only fractured stats (or none) in base mode
+(Simplex Amulet → 3,326 listings; fractured Ezomyte Dagger → 51). Exact base is also the
+default for normal and magic items; uniques use name + base; rares use category unless
+"exact base" is chosen.
 
 ### Fractured base searches
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.47.0 — 2026-12-08 — the stats/base switch
+
+The two chips were the wrong control; a switch says it better:
+
+- The stat card header now has a pill switch — **stats | base**. Left searches the item's
+  rolled affixes (default), right searches the base type itself.
+- **base** clears every rolled stat, keeps **fractured** stats (they cannot be rerolled),
+  and forces the exact base in one motion. Switching back restores the previous stats
+  selection.
+- The switch is brass-highlighted on the active side and slides with a 140 ms transition.
+- **Belt defaults fixed**: the jewellery ruleset now weighs energy shield (0.7) and life
+  regeneration (0.5), so a Cloth Belt with life/ES/attributes/resistances ticks all four
+  on the first check instead of starting empty. Covered by a synthetic-belt audit.
+
 ## 0.46.1 — 2026-12-08 — fractured stats ride along with the base
 
 - **base item** now keeps the item's **fractured** stat filters by default — a fractured

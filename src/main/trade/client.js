@@ -313,6 +313,8 @@ const STAT_WEIGHTS = {
     { match: /to (Strength|Dexterity|Intelligence)/i, weight: 0.7 },
     { match: /Chaos Resistance/i, weight: 0.7 },
     { match: /increased .*Damage/i, weight: 0.65 },
+    { match: /maximum Energy Shield|increased Energy Shield/i, weight: 0.7 },
+    { match: /Life Regeneration|Regenerate .* Life/i, weight: 0.5 },
     { match: /maximum Mana/i, weight: 0.5 }
   ],
   jewel: [

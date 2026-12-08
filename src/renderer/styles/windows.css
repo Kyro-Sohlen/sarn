@@ -393,3 +393,48 @@
 .trend.down {
   color: #d97b6c;
 }
+
+/* stats | base switch: the two search modes of the price check. */
+.mode-switch {
+  position: relative;
+  display: inline-flex;
+  width: 128px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mode-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 168, 96, 0.45);
+  background: rgba(200, 168, 96, 0.22);
+  transition: transform 140ms ease;
+}
+
+.mode-thumb.is-base {
+  transform: translateX(100%);
+}
+
+.mode-option {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mode-option.is-active {
+  color: var(--text);
+}
