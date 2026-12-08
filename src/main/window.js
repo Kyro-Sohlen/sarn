@@ -206,7 +206,7 @@ const TASKS = { width: 312, height: 214 };
  * The pinned task panel: a small, always-on-top window that survives click-away and
  * shows the current area's checklist. Position is remembered like the lens.
  */
-function createTasksWindow({ preloadPath, settings, onBoundsChange }) {
+function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
   const stored = settings.tasks || {};
   const { width, height } = TASKS;
   const position = placeOnDisplay({
@@ -214,7 +214,18 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange }) {
     y: stored.y,
     width,
     height,
-    fallback: (area) => ({ x: area.width - width - 24, y: 64 })
+    fallback: (area) => {
+      // Sit next to the lens by default, not in a random screen corner.
+      if (anchor) {
+        let x = anchor.x - width - 12;
+        if (x < area.x + 8) x = anchor.x + (anchor.width || 56) + 12;
+        if (x + width > area.x + area.width - 8) x = area.x + area.width - width - 8;
+        let y = anchor.y + Math.round(((anchor.height || 56) - height) / 2);
+        y = Math.max(area.y + 8, Math.min(y, area.y + area.height - height - 8));
+        return { x, y };
+      }
+      return { x: area.x + area.width - width - 24, y: area.y + 64 };
+    }
   });
 
   const panel = new BrowserWindow({

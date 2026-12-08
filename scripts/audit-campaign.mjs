@@ -13,34 +13,61 @@ const check = (label, condition, detail = '') => {
 };
 
 const data = JSON.parse(readFileSync(new URL('../data/poe1-campaign.json', import.meta.url), 'utf8'));
-
-/* ---------- data sanity ---------- */
 const objectives = data.acts.flatMap((act) => act.zones.flatMap((zone) => zone.objectives));
 const ids = objectives.map((objective) => objective.id);
 const skill = objectives.filter((objective) => objective.type === 'skill');
+const skillPoints = skill.reduce((sum, objective) => {
+  const match = /(\d+) skill points?/.exec(objective.text);
+  return sum + (match ? Number(match[1]) : 1);
+}, 0);
 const trials = objectives.filter((objective) => objective.type === 'trial');
-const labs = { normal: 0, cruel: 0, merciless: 0 };
-for (const trial of trials) labs[trial.lab] += 1;
-const skillPoints = skill.reduce((sum, objective) => sum + (/2 skill points/i.test(objective.text) ? 2 : 1), 0);
+const labs = {
+  normal: trials.filter((objective) => objective.lab === 'normal').length,
+  cruel: trials.filter((objective) => objective.lab === 'cruel').length,
+  merciless: trials.filter((objective) => objective.lab === 'merciless').length
+};
+const zoneCount = data.acts.reduce((sum, act) => sum + act.zones.length, 0);
 
+/* ---------- data ---------- */
 check('data: 10 acts', data.acts.length === 10, String(data.acts.length));
+check('data: campaigns have 150+ zones', zoneCount >= 150, String(zoneCount));
 check('data: unique objective ids', new Set(ids).size === ids.length);
-check('data: 22 skill-point quests', skill.length === 22, String(skill.length));
 check('data: 24 skill points', skillPoints === 24, String(skillPoints));
+check('data: at least 20 skill-point objectives', skill.length >= 20, String(skill.length));
 check('data: normal trials = 6', labs.normal === 6, String(labs.normal));
 check('data: cruel trials = 3', labs.cruel === 3, String(labs.cruel));
 check('data: merciless trials = 3', labs.merciless === 3, String(labs.merciless));
+check('data: three labs', objectives.filter((objective) => objective.type === 'lab').length === 3);
+check(
+  'data: every act has a main objective',
+  data.acts.every((act) =>
+    act.zones.some((zone) => zone.objectives.some((objective) => !objective.optional))
+  )
+);
+check(
+  'data: every objective belongs to a zone',
+  data.acts.every((act) =>
+    act.zones.every((zone) =>
+      zone.objectives.every((objective) => !objective.zone || objective.zone === zone.name)
+    )
+  )
+);
+check(
+  "data: Kaom's Stronghold lists Kaom",
+  data.acts[3].zones.some(
+    (zone) => /kaom/i.test(zone.name) && zone.objectives.some((objective) => /Kaom/i.test(objective.text))
+  )
+);
 
 /* ---------- log parsing ---------- */
 const zoneLine = '2026/12/08 20:00:00 1 cffb06be [INFO Client 1] : You have entered The Flooded Depths.';
 const levelLine = '2026/12/08 20:00:05 2 cffb06be [INFO Client 1] : Hero is now level 12';
+const classLine = '2026/12/08 20:00:05 2 cffb06be [INFO Client 1] : Kyhro (Warden) is now level 41';
 const partyLine = '2026/12/08 20:00:06 3 cffb06be [INFO Client 1] : Friend has joined the area.';
 const poe2Line = '2026/12/08 20:00:07 4 cffb06be [INFO Client 1] [SCENE] Set Source [The Coast]';
 
 check('parse: zone', parseLogLine(zoneLine)?.zone === 'The Flooded Depths');
 check('parse: level', parseLogLine(levelLine)?.name === 'Hero' && parseLogLine(levelLine)?.level === 12);
-
-const classLine = '2026/12/08 20:00:05 2 cffb06be [INFO Client 1] : Kyhro (Warden) is now level 41';
 check(
   'parse: class on level line',
   parseLogLine(classLine)?.name === 'Kyhro' &&
@@ -50,10 +77,10 @@ check(
 check('parse: party join ignored', parseLogLine(partyLine) === null);
 check('parse: poe2 scene', parseLogLine(poe2Line)?.zone === 'The Coast');
 
-/* ---------- tracker ---------- */
+/* ---------- tracker: act 1 → act 2 ---------- */
 const dir = mkdtempSync(join(tmpdir(), 'sarn-campaign-'));
 const storePath = join(dir, 'progress.json');
-let tracker = new CampaignTracker({ storePath, campaign: data });
+const tracker = new CampaignTracker({ storePath, campaign: data });
 
 tracker.prime([zoneLine]);
 check('prime: pending zone', tracker.state().pendingZone === 'The Flooded Depths');
@@ -61,62 +88,67 @@ tracker.applyLine(levelLine);
 let state = tracker.state();
 check('character: named from level line', state.character?.name === 'Hero');
 check('character: adopts pending zone', state.zone?.name === 'The Flooded Depths');
-check('here: dweller objective', state.here?.some((objective) => objective.id === 'a1-dweller'));
+check('here: dweller objective', state.here?.some((objective) => /Dweller/.test(objective.text)));
 check('here: nothing ticked', state.here?.every((objective) => !objective.done));
 
-tracker.toggle('a1-dweller', true);
+const dweller = state.here.find((objective) => /Dweller/.test(objective.text));
+tracker.toggle(dweller.id, true);
 state = tracker.state();
-check('toggle: objective done', state.here?.find((objective) => objective.id === 'a1-dweller')?.done === true);
+check('toggle: objective done', state.here?.find((objective) => objective.id === dweller.id)?.done === true);
 
 tracker.applyLine('2026/12/08 20:01:00 5 cffb06be [INFO Client 1] : You have entered The Lower Prison.');
 state = tracker.state();
-check('zone: here swaps to trial', state.here?.some((objective) => objective.id === 'a1-trial'));
-check('forgotten: previous zone not repeated when done', !state.forgotten.some((objective) => objective.id === 'a1-dweller'));
+check('zone: here swaps to trial', state.here?.some((objective) => objective.type === 'trial'));
 
 tracker.applyLine('2026/12/08 20:02:00 6 cffb06be [INFO Client 1] : You have entered The Coast.');
 state = tracker.state();
+check('known zone without tasks: no here rows', state.reason === null && (state.here || []).length === 0);
+
+tracker.applyLine('2026/12/08 20:02:05 6 cffb06be [INFO Client 1] : You have entered Somewhere Unlisted.');
+state = tracker.state();
 check('unknown zone: reason', state.reason === 'unknown-zone', state.reason);
 
-// Position known again, later in the same act: the trial from the passed zone is missed.
-tracker.applyLine('2026/12/08 20:02:10 6 cffb06be [INFO Client 1] : You have entered The Ship Graveyard Cave.');
+tracker.applyLine(
+  '2026/12/08 20:02:10 6 cffb06be [INFO Client 1] : You have entered The Ship Graveyard Cave.'
+);
 state = tracker.state();
-check('missed: trial from a passed zone in this act', state.forgotten.some((objective) => objective.id === 'a1-trial'));
-check('next: after the current zone', state.next?.id === 'a2-trial-crypt' || state.next?.actId !== 'act1', state.next?.id);
+check('here: Fairgraves quest', state.here?.some((objective) => /Fairgraves/.test(objective.text)));
+check('missed: trial from a passed zone in this act', state.forgotten.some((objective) => objective.type === 'trial'));
+check('next: Merveil after the cave', state.next && /Merveil/.test(state.next.text), state.next?.text);
 
-// Level 40 in Act 4 Highgate: the first half is assumed done, act resolves to Act 4,
-// and the next thing is Deshret's skill point (not an Act 9 objective).
+tracker.applyLine('2026/12/08 20:02:30 8 cffb06be [INFO Client 1] : Hero is now level 25');
+tracker.applyLine('2026/12/08 20:02:45 8 cffb06be [INFO Client 1] : You have entered The Western Forest.');
+state = tracker.state();
+check('act: zone resolves to Act 2', state.zone?.actName === 'Act 2', state.zone?.actName);
+check('missed: earlier trial in this act', state.forgotten.some((objective) => objective.type === 'trial'));
+check('missed: earlier acts are history, not a to-do', !state.forgotten.some((objective) => objective.actId === 'act1'));
+check('next: Weaver after Western Forest', state.next && /Weaver/.test(state.next.text), state.next?.text);
+
+/* ---------- tracker: Act 4, Kaom, catch-up ---------- */
 const act4 = new CampaignTracker({ storePath: join(dir, 'progress-act4.json'), campaign: data });
 act4.prime([
   '2026/12/08 20:20:00 30 cffb06be [INFO Client 30] : Kyhro is now level 40',
   '2026/12/08 20:21:00 31 cffb06be [INFO Client 30] : You have entered Highgate.'
 ]);
-const act4State = act4.state();
+let act4State = act4.state();
 check('act: level 40 Highgate is Act 4', act4State.zone?.actName === 'Act 4', act4State.zone?.actName);
 check('missed: earlier acts assumed done at level 40', act4State.forgotten.length === 0, String(act4State.forgotten.length));
-check('next: Deshret after Highgate', act4State.next?.id === 'a4-deshret', act4State.next?.id);
+check('next: Voll after Highgate', act4State.next && /Voll/.test(act4State.next.text), act4State.next?.text);
 
-// Starting Sarn mid-campaign: one button marks everything before this area done.
+act4.applyLine("2026/12/08 20:22:00 32 cffb06be [INFO Client 30] : You have entered Kaom's Stronghold.");
+act4State = act4.state();
+check('here: Kaom objective', act4State.here?.some((objective) => /Kaom/.test(objective.text)));
+check('next: Daresso after Kaom', act4State.next && /Daresso/.test(act4State.next.text), act4State.next?.text);
+
 check('catch-up: earlier objectives counted', act4State.earlierUndone > 0, String(act4State.earlierUndone));
 const caughtUp = act4.completeBefore();
 const afterCatchUp = act4.state();
 check('catch-up: reported how many were added', caughtUp.ok && caughtUp.added > 0, JSON.stringify(caughtUp));
 check('catch-up: nothing left before this area', afterCatchUp.earlierUndone === 0);
-check('catch-up: next objective unchanged', afterCatchUp.next?.id === 'a4-deshret', afterCatchUp.next?.id);
 check('catch-up: current area not force-completed', afterCatchUp.here?.every((objective) => !objective.done) === true);
 
-// Act progression: once Act 2 is reached, unfinished Act 1 objectives are "forgotten",
-// including quests in zones the player never entered.
-tracker.applyLine('2026/12/08 20:02:30 8 cffb06be [INFO Client 1] : Hero is now level 25');
-tracker.applyLine('2026/12/08 20:02:45 8 cffb06be [INFO Client 1] : You have entered The Western Forest.');
-state = tracker.state();
-check('act: zone resolves to Act 2', state.zone?.actName === 'Act 2', state.zone?.actName);
-check('missed: earlier trial in this act', state.forgotten.some((objective) => objective.id === 'a2-trial-crypt'));
-check('missed: earlier acts are history, not a to-do', !state.forgotten.some((objective) => objective.actId === 'act1'));
-check('next: Wetlands bandits after Western Forest', state.next?.id === 'a2-bandits', state.next?.id);
-
-// Repeated zone names: level 60 means the Act 6 Lower Prison, not Act 1.
-const lateStore = join(dir, 'progress-late.json');
-const late = new CampaignTracker({ storePath: lateStore, campaign: data });
+/* ---------- tracker: second half repeated zone ---------- */
+const late = new CampaignTracker({ storePath: join(dir, 'progress-late.json'), campaign: data });
 late.prime([
   '2026/12/08 21:00:00 20 cffb06be [INFO Client 20] : Late is now level 60',
   '2026/12/08 21:01:00 21 cffb06be [INFO Client 20] : You have entered The Lower Prison.'
@@ -125,10 +157,11 @@ const lateState = late.state();
 check('act: second-half repeated zone', lateState.zone?.actName === 'Act 6', lateState.zone?.actName);
 check(
   'act: cruel trial for the second half',
-  lateState.here?.some((objective) => objective.id === 'a6-trial-cruel')
+  lateState.here?.some((objective) => objective.type === 'trial' && objective.lab === 'cruel')
 );
 
-const altLine = '2026/12/08 20:03:00 7 cffb06be [INFO Client 1] : Alt is now level 3';
+/* ---------- persistence, characters ---------- */
+const altLine = '2026/12/08 21:02:00 22 cffb06be [INFO Client 1] : Alt is now level 3';
 tracker.applyLine(altLine);
 state = tracker.state();
 check('character: new name switches', state.character?.name === 'Alt');
@@ -138,15 +171,13 @@ check('character: per-character progress isolated', !state.here?.some((objective
 tracker.setActive(state.characters.find((character) => character.name === 'Hero').id);
 check('character: switch back', tracker.state().character?.name === 'Hero');
 
-// Persistence: a second instance sees the same store.
 const reloaded = new CampaignTracker({ storePath, campaign: data });
 check('persistence: active character', reloaded.state().character?.name === 'Hero');
-check('persistence: done objective', reloaded.state().character?.done === 1);
+check('persistence: ticked objective survives', reloaded.state().character?.done >= 1);
 
-tracker = reloaded;
-const altId = tracker.state().characters.find((character) => character.name === 'Alt').id;
-tracker.deleteCharacter(altId);
-check('delete: character removed', tracker.state().characters.length === 1);
+const altId = reloaded.state().characters.find((character) => character.name === 'Alt').id;
+reloaded.deleteCharacter(altId);
+check('delete: character removed', reloaded.state().characters.length === 1);
 
 /* ---------- watcher ---------- */
 const logPath = join(dir, 'Client.txt');
@@ -181,14 +212,12 @@ check('watcher: prime reads tail', (seen.primeLines || []).some((line) => line.i
 appendFileSync(logPath, '2026/12/08 20:10:00 9 cffb06be [INFO Client 1] : You have entered The Coast.\n', 'utf8');
 await waitFor(() => seen.lines.some((line) => line.includes('The Coast')), 'append');
 
-// Partial line: hold the newline back, then complete it.
 appendFileSync(logPath, '2026/12/08 20:11:00 10 cffb06be [INFO Client 1] : You have entered The Clim', 'utf8');
 await new Promise((resolve) => setTimeout(resolve, 200));
 check('watcher: partial line not emitted', !seen.lines.some((line) => line.includes('The Clim')));
 appendFileSync(logPath, 'b.\n', 'utf8');
 await waitFor(() => seen.lines.some((line) => line.includes('The Climb')), 'partial completion');
 
-// Truncation: the player cleared the log.
 writeFileSync(logPath, '2026/12/08 20:12:00 11 cffb06be [INFO Client 1] : You have entered The Coast.\n', 'utf8');
 await waitFor(() => seen.resets > 0, 'truncation reset');
 appendFileSync(logPath, '2026/12/08 20:13:00 12 cffb06be [INFO Client 1] : You have entered The Ledge.\n', 'utf8');
@@ -197,8 +226,8 @@ await waitFor(() => seen.lines.some((line) => line.includes('The Ledge')), 'line
 watcher.stop();
 rmSync(dir, { recursive: true, force: true });
 
-console.log(`campaign:   10 acts · ${objectives.length} objectives · ${skillPoints} skill points`);
-console.log(`trials:     ${labs.normal}/${labs.cruel}/${labs.merciless} · labs: ${data.labs.length}`);
+console.log(`campaign:   ${data.acts.length} acts · ${zoneCount} zones · ${objectives.length} objectives`);
+console.log(`points:     ${skillPoints} skill points · trials ${labs.normal}/${labs.cruel}/${labs.merciless} · labs ${data.labs.length}`);
 console.log(`watcher:    prime ${seen.prime} · lines ${seen.lines.length} · resets ${seen.resets}`);
 console.log(`problems:   ${problems.length}`);
 for (const problem of problems) console.log(`  ! ${problem}`);

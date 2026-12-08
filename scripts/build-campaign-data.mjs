@@ -1,0 +1,289 @@
+'use strict';
+
+/**
+ * Builds data/poe1-campaign.json from data/poe1-act-steps.json.
+ *
+ * Source of the steps: Exile Companion's act walkthroughs (zone → steps → reward
+ * tags), fetched once and committed as data/poe1-act-steps.json so the build is
+ * deterministic. Zone names are canonicalised against the Path of Exile wiki's
+ * act zone lists (the navbox on each Act page).
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const steps = JSON.parse(fs.readFileSync(path.join(root, 'data', 'poe1-act-steps.json'), 'utf8'));
+
+const ZONES = {
+  1: [
+    'The Twilight Strand', "Lioneye's Watch", 'The Coast', 'The Tidal Island', 'The Mud Flats',
+    'The Fetid Pool', 'The Submerged Passage', 'The Flooded Depths', 'The Ledge', 'The Climb',
+    'The Lower Prison', 'The Upper Prison', "Prisoner's Gate", 'The Ship Graveyard',
+    'The Ship Graveyard Cave', 'The Cavern of Wrath', 'The Cavern of Anger', "Merveil's Lair"
+  ],
+  2: [
+    'The Southern Forest', 'The Forest Encampment', 'The Old Fields', 'The Den', 'The Crossroads',
+    'The Broken Bridge', 'The Fellshrine Ruins', 'The Crypt Level 1', 'The Crypt Level 2',
+    'The Chamber of Sins Level 1', 'The Chamber of Sins Level 2', 'The Riverways',
+    'The Western Forest', "The Weaver's Chambers", 'The Wetlands', 'The Vaal Ruins',
+    'The Northern Forest', 'The Dread Thicket', 'The Caverns', 'The Ancient Pyramid'
+  ],
+  3: [
+    'The City of Sarn', 'The Sarn Encampment', 'The Slums', 'The Crematorium', 'The Sewers',
+    'The Marketplace', 'The Catacombs', 'The Battlefront', 'The Solaris Temple Level 1',
+    'The Solaris Temple Level 2', 'The Docks', 'The Ebony Barracks', 'The Lunaris Temple Level 1',
+    'The Lunaris Temple Level 2', 'The Imperial Gardens', 'The Library', 'The Archives',
+    'The Sceptre of God', 'The Upper Sceptre of God', "The Aspirants' Plaza"
+  ],
+  4: [
+    'The Aqueduct', 'Highgate', 'The Dried Lake', 'The Mines Level 1', 'The Mines Level 2',
+    'The Crystal Veins', "Kaom's Dream", "Kaom's Stronghold", "Daresso's Dream", 'The Grand Arena',
+    'The Belly of the Beast Level 1', 'The Belly of the Beast Level 2', 'The Harvest', 'The Ascent'
+  ],
+  5: [
+    'The Slave Pens', "Overseer's Tower", 'The Control Blocks', 'Oriath Square', 'The Templar Courts',
+    'The Chamber of Innocence', 'The Torched Courts', 'The Ruined Square', 'The Reliquary',
+    'The Ossuary', 'The Cathedral Rooftop'
+  ],
+  6: [
+    "Lioneye's Watch", 'The Twilight Strand', 'The Coast', 'The Tidal Island', 'The Mud Flats',
+    'The Karui Fortress', 'The Ridge', 'The Lower Prison', "Shavronne's Tower", "Prisoner's Gate",
+    'The Western Forest', 'The Riverways', 'The Wetlands', 'The Southern Forest',
+    'The Cavern of Anger', 'The Beacon', 'The Valley of the Fire Drinker', "The Brine King's Reef"
+  ],
+  7: [
+    'The Bridge Encampment', 'The Broken Bridge', 'The Crossroads', 'The Fellshrine Ruins',
+    'The Crypt', 'The Chamber of Sins Level 1', 'The Chamber of Sins Level 2',
+    "Maligaro's Sanctum", 'The Den', 'The Ashen Fields', 'The Northern Forest', 'The Dread Thicket',
+    'The Causeway', 'The Vaal City', 'The Temple of Decay Level 1', 'The Temple of Decay Level 2'
+  ],
+  8: [
+    'The Sarn Ramparts', 'The Sarn Encampment', 'The Toxic Conduits', "Doedre's Cesspool",
+    'The Quay', 'The Grain Gate', 'The Hidden Underbelly', 'The Imperial Fields',
+    'The Solaris Concourse', 'The Solaris Temple Level 1', 'The Solaris Temple Level 2',
+    'The Harbour Bridge', 'The Grand Promenade', 'The Bath House', 'The High Gardens',
+    'The Lunaris Concourse', 'The Lunaris Temple Level 1', 'The Lunaris Temple Level 2'
+  ],
+  9: [
+    'The Blood Aqueduct', 'Highgate', 'The Descent', 'The Vastiri Desert', 'The Oasis',
+    'The Foothills', 'The Boiling Lake', 'The Tunnel', 'The Quarry', 'The Refinery',
+    'The Belly of the Beast', 'The Rotting Core'
+  ],
+  10: [
+    'Oriath Docks', 'The Cathedral Rooftop', 'The Ravaged Square', 'The Control Blocks',
+    'The Reliquary', 'The Ossuary', 'The Torched Courts', 'The Desecrated Chambers',
+    'The Canals', 'The Feeding Trough', "Kitava's Arena"
+  ]
+};
+
+const norm = (value) =>
+  String(value || '')
+    .replace(/\s*\([^)]*\)\s*$/g, '')
+    .replace(/[’']/g, "'")
+    .toLowerCase()
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const slug = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
+const canonical = new Map();
+for (const [act, zones] of Object.entries(ZONES)) {
+  canonical.set(Number(act), new Map(zones.map((zone) => [norm(zone), zone])));
+}
+
+function canonicalZone(raw, act) {
+  let name = String(raw || '')
+    .replace(/\s*\((?:Town|optional|return|Deal with the Bandits)\)\s*$/i, '')
+    .trim();
+  name = name.replace(/^Return to\s+/i, '');
+  const map = canonical.get(act) || new Map();
+  return map.get(norm(name)) || name;
+}
+
+const TRAVEL = /^(cross|descend|navigate|follow|continue|climb|return|hub|from |wp back|get to|travel|take |head |enter |pass through|reach |fight |escape|talk to )/i;
+const KEEP_TITLE = /^(kill|defeat|free|find|get |use both eyes|light the beacon|retrieve|collect|open the path|complete)/i;
+const USEFUL_REWARD = /(passive (?:skill )?points?|respec point|\btrial\b|quest item|pantheon|progression quest|skill gem reward|flask reward|jewel reward|all gems|reward)/i;
+
+function numberFrom(text, pattern) {
+  const match = pattern.exec(text);
+  return match ? Number(match[1]) : 0;
+}
+
+const labFor = (act) => (act <= 3 ? 'normal' : act <= 7 ? 'cruel' : 'merciless');
+
+function buildObjective(act, zone, step, index) {
+  const reward = String(step.rewardText || '')
+    .replace(/\bWaypoint\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const title = step.title.trim();
+  const useful = USEFUL_REWARD.test(reward);
+  const keep = useful || KEEP_TITLE.test(title);
+  if (!keep) return null;
+  if (!useful && TRAVEL.test(title)) return null;
+
+  const points = numberFrom(reward, /(\d+)\s+passive (?:skill )?points?/i);
+  const respec = numberFrom(reward, /(\d+)\s+respec points?/i);
+  const isTrial =
+    /\btrial\b/i.test(`${title} ${reward}`) && /ascendancy|trial \d/i.test(`${title} ${reward}`);
+  const lab = isTrial ? labFor(act) : null;
+  const pantheon = /pantheon|soul of /i.test(reward);
+  const questItem = /quest item/i.test(reward);
+  const permanent = points > 0 || respec > 0 || isTrial || pantheon || questItem;
+  if (TRAVEL.test(title) && !permanent && !/use both eyes|light the beacon/i.test(title)) return null;
+  const optional =
+    /\(optional\)|- optional/i.test(`${zone} ${title} ${reward}`) ||
+    isTrial ||
+    respec > 0 ||
+    pantheon ||
+    false;
+
+  const rewards = [];
+  if (points) rewards.push(`${points} skill point${points === 1 ? '' : 's'}`);
+  if (respec) rewards.push(`${respec} respec point${respec === 1 ? '' : 's'}`);
+  if (isTrial && !/trial/i.test(title)) rewards.push('Trial of Ascendancy');
+  if (pantheon) {
+    const soul = /(Soul of [A-Za-z' ]+|Pantheon power \([^)]+\))/i.exec(reward);
+    rewards.push(soul ? soul[1].trim() : 'pantheon');
+  }
+  if (questItem) {
+    const item = /([A-Z][^()·]+?) \(quest item\)/.exec(reward);
+    const itemName = item ? item[1].replace(/^Waypoint\s+/i, '').trim() : null;
+    if (itemName && !title.toLowerCase().includes(itemName.toLowerCase())) rewards.push(itemName);
+  }
+
+  let type = 'quest';
+  if (isTrial) type = 'trial';
+  else if (points) type = 'skill';
+  else if (respec) type = 'respec';
+  else if (pantheon) type = 'pantheon';
+
+  const base = title.replace(/\s*\((?:[^)]*optional[^)]*)\)\s*$/i, '').trim();
+  const text = rewards.length ? `${base} — ${rewards.join(' · ')}` : base;
+
+  return {
+    id: `a${act}-${slug(zone)}-${slug(title)}-${index}`,
+    type,
+    text,
+    ...(optional ? { optional: true } : {}),
+    ...(lab ? { lab } : {})
+  };
+}
+
+const acts = [];
+
+for (let act = 1; act <= 10; act += 1) {
+  const zoneOrder = [];
+  const byZone = new Map();
+
+  const actZones = steps.filter((entry) => entry.act === act);
+  for (const entry of actZones) {
+    const zone = canonicalZone(entry.zone, act);
+    if (!byZone.has(zone)) {
+      byZone.set(zone, []);
+      zoneOrder.push(zone);
+    }
+    entry.steps.forEach((step, index) => {
+      const objective = buildObjective(act, zone, step, index);
+      if (objective) byZone.get(zone).push(objective);
+    });
+  }
+
+  for (const zone of ZONES[act]) {
+    if (!byZone.has(zone)) {
+      byZone.set(zone, []);
+      zoneOrder.push(zone);
+    }
+  }
+
+  // Labs live in the Aspirants' Plaza and are optional.
+  if (act === 3) {
+    const plaza = byZone.get("The Aspirants' Plaza") || [];
+    plaza.push(
+      { id: 'lab-normal', type: 'lab', text: 'Normal Labyrinth', optional: true },
+      { id: 'lab-cruel', type: 'lab', text: 'Cruel Labyrinth', optional: true },
+      { id: 'lab-merciless', type: 'lab', text: 'Merciless Labyrinth', optional: true }
+    );
+    byZone.set("The Aspirants' Plaza", plaza);
+  }
+
+  const zones = zoneOrder.map((name) => ({
+    name,
+    objectives: (byZone.get(name) || []).sort((a, b) => {
+      const rank = (objective) => {
+        if (objective.type === 'lab') return 0;
+        if (objective.type === 'trial') return 1;
+        return 2;
+      };
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      if (a.type === 'lab' && b.type === 'lab') {
+        const order = ['lab-normal', 'lab-cruel', 'lab-merciless'];
+        return order.indexOf(a.id) - order.indexOf(b.id);
+      }
+      return a.id.localeCompare(b.id);
+    })
+  }));
+
+  const actNames = {
+    1: 'Act 1', 2: 'Act 2', 3: 'Act 3', 4: 'Act 4', 5: 'Act 5',
+    6: 'Act 6', 7: 'Act 7', 8: 'Act 8', 9: 'Act 9', 10: 'Act 10'
+  };
+  const towns = {
+    1: "Lioneye's Watch", 2: 'The Forest Encampment', 3: 'The Sarn Encampment',
+    4: 'Highgate', 5: "Overseer's Tower", 6: "Lioneye's Watch", 7: 'The Bridge Encampment',
+    8: 'The Sarn Encampment', 9: 'Highgate', 10: 'Oriath Docks'
+  };
+  acts.push({ id: `act${act}`, name: actNames[act], town: towns[act], zones });
+}
+
+const data = {
+  schemaVersion: 2,
+  game: 'poe1',
+  dataVersion: '3.27-campaign.2',
+  league: 'Covens',
+  verified: false,
+  updated: '2026-12-08',
+  notes:
+    'Zone route and steps parsed from Exile Companion act walkthroughs (data/poe1-act-steps.json). ' +
+    'Zone names canonicalised against the Path of Exile wiki act zone lists; trials from the wiki ' +
+    'Trial of Ascendancy page. Overridable from %APPDATA%/Sarn/data/poe1-campaign.json.',
+  labs: [
+    { id: 'normal', name: 'Normal Labyrinth', trials: 6, requires: [] },
+    { id: 'cruel', name: 'Cruel Labyrinth', trials: 3, requires: ['normal'] },
+    { id: 'merciless', name: 'Merciless Labyrinth', trials: 3, requires: ['cruel'] }
+  ],
+  acts
+};
+
+fs.writeFileSync(
+  path.join(root, 'data', 'poe1-campaign.json'),
+  `${JSON.stringify(data, null, 2)}\n`,
+  'utf8'
+);
+
+const objectives = acts.flatMap((act) => act.zones.flatMap((zone) => zone.objectives));
+const points = objectives
+  .filter((objective) => objective.type === 'skill')
+  .reduce((sum, objective) => {
+    const match = /(\d+) skill points?/.exec(objective.text);
+    return sum + (match ? Number(match[1]) : 1);
+  }, 0);
+const trials = objectives.filter((objective) => objective.type === 'trial');
+const counts = {
+  normal: trials.filter((objective) => objective.lab === 'normal').length,
+  cruel: trials.filter((objective) => objective.lab === 'cruel').length,
+  merciless: trials.filter((objective) => objective.lab === 'merciless').length
+};
+console.log(
+  `acts ${acts.length} | zones ${acts.reduce((sum, act) => sum + act.zones.length, 0)} | ` +
+    `objectives ${objectives.length} | skill points ${points} | trials ${counts.normal}/${counts.cruel}/${counts.merciless}`
+);

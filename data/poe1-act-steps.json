@@ -1,0 +1,2069 @@
+[
+  {
+    "act": 1,
+    "zone": "Twilight Strand",
+    "steps": [
+      {
+        "title": "Kill Hillock",
+        "direction": "",
+        "rewardText": "Starting skill gem",
+        "bossTip": "Hillock - basic melee, dodge slam",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "Lioneye's Watch (Town)",
+    "steps": [
+      {
+        "title": "Talk to Tarkleigh",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Coast",
+    "steps": [
+      {
+        "title": "Head east along the coast",
+        "direction": "Follow the shoreline east",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Tidal Island",
+    "steps": [
+      {
+        "title": "Kill Hailrake, get Medicine Chest",
+        "direction": "",
+        "rewardText": "Quicksilver Flask + support gem from Nessa (Mercy Mission)",
+        "bossTip": "Hailrake - cold damage, dodge ice spear",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Coast (return)",
+    "steps": [
+      {
+        "title": "Return Medicine Chest to Nessa",
+        "direction": "TP to town, talk to Nessa",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Mud Flats",
+    "steps": [
+      {
+        "title": "Find 3 Glyphs to open passage",
+        "direction": "East from Coast, find glyphs in nests",
+        "rewardText": "Breaking Some Eggs reward from Tarkleigh",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Fetid Pool (optional)",
+    "steps": [
+      {
+        "title": "Kill the Dripping Dead (A Dirty Job - optional)",
+        "direction": "Side area in Mud Flats",
+        "rewardText": "2 respec points (A Dirty Job)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Submerged Passage",
+    "steps": [
+      {
+        "title": "Navigate to The Ledge",
+        "direction": "Follow passage downward",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Flooded Depths",
+    "steps": [
+      {
+        "title": "Kill the Dweller of the Deep",
+        "direction": "Side area from Submerged Passage",
+        "rewardText": "1 passive skill point (The Dweller of the Deep)",
+        "bossTip": "Dweller - large AoE slam, stay mobile",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Ledge",
+    "steps": [
+      {
+        "title": "Cross the Ledge to The Climb",
+        "direction": "Linear zone, follow the path",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Climb",
+    "steps": [
+      {
+        "title": "Navigate upward to Lower Prison",
+        "direction": "Follow the rocky path up",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Lower Prison",
+    "steps": [
+      {
+        "title": "Complete Trial of Ascendancy",
+        "direction": "Find the golden door for the trial",
+        "rewardText": "Waypoint Trial 1 - Spike traps",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Upper Prison",
+    "steps": [
+      {
+        "title": "Kill Brutus, The Warden",
+        "direction": "",
+        "rewardText": "Support gem (The Caged Brute)",
+        "bossTip": "Brutus - charges, ground slam, hook pull. Stay mid-range.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "Prisoner's Gate",
+    "steps": [
+      {
+        "title": "Cross to Ship Graveyard",
+        "direction": "Continue east through the gate",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Ship Graveyard",
+    "steps": [
+      {
+        "title": "Find the Allflame",
+        "direction": "Explore the graveyard, find cave entrance",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Ship Graveyard Cave",
+    "steps": [
+      {
+        "title": "Defeat Fairgraves, get Allflame",
+        "direction": "",
+        "rewardText": "1 passive skill point (The Marooned Mariner)",
+        "bossTip": "Fairgraves - summons skeletons, lightning attacks",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Cavern of Wrath",
+    "steps": [
+      {
+        "title": "Navigate through to Cavern of Anger",
+        "direction": "Follow the cavern path",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Cavern of Anger",
+    "steps": [
+      {
+        "title": "Reach Merveil's Lair",
+        "direction": "Push through to the boss arena",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "Merveil's Lair",
+    "steps": [
+      {
+        "title": "Kill Merveil, the Siren",
+        "direction": "",
+        "rewardText": "The Siren's Cadence reward",
+        "bossTip": "Merveil Phase 1: cold spells, geysers. Phase 2: spawns adds, ice nova. Bring cold res.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Southern Forest",
+    "steps": [
+      {
+        "title": "Enter from Act 1, head to Forest Encampment",
+        "direction": "Follow road north to town",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Forest Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to NPCs, pick up quests",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Old Fields",
+    "steps": [
+      {
+        "title": "Pass through to Crossroads",
+        "direction": "North from Forest Encampment",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Den",
+    "steps": [
+      {
+        "title": "Kill The Great White Beast",
+        "direction": "Side area from Old Fields",
+        "rewardText": "Flask reward from Yeena (Quicksilver recommended)",
+        "bossTip": "Great White Beast - fast melee, bleeds",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Crossroads",
+    "steps": [
+      {
+        "title": "Hub zone - access multiple paths",
+        "direction": "Central hub, branches north/east/west",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Chamber of Sins Level 1",
+    "steps": [
+      {
+        "title": "Descend into the Chamber",
+        "direction": "East from Crossroads",
+        "rewardText": "Waypoint Crafting bench recipe",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Chamber of Sins Level 2",
+    "steps": [
+      {
+        "title": "Kill Fidelitas, complete Trial of Ascendancy",
+        "direction": "",
+        "rewardText": "Trial 2 - Sawblades Intruders in Black reward",
+        "bossTip": "Fidelitas - lightning damage, shock stacks",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Broken Bridge",
+    "steps": [
+      {
+        "title": "Kill Kraityn (or help)",
+        "direction": "North from Crossroads",
+        "rewardText": "Waypoint",
+        "bossTip": "Kraityn - fast attacks, lightning dmg",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Riverways",
+    "steps": [
+      {
+        "title": "Navigate to Western Forest and Wetlands",
+        "direction": "West from Crossroads",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Western Forest",
+    "steps": [
+      {
+        "title": "Kill Alira (or help), find Waypoint",
+        "direction": "South from Riverways",
+        "rewardText": "Waypoint 1 passive skill point (The Way Forward)",
+        "bossTip": "Alira - cold/lightning spells, minions",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Weaver's Chambers",
+    "steps": [
+      {
+        "title": "Kill the Weaver, get Maligaro's Spike",
+        "direction": "From Western Forest or Riverways",
+        "rewardText": "Sharp and Cruel reward (support gem)",
+        "bossTip": "Weaver - fast, poison, spawns spiderlings",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Fellshrine Ruins",
+    "steps": [
+      {
+        "title": "Pass through to The Crypt",
+        "direction": "From Crossroads, south",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Crypt Level 1",
+    "steps": [
+      {
+        "title": "Complete Trial of Ascendancy",
+        "direction": "",
+        "rewardText": "Waypoint Trial 3 - Spinning blades",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Crypt Level 2 (optional)",
+    "steps": [
+      {
+        "title": "Through Sacred Ground quest - kill Archbishop Geofri",
+        "direction": "",
+        "rewardText": "2 respec points (Through Sacred Ground)",
+        "bossTip": "Geofri - holy spells, minion summons",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Wetlands",
+    "steps": [
+      {
+        "title": "Kill Oak (or help)",
+        "direction": "From Riverways, continue south",
+        "rewardText": "Waypoint",
+        "bossTip": "Oak - heavy phys damage, life regen",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Wetlands (Deal with the Bandits)",
+    "steps": [
+      {
+        "title": "Return to Eramir with bandit quest complete",
+        "direction": "",
+        "rewardText": "2 passive points (kill all) or bandit bonus",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Vaal Ruins",
+    "steps": [
+      {
+        "title": "Navigate the ruins",
+        "direction": "From Wetlands, entrance in swamp area",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Northern Forest",
+    "steps": [
+      {
+        "title": "Head toward the Caverns",
+        "direction": "Exit Vaal Ruins, follow path north",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Dread Thicket (optional)",
+    "steps": [
+      {
+        "title": "Optional side area - no passive reward",
+        "direction": "Side area from Northern Forest",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Caverns",
+    "steps": [
+      {
+        "title": "Navigate to the Ancient Pyramid",
+        "direction": "From Northern Forest",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Ancient Pyramid",
+    "steps": [
+      {
+        "title": "Kill the Vaal Oversoul",
+        "direction": "",
+        "rewardText": "Shadow of the Vaal reward",
+        "bossTip": "Vaal Oversoul - burrows, rocks, laser beam. Dodge ground effects, attack during surface phase.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The City of Sarn",
+    "steps": [
+      {
+        "title": "Enter Sarn, reach the Encampment",
+        "direction": "Follow the road into the city",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Sarn Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Clarissa, pick up quests",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Slums",
+    "steps": [
+      {
+        "title": "Navigate to Crematorium",
+        "direction": "From Sarn Encampment, head east",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Crematorium",
+    "steps": [
+      {
+        "title": "Kill Piety, rescue Tolman (Lost in Love)",
+        "direction": "Enter from Slums",
+        "rewardText": "Waypoint Trial 4 - Furnace traps Crafting bench recipe",
+        "bossTip": "Piety - transforms between fire/ice/lightning forms. Dodge her beam attack.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Sewers",
+    "steps": [
+      {
+        "title": "Find 3 Platinum Busts (Victario's Secrets)",
+        "direction": "Entrance from Slums",
+        "rewardText": "Waypoint Crafting bench recipe",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Marketplace",
+    "steps": [
+      {
+        "title": "Navigate to Battlefront and Catacombs",
+        "direction": "From Sewers exit",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Catacombs",
+    "steps": [
+      {
+        "title": "Complete Trial of Ascendancy",
+        "direction": "Side area from Marketplace",
+        "rewardText": "Trial 5 - Blade sentries",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Battlefront",
+    "steps": [
+      {
+        "title": "Find the Ribbon Spool for Lady Dialla",
+        "direction": "West from Marketplace",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Docks",
+    "steps": [
+      {
+        "title": "Find Thaumetic Sulphite (Fiery Dust quest)",
+        "direction": "From Battlefront, north",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Solaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Navigate temple",
+        "direction": "From Battlefront",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Solaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Talk to Lady Dialla, get quest items",
+        "direction": "",
+        "rewardText": "Waypoint Crafting bench recipe",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "Return to Sarn Encampment",
+    "steps": [
+      {
+        "title": "Turn in Victario's Secrets (3 busts)",
+        "direction": "",
+        "rewardText": "1 passive skill point 2 respec points",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Ebony Barracks",
+    "steps": [
+      {
+        "title": "Kill General Gravicius (Sever the Right Hand)",
+        "direction": "From Marketplace, east",
+        "rewardText": "Waypoint Skill gem reward",
+        "bossTip": "Gravicius - fire damage, summons guards",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Lunaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Navigate toward Piety",
+        "direction": "From Ebony Barracks",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Lunaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Kill Piety (again)",
+        "direction": "",
+        "rewardText": "1 passive skill point (Piety's Pets) Crafting bench recipe",
+        "bossTip": "Piety - same 3 forms but stronger. Focus on dodging ice form.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Imperial Gardens",
+    "steps": [
+      {
+        "title": "Complete Trial of Ascendancy, find Library",
+        "direction": "From Ebony Barracks, east",
+        "rewardText": "Waypoint Trial 6 - Dart traps",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Library",
+    "steps": [
+      {
+        "title": "A Fixture of Fate - access all skill gems",
+        "direction": "Side area from Imperial Gardens",
+        "rewardText": "Waypoint Access to all gems via Siosa",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Archives (optional)",
+    "steps": [
+      {
+        "title": "Find 4 golden pages for Siosa",
+        "direction": "From Library",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Sceptre of God",
+    "steps": [
+      {
+        "title": "Ascend the tower",
+        "direction": "From Imperial Gardens, main path",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Upper Sceptre of God",
+    "steps": [
+      {
+        "title": "Kill Dominus",
+        "direction": "",
+        "rewardText": "Proceed to Act 4",
+        "bossTip": "Dominus Phase 1: lightning, totems. Phase 2: blood rain, stay close. Phase 3: touch of god slam.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Aqueduct",
+    "steps": [
+      {
+        "title": "Cross to Highgate",
+        "direction": "Follow the aqueduct path",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Highgate (Town)",
+    "steps": [
+      {
+        "title": "Talk to Oyun, pick up quests",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Dried Lake",
+    "steps": [
+      {
+        "title": "Kill Voll, get the Deshret Banner",
+        "direction": "From Highgate",
+        "rewardText": "Deshret Banner (quest item)",
+        "bossTip": "Voll - lightning slam, consecrated ground",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Mines Level 1",
+    "steps": [
+      {
+        "title": "Descend into the mines",
+        "direction": "From Dried Lake",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Mines Level 2",
+    "steps": [
+      {
+        "title": "Free Deshret's Spirit, navigate to Crystal Veins",
+        "direction": "Continue downward",
+        "rewardText": "1 passive skill point + 2 respec points (An Indomitable Spirit)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Crystal Veins",
+    "steps": [
+      {
+        "title": "Hub zone - access Kaom's Dream and Daresso's Dream",
+        "direction": "Central area with two paths",
+        "rewardText": "Waypoint Crafting bench recipe",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Kaom's Dream",
+    "steps": [
+      {
+        "title": "Navigate fiery zone to Kaom's Stronghold",
+        "direction": "From Crystal Veins, take the fire path",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Kaom's Stronghold",
+    "steps": [
+      {
+        "title": "Kill King Kaom, get Eye of Fury",
+        "direction": "",
+        "rewardText": "Waypoint Eye of Fury (quest item)",
+        "bossTip": "Kaom - heavy fire damage, melee slams. Spawns adds at health thresholds. Fire res helps.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Daresso's Dream",
+    "steps": [
+      {
+        "title": "Navigate arena zone",
+        "direction": "From Crystal Veins, take the ice path",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Grand Arena",
+    "steps": [
+      {
+        "title": "Kill Daresso, get Eye of Desire",
+        "direction": "",
+        "rewardText": "Waypoint Skill gem reward (The King of Desire)",
+        "bossTip": "Daresso - cold damage, spinning swords. At 25% enrages. Dodge sword circles.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Return to Crystal Veins",
+    "steps": [
+      {
+        "title": "Use both Eyes to open the path",
+        "direction": "WP back to Crystal Veins",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Belly of the Beast Level 1",
+    "steps": [
+      {
+        "title": "Descend into the Beast",
+        "direction": "From Crystal Veins after using both eyes",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Belly of the Beast Level 2",
+    "steps": [
+      {
+        "title": "Fight through to the Harvest",
+        "direction": "Continue deeper",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Harvest",
+    "steps": [
+      {
+        "title": "Kill Piety (Abomination), then Malachai",
+        "direction": "",
+        "rewardText": "Waypoint Skill gem reward (The Eternal Nightmare)",
+        "bossTip": "Piety: rotating beam, corrupted blood. Malachai: 3 phases, destroy hearts, dodge tentacles and ring of fire.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Ascent",
+    "steps": [
+      {
+        "title": "Climb out of the Beast, return to Highgate",
+        "direction": "Follow the path upward to Highgate",
+        "rewardText": "Proceed to Act 5",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Slave Pens",
+    "steps": [
+      {
+        "title": "Escape the Slave Pens",
+        "direction": "Follow the path out",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "Overseer's Tower (Town)",
+    "steps": [
+      {
+        "title": "Talk to Lani and other NPCs",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Control Blocks",
+    "steps": [
+      {
+        "title": "Free slaves, kill Overseer",
+        "direction": "From Slave Pens",
+        "rewardText": "Flask reward (The Key to Freedom)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "Oriath Square",
+    "steps": [
+      {
+        "title": "Navigate through the square",
+        "direction": "From Control Blocks",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Templar Courts",
+    "steps": [
+      {
+        "title": "Collect Miasmeter in Control Blocks (In Service to Science)",
+        "direction": "From Oriath Square",
+        "rewardText": "Waypoint 1 passive skill point (In Service to Science)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Chamber of Innocence",
+    "steps": [
+      {
+        "title": "Kill High Templar Avarius (Innocence)",
+        "direction": "",
+        "rewardText": "Waypoint Jewel reward (Death to Purity) Skill gem reward",
+        "bossTip": "Avarius Phase 1: statues, slams. Phase 2 (Innocence): beams, projectile patterns, holy novas. Stay mobile.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Torched Courts",
+    "steps": [
+      {
+        "title": "Navigate destroyed courts",
+        "direction": "Continue from Chamber of Innocence",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Ruined Square",
+    "steps": [
+      {
+        "title": "Hub area - access Ossuary and Reliquary",
+        "direction": "From Torched Courts",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Ossuary",
+    "steps": [
+      {
+        "title": "Find Sign of Purity (The Ravenous God quest)",
+        "direction": "From Ruined Square",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Reliquary",
+    "steps": [
+      {
+        "title": "Find all Kitava's Torments (Hinekora's Hair, Tukohama's Tooth, Valako's Jaw)",
+        "direction": "From Ruined Square",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "Return to Overseer's Tower",
+    "steps": [
+      {
+        "title": "Turn in Kitava's Torments to Lani",
+        "direction": "",
+        "rewardText": "1 passive skill point + 2 respec points (Kitava's Torments)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Cathedral Rooftop",
+    "steps": [
+      {
+        "title": "Kill Kitava (first encounter)",
+        "direction": "",
+        "rewardText": "Waypoint -30% all elemental resistances penalty",
+        "bossTip": "Kitava - arm sweeps, debris, fire breath. Destroy heart to interrupt. Watch for expanding ground AoE.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Lioneye's Watch (Town)",
+    "steps": [
+      {
+        "title": "Talk to Lilly Roth (all gems available)",
+        "direction": "",
+        "rewardText": "Waypoint All gems purchasable from Lilly Roth",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Twilight Strand",
+    "steps": [
+      {
+        "title": "Fallen from Grace - retrieve cache",
+        "direction": "From town",
+        "rewardText": "2 respec points (Fallen from Grace)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Coast",
+    "steps": [
+      {
+        "title": "Navigate to Mud Flats",
+        "direction": "Follow the shoreline",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Tidal Island",
+    "steps": [
+      {
+        "title": "Bestel's Epic - find manuscript",
+        "direction": "Side area from Coast",
+        "rewardText": "Rare amulet or belt reward (Bestel's Epic) - optional",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Mud Flats",
+    "steps": [
+      {
+        "title": "Navigate to Karui Fortress",
+        "direction": "From Coast, continue east",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Karui Fortress",
+    "steps": [
+      {
+        "title": "Kill Tukohama (The Father of War)",
+        "direction": "",
+        "rewardText": "1 passive skill point (The Father of War)",
+        "bossTip": "Tukohama - totems that buff him, fire damage. Destroy totems first.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Ridge",
+    "steps": [
+      {
+        "title": "Navigate to Lower Prison",
+        "direction": "From Mud Flats",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Lower Prison",
+    "steps": [
+      {
+        "title": "Complete Cruel Trial of Ascendancy",
+        "direction": "",
+        "rewardText": "Waypoint Cruel Trial 1 - Spike traps",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Shavronne's Tower",
+    "steps": [
+      {
+        "title": "Kill Brutus & Shavronne (Essence of Umbra)",
+        "direction": "",
+        "rewardText": "Progression quest (Essence of Umbra)",
+        "bossTip": "Brutus + Shavronne tag-team. Shavronne uses lightning, Brutus melee. Focus Shavronne first.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Prisoner's Gate",
+    "steps": [
+      {
+        "title": "Navigate to Western Forest",
+        "direction": "Continue from prison",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Valley of the Fire Drinker",
+    "steps": [
+      {
+        "title": "Kill Abberath (The Cloven One)",
+        "direction": "Side area from Prisoner's Gate",
+        "rewardText": "1 passive skill point (The Cloven One)",
+        "bossTip": "Abberath - fire damage, ground fire trails. Stay mobile, avoid burning ground.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Western Forest",
+    "steps": [
+      {
+        "title": "Find the Puppet Mistress",
+        "direction": "From Prisoner's Gate",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Riverways",
+    "steps": [
+      {
+        "title": "Navigate to Wetlands",
+        "direction": "From Western Forest",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Wetlands",
+    "steps": [
+      {
+        "title": "Kill the Puppet Mistress",
+        "direction": "",
+        "rewardText": "1 passive skill point (The Puppet Mistress)",
+        "bossTip": "Puppet Mistress - summons puppet copies, chaos damage",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Southern Forest",
+    "steps": [
+      {
+        "title": "Navigate to Cavern of Anger",
+        "direction": "From Riverways",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Cavern of Anger",
+    "steps": [
+      {
+        "title": "Navigate to The Beacon",
+        "direction": "From Southern Forest",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Beacon",
+    "steps": [
+      {
+        "title": "Light the Beacon to summon the Brine King",
+        "direction": "From Cavern of Anger",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Brine King's Reef",
+    "steps": [
+      {
+        "title": "Kill the Brine King",
+        "direction": "",
+        "rewardText": "Waypoint Soul of the Brine King (Pantheon power) - Proceed to Act 7",
+        "bossTip": "Brine King - shrinking arena, lightning strikes, water splashes. Stay near edges early, center late.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Bridge Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Helena and Yeena",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Broken Bridge",
+    "steps": [
+      {
+        "title": "Navigate east",
+        "direction": "From Bridge Encampment",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Crossroads",
+    "steps": [
+      {
+        "title": "Hub zone - access multiple paths",
+        "direction": "From Broken Bridge",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Fellshrine Ruins",
+    "steps": [
+      {
+        "title": "Navigate to Crypt",
+        "direction": "From Crossroads, south",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Crypt",
+    "steps": [
+      {
+        "title": "Complete Cruel Trial of Ascendancy",
+        "direction": "",
+        "rewardText": "Waypoint Cruel Trial 2 - Spinning blades Flask reward (The Silver Locket - optional)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Chamber of Sins Level 1",
+    "steps": [
+      {
+        "title": "Navigate to Level 2",
+        "direction": "From Crossroads, east",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Chamber of Sins Level 2",
+    "steps": [
+      {
+        "title": "Complete Cruel Trial of Ascendancy",
+        "direction": "",
+        "rewardText": "Cruel Trial 3 - Sawblades",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "Maligaro's Sanctum",
+    "steps": [
+      {
+        "title": "Kill Maligaro, get Black Venom (Web of Secrets)",
+        "direction": "",
+        "rewardText": "Progression quest (Web of Secrets / Essence of the Artist)",
+        "bossTip": "Maligaro - fast attacks, chaos damage, spawns clones",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Den",
+    "steps": [
+      {
+        "title": "Navigate through",
+        "direction": "From Crossroads, north",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Ashen Fields",
+    "steps": [
+      {
+        "title": "Kill Ralakesh (The Master of a Million Faces)",
+        "direction": "From Den",
+        "rewardText": "Waypoint 1 passive skill point (The Master of a Million Faces)",
+        "bossTip": "Greust's ghost - melee, fast, bleeds",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Northern Forest",
+    "steps": [
+      {
+        "title": "Navigate to Causeway",
+        "direction": "From Ashen Fields",
+        "rewardText": "Waypoint 1 passive skill point + 2 respec points (Kishara's Star) - found in Causeway",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Dread Thicket",
+    "steps": [
+      {
+        "title": "Kill Gruthkul in the Den of Despair (Queen of Despair)",
+        "direction": "Side area from Northern Forest - find fireflies first",
+        "rewardText": "1 passive skill point (Queen of Despair)",
+        "bossTip": "Gruthkul - physical damage, darkness debuff, spawns adds. Stay mobile.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Causeway",
+    "steps": [
+      {
+        "title": "Navigate to Vaal City",
+        "direction": "From Northern Forest",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Vaal City",
+    "steps": [
+      {
+        "title": "Navigate to Temple of Decay",
+        "direction": "From Causeway",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Temple of Decay Level 1",
+    "steps": [
+      {
+        "title": "Descend into the temple",
+        "direction": "From Vaal City",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Temple of Decay Level 2",
+    "steps": [
+      {
+        "title": "Kill Arakaali, Queen of Spiders",
+        "direction": "",
+        "rewardText": "Pantheon power (The Mother of Spiders) - Proceed to Act 8",
+        "bossTip": "Arakaali - corner positioning, laser beams, egg mortars. At 50% shifts arena. Stay in safe zones.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Sarn Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Clarissa and Hargan",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Sarn Ramparts",
+    "steps": [
+      {
+        "title": "Navigate to Toxic Conduits",
+        "direction": "From Sarn Encampment",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Toxic Conduits",
+    "steps": [
+      {
+        "title": "Navigate toxic waterways",
+        "direction": "From Sarn Ramparts",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "Doedre's Cesspool",
+    "steps": [
+      {
+        "title": "Kill Doedre the Vile (Essence of the Hag)",
+        "direction": "",
+        "rewardText": "Waypoint Progression quest (Essence of the Hag)",
+        "bossTip": "Doedre - 3 effluent colors apply debuffs. Avoid standing in pools. Manage valve mechanics.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Quay",
+    "steps": [
+      {
+        "title": "Ankh of Eternity quest (Love is Dead)",
+        "direction": "From Doedre's Cesspool",
+        "rewardText": "Waypoint 1 passive skill point + 2 respec points (Love is Dead)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Grain Gate",
+    "steps": [
+      {
+        "title": "Kill Gemling Legionnaires (The Gemling Legion)",
+        "direction": "From Quay, east",
+        "rewardText": "Waypoint 1 passive skill point (The Gemling Legion)",
+        "bossTip": "Gemling Captain - mixed elemental damage",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Imperial Fields",
+    "steps": [
+      {
+        "title": "Navigate to Solaris/Lunaris Temples",
+        "direction": "From Grain Gate",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Bath House",
+    "steps": [
+      {
+        "title": "Complete Merciless Trial of Ascendancy, Wings of Vastiri",
+        "direction": "From Imperial Fields / Quay",
+        "rewardText": "Waypoint Merciless Trial 1 - Furnace traps Jewel reward (The Wings of Vastiri)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Solaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Navigate to Level 2",
+        "direction": "From Imperial Fields",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Solaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Kill Dawn (Solar Eclipse)",
+        "direction": "",
+        "rewardText": "Sun Orb (Solar Eclipse) - progression item",
+        "bossTip": "Dawn - fire damage, beam attacks",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Lunaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Navigate to Level 2",
+        "direction": "From Imperial Fields",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Lunaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Kill Dusk (Lunar Eclipse)",
+        "direction": "",
+        "rewardText": "Moon Orb (Lunar Eclipse) - progression item",
+        "bossTip": "Dusk - cold damage, shadow clones",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The High Gardens",
+    "steps": [
+      {
+        "title": "Kill Yugul (Reflection of Terror)",
+        "direction": "From Bath House",
+        "rewardText": "1 passive skill point (Reflection of Terror)",
+        "bossTip": "Yugul - mirror images, cold damage, reflecting attacks. Avoid hitting reflections.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Harbour Bridge",
+    "steps": [
+      {
+        "title": "Kill Solaris & Lunaris",
+        "direction": "From Imperial Fields",
+        "rewardText": "",
+        "bossTip": "Solaris & Lunaris - tag-team fight. When close together they share power. Separate them. Fire/cold damage.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Blood Aqueduct",
+    "steps": [
+      {
+        "title": "Cross to Highgate",
+        "direction": "Linear zone, good for leveling",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "Highgate (Town)",
+    "steps": [
+      {
+        "title": "Talk to Sin, Petarus and Vanja",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Descent",
+    "steps": [
+      {
+        "title": "Navigate to Vastiri Desert",
+        "direction": "From Highgate",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Vastiri Desert",
+    "steps": [
+      {
+        "title": "Find the Storm Blade (The Storm Blade quest)",
+        "direction": "Open desert area",
+        "rewardText": "Waypoint Storm Blade (quest item for Queen of the Sands)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Oasis",
+    "steps": [
+      {
+        "title": "Kill Shakari (Queen of the Sands)",
+        "direction": "Side area from Vastiri Desert - use Storm Blade to enter",
+        "rewardText": "1 passive skill point (Queen of the Sands)",
+        "bossTip": "Shakari - poison damage, sand storms, burrows underground. Avoid poison clouds.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Foothills",
+    "steps": [
+      {
+        "title": "Kill Boulderback for Fastis Fortuna, navigate to Tunnel",
+        "direction": "From Vastiri Desert",
+        "rewardText": "Waypoint 2 respec points (Fastis Fortuna)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Boiling Lake (optional)",
+    "steps": [
+      {
+        "title": "Kill Basilisk - get Basilisk Acid (Recurring Nightmare)",
+        "direction": "Side area from Foothills",
+        "rewardText": "Basilisk Acid (quest item for Recurring Nightmare)",
+        "bossTip": "Basilisk - petrify gaze, fire breath",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Tunnel",
+    "steps": [
+      {
+        "title": "Complete Merciless Trial of Ascendancy",
+        "direction": "From Foothills",
+        "rewardText": "Waypoint Merciless Trial 2 - Blade sentries",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Quarry",
+    "steps": [
+      {
+        "title": "Kill Garukhan (The Ruler of Highgate), access Refinery and Belly of the Beast",
+        "direction": "From Tunnel",
+        "rewardText": "Waypoint Crafting bench recipe 1 passive skill point (The Ruler of Highgate)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Refinery",
+    "steps": [
+      {
+        "title": "Get Trarthan Powder (progression item)",
+        "direction": "Side area from Quarry",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Belly of the Beast",
+    "steps": [
+      {
+        "title": "Enter the Beast again",
+        "direction": "From Quarry",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Rotting Core",
+    "steps": [
+      {
+        "title": "Kill the Depraved Trinity (Maligaro, Doedre, Shavronne) then kill the Dark Ember",
+        "direction": "",
+        "rewardText": "Proceed to Act 10",
+        "bossTip": "Depraved Trinity - fight each separately then together. Each uses their signature abilities. Focus one at a time.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "Oriath Docks (Town)",
+    "steps": [
+      {
+        "title": "Talk to Lani, Bannon, Sin",
+        "direction": "",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Cathedral Rooftop",
+    "steps": [
+      {
+        "title": "Navigate to Ravaged Square",
+        "direction": "From Oriath Docks",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Ravaged Square",
+    "steps": [
+      {
+        "title": "Hub area - access multiple zones",
+        "direction": "From Cathedral Rooftop",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Torched Courts",
+    "steps": [
+      {
+        "title": "Kill Plaguewing, free Bannon (Safe Passage) - at Cathedral Rooftop",
+        "direction": "From Ravaged Square",
+        "rewardText": "Flask reward (Safe Passage)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Ossuary",
+    "steps": [
+      {
+        "title": "Complete Merciless Trial of Ascendancy",
+        "direction": "From Ravaged Square",
+        "rewardText": "Merciless Trial 3 - Dart traps 2 respec points (No Love for Old Ghosts)",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Reliquary",
+    "steps": [
+      {
+        "title": "Find Elixir of Allure (Map to Tsoatha)",
+        "direction": "From Ravaged Square",
+        "rewardText": "Waypoint",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Control Blocks",
+    "steps": [
+      {
+        "title": "Kill Vilenta (Vilenta's Vengeance)",
+        "direction": "From Ravaged Square",
+        "rewardText": "Waypoint 1 passive skill point (Vilenta's Vengeance)",
+        "bossTip": "Vilenta - rapid projectiles, teleports, shock nova",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "Return to Oriath Docks",
+    "steps": [
+      {
+        "title": "Talk to Innocence/Sin - prepare for Kitava",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Desecrated Chambers",
+    "steps": [
+      {
+        "title": "Kill Avarius Reassembled, get Staff of Purity",
+        "direction": "From Ravaged Square / Torched Courts",
+        "rewardText": "Waypoint",
+        "bossTip": "Avarius Reassembled - holy damage, statue summons, beam attacks. Similar to Act 5 but stronger.",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Canals",
+    "steps": [
+      {
+        "title": "Navigate toward the Feeding Trough",
+        "direction": "From Desecrated Chambers",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Feeding Trough",
+    "steps": [
+      {
+        "title": "Reach Kitava's arena",
+        "direction": "From Canals",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "Kitava's Arena",
+    "steps": [
+      {
+        "title": "Kill Kitava (final encounter)",
+        "direction": "",
+        "rewardText": "-60% all elemental resistances, -30% chaos resistance (permanent) 2 passive skill points (An End to Hunger)",
+        "bossTip": "Kitava - 5 attacks: arm sweeps, debris throws, shockwave slams, rune explosions, ground fire. Destroy Kitava's Heart to interrupt. Multiple phases.",
+        "essential": true
+      }
+    ]
+  }
+]

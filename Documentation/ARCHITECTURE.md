@@ -19,7 +19,9 @@ and the lens toggles between the two.
 - `src/main/game/service.js` — owns both, restarts when the game profile or log path
   changes, exposes state/actions to IPC.
 - `data/poe1-campaign.json` — acts → zones → objectives (skill / trial / lab / respec /
-  quest), overridable from the userData `data` directory.
+  pantheon / quest), 158 zones and 87 objectives, overridable from the userData `data`
+  directory. Source steps live in `data/poe1-act-steps.json`; rebuild with
+  `node scripts/build-campaign-data.mjs`.
 - `src/renderer/js/views/feed.js` — the Companion dashboard: character hero, Here now,
   Missed, Next up.
 

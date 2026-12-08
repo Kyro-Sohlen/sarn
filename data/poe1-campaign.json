@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "game": "poe1",
-  "dataVersion": "3.27-campaign.1",
+  "dataVersion": "3.27-campaign.2",
   "league": "Covens",
   "verified": false,
   "updated": "2026-12-08",
-  "notes": "Zone/quest/trial facts from poewiki Trial of Ascendancy and the Exile Companion campaign guide. Campaign data is overridable from %APPDATA%/Sarn/data/poe1-campaign.json.",
+  "notes": "Zone route and steps parsed from Exile Companion act walkthroughs (data/poe1-act-steps.json). Zone names canonicalised against the Path of Exile wiki act zone lists; trials from the wiki Trial of Ascendancy page. Overridable from %APPDATA%/Sarn/data/poe1-campaign.json.",
   "labs": [
     {
       "id": "normal",
@@ -37,38 +37,109 @@
       "town": "Lioneye's Watch",
       "zones": [
         {
+          "name": "The Twilight Strand",
+          "objectives": [
+            {
+              "id": "a1-the-twilight-strand-kill-hillock-0",
+              "type": "quest",
+              "text": "Kill Hillock"
+            }
+          ]
+        },
+        {
           "name": "Lioneye's Watch",
           "objectives": []
+        },
+        {
+          "name": "The Coast",
+          "objectives": []
+        },
+        {
+          "name": "The Tidal Island",
+          "objectives": [
+            {
+              "id": "a1-the-tidal-island-kill-hailrake-get-medicine-chest-0",
+              "type": "quest",
+              "text": "Kill Hailrake, get Medicine Chest"
+            }
+          ]
+        },
+        {
+          "name": "The Mud Flats",
+          "objectives": [
+            {
+              "id": "a1-the-mud-flats-find-3-glyphs-to-open-passage-0",
+              "type": "quest",
+              "text": "Find 3 Glyphs to open passage"
+            }
+          ]
         },
         {
           "name": "The Fetid Pool",
           "objectives": [
             {
-              "id": "a1-dirty-job",
+              "id": "a1-the-fetid-pool-kill-the-dripping-dead-a-dirty-job-optional-0",
               "type": "respec",
-              "text": "A Dirty Job: kill the Dripping Dead — 2 respec points",
+              "text": "Kill the Dripping Dead — 2 respec points",
               "optional": true
             }
           ]
         },
         {
+          "name": "The Submerged Passage",
+          "objectives": []
+        },
+        {
           "name": "The Flooded Depths",
           "objectives": [
             {
-              "id": "a1-dweller",
+              "id": "a1-the-flooded-depths-kill-the-dweller-of-the-deep-0",
               "type": "skill",
-              "text": "Kill the Dweller of the Deep — skill point"
+              "text": "Kill the Dweller of the Deep — 1 skill point"
             }
           ]
+        },
+        {
+          "name": "The Ledge",
+          "objectives": []
+        },
+        {
+          "name": "The Climb",
+          "objectives": []
         },
         {
           "name": "The Lower Prison",
           "objectives": [
             {
-              "id": "a1-trial",
+              "id": "a1-the-lower-prison-complete-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Trial of Ascendancy — spike traps",
+              "text": "Complete Trial of Ascendancy",
+              "optional": true,
               "lab": "normal"
+            }
+          ]
+        },
+        {
+          "name": "The Upper Prison",
+          "objectives": [
+            {
+              "id": "a1-the-upper-prison-kill-brutus-the-warden-0",
+              "type": "quest",
+              "text": "Kill Brutus, The Warden"
+            }
+          ]
+        },
+        {
+          "name": "Prisoner's Gate",
+          "objectives": []
+        },
+        {
+          "name": "The Ship Graveyard",
+          "objectives": [
+            {
+              "id": "a1-the-ship-graveyard-find-the-allflame-0",
+              "type": "quest",
+              "text": "Find the Allflame"
             }
           ]
         },
@@ -76,9 +147,27 @@
           "name": "The Ship Graveyard Cave",
           "objectives": [
             {
-              "id": "a1-fairgraves",
+              "id": "a1-the-ship-graveyard-cave-defeat-fairgraves-get-allflame-0",
               "type": "skill",
-              "text": "Defeat Fairgraves, take the Allflame — skill point"
+              "text": "Defeat Fairgraves, get Allflame — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Cavern of Wrath",
+          "objectives": []
+        },
+        {
+          "name": "The Cavern of Anger",
+          "objectives": []
+        },
+        {
+          "name": "Merveil's Lair",
+          "objectives": [
+            {
+              "id": "a1-merveils-lair-kill-merveil-the-siren-0",
+              "type": "quest",
+              "text": "Kill Merveil, the Siren"
             }
           ]
         }
@@ -90,16 +179,93 @@
       "town": "The Forest Encampment",
       "zones": [
         {
+          "name": "The Southern Forest",
+          "objectives": []
+        },
+        {
           "name": "The Forest Encampment",
+          "objectives": []
+        },
+        {
+          "name": "The Old Fields",
+          "objectives": []
+        },
+        {
+          "name": "The Den",
+          "objectives": [
+            {
+              "id": "a2-the-den-kill-the-great-white-beast-0",
+              "type": "quest",
+              "text": "Kill The Great White Beast"
+            }
+          ]
+        },
+        {
+          "name": "The Crossroads",
+          "objectives": []
+        },
+        {
+          "name": "The Chamber of Sins Level 1",
+          "objectives": []
+        },
+        {
+          "name": "The Chamber of Sins Level 2",
+          "objectives": [
+            {
+              "id": "a2-the-chamber-of-sins-level-2-kill-fidelitas-complete-trial-of-ascendancy-0",
+              "type": "trial",
+              "text": "Kill Fidelitas, complete Trial of Ascendancy",
+              "optional": true,
+              "lab": "normal"
+            }
+          ]
+        },
+        {
+          "name": "The Broken Bridge",
+          "objectives": [
+            {
+              "id": "a2-the-broken-bridge-kill-kraityn-or-help-0",
+              "type": "quest",
+              "text": "Kill Kraityn (or help)"
+            }
+          ]
+        },
+        {
+          "name": "The Riverways",
+          "objectives": []
+        },
+        {
+          "name": "The Western Forest",
+          "objectives": [
+            {
+              "id": "a2-the-western-forest-kill-alira-or-help-find-waypoint-0",
+              "type": "skill",
+              "text": "Kill Alira (or help), find Waypoint — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Weaver's Chambers",
+          "objectives": [
+            {
+              "id": "a2-the-weavers-chambers-kill-the-weaver-get-maligaros-spike-0",
+              "type": "quest",
+              "text": "Kill the Weaver, get Maligaro's Spike"
+            }
+          ]
+        },
+        {
+          "name": "The Fellshrine Ruins",
           "objectives": []
         },
         {
           "name": "The Crypt Level 1",
           "objectives": [
             {
-              "id": "a2-trial-crypt",
+              "id": "a2-the-crypt-level-1-complete-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Trial of Ascendancy — spinning blades",
+              "text": "Complete Trial of Ascendancy",
+              "optional": true,
               "lab": "normal"
             }
           ]
@@ -108,31 +274,10 @@
           "name": "The Crypt Level 2",
           "objectives": [
             {
-              "id": "a2-sacred-ground",
+              "id": "a2-the-crypt-level-2-through-sacred-ground-quest-kill-archbishop-geofri-0",
               "type": "respec",
-              "text": "Through Sacred Ground: kill Archbishop Geofri — 2 respec points",
+              "text": "Through Sacred Ground quest - kill Archbishop Geofri — 2 respec points",
               "optional": true
-            }
-          ]
-        },
-        {
-          "name": "The Chamber of Sins Level 2",
-          "objectives": [
-            {
-              "id": "a2-trial-sins",
-              "type": "trial",
-              "text": "Trial of Ascendancy — sawblades",
-              "lab": "normal"
-            }
-          ]
-        },
-        {
-          "name": "The Western Forest",
-          "objectives": [
-            {
-              "id": "a2-alira",
-              "type": "skill",
-              "text": "Kill or help Alira, find the Waypoint — skill point"
             }
           ]
         },
@@ -140,9 +285,40 @@
           "name": "The Wetlands",
           "objectives": [
             {
-              "id": "a2-bandits",
+              "id": "a2-the-wetlands-kill-oak-or-help-0",
+              "type": "quest",
+              "text": "Kill Oak (or help)"
+            },
+            {
+              "id": "a2-the-wetlands-return-to-eramir-with-bandit-quest-complete-0",
               "type": "skill",
-              "text": "Deal with the Bandits, turn in to Eramir — 2 skill points"
+              "text": "Return to Eramir with bandit quest complete — 2 skill points"
+            }
+          ]
+        },
+        {
+          "name": "The Vaal Ruins",
+          "objectives": []
+        },
+        {
+          "name": "The Northern Forest",
+          "objectives": []
+        },
+        {
+          "name": "The Dread Thicket",
+          "objectives": []
+        },
+        {
+          "name": "The Caverns",
+          "objectives": []
+        },
+        {
+          "name": "The Ancient Pyramid",
+          "objectives": [
+            {
+              "id": "a2-the-ancient-pyramid-kill-the-vaal-oversoul-0",
+              "type": "quest",
+              "text": "Kill the Vaal Oversoul"
             }
           ]
         }
@@ -154,34 +330,111 @@
       "town": "The Sarn Encampment",
       "zones": [
         {
+          "name": "The City of Sarn",
+          "objectives": []
+        },
+        {
           "name": "The Sarn Encampment",
           "objectives": [
             {
-              "id": "a3-victario",
+              "id": "a3-the-sarn-encampment-turn-in-victarios-secrets-3-busts-0",
               "type": "skill",
-              "text": "Victario's Secrets: turn in the 3 busts — skill point + 2 respec points"
+              "text": "Turn in Victario's Secrets (3 busts) — 1 skill point · 2 respec points",
+              "optional": true
             }
           ]
+        },
+        {
+          "name": "The Slums",
+          "objectives": []
         },
         {
           "name": "The Crematorium",
           "objectives": [
             {
-              "id": "a3-trial-crematorium",
+              "id": "a3-the-crematorium-kill-piety-rescue-tolman-lost-in-love-0",
               "type": "trial",
-              "text": "Trial of Ascendancy — furnace traps",
+              "text": "Kill Piety, rescue Tolman (Lost in Love) — Trial of Ascendancy",
+              "optional": true,
               "lab": "normal"
             }
           ]
         },
         {
+          "name": "The Sewers",
+          "objectives": [
+            {
+              "id": "a3-the-sewers-find-3-platinum-busts-victarios-secrets-0",
+              "type": "quest",
+              "text": "Find 3 Platinum Busts (Victario's Secrets)"
+            }
+          ]
+        },
+        {
+          "name": "The Marketplace",
+          "objectives": []
+        },
+        {
           "name": "The Catacombs",
           "objectives": [
             {
-              "id": "a3-trial-catacombs",
+              "id": "a3-the-catacombs-complete-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Trial of Ascendancy — blade sentries",
+              "text": "Complete Trial of Ascendancy",
+              "optional": true,
               "lab": "normal"
+            }
+          ]
+        },
+        {
+          "name": "The Battlefront",
+          "objectives": [
+            {
+              "id": "a3-the-battlefront-find-the-ribbon-spool-for-lady-dialla-0",
+              "type": "quest",
+              "text": "Find the Ribbon Spool for Lady Dialla"
+            }
+          ]
+        },
+        {
+          "name": "The Docks",
+          "objectives": [
+            {
+              "id": "a3-the-docks-find-thaumetic-sulphite-fiery-dust-quest-0",
+              "type": "quest",
+              "text": "Find Thaumetic Sulphite (Fiery Dust quest)"
+            }
+          ]
+        },
+        {
+          "name": "The Solaris Temple Level 1",
+          "objectives": []
+        },
+        {
+          "name": "The Solaris Temple Level 2",
+          "objectives": []
+        },
+        {
+          "name": "The Ebony Barracks",
+          "objectives": [
+            {
+              "id": "a3-the-ebony-barracks-kill-general-gravicius-sever-the-right-hand-0",
+              "type": "quest",
+              "text": "Kill General Gravicius (Sever the Right Hand)"
+            }
+          ]
+        },
+        {
+          "name": "The Lunaris Temple Level 1",
+          "objectives": []
+        },
+        {
+          "name": "The Lunaris Temple Level 2",
+          "objectives": [
+            {
+              "id": "a3-the-lunaris-temple-level-2-kill-piety-again-0",
+              "type": "skill",
+              "text": "Kill Piety (again) — 1 skill point"
             }
           ]
         },
@@ -189,20 +442,45 @@
           "name": "The Imperial Gardens",
           "objectives": [
             {
-              "id": "a3-trial-gardens",
+              "id": "a3-the-imperial-gardens-complete-trial-of-ascendancy-find-library-0",
               "type": "trial",
-              "text": "Trial of Ascendancy — dart traps",
+              "text": "Complete Trial of Ascendancy, find Library",
+              "optional": true,
               "lab": "normal"
             }
           ]
         },
         {
-          "name": "The Lunaris Temple Level 2",
+          "name": "The Library",
           "objectives": [
             {
-              "id": "a3-piety",
-              "type": "skill",
-              "text": "Kill Piety — skill point"
+              "id": "a3-the-library-a-fixture-of-fate-access-all-skill-gems-0",
+              "type": "quest",
+              "text": "A Fixture of Fate - access all skill gems"
+            }
+          ]
+        },
+        {
+          "name": "The Archives",
+          "objectives": [
+            {
+              "id": "a3-the-archives-find-4-golden-pages-for-siosa-0",
+              "type": "quest",
+              "text": "Find 4 golden pages for Siosa"
+            }
+          ]
+        },
+        {
+          "name": "The Sceptre of God",
+          "objectives": []
+        },
+        {
+          "name": "The Upper Sceptre of God",
+          "objectives": [
+            {
+              "id": "a3-the-upper-sceptre-of-god-kill-dominus-0",
+              "type": "quest",
+              "text": "Kill Dominus"
             }
           ]
         },
@@ -210,19 +488,22 @@
           "name": "The Aspirants' Plaza",
           "objectives": [
             {
-              "id": "a3-lab-normal",
+              "id": "lab-normal",
               "type": "lab",
-              "text": "Normal Labyrinth (after all six normal trials)"
+              "text": "Normal Labyrinth",
+              "optional": true
             },
             {
-              "id": "a3-lab-cruel",
+              "id": "lab-cruel",
               "type": "lab",
-              "text": "Cruel Labyrinth (after Normal + 3 cruel trials)"
+              "text": "Cruel Labyrinth",
+              "optional": true
             },
             {
-              "id": "a3-lab-merciless",
+              "id": "lab-merciless",
               "type": "lab",
-              "text": "Merciless Labyrinth (after Cruel + 3 merciless trials)"
+              "text": "Merciless Labyrinth",
+              "optional": true
             }
           ]
         }
@@ -234,18 +515,97 @@
       "town": "Highgate",
       "zones": [
         {
+          "name": "The Aqueduct",
+          "objectives": []
+        },
+        {
           "name": "Highgate",
+          "objectives": []
+        },
+        {
+          "name": "The Dried Lake",
+          "objectives": [
+            {
+              "id": "a4-the-dried-lake-kill-voll-get-the-deshret-banner-0",
+              "type": "quest",
+              "text": "Kill Voll, get the Deshret Banner"
+            }
+          ]
+        },
+        {
+          "name": "The Mines Level 1",
           "objectives": []
         },
         {
           "name": "The Mines Level 2",
           "objectives": [
             {
-              "id": "a4-deshret",
+              "id": "a4-the-mines-level-2-free-deshrets-spirit-navigate-to-crystal-veins-0",
               "type": "skill",
-              "text": "Free Deshret's Spirit, then reach the Crystal Veins — skill point"
+              "text": "Free Deshret's Spirit, navigate to Crystal Veins — 1 skill point · 2 respec points",
+              "optional": true
             }
           ]
+        },
+        {
+          "name": "The Crystal Veins",
+          "objectives": [
+            {
+              "id": "a4-the-crystal-veins-use-both-eyes-to-open-the-path-0",
+              "type": "quest",
+              "text": "Use both Eyes to open the path"
+            }
+          ]
+        },
+        {
+          "name": "Kaom's Dream",
+          "objectives": []
+        },
+        {
+          "name": "Kaom's Stronghold",
+          "objectives": [
+            {
+              "id": "a4-kaoms-stronghold-kill-king-kaom-get-eye-of-fury-0",
+              "type": "quest",
+              "text": "Kill King Kaom, get Eye of Fury"
+            }
+          ]
+        },
+        {
+          "name": "Daresso's Dream",
+          "objectives": []
+        },
+        {
+          "name": "The Grand Arena",
+          "objectives": [
+            {
+              "id": "a4-the-grand-arena-kill-daresso-get-eye-of-desire-0",
+              "type": "quest",
+              "text": "Kill Daresso, get Eye of Desire"
+            }
+          ]
+        },
+        {
+          "name": "The Belly of the Beast Level 1",
+          "objectives": []
+        },
+        {
+          "name": "The Belly of the Beast Level 2",
+          "objectives": []
+        },
+        {
+          "name": "The Harvest",
+          "objectives": [
+            {
+              "id": "a4-the-harvest-kill-piety-abomination-then-malachai-0",
+              "type": "quest",
+              "text": "Kill Piety (Abomination), then Malachai"
+            }
+          ]
+        },
+        {
+          "name": "The Ascent",
+          "objectives": []
         }
       ]
     },
@@ -255,12 +615,17 @@
       "town": "Overseer's Tower",
       "zones": [
         {
+          "name": "The Slave Pens",
+          "objectives": []
+        },
+        {
           "name": "Overseer's Tower",
           "objectives": [
             {
-              "id": "a5-kitava-torments",
+              "id": "a5-overseers-tower-turn-in-kitavas-torments-to-lani-0",
               "type": "skill",
-              "text": "Turn in Kitava's Torments to Lani — skill point"
+              "text": "Turn in Kitava's Torments to Lani — 1 skill point · 2 respec points",
+              "optional": true
             }
           ]
         },
@@ -268,9 +633,61 @@
           "name": "The Control Blocks",
           "objectives": [
             {
-              "id": "a5-miasmeter",
+              "id": "a5-the-control-blocks-free-slaves-kill-overseer-0",
+              "type": "quest",
+              "text": "Free slaves, kill Overseer"
+            }
+          ]
+        },
+        {
+          "name": "Oriath Square",
+          "objectives": []
+        },
+        {
+          "name": "The Templar Courts",
+          "objectives": [
+            {
+              "id": "a5-the-templar-courts-collect-miasmeter-in-control-blocks-in-service-to-science-0",
               "type": "skill",
-              "text": "Collect the Miasmeter (In Service to Science) — skill point"
+              "text": "Collect Miasmeter in Control Blocks (In Service to Science) — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Chamber of Innocence",
+          "objectives": [
+            {
+              "id": "a5-the-chamber-of-innocence-kill-high-templar-avarius-innocence-0",
+              "type": "quest",
+              "text": "Kill High Templar Avarius (Innocence)"
+            }
+          ]
+        },
+        {
+          "name": "The Torched Courts",
+          "objectives": []
+        },
+        {
+          "name": "The Ruined Square",
+          "objectives": []
+        },
+        {
+          "name": "The Ossuary",
+          "objectives": [
+            {
+              "id": "a5-the-ossuary-find-sign-of-purity-the-ravenous-god-quest-0",
+              "type": "quest",
+              "text": "Find Sign of Purity (The Ravenous God quest)"
+            }
+          ]
+        },
+        {
+          "name": "The Reliquary",
+          "objectives": [
+            {
+              "id": "a5-the-reliquary-find-all-kitavas-torments-hinekoras-hair-tukohamas-tooth-val-0",
+              "type": "quest",
+              "text": "Find all Kitava's Torments (Hinekora's Hair, Tukohama's Tooth, Valako's Jaw)"
             }
           ]
         },
@@ -278,9 +695,9 @@
           "name": "The Cathedral Rooftop",
           "objectives": [
             {
-              "id": "a5-kitava",
+              "id": "a5-the-cathedral-rooftop-kill-kitava-first-encounter-0",
               "type": "quest",
-              "text": "Kill Kitava (first encounter) — -30% elemental resistances"
+              "text": "Kill Kitava (first encounter)"
             }
           ]
         }
@@ -299,20 +716,121 @@
           "name": "The Twilight Strand",
           "objectives": [
             {
-              "id": "a6-fallen-grace",
+              "id": "a6-the-twilight-strand-fallen-from-grace-retrieve-cache-0",
               "type": "respec",
-              "text": "Fallen from Grace: retrieve the cache — 2 respec points"
+              "text": "Fallen from Grace - retrieve cache — 2 respec points",
+              "optional": true
             }
           ]
+        },
+        {
+          "name": "The Coast",
+          "objectives": []
+        },
+        {
+          "name": "The Tidal Island",
+          "objectives": [
+            {
+              "id": "a6-the-tidal-island-bestels-epic-find-manuscript-0",
+              "type": "quest",
+              "text": "Bestel's Epic - find manuscript",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "The Mud Flats",
+          "objectives": []
+        },
+        {
+          "name": "The Karui Fortress",
+          "objectives": [
+            {
+              "id": "a6-the-karui-fortress-kill-tukohama-the-father-of-war-0",
+              "type": "skill",
+              "text": "Kill Tukohama (The Father of War) — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Ridge",
+          "objectives": []
         },
         {
           "name": "The Lower Prison",
           "objectives": [
             {
-              "id": "a6-trial-cruel",
+              "id": "a6-the-lower-prison-complete-cruel-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Cruel Trial of Ascendancy — spike traps",
+              "text": "Complete Cruel Trial of Ascendancy",
+              "optional": true,
               "lab": "cruel"
+            }
+          ]
+        },
+        {
+          "name": "Shavronne's Tower",
+          "objectives": [
+            {
+              "id": "a6-shavronnes-tower-kill-brutus-shavronne-essence-of-umbra-0",
+              "type": "quest",
+              "text": "Kill Brutus & Shavronne (Essence of Umbra)"
+            }
+          ]
+        },
+        {
+          "name": "Prisoner's Gate",
+          "objectives": []
+        },
+        {
+          "name": "The Valley of the Fire Drinker",
+          "objectives": [
+            {
+              "id": "a6-the-valley-of-the-fire-drinker-kill-abberath-the-cloven-one-0",
+              "type": "skill",
+              "text": "Kill Abberath (The Cloven One) — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Western Forest",
+          "objectives": [
+            {
+              "id": "a6-the-western-forest-find-the-puppet-mistress-0",
+              "type": "quest",
+              "text": "Find the Puppet Mistress"
+            }
+          ]
+        },
+        {
+          "name": "The Riverways",
+          "objectives": []
+        },
+        {
+          "name": "The Wetlands",
+          "objectives": [
+            {
+              "id": "a6-the-wetlands-kill-the-puppet-mistress-0",
+              "type": "skill",
+              "text": "Kill the Puppet Mistress — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Southern Forest",
+          "objectives": []
+        },
+        {
+          "name": "The Cavern of Anger",
+          "objectives": []
+        },
+        {
+          "name": "The Beacon",
+          "objectives": [
+            {
+              "id": "a6-the-beacon-light-the-beacon-to-summon-the-brine-king-0",
+              "type": "quest",
+              "text": "Light the Beacon to summon the Brine King"
             }
           ]
         },
@@ -320,39 +838,10 @@
           "name": "The Brine King's Reef",
           "objectives": [
             {
-              "id": "a6-brine-king",
-              "type": "quest",
-              "text": "Kill the Brine King — pantheon, proceed to Act 7"
-            }
-          ]
-        },
-        {
-          "name": "The Karui Fortress",
-          "objectives": [
-            {
-              "id": "a6-tukohama",
-              "type": "skill",
-              "text": "Kill Tukohama (The Father of War) — skill point"
-            }
-          ]
-        },
-        {
-          "name": "The Valley of the Fire Drinker",
-          "objectives": [
-            {
-              "id": "a6-abberath",
-              "type": "skill",
-              "text": "Kill Abberath (The Cloven One) — skill point"
-            }
-          ]
-        },
-        {
-          "name": "The Wetlands",
-          "objectives": [
-            {
-              "id": "a6-puppet-mistress",
-              "type": "skill",
-              "text": "Kill the Puppet Mistress — skill point"
+              "id": "a6-the-brine-kings-reef-kill-the-brine-king-0",
+              "type": "pantheon",
+              "text": "Kill the Brine King — Soul of the Brine King",
+              "optional": true
             }
           ]
         }
@@ -368,34 +857,66 @@
           "objectives": []
         },
         {
+          "name": "The Broken Bridge",
+          "objectives": []
+        },
+        {
+          "name": "The Crossroads",
+          "objectives": []
+        },
+        {
+          "name": "The Fellshrine Ruins",
+          "objectives": []
+        },
+        {
           "name": "The Crypt",
           "objectives": [
             {
-              "id": "a7-trial-cruel-crypt",
+              "id": "a7-the-crypt-complete-cruel-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Cruel Trial of Ascendancy — spinning blades",
+              "text": "Complete Cruel Trial of Ascendancy",
+              "optional": true,
               "lab": "cruel"
             }
           ]
+        },
+        {
+          "name": "The Chamber of Sins Level 1",
+          "objectives": []
         },
         {
           "name": "The Chamber of Sins Level 2",
           "objectives": [
             {
-              "id": "a7-trial-cruel-sins",
+              "id": "a7-the-chamber-of-sins-level-2-complete-cruel-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Cruel Trial of Ascendancy — sawblades",
+              "text": "Complete Cruel Trial of Ascendancy",
+              "optional": true,
               "lab": "cruel"
             }
           ]
         },
         {
+          "name": "Maligaro's Sanctum",
+          "objectives": [
+            {
+              "id": "a7-maligaros-sanctum-kill-maligaro-get-black-venom-web-of-secrets-0",
+              "type": "quest",
+              "text": "Kill Maligaro, get Black Venom (Web of Secrets)"
+            }
+          ]
+        },
+        {
+          "name": "The Den",
+          "objectives": []
+        },
+        {
           "name": "The Ashen Fields",
           "objectives": [
             {
-              "id": "a7-ralakesh",
+              "id": "a7-the-ashen-fields-kill-ralakesh-the-master-of-a-million-faces-0",
               "type": "skill",
-              "text": "Kill Ralakesh (The Master of a Million Faces) — skill point"
+              "text": "Kill Ralakesh (The Master of a Million Faces) — 1 skill point"
             }
           ]
         },
@@ -403,9 +924,10 @@
           "name": "The Northern Forest",
           "objectives": [
             {
-              "id": "a7-causeway",
+              "id": "a7-the-northern-forest-navigate-to-causeway-0",
               "type": "skill",
-              "text": "Navigate to the Causeway — skill point"
+              "text": "Navigate to Causeway — 1 skill point · 2 respec points",
+              "optional": true
             }
           ]
         },
@@ -413,19 +935,32 @@
           "name": "The Dread Thicket",
           "objectives": [
             {
-              "id": "a7-gruthkul",
+              "id": "a7-the-dread-thicket-kill-gruthkul-in-the-den-of-despair-queen-of-despair-0",
               "type": "skill",
-              "text": "Kill Gruthkul in the Den of Despair (Queen of Despair) — skill point"
+              "text": "Kill Gruthkul in the Den of Despair (Queen of Despair) — 1 skill point"
             }
           ]
+        },
+        {
+          "name": "The Causeway",
+          "objectives": []
+        },
+        {
+          "name": "The Vaal City",
+          "objectives": []
+        },
+        {
+          "name": "The Temple of Decay Level 1",
+          "objectives": []
         },
         {
           "name": "The Temple of Decay Level 2",
           "objectives": [
             {
-              "id": "a7-arakaali",
-              "type": "quest",
-              "text": "Kill Arakaali — pantheon, proceed to Act 8"
+              "id": "a7-the-temple-of-decay-level-2-kill-arakaali-queen-of-spiders-0",
+              "type": "pantheon",
+              "text": "Kill Arakaali, Queen of Spiders — Pantheon power (The Mother of Spiders)",
+              "optional": true
             }
           ]
         }
@@ -441,13 +976,20 @@
           "objectives": []
         },
         {
-          "name": "The Bath House",
+          "name": "The Sarn Ramparts",
+          "objectives": []
+        },
+        {
+          "name": "The Toxic Conduits",
+          "objectives": []
+        },
+        {
+          "name": "Doedre's Cesspool",
           "objectives": [
             {
-              "id": "a8-trial-merciless",
-              "type": "trial",
-              "text": "Merciless Trial of Ascendancy — furnace traps",
-              "lab": "merciless"
+              "id": "a8-doedres-cesspool-kill-doedre-the-vile-essence-of-the-hag-0",
+              "type": "quest",
+              "text": "Kill Doedre the Vile (Essence of the Hag)"
             }
           ]
         },
@@ -455,9 +997,10 @@
           "name": "The Quay",
           "objectives": [
             {
-              "id": "a8-love-is-dead",
+              "id": "a8-the-quay-ankh-of-eternity-quest-love-is-dead-0",
               "type": "skill",
-              "text": "Love is Dead: Ankh of Eternity — skill point"
+              "text": "Ankh of Eternity quest (Love is Dead) — 1 skill point · 2 respec points",
+              "optional": true
             }
           ]
         },
@@ -465,9 +1008,53 @@
           "name": "The Grain Gate",
           "objectives": [
             {
-              "id": "a8-gemling",
+              "id": "a8-the-grain-gate-kill-gemling-legionnaires-the-gemling-legion-0",
               "type": "skill",
-              "text": "Kill the Gemling Legionnaires — skill point"
+              "text": "Kill Gemling Legionnaires (The Gemling Legion) — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Imperial Fields",
+          "objectives": []
+        },
+        {
+          "name": "The Bath House",
+          "objectives": [
+            {
+              "id": "a8-the-bath-house-complete-merciless-trial-of-ascendancy-wings-of-vastiri-0",
+              "type": "trial",
+              "text": "Complete Merciless Trial of Ascendancy, Wings of Vastiri",
+              "optional": true,
+              "lab": "merciless"
+            }
+          ]
+        },
+        {
+          "name": "The Solaris Temple Level 1",
+          "objectives": []
+        },
+        {
+          "name": "The Solaris Temple Level 2",
+          "objectives": [
+            {
+              "id": "a8-the-solaris-temple-level-2-kill-dawn-solar-eclipse-0",
+              "type": "quest",
+              "text": "Kill Dawn (Solar Eclipse)"
+            }
+          ]
+        },
+        {
+          "name": "The Lunaris Temple Level 1",
+          "objectives": []
+        },
+        {
+          "name": "The Lunaris Temple Level 2",
+          "objectives": [
+            {
+              "id": "a8-the-lunaris-temple-level-2-kill-dusk-lunar-eclipse-0",
+              "type": "quest",
+              "text": "Kill Dusk (Lunar Eclipse)"
             }
           ]
         },
@@ -475,11 +1062,37 @@
           "name": "The High Gardens",
           "objectives": [
             {
-              "id": "a8-yugul",
+              "id": "a8-the-high-gardens-kill-yugul-reflection-of-terror-0",
               "type": "skill",
-              "text": "Kill Yugul (Reflection of Terror) — skill point"
+              "text": "Kill Yugul (Reflection of Terror) — 1 skill point"
             }
           ]
+        },
+        {
+          "name": "The Harbour Bridge",
+          "objectives": [
+            {
+              "id": "a8-the-harbour-bridge-kill-solaris-lunaris-0",
+              "type": "quest",
+              "text": "Kill Solaris & Lunaris"
+            }
+          ]
+        },
+        {
+          "name": "The Hidden Underbelly",
+          "objectives": []
+        },
+        {
+          "name": "The Solaris Concourse",
+          "objectives": []
+        },
+        {
+          "name": "The Grand Promenade",
+          "objectives": []
+        },
+        {
+          "name": "The Lunaris Concourse",
+          "objectives": []
         }
       ]
     },
@@ -489,27 +1102,24 @@
       "town": "Highgate",
       "zones": [
         {
+          "name": "The Blood Aqueduct",
+          "objectives": []
+        },
+        {
           "name": "Highgate",
           "objectives": []
         },
         {
-          "name": "The Foothills",
-          "objectives": [
-            {
-              "id": "a9-fastis",
-              "type": "respec",
-              "text": "Fastis Fortuna: kill Boulderback — 2 respec points"
-            }
-          ]
+          "name": "The Descent",
+          "objectives": []
         },
         {
-          "name": "The Tunnel",
+          "name": "The Vastiri Desert",
           "objectives": [
             {
-              "id": "a9-trial-merciless",
-              "type": "trial",
-              "text": "Merciless Trial of Ascendancy — blade sentries",
-              "lab": "merciless"
+              "id": "a9-the-vastiri-desert-find-the-storm-blade-the-storm-blade-quest-0",
+              "type": "quest",
+              "text": "Find the Storm Blade (The Storm Blade quest)"
             }
           ]
         },
@@ -517,9 +1127,42 @@
           "name": "The Oasis",
           "objectives": [
             {
-              "id": "a9-shakari",
+              "id": "a9-the-oasis-kill-shakari-queen-of-the-sands-0",
               "type": "skill",
-              "text": "Kill Shakari (Queen of the Sands) — skill point"
+              "text": "Kill Shakari (Queen of the Sands) — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Foothills",
+          "objectives": [
+            {
+              "id": "a9-the-foothills-kill-boulderback-for-fastis-fortuna-navigate-to-tunnel-0",
+              "type": "respec",
+              "text": "Kill Boulderback for Fastis Fortuna, navigate to Tunnel — 2 respec points",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "The Boiling Lake",
+          "objectives": [
+            {
+              "id": "a9-the-boiling-lake-kill-basilisk-get-basilisk-acid-recurring-nightmare-0",
+              "type": "quest",
+              "text": "Kill Basilisk - get Basilisk Acid (Recurring Nightmare)"
+            }
+          ]
+        },
+        {
+          "name": "The Tunnel",
+          "objectives": [
+            {
+              "id": "a9-the-tunnel-complete-merciless-trial-of-ascendancy-0",
+              "type": "trial",
+              "text": "Complete Merciless Trial of Ascendancy",
+              "optional": true,
+              "lab": "merciless"
             }
           ]
         },
@@ -527,9 +1170,33 @@
           "name": "The Quarry",
           "objectives": [
             {
-              "id": "a9-garukhan",
+              "id": "a9-the-quarry-kill-garukhan-the-ruler-of-highgate-access-refinery-and-bell-0",
               "type": "skill",
-              "text": "Kill Garukhan (The Ruler of Highgate) — skill point"
+              "text": "Kill Garukhan (The Ruler of Highgate), access Refinery and Belly of the Beast — 1 skill point"
+            }
+          ]
+        },
+        {
+          "name": "The Refinery",
+          "objectives": [
+            {
+              "id": "a9-the-refinery-get-trarthan-powder-progression-item-0",
+              "type": "quest",
+              "text": "Get Trarthan Powder (progression item)"
+            }
+          ]
+        },
+        {
+          "name": "The Belly of the Beast",
+          "objectives": []
+        },
+        {
+          "name": "The Rotting Core",
+          "objectives": [
+            {
+              "id": "a9-the-rotting-core-kill-the-depraved-trinity-maligaro-doedre-shavronne-then-kil-0",
+              "type": "quest",
+              "text": "Kill the Depraved Trinity (Maligaro, Doedre, Shavronne) then kill the Dark Ember"
             }
           ]
         }
@@ -545,18 +1212,42 @@
           "objectives": []
         },
         {
+          "name": "The Cathedral Rooftop",
+          "objectives": []
+        },
+        {
+          "name": "The Ravaged Square",
+          "objectives": []
+        },
+        {
+          "name": "The Torched Courts",
+          "objectives": [
+            {
+              "id": "a10-the-torched-courts-kill-plaguewing-free-bannon-safe-passage-at-cathedral-roofto-0",
+              "type": "quest",
+              "text": "Kill Plaguewing, free Bannon (Safe Passage) - at Cathedral Rooftop"
+            }
+          ]
+        },
+        {
           "name": "The Ossuary",
           "objectives": [
             {
-              "id": "a10-trial-merciless",
+              "id": "a10-the-ossuary-complete-merciless-trial-of-ascendancy-0",
               "type": "trial",
-              "text": "Merciless Trial of Ascendancy — dart traps",
+              "text": "Complete Merciless Trial of Ascendancy — 2 respec points",
+              "optional": true,
               "lab": "merciless"
-            },
+            }
+          ]
+        },
+        {
+          "name": "The Reliquary",
+          "objectives": [
             {
-              "id": "a10-no-love",
-              "type": "respec",
-              "text": "No Love for Old Ghosts — 2 respec points"
+              "id": "a10-the-reliquary-find-elixir-of-allure-map-to-tsoatha-0",
+              "type": "quest",
+              "text": "Find Elixir of Allure (Map to Tsoatha)"
             }
           ]
         },
@@ -564,19 +1255,37 @@
           "name": "The Control Blocks",
           "objectives": [
             {
-              "id": "a10-vilenta",
+              "id": "a10-the-control-blocks-kill-vilenta-vilentas-vengeance-0",
               "type": "skill",
-              "text": "Kill Vilenta (Vilenta's Vengeance) — skill point"
+              "text": "Kill Vilenta (Vilenta's Vengeance) — 1 skill point"
             }
           ]
+        },
+        {
+          "name": "The Desecrated Chambers",
+          "objectives": [
+            {
+              "id": "a10-the-desecrated-chambers-kill-avarius-reassembled-get-staff-of-purity-0",
+              "type": "quest",
+              "text": "Kill Avarius Reassembled, get Staff of Purity"
+            }
+          ]
+        },
+        {
+          "name": "The Canals",
+          "objectives": []
+        },
+        {
+          "name": "The Feeding Trough",
+          "objectives": []
         },
         {
           "name": "Kitava's Arena",
           "objectives": [
             {
-              "id": "a10-kitava",
+              "id": "a10-kitavas-arena-kill-kitava-final-encounter-0",
               "type": "skill",
-              "text": "Kill Kitava (final) — 2 skill points, -60% elemental / -30% chaos resistance"
+              "text": "Kill Kitava (final encounter) — 2 skill points"
             }
           ]
         }

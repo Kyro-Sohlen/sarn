@@ -237,7 +237,8 @@ function ensureTasksWindow() {
   tasksWindow = createTasksWindow({
     preloadPath: PRELOAD,
     settings: settingsStore.get(),
-    onBoundsChange: (bounds) => settingsStore.update({ tasks: bounds })
+    onBoundsChange: (bounds) => settingsStore.update({ tasks: bounds }),
+    anchor: iconWindow && !iconWindow.isDestroyed() ? iconWindow.getBounds() : null
   });
   watchRenderer(tasksWindow, 'tasks');
   tasksWindow.on('closed', () => {

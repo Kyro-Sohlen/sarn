@@ -43,10 +43,10 @@ body {
   text-overflow: ellipsis;
 }
 
-.tasks-act {
-  font-size: 9.5px;
+.tasks-title-label {
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--brass);
 }
 
@@ -72,15 +72,6 @@ body {
 .tasks-btn:hover {
   color: var(--text);
   border-color: var(--stroke);
-}
-
-.tasks-char {
-  margin: 2px 0 8px;
-  font-size: 10.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tasks-list {
@@ -123,19 +114,3 @@ body {
   color: var(--muted);
 }
 
-.tasks-next {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 11.5px;
-  line-height: 1.35;
-}
-
-.tasks-next > span {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--brass);
-}

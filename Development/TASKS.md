@@ -84,14 +84,15 @@
 | M1-06 | Hotkey rebinding UI with capture field | low | replaces display-only rows |
 | M1-07 | Tighten Settings layout (About overflow) | low | known issue #5 |
 
-## M2 — real PoE 1 campaign data — open
+## M2 — real PoE 1 campaign data — done (verified: false)
 
 | ID | Task | Notes |
 | --- | --- | --- |
-| M2-01 | Acts 1–10 zones, ordered, exact log names | must match `You have entered` strings |
-| M2-02 | Quest + reward tables with sources | `verified` only where checked |
-| M2-03 | Six ascendancy trials per act | `trials[]` |
-| M2-04 | Canonical reward order for M1-02 alignment | passive quests in campaign order |
+| M2-01 | Acts 1–10 zones, ordered, exact log names | done: 158 zones from the wiki act lists |
+| M2-02 | Quest + reward tables with sources | done: 87 objectives from the route source |
+| M2-03 | Ascendancy trials | done: 6 / 3 / 3, plus three labs |
+| M2-04 | Canonical reward order | done: 24 skill points validated |
+| M2-05 | In-game verification pass | next: flip `verified` after checking zone by zone |
 
 ## M4 — PoE 2 — open
 

@@ -2,11 +2,7 @@
 
 /* Pinned mini task panel. Reads the same campaign state the Companion gets. */
 
-const zoneEl = document.getElementById('tasks-zone');
-const actEl = document.getElementById('tasks-act');
-const charEl = document.getElementById('tasks-char');
 const listEl = document.getElementById('tasks-list');
-const nextEl = document.getElementById('tasks-next');
 
 let state = null;
 
@@ -27,21 +23,10 @@ function fit() {
 
 function render() {
   if (!state || state.ok === false) {
-    zoneEl.textContent = 'Campaign unavailable';
-    actEl.textContent = '';
-    charEl.textContent = '';
-    listEl.innerHTML = '<li class="tasks-empty">Check the Companion for details.</li>';
-    nextEl.hidden = true;
+    listEl.innerHTML = '<li class="tasks-empty">Campaign unavailable.</li>';
     fit();
     return;
   }
-
-  zoneEl.textContent = (state.zone && state.zone.name) || state.pendingZone || 'Waiting for area…';
-  actEl.textContent = state.zone && state.zone.actName ? state.zone.actName : '';
-  const character = state.character;
-  charEl.textContent = character
-    ? `${character.name}${character.level ? ` · ${character.level}` : ''}`
-    : 'No character';
 
   const here = (state.here || []).filter((objective) => !objective.done);
   listEl.innerHTML = here.length
@@ -57,15 +42,6 @@ function render() {
         })
         .join('')
     : '<li class="tasks-empty">No tasks here.</li>';
-
-  if (state.next) {
-    nextEl.hidden = false;
-    nextEl.innerHTML = `<span>Next up${state.next.actName ? ` · ${esc(state.next.actName)}` : ''}</span>${esc(
-      state.next.text
-    )}`;
-  } else {
-    nextEl.hidden = true;
-  }
 
   fit();
 }

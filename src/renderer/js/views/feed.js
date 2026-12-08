@@ -5,7 +5,8 @@ const TYPE_LABEL = {
   trial: 'trial',
   lab: 'lab',
   respec: 'respec',
-  quest: 'quest'
+  quest: 'quest',
+  pantheon: 'pantheon'
 };
 
 function objectiveRow(objective, { showZone = false } = {}) {

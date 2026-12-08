@@ -206,17 +206,44 @@ class CampaignTracker {
     let changed = false;
     for (const character of Object.values(this.store.characters)) {
       if (!character.currentZone) continue;
+
+      // The logged area is the ground truth at load: if the stored position points at
+      // another zone (old data version, hand-edited store), move it here.
+      const candidates = this.index.byName.get(normalizeZone(character.currentZone)) || [];
+      const byAct = character.currentActId
+        ? candidates.find((entry) => entry.actId === character.currentActId)
+        : null;
+      const entry = byAct || this.resolveZone(character.currentZone, character);
+      if (entry) {
+        const same =
+          character.position &&
+          character.position.actIndex === entry.actIndex &&
+          character.position.zoneIndex === entry.zoneIndex;
+        if (!same) {
+          character.position = { actIndex: entry.actIndex, zoneIndex: entry.zoneIndex };
+          character.actCursor = entry.actIndex;
+          changed = true;
+        }
+        if (character.currentActId !== entry.actId) {
+          character.currentActId = entry.actId;
+          changed = true;
+        }
+      }
+
       const guess = inferActIndex(character.level);
       const implausible =
         character.position && guess !== null && character.position.actIndex - guess >= 2;
-      if (character.position && !implausible) continue;
-
-      const entry = this.resolveZone(character.currentZone, { ...character, position: null });
-      if (!entry) continue;
-      character.position = { actIndex: entry.actIndex, zoneIndex: entry.zoneIndex };
-      character.currentActId = entry.actId;
-      character.actCursor = entry.actIndex;
-      changed = true;
+      if (!character.position || implausible) {
+        character.position = null;
+        character.currentActId = null;
+        const fallback = this.resolveZone(character.currentZone, { ...character, position: null });
+        if (fallback) {
+          character.position = { actIndex: fallback.actIndex, zoneIndex: fallback.zoneIndex };
+          character.currentActId = fallback.actId;
+          character.actCursor = fallback.actIndex;
+        }
+        changed = true;
+      }
     }
     if (changed) this.#write();
   }
@@ -565,7 +592,7 @@ class CampaignTracker {
         for (const zone of this.index.zonesByAct.get(act.id) || []) {
           if (zone.actIndex * 1000 + zone.zoneIndex <= current) continue;
           for (const objective of zone.objectives) {
-            if (done.has(objective.id)) continue;
+            if (done.has(objective.id) || objective.optional) continue;
             next = { ...objective, done: false };
             break outer;
           }

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-040 — Campaign data comes from a route source, not hand-curated lists
+
+The v1 checklist only knew permanent rewards, so ordinary story zones showed "No tasks
+here" (Kaom's Stronghold being the report). v2 parses the Exile Companion walkthrough into
+zone → steps → reward tags and canonicalises zone names against the wiki's act lists. This
+covers every act route, keeps 24/12/3 validation, and can be regenerated instead of
+hand-edited. Cost: optional route steps are filtered by heuristics, so a few flavour
+signposts are intentionally absent.
+
 ## D-039 — Area changes drive display, never input
 
 Reading Client.txt and re-rendering on "You have entered …" is passive: no game memory,

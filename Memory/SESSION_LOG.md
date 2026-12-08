@@ -1,5 +1,14 @@
 # Session log
 
+## 2026-12-08 (late) — full campaign data
+
+- Rebuilt the campaign from the Exile Companion route (per-zone steps + reward tags):
+  158 zones, 87 objectives, 24 skill points, 6/3/3 trials, plus pantheons and quest items.
+  Kaom's Stronghold now lists Kaom; the old "No tasks here" was a data gap.
+- Mini panel trimmed to tasks only and anchored beside the lens; stale positions are
+  re-synced from the logged area on load.
+- Next-up skips optional objectives; optional rewards stay visible under Here/Missed.
+
 ## 2026-12-08 (night) — pinned task panel
 
 - "always on" pins a mini task window: Companion collapses into it on click-away/S, refresh

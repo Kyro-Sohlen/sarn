@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.51.0 — 2026-12-08 — full campaign, quiet mini panel
+
+**Campaign data v2** is built from the Exile Companion act walkthroughs (per-zone steps with
+reward tags), canonicalised against the wiki's act zone lists:
+
+- **158 zones, 87 objectives** across all ten acts — every main story step plus permanent
+  rewards: 24 skill points, 6/3/3 trials, 3 labs, respec points, pantheons, quest items
+  (Deshret Banner, Eyes of Fury/Desire, Orbs, etc.).
+- The Kaom/Daresso/Malachai stretch is complete: Kaom's Stronghold now lists
+  "Kill King Kaom, get Eye of Fury", the Grand Arena lists Daresso, the Harvest lists
+  Malachai.
+- **Next up skips optional objectives** (labs, trials, respec side quests), so it points at
+  the next story step instead of hijacking the guide.
+- Build is reproducible: `data/poe1-act-steps.json` is the committed source, and
+  `scripts/build-campaign-data.mjs` turns it into `data/poe1-campaign.json`
+  (`npm run data:campaign`).
+
+**Mini task panel** now shows only tasks — no area title, act, character or "next up" —
+and it defaults to a position beside the **S** lens instead of a screen corner. A load-time
+migration re-syncs a stored position with the logged area, so old data cannot make "Next"
+point backwards.
+
 ## 0.50.0 — 2026-12-08 — pinned task panel
 
 - **"always on"** button in the Companion hero pins a small task panel
