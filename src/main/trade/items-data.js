@@ -124,8 +124,8 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
   if (!force && cacheDir) {
     try {
       const cached = JSON.parse(fs.readFileSync(path.join(cacheDir, STATIC_FILE), 'utf8'));
-      if (cached && cached.icons && cached.ids && cached.meta && Date.now() - cached.at < MAX_AGE_MS) {
-        currencyMemory = { fetchedAt: cached.at, icons: cached.icons, ids: cached.ids, meta: cached.meta || {} };
+      if (cached && cached.icons && cached.ids && cached.meta && cached.names && Date.now() - cached.at < MAX_AGE_MS) {
+        currencyMemory = { fetchedAt: cached.at, icons: cached.icons, ids: cached.ids, names: cached.names || {}, meta: cached.meta || {} };
         return currencyMemory;
       }
     } catch {
@@ -136,24 +136,28 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
   const { json } = await request(STATIC_URL, { policy: 'data' });
   const icons = {};
   const ids = {};
+  const names = {};
   const meta = {};
   for (const group of json.result || []) {
     for (const entry of group.entries || []) {
       if (!entry.id) continue;
       if (entry.image) icons[entry.id] = `https://web.poecdn.com${entry.image}`;
-      if (entry.text) ids[entry.text.toLowerCase()] = entry.id;
+      if (entry.text) {
+        ids[entry.text.toLowerCase()] = entry.id;
+        names[entry.id] = entry.text;
+      }
       const metadata = metadataPath(entry.image);
       if (metadata) meta[entry.id] = metadata;
     }
   }
 
-  currencyMemory = { fetchedAt: Date.now(), icons, ids, meta };
+  currencyMemory = { fetchedAt: Date.now(), icons, ids, names, meta };
   if (cacheDir) {
     try {
       fs.mkdirSync(cacheDir, { recursive: true });
       fs.writeFileSync(
         path.join(cacheDir, STATIC_FILE),
-        JSON.stringify({ at: Date.now(), icons, ids, meta }),
+        JSON.stringify({ at: Date.now(), icons, ids, names, meta }),
         'utf8'
       );
     } catch {

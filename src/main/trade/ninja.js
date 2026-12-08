@@ -119,12 +119,29 @@ async function ninjaPrice(name, { league, cacheDir, itemClass = '' } = {}) {
     }
     const line = (json.lines || []).find((entry) => entry.id === wanted);
     if (!line || !Number.isFinite(line.primaryValue)) continue;
+
+    // The rest of the category, so the popup can show what the neighbours cost.
+    const siblings = (json.lines || [])
+      .filter((entry) => entry.id && Number.isFinite(entry.primaryValue))
+      .map((entry) => ({
+        id: entry.id,
+        chaos: entry.primaryValue,
+        volume: Number.isFinite(entry.volumePrimaryValue) ? entry.volumePrimaryValue : 0,
+        change: entry.sparkline && Number.isFinite(entry.sparkline.totalChange) ? entry.sparkline.totalChange : null
+      }))
+      .sort((a, b) => b.chaos - a.chaos);
+
     return {
       chaos: line.primaryValue,
       volume: Number.isFinite(line.volumePrimaryValue) ? line.volumePrimaryValue : 0,
       change: line.sparkline && Number.isFinite(line.sparkline.totalChange) ? line.sparkline.totalChange : null,
       primary: (json.core && json.core.primary) || 'chaos',
-      type
+      divineRate:
+        json.core && json.core.rates && Number.isFinite(json.core.rates.divine)
+          ? json.core.rates.divine
+          : null,
+      type,
+      siblings
     };
   }
   return null;

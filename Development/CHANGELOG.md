@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.33.0 — 2026-12-08 — currency popup uses the space
+
+- The item card for bulk items is just the **name and its icon** — no "Stackable
+  Currency" subtitle, no "buyable now" count (there is no item search behind it).
+- **One merged card** instead of two: buy price with the icon, the volume/trend line
+  unter it, then the rest of the category — "Other oils" — with the same treatment
+  poe.ninja uses: icon, name, price.
+- Prices are adaptive: under one divine they show in chaos (`20.27c`, `0.18c`), above
+  it in divine (`9.30 div`), converted with the overview's own divine rate. The exact
+  chaos value is in the tooltip.
+- **Tooltips everywhere**: item icon, every sibling icon and name, and every price.
+- The listings card and its empty state are gone for currency checks.
+
 ## 0.32.0 — 2026-12-08 — poe.ninja average is the currency price
 
 A single cheapest listing is not a price: it is often one unit at a bait rate. poe.ninja

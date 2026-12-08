@@ -286,3 +286,60 @@
 .currency-offers li {
   padding: 2px 0;
 }
+
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex: 0 0 34px;
+}
+
+.sibling-head {
+  margin: 14px 0 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.sibling-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sibling {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.sibling-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: 0 0 22px;
+}
+
+.sibling-name {
+  flex: 1;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sibling-price {
+  color: var(--brass-bright);
+  font-size: 12px;
+  white-space: nowrap;
+}

@@ -18,7 +18,7 @@ const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
 const { categoryFor, isEquipment } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
-const { loadItems, baseFromName, loadCurrencyIcons, currencyIdFor, currencyMetaFor } = require('./items-data');
+const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor } = require('./items-data');
 const { ninjaPrice } = require('./ninja');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
@@ -562,6 +562,40 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
   try {
     const ninja = await ninjaPrice(name, { league, cacheDir, itemClass: item.itemClass });
     if (ninja) {
+      // Names and icons come from GGG's static data (the same images the trade site
+      // uses); ninja only exposes slugs.
+      let icons = {};
+      let names = {};
+      try {
+        const staticData = await loadStaticData({ cacheDir });
+        icons = staticData.icons || {};
+        names = staticData.names || {};
+      } catch {
+        /* names/icons are decoration */
+      }
+
+      const prettify = (slugValue) =>
+        String(slugValue || '')
+          .split('-')
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join(' ');
+
+      const siblings = (ninja.siblings || [])
+        .filter((entry) => entry.id !== id)
+        .slice(0, 16)
+        .map((entry) => ({
+          id: entry.id,
+          name: names[entry.id] || prettify(entry.id),
+          chaos: round2(entry.chaos),
+          volume: Math.round(entry.volume),
+          change: entry.change,
+          divine:
+            Number.isFinite(entry.chaos) && Number.isFinite(ninja.divineRate)
+              ? round2(entry.chaos * ninja.divineRate)
+              : null,
+          icon: icons[entry.id] || null
+        }));
+
       return {
         ...base,
         currency: {
@@ -572,6 +606,13 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
           highest: round2(ninja.chaos),
           volume: Math.round(ninja.volume),
           change: ninja.change,
+          divine:
+            Number.isFinite(ninja.chaos) && Number.isFinite(ninja.divineRate)
+              ? round2(ninja.chaos * ninja.divineRate)
+              : null,
+          category: ninja.type,
+          icon: icons[id] || null,
+          siblings,
           source: 'poe.ninja'
         }
       };
