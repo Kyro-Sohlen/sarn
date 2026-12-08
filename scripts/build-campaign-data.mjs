@@ -40,7 +40,7 @@ const ZONES = {
   4: [
     'The Aqueduct', 'Highgate', 'The Dried Lake', 'The Mines Level 1', 'The Mines Level 2',
     'The Crystal Veins', "Kaom's Dream", "Kaom's Stronghold", "Daresso's Dream", 'The Grand Arena',
-    'The Belly of the Beast Level 1', 'The Belly of the Beast Level 2', 'The Harvest', 'The Ascent'
+    'The Belly of the Beast Level 1', 'The Belly of the Beast Level 2', 'The Harvest', 'The Black Core', 'The Ascent'
   ],
   5: [
     'The Slave Pens', "Overseer's Tower", 'The Control Blocks', 'Oriath Square', 'The Templar Courts',
@@ -243,6 +243,20 @@ for (let act = 1; act <= 10; act += 1) {
     byZone.set("The Aspirants' Plaza", plaza);
   }
 
+  if (act === 4) {
+    const harvest = byZone.get('The Harvest') || [];
+    const malachaiIndex = harvest.findIndex((objective) => /Defeat Malachai/i.test(objective.text));
+    const malachai = malachaiIndex >= 0 ? harvest.splice(malachaiIndex, 1)[0] : null;
+    if (malachai) byZone.set('The Black Core', [malachai]);
+    if (!zoneOrder.includes('The Black Core')) zoneOrder.push('The Black Core');
+    const blackCore = zoneOrder.indexOf('The Black Core');
+    const ascent = zoneOrder.indexOf('The Ascent');
+    if (blackCore >= 0 && ascent >= 0 && blackCore > ascent) {
+      zoneOrder.splice(blackCore, 1);
+      zoneOrder.splice(ascent, 0, 'The Black Core');
+    }
+  }
+
   const zones = zoneOrder.map((name) => ({
     name,
     objectives: (byZone.get(name) || []).sort((a, b) => {
@@ -308,18 +322,58 @@ for (const stage of EXTRA_STAGES) {
           dialogue: { speaker: 'Piety', text: "You've just earned yourself some bigger prey" }
         },
         {
-          id: 'a4-harvest-2-organs',
+          id: 'a4-harvest-2-lungs',
           type: 'quest',
-          text: 'Collect the organs to open the path to Malachai'
+          text: "Defeat Doedre Darktongue — collect Malachai's Lungs",
+          dialogue: { speaker: 'Mora of Umbra', text: 'Doedre dies' }
         },
         {
-          id: 'a4-harvest-3-malachai',
+          id: 'a4-harvest-3-heart',
           type: 'quest',
-          text: 'Defeat Malachai',
-          provenBy: ['The Slave Pens']
+          text: "Defeat Maligaro, the Inquisitor — collect Malachai's Heart",
+          dialogues: [
+            {
+              speaker: 'Maligaro, the Inquisitor',
+              text: 'You have murdered... an artist'
+            },
+            {
+              speaker: 'Maligaro, the Inquisitor',
+              text: 'I could have made you... into a wonder'
+            }
+          ]
+        },
+        {
+          id: 'a4-harvest-4-entrails',
+          type: 'quest',
+          text: "Defeat Shavronne of Umbra — collect Malachai's Entrails",
+          dialogue: { speaker: 'Mora of Umbra', text: 'So ends a traitor' }
+        },
+        {
+          id: 'a4-harvest-5-deliver',
+          type: 'quest',
+          text: 'Deliver the organs to Piety to open the Black Core'
         }
       );
       harvest.objectives.sort((a, b) => a.id.localeCompare(b.id));
+
+      // Malachai is fought in The Black Core, not in the organ arena.
+      let core = act4.zones.find((entry) => entry.name === 'The Black Core');
+      if (!core) {
+        core = { name: 'The Black Core', objectives: [] };
+        act4.zones.push(core);
+      }
+      core.objectives.push({
+        id: 'a4-black-core-malachai',
+        type: 'quest',
+        text: 'Defeat Malachai',
+        provenBy: ['The Slave Pens']
+      });
+      const coreIndex = act4.zones.indexOf(core);
+      const ascentIndex = act4.zones.findIndex((entry) => entry.name === 'The Ascent');
+      if (ascentIndex >= 0 && coreIndex > ascentIndex) {
+        act4.zones.splice(coreIndex, 1);
+        act4.zones.splice(ascentIndex, 0, core);
+      }
     }
   }
 }
@@ -423,7 +477,7 @@ console.log('quest dialogue attached:', dialogueMatched, '/', QUEST_DIALOGUE.len
 const data = {
   schemaVersion: 2,
   game: 'poe1',
-  dataVersion: '3.27-campaign.3',
+  dataVersion: '3.27-campaign.4',
   league: 'Covens',
   verified: false,
   updated: '2026-12-08',

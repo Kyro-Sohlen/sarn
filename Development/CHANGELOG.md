@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.53.0 — 2026-12-08 — every organ is tracked
+
+- **Harvest is fully split**: Piety → **Doedre (Lungs)** → **Maligaro (Heart)** →
+  **Shavronne (Entrails)** → deliver the organs to Piety → **Malachai in The Black Core**.
+- Each organ has its logged death text as a trigger:
+  - Maligaro: "You have murdered... an artist" / "I could have made you... into a wonder"
+  - Shavronne: Mora of Umbra — "So ends a traitor"
+  - Doedre: Mora of Umbra — "Doedre dies"
+  - Piety: her "bigger prey" line
+- Dialogue parsing now accepts commas in speaker names ("Maligaro, the Inquisitor" was
+  never parsed before), and an objective can carry several dialogue variants.
+- Startup replay starts from the **current area's entry**, not the last level-up, so a level
+  gained after a boss kill no longer hides that kill from the replay.
+- The Black Core is its own Act 4 area; Malachai lives there rather than in the organ arena.
+
 ## 0.52.0 — 2026-12-08 — dialogue-driven progress
 
 NPC dialogue is in Client.txt, so it is now a first-class progress source:

@@ -224,10 +224,19 @@ harvest.prime([
 ]);
 let harvestState = harvest.state();
 check(
-  'harvest: Piety, organs and Malachai are separate steps',
+  'harvest: Piety and the three organ bosses are separate steps',
   harvestState.here?.some((objective) => /Defeat Piety/.test(objective.text)) &&
-    harvestState.here?.some((objective) => /organs/.test(objective.text)) &&
-    harvestState.here?.some((objective) => /Defeat Malachai/.test(objective.text))
+    harvestState.here?.some((objective) => /Doedre.*Lungs/.test(objective.text)) &&
+    harvestState.here?.some((objective) => /Maligaro.*Heart/.test(objective.text)) &&
+    harvestState.here?.some((objective) => /Shavronne.*Entrails/.test(objective.text)) &&
+    harvestState.here?.some((objective) => /Deliver the organs/.test(objective.text)) &&
+    !harvestState.here?.some((objective) => /Defeat Malachai/.test(objective.text))
+);
+check(
+  'black core: Malachai is fought there',
+  data.acts[3].zones.some(
+    (zone) => zone.name === 'The Black Core' && zone.objectives.some((objective) => /Defeat Malachai/.test(objective.text))
+  )
 );
 harvest.applyLine(
   "2026/12/08 22:22:00 62 cffb06be [INFO Client 60] Piety: You've just earned yourself some bigger prey, huntress."
@@ -237,9 +246,35 @@ check(
   'harvest: Piety auto-ticks from her line',
   harvestState.here?.find((objective) => /Defeat Piety/.test(objective.text))?.done === true
 );
+harvest.applyLine(
+  '2026/12/08 22:23:00 63 cffb06be [INFO Client 60] Maligaro, the Inquisitor: You have murdered... an artist...'
+);
+harvestState = harvest.state();
 check(
-  'harvest: organs shown after Piety',
-  harvestState.here?.some((objective) => /organs/.test(objective.text) && !objective.done)
+  'harvest: Maligaro death line ticks the Heart',
+  harvestState.here?.find((objective) => /Maligaro.*Heart/.test(objective.text))?.done === true
+);
+check(
+  'harvest: remaining organ steps still open',
+  harvestState.here?.filter((objective) => /Doedre|Shavronne/.test(objective.text) && !objective.done).length === 2
+);
+
+harvest.applyLine(
+  '2026/12/08 22:24:00 64 cffb06be [INFO Client 60] Mora of Umbra: So ends a traitor. When Umbra fell, where was she but obediently coiled at the foot of her liege?'
+);
+harvest.applyLine(
+  '2026/12/08 22:25:00 65 cffb06be [INFO Client 60] Mora of Umbra: Doedre dies... but the noxious brood who took her name remains.'
+);
+harvestState = harvest.state();
+check(
+  'harvest: Mora lines tick Shavronne and Doedre',
+  harvestState.here?.find((objective) => /Shavronne/.test(objective.text))?.done === true &&
+    harvestState.here?.find((objective) => /Doedre/.test(objective.text))?.done === true
+);
+check(
+  'harvest: only the organ hand-in remains',
+  harvestState.here?.filter((objective) => !objective.done).length === 1 &&
+    harvestState.here?.find((objective) => !objective.done)?.text.includes('Deliver the organs')
 );
 
 const pointTracker = new CampaignTracker({ storePath: join(dir, 'points.json'), campaign: data });

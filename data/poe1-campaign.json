@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "game": "poe1",
-  "dataVersion": "3.27-campaign.3",
+  "dataVersion": "3.27-campaign.4",
   "league": "Covens",
   "verified": false,
   "updated": "2026-12-08",
@@ -689,12 +689,50 @@
               }
             },
             {
-              "id": "a4-harvest-2-organs",
+              "id": "a4-harvest-2-lungs",
               "type": "quest",
-              "text": "Collect the organs to open the path to Malachai"
+              "text": "Defeat Doedre Darktongue — collect Malachai's Lungs",
+              "dialogue": {
+                "speaker": "Mora of Umbra",
+                "text": "Doedre dies"
+              }
             },
             {
-              "id": "a4-harvest-3-malachai",
+              "id": "a4-harvest-3-heart",
+              "type": "quest",
+              "text": "Defeat Maligaro, the Inquisitor — collect Malachai's Heart",
+              "dialogues": [
+                {
+                  "speaker": "Maligaro, the Inquisitor",
+                  "text": "You have murdered... an artist"
+                },
+                {
+                  "speaker": "Maligaro, the Inquisitor",
+                  "text": "I could have made you... into a wonder"
+                }
+              ]
+            },
+            {
+              "id": "a4-harvest-4-entrails",
+              "type": "quest",
+              "text": "Defeat Shavronne of Umbra — collect Malachai's Entrails",
+              "dialogue": {
+                "speaker": "Mora of Umbra",
+                "text": "So ends a traitor"
+              }
+            },
+            {
+              "id": "a4-harvest-5-deliver",
+              "type": "quest",
+              "text": "Deliver the organs to Piety to open the Black Core"
+            }
+          ]
+        },
+        {
+          "name": "The Black Core",
+          "objectives": [
+            {
+              "id": "a4-black-core-malachai",
               "type": "quest",
               "text": "Defeat Malachai",
               "provenBy": [

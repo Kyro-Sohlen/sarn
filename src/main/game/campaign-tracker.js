@@ -24,7 +24,7 @@ const path = require('node:path');
 const AREA_RE = /\]\s*:\s*You have entered (.+?)\.?\s*$/;
 const SCENE_RE = /\[SCENE\] Set Source \[(.+?)\]/;
 const LEVEL_RE = /\]\s*:\s*(.+?)(?: \(([A-Za-z ]+)\))? is now level (\d+)\s*$/;
-const DIALOGUE_RE = /\]\s*([A-Z][A-Za-z' .-]{1,28}):\s+(.+)$/;
+const DIALOGUE_RE = /\]\s*([A-Z][A-Za-z'.,() -]{1,48}):\s+(.+)$/;
 const DIALOGUE_SKIP = /^(Failed to|Card drawn|Using backend|Single Buffered|Unable|Cannot|Error|Item |You )/;
 const NOISE_ZONE = /^(\(null\)|\(unknown\)|Unknown)$/;
 
@@ -492,9 +492,13 @@ class CampaignTracker {
     for (const zoneEntry of this.index.zonesByAct.values()) {
       for (const entry of zoneEntry) {
         for (const objective of entry.objectives) {
-          if (!objective.dialogue) continue;
-          if (objective.dialogue.speaker.toLowerCase() !== event.speaker.toLowerCase()) continue;
-          if (!normalizeDialogue(event.text).startsWith(normalizeDialogue(objective.dialogue.text))) continue;
+          const dialogues = objective.dialogues || (objective.dialogue ? [objective.dialogue] : []);
+          const match = dialogues.find(
+            (dialogue) =>
+              dialogue.speaker.toLowerCase() === event.speaker.toLowerCase() &&
+              normalizeDialogue(event.text).startsWith(normalizeDialogue(dialogue.text))
+          );
+          if (!match) continue;
           matched = true;
           if (!done.has(objective.id)) {
             done.add(objective.id);
@@ -597,21 +601,35 @@ class CampaignTracker {
       this.store.activeId = character.id;
     }
 
-    // Replay post-level events in order: zones move the position, dialogue and point
-    // rewards prove quest steps that happened before the app was started.
+    // Replay events in order. Zones move the position; dialogue and point rewards can
+    // also prove steps that happened just before the app started. Dialogue is replayed
+    // from the current area's entry so a level-up after a boss kill does not hide it.
+    let cutoff = lastLevelAt;
+    if (character && character.currentZone) {
+      for (let index = lines.length - 1; index >= 0; index -= 1) {
+        const event = parseLogLine(lines[index]);
+        if (event && event.type === 'zone' && event.zone === character.currentZone) {
+          cutoff = Math.min(cutoff, index);
+          break;
+        }
+      }
+    }
+
     let lastZone = null;
     if (character) {
       for (const [index, line] of lines.entries()) {
-        if (index <= lastLevelAt && lastLevelName) continue;
         const event = parseLogLine(line);
         if (!event) continue;
+        const afterLevel = index > lastLevelAt || !lastLevelName;
+
         if (event.type === 'zone') {
+          if (!afterLevel) continue;
           this.#visit(character, event.zone);
           lastZone = event.zone;
         } else if (event.type === 'dialogue') {
-          this.#applyDialogue(character, event);
+          if (index >= cutoff) this.#applyDialogue(character, event);
         } else if (event.type === 'points') {
-          this.#applyPoints(character, event);
+          if (index >= cutoff) this.#applyPoints(character, event);
         }
       }
     } else {
