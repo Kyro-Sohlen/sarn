@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.61.0 — 2026-12-09 — Alt+D exact, Alt+S select
+
+- Corrected the split: `Alt+D` is strictly the exact clipboard price check again, with no
+  automatic OCR fallback.
+- `Alt+S` opens the Windows snipping overlay directly; drag around the tooltip and only
+  that selected image is OCR'd. This is the deliberate mode for glass cases/previews.
+- Removed the `Alt+Shift+S` binding; focus restoration before copy remains.
+
 ## 0.60.0 — 2026-12-09 — one key, copy then snip
 
 - `Alt+D` is the only price-check entry point again. It first tries the exact clipboard

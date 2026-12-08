@@ -394,14 +394,7 @@ async function openPriceCheck(options = {}) {
     });
   }
 
-  // Alt+D is the only entry point. If the game does not copy (glass case, preview,
-  // wrong focus), fall back to a manual snip so the user still gets a price.
-  if (copyFailed && !fromScreen) {
-    writeHotkeyDebug({ event: 'copy-failed-snip' });
-    await openSnipCheck();
-    return;
-  }
-
+  // Alt+D stays the exact clipboard path. Screen OCR is a deliberate Alt+S action.
   fitPriceWindow(win);
   positionNearCursor(win);
 
@@ -438,7 +431,7 @@ async function openPriceCheck(options = {}) {
 }
 
 async function openSnipCheck() {
-  writeHotkeyDebug({ event: 'fired', action: 'snipCheck' });
+  writeHotkeyDebug({ event: 'fired', action: 'screenCheck' });
   let itemText = null;
   let errorText = null;
   try {
@@ -495,6 +488,9 @@ function registerHotkeys() {
     priceCheck: () => {
       writeHotkeyDebug({ event: 'fired', action: 'priceCheck' });
       openPriceCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
+    },
+    screenCheck: () => {
+      openSnipCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
     }
   };
 
