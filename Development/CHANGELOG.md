@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.22.0 — 2026-12-07 — mercenary supports actually parse
+
+The raw paste settled it. A warrant prints one **section per skill group**, and the game
+spells tiers with a colon:
+
+```
+--------
+Conductivity
+Greater More Duration (Tier: 3)
+Lesser Spell Cascade (Tier: 1)
+--------
+```
+
+Two bugs followed from that:
+
+- `(Tier: 3)` contains a colon, and our line filter treated any colon as metadata
+  (`Build:`, `Mercenary Level:`), so **every support line was discarded**. The tier is
+  stripped before that check now, and matched against GGG's `… (Tier 3)` spelling.
+- Grouping now follows sections: a skill opens a group, the supports under it belong to
+  it, and a group resets at each `--------`.
+
+The real Stormhand warrant parses to **6 skills + 13 supports**, each with its tier,
+indented under its skill. Audit covers it (6 skills, ≥12 supports, tier preserved).
+
 ## 0.21.2 — 2026-12-07 — presence filters and support matching
 
 - Mercenary skills and supports are **presence filters**: they no longer render empty

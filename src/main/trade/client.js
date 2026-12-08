@@ -194,45 +194,43 @@ function mercenaryMods(item, stats) {
   let currentGroup = null;
 
   for (const line of String(item.rawText || '').split(/\r?\n/)) {
-    const text = line
+    // A warrant prints one skill group per section: the skill, then its supports.
+    if (/^\s*-{3,}\s*$/.test(line)) {
+      currentGroup = null;
+      continue;
+    }
+
+    const raw = line
       .trim()
       .replace(/^[\s•·\-–—*]+/u, '')
       .replace(/\s+x\d+$/i, '')
       .trim();
-    if (!text || text.length > 64 || text.includes(':') || text.startsWith('{')) continue;
+    if (!raw || raw.length > 80) continue;
 
-    const key = text.toLowerCase().replace(/\s+/g, ' ');
-    // Printed names vary: "Faster Casting", "Faster Casting Support",
-    // "Faster Casting (Tier 2)", "Faster Casting Support (Tier 2)".
-    const noTier = key.replace(/\s*\(tier \d+\)/i, '').trim();
-    const variants = new Set([
-      key,
-      noTier,
-      key.replace(/\s+support$/i, ''),
-      noTier.replace(/\s+support$/i, ''),
-      key.replace(/^support:\s*/i, ''),
-      noTier.replace(/^support:\s*/i, '')
-    ]);
+    // The game prints "(Tier: 3)"; the trade site prints "(Tier 3)". Strip the
+    // tier first — otherwise the colon makes the line look like metadata.
+    const tierMatch = raw.match(/\(\s*tier\s*:?\s*(\d+)\s*\)/i);
+    const tier = tierMatch ? Number(tierMatch[1]) : null;
+    const base = raw.replace(/\(\s*tier\s*:?\s*\d+\s*\)/i, '').trim();
+    if (!base || base.includes(':') || base.startsWith('{')) continue;
 
-    let hit = null;
-    for (const variant of variants) {
-      hit = mercenary.byName.get(variant) || null;
-      if (hit) break;
-      const candidates = mercenary.byBase.get(variant);
-      if (candidates && candidates.length === 1) {
-        hit = candidates[0];
-        break;
-      }
+    const key = base.toLowerCase().replace(/\s+/g, ' ');
+    let hit = tier ? mercenary.byName.get(`${key} (tier ${tier})`) : null;
+    if (!hit) hit = mercenary.byName.get(key) || null;
+    if (!hit) {
+      const candidates = mercenary.byBase.get(key);
+      if (candidates && candidates.length === 1) hit = candidates[0];
     }
     if (!hit || seen.has(hit.id)) continue;
 
     seen.add(hit.id);
-    // Skills open a link group; the supports that follow belong to it. That is the
-    // "Mercenary Skill Group" the trade site works with.
+    // Skills open a link group; the supports printed under it belong there (the
+    // trade site's "Mercenary Skill Group").
     if (hit.kind === 'skill') {
       linkGroup += 1;
       currentGroup = linkGroup;
     }
+
     mods.push({
       text: hit.text,
       display: hit.text,
@@ -246,14 +244,6 @@ function mercenaryMods(item, stats) {
     });
   }
 
-  // Skills first inside their group, groups in clipboard order.
-  mods.sort((a, b) => {
-    const groupA = a.linkGroup === null ? 999 : a.linkGroup;
-    const groupB = b.linkGroup === null ? 999 : b.linkGroup;
-    if (groupA !== groupB) return groupA - groupB;
-    if (a.mercenary === b.mercenary) return 0;
-    return a.mercenary === 'skill' ? -1 : 1;
-  });
   return mods;
 }
 

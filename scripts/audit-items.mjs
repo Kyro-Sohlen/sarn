@@ -146,7 +146,8 @@ const fixtures = [
   ['storm-prison.txt', (item) => item.twiceCorrupted && item.mods.filter((m) => m.type === 'implicit').length === 1],
   ['foulborn-bereks.txt', (item) => item.variant === 'foulborn' && item.mods.filter((m) => m.type === 'explicit').length === 5],
   ['somatic-wand.txt', (item) => item.rarity === 'magic'],
-  ['mercenary-warrant.txt', (item) => item.mercenaryLevel === 68 && item.baseType === 'Mercenary Warrant']
+  ['mercenary-warrant.txt', (item) => item.mercenaryLevel === 68 && item.baseType === 'Mercenary Warrant'],
+  ['mercenary-warrant-real.txt', (item) => item.mercenaryLevel === 83 && item.mercenaryBuild === 'Stormhand']
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -184,7 +185,7 @@ if (!resolvedImplicit || resolvedImplicit.id !== 'implicit.stat_3336890334' || !
 }
 
 // "Adds 4 to 73" must use the average (38), never the high number (73).
-const { groupFilters } = require('../src/main/trade/client');
+const { groupFilters, mercenaryMods: mercenaryModsForAudit } = require('../src/main/trade/client');
 const storm = parseItem(readFileSync(new URL('../test/fixtures/storm-prison.txt', import.meta.url), 'utf8')).item;
 const stormGroups = groupFilters([{ mod: wandImplicit, stat: resolvedImplicit }], statData);
 if (!stormGroups.length || stormGroups[0].roll !== 38) {
@@ -209,6 +210,20 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   problems.push(`query shape: expected 1 stat group, got ${shaped.stats && shaped.stats.length}`);
 } else if (shaped.stats[0].type !== 'and') {
   problems.push(`query shape: stat group type is "${shaped.stats[0].type}", expected "and"`);
+}
+
+// Mercenary warrants: every skill and its supports must be recognised, or the
+// trade filters silently lose the thing that sets the price.
+{
+  const warrant = parseItem(readFileSync(new URL('../test/fixtures/mercenary-warrant-real.txt', import.meta.url), 'utf8')).item;
+  const parsed = mercenaryModsForAudit(warrant, statData);
+  const skills = parsed.filter((mod) => mod.mercenary === 'skill');
+  const supports = parsed.filter((mod) => mod.mercenary === 'support');
+  if (skills.length !== 6) problems.push(`mercenary: expected 6 skills, got ${skills.length}`);
+  if (supports.length < 12) problems.push(`mercenary: expected the support gems, got ${supports.length}`);
+  if (supports.some((mod) => /\(tier/i.test(mod.display) === false)) {
+    problems.push('mercenary: a support lost its tier suffix');
+  }
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

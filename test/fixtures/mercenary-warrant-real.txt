@@ -1,0 +1,39 @@
+Item Class: Map Fragments
+Rarity: Normal
+Mercenary Warrant
+--------
+Draxia Wiltor
+--------
+Build: Stormhand
+Mercenary Level: 83
+--------
+Conductivity
+Greater More Duration (Tier: 3)
+Lesser Spell Cascade (Tier: 1)
+--------
+Sigil of Power
+Increased Area of Effect (Tier: 2)
+More Duration (Tier: 2)
+--------
+Arc
+Greater Lucky Lightning Damage (Tier: 3)
+Greater Lightning Penetration (Tier: 3)
+Greater Added Lightning (Tier: 3)
+Shock Chance (Tier: 2)
+--------
+Spark
+Greater Pierce (Tier: 3)
+Greater Shock Chance (Tier: 3)
+Greater Lightning Penetration (Tier: 3)
+Greater Elemental Focus (Tier: 3)
+Gilded Nova (Tier: 3)
+--------
+Wrath
+--------
+Proximity Shield
+More Duration (Tier: 2)
+Cooldown Recovery (Tier: 2)
+--------
+Right click this item to view Mercenary details.
+
+Open a portal to the Proving Grounds by using this item in a Personal Map Device. This previously fought Mercenary will reappear in the area for a rematch. While viewing your Atlas, right-click this item to pinpoint its location.
