@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.25.0 — 2026-12-07 — explicit Search button
+
+Filter changes no longer spend a request at all. The flow is now:
+
+1. `Alt+D` copies the item and runs **one** general search (default stats), so something
+   is on screen immediately.
+2. Tick, untick, drag sliders, change base/corrupted — the popup updates instantly and
+   costs **nothing**. The footer button reads `Search •` while the selection is dirty.
+3. Press **Search** (or `Enter`) once to run the final query.
+
+- Renders from the pending state, so ticks and values are visible before searching.
+- The budget check still applies: short cooldowns are waited out, long blocks return the
+  rate-limited preview without a request.
+- The footer gained a primary `Search` button; `Open in browser` and `Search wider` stay
+  beside it.
+
+Rapid fine-tuning now costs one request per deliberate search instead of one per click.
+
 ## 0.24.0 — 2026-12-07 — click fast, search once
 
 Ticking eight stats in two seconds used to cost eight searches. Now:

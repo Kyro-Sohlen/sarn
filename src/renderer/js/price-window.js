@@ -17,11 +17,13 @@ const ctx = {
   busy: null,
   maxs: {},
   widenLevel: 0,
+  dirty: false,
   compact: true,
   lastItemText: '',
   toast,
   openExternal: (url) => window.sarn.openExternal(url),
   priceCheck,
+  searchNow,
   widen,
   toggleFilter,
   toggleListing,
@@ -48,25 +50,32 @@ function updateFooter() {
   const trade = ctx.trade;
   const openButton = document.getElementById('btn-open-trade');
   const widenButton = document.getElementById('btn-widen');
+  const searchButton = document.getElementById('btn-search');
+  const searchLabel = document.getElementById('btn-search-label');
 
   if (openButton) openButton.disabled = !(trade && trade.ok && trade.url);
   if (widenButton) {
     widenButton.hidden = !(trade && trade.ok && trade.total === 0 && trade.canWiden);
   }
+  if (searchButton) {
+    const busy = ctx.tradeStatus === 'loading' || ctx.busy !== null;
+    const hasItem = Boolean(ctx.lastItemText) || Boolean(trade && trade.item);
+    searchButton.disabled = busy || !hasItem;
+    searchButton.classList.toggle('is-dirty', Boolean(ctx.dirty) && !busy);
+    if (searchLabel) searchLabel.textContent = ctx.dirty ? 'Search •' : 'Search';
+    searchButton.title = ctx.dirty
+      ? 'Filters changed — press Search to run them'
+      : 'Run a search with the current filters';
+  }
 }
 
-/* ---------------- scheduling ---------------- */
+/* ---------------- explicit search ---------------- */
 
-// Rapid clicking must not cost one request per click. Every input updates the
-// state immediately; a short debounce collapses bursts into one search, and a
-// check already in flight holds the next one until it returns. The remaining
-// budget is read before sending, so the app waits instead of tripping a 429.
-const DEBOUNCE_MS = 400;
+// Filter changes do not spend a request. The popup opens with a general search
+// (default stats), the user fine-tunes freely, and one press of Search sends the
+// final selection. That is the difference between one request and a dozen.
 
-let checkTimer = null;
-let checkPending = false;
 let checkInFlight = false;
-let pendingBusyId = null;
 
 function applyOptions(opts) {
   if ('enabledIds' in opts) {
@@ -85,28 +94,10 @@ function applyOptions(opts) {
   if (typeof opts.itemText === 'string') ctx.lastItemText = opts.itemText;
 }
 
-function scheduleCheck({ busyId = null, immediate = false } = {}) {
-  checkPending = true;
-  if (busyId) pendingBusyId = busyId;
-
-  ctx.busy = pendingBusyId ? { id: pendingBusyId } : { all: true };
-  if (!(ctx.trade && ctx.trade.ok)) {
-    ctx.tradeStatus = 'loading';
-    ctx.tradeStep = 'reading clipboard';
-  }
+function markDirty() {
+  ctx.dirty = true;
+  ctx.busy = null;
   draw();
-
-  if (checkTimer) clearTimeout(checkTimer);
-  checkTimer = null;
-
-  if (immediate) {
-    void runCheck();
-    return;
-  }
-  checkTimer = setTimeout(() => {
-    checkTimer = null;
-    void runCheck();
-  }, DEBOUNCE_MS);
 }
 
 async function waitForBudget() {
@@ -115,7 +106,7 @@ async function waitForBudget() {
     const wait = Math.max(cooldown.search || 0, cooldown.fetch || 0);
     if (wait <= 250) return;
 
-    ctx.busy = pendingBusyId ? { id: pendingBusyId } : { all: true };
+    ctx.busy = { all: true };
     ctx.tradeStep = `waiting ${Math.ceil(wait / 1000)}s for the search budget`;
     if (!(ctx.trade && ctx.trade.ok)) ctx.tradeStatus = 'loading';
     draw();
@@ -130,9 +121,16 @@ async function waitForBudget() {
 }
 
 async function runCheck() {
-  if (checkInFlight || !checkPending) return;
-  checkPending = false;
+  if (checkInFlight) return;
   checkInFlight = true;
+
+  const background = Boolean(ctx.trade && ctx.trade.ok);
+  ctx.busy = { all: true };
+  if (!background) {
+    ctx.tradeStatus = 'loading';
+    ctx.tradeStep = 'reading clipboard';
+  }
+  draw();
 
   try {
     await waitForBudget();
@@ -150,6 +148,7 @@ async function runCheck() {
     ctx.trade = result;
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();
+    ctx.dirty = false;
     if (result.ok && Array.isArray(result.filters)) {
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
     }
@@ -163,26 +162,27 @@ async function runCheck() {
   } finally {
     checkInFlight = false;
     ctx.busy = null;
-    pendingBusyId = null;
-    if (checkPending) {
-      checkTimer = setTimeout(() => {
-        checkTimer = null;
-        void runCheck();
-      }, 150);
-    }
     draw();
   }
 }
 
 function priceCheck(overrides = {}) {
   applyOptions(overrides);
-  scheduleCheck({ immediate: overrides.immediate === true, busyId: overrides.busyId || null });
+  if (overrides.immediate) {
+    void runCheck();
+    return;
+  }
+  markDirty();
+}
+
+function searchNow() {
+  void runCheck();
 }
 
 function widen() {
   const current = (ctx.trade && ctx.trade.widenLevel) || 0;
   ctx.widenLevel = Math.min(4, current + 1);
-  scheduleCheck({});
+  void runCheck();
 }
 
 function toggleFilter(id) {
@@ -190,13 +190,13 @@ function toggleFilter(id) {
   if (enabled.has(id)) enabled.delete(id);
   else enabled.add(id);
   ctx.enabledIds = [...enabled];
-  scheduleCheck({ busyId: id });
+  markDirty();
 }
 
 function setMin(id, value) {
   if (!Number.isFinite(value)) return;
   ctx.mins = { ...ctx.mins, [id]: Math.round(value) };
-  scheduleCheck({ busyId: id });
+  markDirty();
 }
 
 function setMax(id, value) {
@@ -204,7 +204,7 @@ function setMax(id, value) {
   if (Number.isFinite(value)) next[id] = Math.round(value);
   else delete next[id];
   ctx.maxs = next;
-  scheduleCheck({ busyId: id });
+  markDirty();
 }
 
 function toggleBase() {
@@ -213,17 +213,17 @@ function toggleBase() {
       ? Boolean(ctx.trade && ctx.trade.exactBase)
       : Boolean(ctx.exactBase);
   ctx.exactBase = !current;
-  scheduleCheck({});
+  markDirty();
 }
 
 function toggleFractured() {
   ctx.fracturedOnly = !ctx.fracturedOnly;
-  scheduleCheck({});
+  markDirty();
 }
 
 function toggleCorrupted() {
   ctx.corruptedOnly = !ctx.corruptedOnly;
-  scheduleCheck({});
+  markDirty();
 }
 
 function toggleListing(id) {
@@ -243,9 +243,14 @@ document.getElementById('btn-open-trade').addEventListener('click', () => {
 });
 
 document.getElementById('btn-widen').addEventListener('click', () => widen());
+document.getElementById('btn-search').addEventListener('click', () => searchNow());
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') close();
+  if (event.key === 'Enter' && !event.repeat) {
+    event.preventDefault();
+    searchNow();
+  }
 });
 
 window.addEventListener('error', (event) => {

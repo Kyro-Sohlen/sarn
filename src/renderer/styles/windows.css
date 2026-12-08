@@ -163,3 +163,12 @@
   gap: 4px;
   flex: none;
 }
+
+.popup-foot .btn.is-dirty {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px rgba(200, 168, 96, 0.35) inset;
+}
+
+.popup-foot .btn:disabled {
+  opacity: 0.5;
+}

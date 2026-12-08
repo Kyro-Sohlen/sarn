@@ -77,12 +77,21 @@ function filtersHtml(result, ctx = {}) {
 
   const busy = ctx.busy || null;
   const rowHtml = (filter) => {
-    const enabled = Boolean(filter.enabled);
+    // While the selection is dirty (changed but not searched), render from the
+    // pending state so ticks and values are visible immediately.
+    const enabled = Array.isArray(ctx.enabledIds)
+      ? ctx.enabledIds.includes(filter.id)
+      : Boolean(filter.enabled);
+    const pendingMin = ctx.mins && Number.isFinite(ctx.mins[filter.id]) ? ctx.mins[filter.id] : null;
+    const pendingMax = ctx.maxs && Number.isFinite(ctx.maxs[filter.id]) ? ctx.maxs[filter.id] : null;
+    const minValue = pendingMin === null ? filter.min : pendingMin;
+    const maxValue = pendingMax === null ? filter.max : pendingMax;
+
     // Presence filters (mercenary skills/supports, "Cannot be Frozen") have no
     // value to set — showing min/max boxes full of zeros is noise.
-    const hasValue = Number.isFinite(filter.min) || Boolean(filter.bounds);
+    const hasValue = Number.isFinite(minValue) || Boolean(filter.bounds);
     const hasSlider = enabled && hasValue && Boolean(filter.bounds);
-    const value = Number.isFinite(filter.min) ? filter.min : 0;
+    const value = Number.isFinite(minValue) ? minValue : 0;
 
     const slider = hasSlider
       ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
@@ -93,7 +102,7 @@ function filtersHtml(result, ctx = {}) {
       ? `<span class="stat-range-fields">
            <input class="stat-number" type="number" min="0" step="1" value="${value}"
              data-min="${esc(filter.id)}" placeholder="min" title="Minimum accepted value" />
-           <input class="stat-number" type="number" min="0" step="1" value="${Number.isFinite(filter.max) ? filter.max : ''}"
+           <input class="stat-number" type="number" min="0" step="1" value="${Number.isFinite(maxValue) ? maxValue : ''}"
              data-max="${esc(filter.id)}" placeholder="max" title="Maximum accepted value (leave empty for none)" />
          </span>`
       : '';
