@@ -1,0 +1,11 @@
+Item Class: Viscera
+Lesser Blazing Skull
+--------
+Head
+--------
+Item Level: 38
+--------
+{ Implicit Modifier }
+26(20-30)% increased Damage with Hits against Rare monsters
+--------
+Take this to the Wickerman in a town or hideout to attach it.

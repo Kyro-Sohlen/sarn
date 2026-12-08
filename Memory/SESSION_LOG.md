@@ -16,6 +16,9 @@
   and closes on a click in the game; S re-presents an unfocused panel; Escape closes.
 - Fixed a crash where `ICON_SIZE` was not imported, and the intermittent `exit 134` by
   buffering icon responses and quitting gracefully.
+- **Signed rolls**: negative affixes ("extra -5(-6--4)%", sign vs "+#%" stat text, bounds
+  clamped to 0, exposure/minion lines polluting the resistance pseudo) now parse, resolve
+  and search correctly. All three viscera shapes verified live.
 - **Viscera** fixed: they print a slot ("Upper Limb") instead of a base type, so the old
   `Viscera → viscera.body` mapping put arms in the body category (0 results). Slot
   categories + stripped trade type now return 1,772 listings for the Lesser Pocked Arm.

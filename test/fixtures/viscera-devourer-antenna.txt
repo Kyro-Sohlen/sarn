@@ -1,0 +1,11 @@
+Item Class: Viscera
+Devourer's Antenna
+--------
+Upper Limb
+--------
+Item Level: 53
+--------
+{ Implicit Modifier }
+92(75-100)% increased Damage with Hits and Ailments against Enemies that are on Full Life
+--------
+Take this to the Wickerman in a town or hideout to attach it.

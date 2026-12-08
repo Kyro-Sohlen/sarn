@@ -42,8 +42,11 @@ const PSEUDO_RULES = [
 ];
 
 /** @returns {{id: string, factor: number}|null} */
+const EXCLUDED_FROM_PSEUDO = /exposure|enemies|monsters|minions/i;
+
 function pseudoFor(statText) {
   const text = String(statText || '');
+  if (EXCLUDED_FROM_PSEUDO.test(text)) return null;
   for (const rule of PSEUDO_RULES) {
     if (rule.match.test(text)) return { id: rule.id, factor: rule.factor };
   }

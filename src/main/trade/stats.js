@@ -36,6 +36,9 @@ function normalizeText(text) {
   return String(text || '')
     .toLowerCase()
     .replace(/\d+(?:\.\d+)?/g, '#')
+    // "-5% ... Resistance" and "+#% ... Resistance" are the same stat: the sign is
+    // part of the printed roll, not the stat identity.
+    .replace(/[-+](?=#)/g, '')
     .replace(/\s+/g, ' ')
     .replace(/\s*([%:])\s*/g, '$1 ')
     .replace(/\s+/g, ' ')

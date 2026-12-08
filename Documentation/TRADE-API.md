@@ -286,6 +286,13 @@ the slot category and the type:
 Categories are `viscera.head`, `viscera.arm`, `viscera.body`, `viscera.leg`. The arm
 category with type matches 2,312 listings; the body category matches zero.
 
+### Signed rolls
+
+Penalty/exposure stats print a signed range ("applies an extra -5(-6--4)%"); the trade stat
+text uses "+#%". Range parsing keeps the sign, bounds stay negative (not clamped to 0), and
+stat matching ignores the sign before a placeholder. Exposure and minion resistance lines
+are excluded from the player-resistance pseudo aggregate.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

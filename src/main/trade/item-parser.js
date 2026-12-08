@@ -98,10 +98,13 @@ function parseAdvancedHeader(line) {
 function splitRange(text) {
   const bands = [];
   const clean = String(text)
-    .replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, (_match, low, high) => {
+    // Signed ranges exist: "applies an extra -5(-6--4)% to Fire Resistance".
+    .replace(/\(\s*(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)\s*\)/g, (_match, low, high) => {
       const min = Number(low);
       const max = Number(high);
-      if (Number.isFinite(min) && Number.isFinite(max)) bands.push({ min: Math.min(min, max), max: Math.max(min, max) });
+      if (Number.isFinite(min) && Number.isFinite(max)) {
+        bands.push({ min: Math.min(min, max), max: Math.max(min, max) });
+      }
       return '';
     })
     .replace(/\s+/g, ' ')
@@ -112,7 +115,7 @@ function splitRange(text) {
     text: clean,
     bounds: {
       min: bands.reduce((sum, band) => Math.min(sum, band.min), Number.POSITIVE_INFINITY),
-      max: bands.reduce((sum, band) => Math.max(sum, band.max), 0)
+      max: bands.reduce((sum, band) => Math.max(sum, band.max), Number.NEGATIVE_INFINITY)
     }
   };
 }

@@ -1,0 +1,11 @@
+Item Class: Viscera
+Greater Flaming Furnace
+--------
+Torso
+--------
+Item Level: 74
+--------
+{ Implicit Modifier }
+Fire Exposure you inflict applies an extra -5(-6--4)% to Fire Resistance
+--------
+Take this to the Wickerman in a town or hideout to attach it.

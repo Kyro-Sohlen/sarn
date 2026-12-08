@@ -150,7 +150,10 @@ const fixtures = [
   ['mercenary-warrant-real.txt', (item) => item.mercenaryLevel === 83 && item.mercenaryBuild === 'Stormhand'],
   // A unique whose only mods are unscalable/numberless: no stat filter can be built.
   ['putrid-seed.txt', (item) => item.name === 'Putrid Seed' && item.rarity === 'unique'],
-  ['viscera-pocked-arm.txt', (item) => item.itemClass === 'Viscera' && item.visceraSlot === 'arm']
+  ['viscera-pocked-arm.txt', (item) => item.itemClass === 'Viscera' && item.visceraSlot === 'arm'],
+  ['viscera-blazing-skull.txt', (item) => item.visceraSlot === 'head' && item.tradeBase === 'Blazing Skull'],
+  ['viscera-devourer-antenna.txt', (item) => item.visceraSlot === 'arm' && item.tradeBase === "Devourer's Antenna"],
+  ['viscera-flaming-furnace.txt', (item) => item.visceraSlot === 'body' && item.tradeBase === 'Flaming Furnace']
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -514,6 +517,21 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   if (!visceraDefaults.includes('implicit.stat_623823763')) {
     problems.push('viscera: implicit roll not ticked by default');
   }
+
+  // Signed rolls: "applies an extra -5(-6--4)%" must parse to -5 with bounds -6..-4,
+  // match the "+#%" stat text, and stay out of the player-resistance pseudo.
+  const exposure = parseItem(
+    readFileSync(new URL('../test/fixtures/corpus/viscera-flaming-furnace.txt', import.meta.url), 'utf8')
+  ).item;
+  const exposureStat = resolveMod(exposure.mods[0], statData.index, exposure.mods[0].type, {});
+  if (!exposureStat || exposureStat.id !== 'implicit.stat_2356684802') {
+    problems.push('signed range: exposure stat did not resolve to the implicit id');
+  }
+  if (exposure.mods[0].bounds?.min !== -6 || exposure.mods[0].bounds?.max !== -4) {
+    problems.push(`signed range: bounds ${JSON.stringify(exposure.mods[0].bounds)} should be -6..-4`);
+  }
+  const exposureGroups = groupFilters([{ mod: exposure.mods[0], stat: exposureStat }], statData);
+  if (exposureGroups[0]?.pseudo) problems.push('signed range: exposure became a player-resistance pseudo');
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

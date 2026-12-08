@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.43.1 — 2026-12-08 — signed rolls
+
+More viscera shapes exposed three problems with negative stats:
+
+- **Signed ranges were not parsed.** "Fire Exposure you inflict applies an extra
+  -5(-6--4)% to Fire Resistance" kept its range in the mod text; the range regex only
+  understood positive numbers. It now handles signed bands, giving roll -5 and bounds
+  -6..-4.
+- **Sign-insensitive matching.** The game prints "-5", the trade stat text is "+#%".
+  Signs before a placeholder are now ignored when comparing, so the stat resolves to
+  `implicit.stat_2356684802`.
+- **Negative bands no longer clamp max to 0** (the reduce seeded at 0).
+- **Pseudo guard:** "…applies an extra +#% to Fire Resistance" and "Minions have +#% to all
+  Elemental Resistances" no longer pollute the player's total-resistance aggregate.
+
+Verified live in Covens: Lesser Blazing Skull (head) 1,175 listings, Devourer's Antenna
+(arm) 1,302, Greater Flaming Furnace (body) 3,060.
+
 ## 0.43.0 — 2026-12-08 — viscera, unknown names, steady popup
 
 **Viscera** were searched in the wrong slot. The clipboard prints a slot line instead of
