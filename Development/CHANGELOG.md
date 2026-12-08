@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.30.0 — 2026-12-08 — maps priced by category and tier
+
+Maps are not affix items: the trade site identifies them by **category `map` + tier**,
+with a name only for uniques and a fixed type for special bases.
+
+- Tier is read from the printed type line (`Ceremonial Map of Giants (Tier 1)` → 1).
+- Blighted / blight-ravaged maps set `map_blighted` / `map_uberblighted`.
+- Unique maps search by name (`Rewritten Distant Memory` + tier 16).
+- Fixed bases such as `Shaper Guardian Map` search by type.
+- Rare/magic map mods are not stat-filtered yet — the price is the tier/base market.
+
+Verified live:
+
+| Item | Query | Listings | Cheapest |
+| --- | --- | --- | --- |
+| Rewritten Distant Memory | name + tier 16 | 612 | 14c |
+| Blighted Map | tier 11 + blighted | 2,120 | 1c |
+| Shaper Guardian Map | type | 8,802 | 2c |
+| Ceremonial Map of Giants | tier 1 | 4,448 | 60 alch |
+
+Currency, divination cards and map fragments still refuse with `unsupported-kind` —
+they need the bulk exchange endpoint, and refusing costs zero requests.
+
 ## 0.29.0 — 2026-12-08 — gems priced, everything else refused for free
 
 Twenty real pasted items (gems, maps, currency, cards, fragments, ultimatum) became a

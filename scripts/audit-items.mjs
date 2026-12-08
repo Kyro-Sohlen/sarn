@@ -317,6 +317,36 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   }
   const blighted = parseItem(readFixture(new URL('blighted-map-tier11.txt', corpusDir), 'utf8'));
   if (!blighted.ok || blighted.item.mapTier !== 11) problems.push('corpus: Blighted Map tier missing');
+
+  // Query shapes for the classes that do not use stat filters.
+  const { buildGemQuery, buildMapQuery } = require('../src/main/trade/client');
+  const gemQuery = buildGemQuery(empower.item);
+  if (gemQuery.type !== 'Empower Support') problems.push('gem query: wrong type');
+  if (gemQuery.filters.misc_filters.filters.gem_level?.min !== 3 ||
+      'max' in (gemQuery.filters.misc_filters.filters.gem_level || {})) {
+    problems.push('gem query: max-level gem should search level 3 and above');
+  }
+  if (gemQuery.filters.misc_filters.filters.corrupted?.option !== 'true') {
+    problems.push('gem query: corrupted flag missing');
+  }
+  const vicious = parseItem(readFixture(new URL('vicious-projectiles.txt', corpusDir), 'utf8'));
+  const levelQuery = buildGemQuery(vicious.item);
+  if (levelQuery.filters.misc_filters.filters.gem_level?.min !== 16 ||
+      levelQuery.filters.misc_filters.filters.gem_level?.max !== 16) {
+    problems.push('gem query: leveled gem should search an exact level');
+  }
+
+  const mapQuery = buildMapQuery(blighted.item);
+  if (mapQuery.filters.type_filters.filters.category?.option !== 'map') {
+    problems.push('map query: category is not map');
+  }
+  if (mapQuery.filters.map_filters?.filters.map_tier?.min !== 11 ||
+      mapQuery.filters.map_filters?.filters.map_blighted?.option !== 'true') {
+    problems.push('map query: tier/blighted filters wrong');
+  }
+  const uniqueMap = parseItem(readFixture(new URL('rewritten-distant-memory.txt', corpusDir), 'utf8'));
+  const uniqueQuery = buildMapQuery(uniqueMap.item);
+  if (uniqueQuery.name !== 'Rewritten Distant Memory') problems.push('map query: unique name missing');
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

@@ -38,13 +38,41 @@ let lastBody = null;
 
 /* ---------------- leagues ---------------- */
 
-/** @returns {string|null} 'currency' | 'divination card' | 'map' | 'fragment' | null */
+/** @returns {string|null} 'currency' | 'divination card' | 'fragment' | null */
 function unsupportedKind(item) {
-  if (/^maps$/i.test(item.itemClass || '')) return 'map';
   if (/^(map fragments|misc map items)$/i.test(item.itemClass || '')) return 'fragment';
   if (item.rarity === 'currency') return 'currency';
   if (item.rarity === 'divination card') return 'divination card';
   return null;
+}
+
+/**
+ * Maps are identified by category and tier, not by their printed affix name:
+ * "Ceremonial Map of Giants (Tier 1)" is a tier-1 map, and its mods decide value.
+ * Unique maps and fixed-base maps (Shaper Guardian) carry a usable name/type.
+ */
+function buildMapQuery(item) {
+  const tier = Number.isFinite(item.mapTier) ? item.mapTier : null;
+  const cleanBase = (item.baseType || '').replace(/\s*\(Tier \d+\)/i, '').trim();
+  const fixedBase = /guardian|invitation|breachstone|scarab/i.test(cleanBase);
+  const blighted = /blight/i.test(item.baseType || '');
+  const ravaged = /ravaged/i.test(item.baseType || '');
+
+  const mapFilters = {};
+  if (tier) mapFilters.map_tier = { min: tier, max: tier };
+  if (blighted) mapFilters.map_blighted = { option: 'true' };
+  if (ravaged) mapFilters.map_uberblighted = { option: 'true' };
+
+  const query = {
+    status: { option: 'available' },
+    stats: [{ type: 'and', filters: [] }],
+    filters: { type_filters: { filters: { category: { option: 'map' } } } }
+  };
+  if (Object.keys(mapFilters).length) query.filters.map_filters = { filters: mapFilters };
+  if (item.rarity === 'unique' && item.name) query.name = item.name;
+  else if (fixedBase && cleanBase) query.type = cleanBase;
+
+  return query;
 }
 
 /**
@@ -424,21 +452,19 @@ async function runSearch(item, specs, league, category, options = {}) {
   return searchCache.set(key, json);
 }
 
-/* ---------------- gem price check ---------------- */
+/* ---------------- non-affix price checks ---------------- */
 
-async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) {
-  const gem = {
-    level: Number.isFinite(item.gemLevel) ? item.gemLevel : null,
-    maxLevel: Boolean(item.gemLevelMax),
-    quality: Number.isFinite(item.quality) ? item.quality : null,
-    corrupted: Boolean(item.corrupted),
-    transfigured: Boolean(item.gemTransfigured)
-  };
+/**
+ * Shared search/fetch path for items that are identified by a custom query rather
+ * than by stat filters (gems, maps). Both use the same limiter, cache and listing
+ * mapping as normal checks.
+ */
+async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgress = () => {} } = {}) {
   const base = {
     ok: true,
     item,
     league,
-    category: 'gem',
+    category: 'item',
     isWarrant: false,
     reducedFrom: null,
     statusOption: 'available',
@@ -456,7 +482,7 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) 
     widenLevel: 0,
     canWiden: false,
     statsCount: 0,
-    gem
+    ...meta
   };
 
   const waitBeforeStart = cooldownFor(SEARCH_POLICY);
@@ -473,7 +499,6 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) 
   }
 
   onProgress('search');
-  const body = { query: buildGemQuery(item), sort: { price: 'asc' } };
   let search;
   try {
     search = await runSearch(item, [], league, null, { body });
@@ -537,6 +562,43 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) 
   return { ...result, cached: Boolean(search.__cached), listings };
 }
 
+async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) {
+  return priceWithBody(item, {
+    league,
+    cacheDir,
+    onProgress,
+    body: { query: buildGemQuery(item), sort: { price: 'asc' } },
+    meta: {
+      category: 'gem',
+      gem: {
+        level: Number.isFinite(item.gemLevel) ? item.gemLevel : null,
+        maxLevel: Boolean(item.gemLevelMax),
+        quality: Number.isFinite(item.quality) ? item.quality : null,
+        corrupted: Boolean(item.corrupted),
+        transfigured: Boolean(item.gemTransfigured)
+      }
+    }
+  });
+}
+
+async function priceMap(item, { league, cacheDir, onProgress = () => {} } = {}) {
+  return priceWithBody(item, {
+    league,
+    cacheDir,
+    onProgress,
+    body: { query: buildMapQuery(item), sort: { price: 'asc' } },
+    meta: {
+      category: 'map',
+      map: {
+        tier: Number.isFinite(item.mapTier) ? item.mapTier : null,
+        blighted: /blight/i.test(item.baseType || ''),
+        ravaged: /ravaged/i.test(item.baseType || ''),
+        unique: item.rarity === 'unique'
+      }
+    }
+  });
+}
+
 /* ---------------- price check ---------------- */
 
 async function priceCheck({
@@ -558,6 +620,9 @@ async function priceCheck({
   const item = parsed.item;
   if (item.rarity === 'gem') {
     return priceGem(item, { league, cacheDir, onProgress });
+  }
+  if (/^maps$/i.test(item.itemClass || '')) {
+    return priceMap(item, { league, cacheDir, onProgress });
   }
 
   // Kinds the trade item search cannot answer. Maps need their own tier/category
@@ -855,6 +920,8 @@ module.exports = {
   priceCheck,
   getLeagues,
   unsupportedKind,
+  buildGemQuery,
+  buildMapQuery,
   resolveLeague,
   pickDefaultLeague,
   mapListing,

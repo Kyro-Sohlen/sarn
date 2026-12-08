@@ -93,9 +93,18 @@ function filtersHtml(result, ctx = {}) {
         ]
           .filter(Boolean)
           .join(', ') || 'by name'}`
-      : result.item && result.item.rarity === 'unique'
-        ? 'Unique — compared by name and base type.'
-        : 'No stat filters for this item.';
+      : result.map
+        ? `Map — ${[
+            result.map.tier ? `tier ${result.map.tier}` : null,
+            result.map.unique ? 'unique' : null,
+            result.map.ravaged ? 'blight-ravaged' : result.map.blighted ? 'blighted' : null,
+            result.item && result.item.corrupted ? 'corrupted' : null
+          ]
+            .filter(Boolean)
+            .join(', ') || 'by category and tier'}`
+        : result.item && result.item.rarity === 'unique'
+          ? 'Unique — compared by name and base type.'
+          : 'No stat filters for this item.';
 
     return `<section class="card">
       <div class="card-head"><span class="eyebrow">Filters</span></div>

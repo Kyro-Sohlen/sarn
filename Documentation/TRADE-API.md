@@ -203,6 +203,35 @@ Verified live: Thief's Torment (two all-res lines) only drops out of a pseudo se
 all-res item searches `total ≥ 48` and compares against genuinely comparable rolls.
 Chaos resistance stays its own aggregate.
 
+## Gems and maps
+
+These do not use stat filters at all. Both go through one shared search/fetch path.
+
+**Gems** are identified by name (`type`), then narrowed by `misc_filters`:
+
+```json
+{ "type": "Empower Support",
+  "filters": { "misc_filters": { "filters": {
+    "gem_level": { "min": 3 }, "corrupted": { "option": "true" } } } } }
+```
+
+Level is exact (`min` = `max`) for levelled gems; a max-level gem (`Level: 3 (Max)`)
+uses `min` only. Quality is a `min`. Corruption is exact.
+
+**Maps** use `type_filters.category = map` plus `map_filters`:
+
+```json
+{ "filters": {
+    "type_filters": { "filters": { "category": { "option": "map" } } },
+    "map_filters": { "filters": {
+      "map_tier": { "min": 11, "max": 11 },
+      "map_blighted": { "option": "true" } } } } }
+```
+
+Tier comes from the printed type line. Unique maps add `name`; fixed bases
+(`Shaper Guardian Map`) add `type`. Map affixes are not stat-filtered yet, so the price
+is the tier/base market.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline
