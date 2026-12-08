@@ -168,6 +168,10 @@ function setClickThrough(value, { focus = true } = {}) {
   companionWindow.setIgnoreMouseEvents(clickThrough, { forward: true });
   if (!clickThrough && focus) {
     presentCompanion();
+  // Opening S always lands on the Companion, never a panel the user left open.
+  if (companionWindow && !companionWindow.isDestroyed()) {
+    companionWindow.webContents.send('sarn:companion:home');
+  }
     companionWindow.focus();
   }
   broadcast();
@@ -588,7 +592,7 @@ async function runSmoke() {
   const shots = [];
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let priceListings = false;
-  let campaignViewReady = false;
+  let homeReady = false;
   let sessionRoundTrip = false;
   let limitScopes = '';
 
@@ -626,15 +630,9 @@ async function runSmoke() {
     await wait(250);
     await capture(companionWindow, 'feed');
 
-    await click(companionWindow, '[data-view="campaign"]');
-    await wait(450);
-    campaignViewReady =
-      (await companionWindow.webContents.executeJavaScript(
-        "document.querySelectorAll('#view-campaign .card').length"
-      )) > 0;
-    await capture(companionWindow, 'campaign');
-    await click(companionWindow, '[data-view="feed"]');
-    await wait(200);
+    homeReady = await companionWindow.webContents.executeJavaScript(
+      "!!document.querySelector('#view-feed .campaign-hero')"
+    );
 
     await click(companionWindow, '#btn-refresh');
     await wait(900);
@@ -840,7 +838,7 @@ async function runSmoke() {
       panelReopened,
       panelTopmost,
       panelStaysInactive,
-      campaignViewReady,
+      homeReady,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
@@ -872,7 +870,7 @@ async function runSmoke() {
     if (!panelHiddenByButton) throw new Error('hide button did not hide the panel');
     if (!panelReopened) throw new Error('panel did not reopen after Hide overlay');
     if (!panelTopmost) throw new Error('panel is not always-on-top after reopening');
-    if (!campaignViewReady) throw new Error('campaign view did not render');
+    if (!homeReady) throw new Error('companion home did not render');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');

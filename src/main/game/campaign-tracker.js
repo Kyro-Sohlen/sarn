@@ -23,11 +23,22 @@ const path = require('node:path');
 
 const AREA_RE = /\]\s*:\s*You have entered (.+?)\.?\s*$/;
 const SCENE_RE = /\[SCENE\] Set Source \[(.+?)\]/;
-const LEVEL_RE = /\]\s*:\s*(.+?) is now level (\d+)\s*$/;
+const LEVEL_RE = /\]\s*:\s*(.+?)(?: \(([A-Za-z ]+)\))? is now level (\d+)\s*$/;
 const NOISE_ZONE = /^(\(null\)|\(unknown\)|Unknown)$/;
 
-/** Act 6 starts around level 43 in normal play; 40 is a safe cut. */
-const SECOND_HALF_LEVEL = 40;
+/** Rough level bands, used only as a tiebreak when a repeated zone name has no
+ * sequence to resolve it (fresh log, no stored position). */
+
+const ACT_LEVELS = [1, 13, 23, 32, 41, 48, 54, 60, 65, 69];
+
+function inferActIndex(level) {
+  if (!Number.isFinite(level)) return null;
+  let index = 0;
+  for (const [act, minimum] of ACT_LEVELS.entries()) {
+    if (level >= minimum) index = act;
+  }
+  return index;
+}
 
 function normalizeZone(name) {
   return String(name || '')
@@ -56,9 +67,10 @@ function parseLogLine(line) {
   const level = LEVEL_RE.exec(line);
   if (level) {
     const name = String(level[1]).trim();
-    const value = Number(level[2]);
+    const value = Number(level[3]);
     if (!name || !Number.isFinite(value)) return null;
-    return { type: 'level', name, level: value };
+    const className = level[2] ? String(level[2]).trim() : null;
+    return { type: 'level', name, className, level: value };
   }
   return null;
 }
@@ -104,7 +116,16 @@ function buildZoneIndex(campaign) {
   }
 
   for (const act of acts) act.total = act.objectives.length;
-  return { byName, acts };
+
+  const zonesByAct = new Map();
+  for (const entry of [...byName.values()].flat()) {
+    const list = zonesByAct.get(entry.actId) || [];
+    list.push(entry);
+    zonesByAct.set(entry.actId, list);
+  }
+  for (const list of zonesByAct.values()) list.sort((a, b) => a.zoneIndex - b.zoneIndex);
+
+  return { byName, acts, zonesByAct };
 }
 
 function emptyStore() {
@@ -135,15 +156,25 @@ function sanitize(store) {
     if (!value || typeof value !== 'object') continue;
     const name = typeof value.name === 'string' ? value.name.trim() : '';
     if (!name) continue;
+    const legacyClass = /\(([A-Za-z ]+)\)$/.exec(name);
+    const cleanName = legacyClass ? name.replace(/\s*\([A-Za-z ]+\)$/, '').trim() : name;
     characters[id] = {
       id,
-      name,
+      name: cleanName,
+      className:
+        typeof value.className === 'string'
+          ? value.className
+          : (/\(([A-Za-z ]+)\)$/.exec(name) || [])[1] || null,
       level: Number.isFinite(value.level) ? value.level : null,
       createdAt: Number(value.createdAt) || Date.now(),
       updatedAt: Number(value.updatedAt) || Date.now(),
       currentZone: typeof value.currentZone === 'string' ? value.currentZone : null,
       currentActId: typeof value.currentActId === 'string' ? value.currentActId : null,
       actCursor: Number.isFinite(value.actCursor) ? value.actCursor : 0,
+      position:
+        value.position && Number.isFinite(value.position.actIndex) && Number.isFinite(value.position.zoneIndex)
+          ? { actIndex: value.position.actIndex, zoneIndex: value.position.zoneIndex }
+          : null,
       visits: sanitizeVisits(value.visits),
       done: Array.isArray(value.done) ? value.done.filter((item) => typeof item === 'string') : []
     };
@@ -163,7 +194,31 @@ class CampaignTracker {
     this.campaign = campaign;
     this.index = buildZoneIndex(campaign);
     this.store = this.#read();
+    this.#migrate();
     this.onChange = null;
+  }
+
+  /**
+   * Bring older stores up to date: derive a position from the last known zone, and
+   * repair a stored position that the character's level makes impossible.
+   */
+  #migrate() {
+    let changed = false;
+    for (const character of Object.values(this.store.characters)) {
+      if (!character.currentZone) continue;
+      const guess = inferActIndex(character.level);
+      const implausible =
+        character.position && guess !== null && character.position.actIndex - guess >= 2;
+      if (character.position && !implausible) continue;
+
+      const entry = this.resolveZone(character.currentZone, { ...character, position: null });
+      if (!entry) continue;
+      character.position = { actIndex: entry.actIndex, zoneIndex: entry.zoneIndex };
+      character.currentActId = entry.actId;
+      character.actCursor = entry.actIndex;
+      changed = true;
+    }
+    if (changed) this.#write();
   }
 
   #read() {
@@ -201,47 +256,92 @@ class CampaignTracker {
     this.#notify();
   }
 
-  #ensureCharacter(name, level) {
-    const id = characterId(name);
+  #ensureCharacter(name, level, className = null) {
+    const parsed = /^(.*?)\s*\(([A-Za-z ]+)\)$/.exec(String(name || '').trim());
+    const displayName = parsed ? parsed[1].trim() : String(name).trim();
+    const classLabel = className || (parsed ? parsed[2] : null);
+    const id = characterId(displayName);
     let character = this.store.characters[id];
     if (!character) {
       character = {
         id,
-        name: String(name).trim(),
+        name: displayName,
+        className: classLabel,
         level: Number.isFinite(level) ? level : null,
         createdAt: Date.now(),
         updatedAt: Date.now(),
         currentZone: null,
         currentActId: null,
         actCursor: 0,
+        position: null,
         visits: [],
         done: []
       };
       this.store.characters[id] = character;
     }
+    if (className || parsed) character.className = classLabel;
     if (Number.isFinite(level)) character.level = level;
+
+    // A stored position far ahead of the level band is impossible in normal play
+    // (e.g. level 40 recorded as Act 9); drop it and re-resolve from the level.
+    const guess = inferActIndex(character.level);
+    if (
+      character.position &&
+      guess !== null &&
+      character.position.actIndex - guess >= 2
+    ) {
+      character.position = null;
+      character.currentActId = null;
+    }
     return character;
   }
 
   /**
-   * Pick the occurrence of a repeated zone name that fits this character.
-   * Level chooses the campaign half; actCursor breaks ties inside one half.
+   * Resolve a zone name that can exist in more than one act.
+   *
+   * The log is a sequence, so sequence wins: pick the next occurrence after the
+   * character's stored position. If there is none, this is a step backwards (town,
+   * waypoint) and the closest previous occurrence is right. Only when the character
+   * has no position yet (fresh install, log cleared) does the level band decide,
+   * and it only picks the closest act — it never marks anything as done.
    */
   resolveZone(zoneName, character = null) {
     const candidates = this.index.byName.get(normalizeZone(zoneName));
     if (!candidates || !candidates.length) return null;
     if (candidates.length === 1) return candidates[0];
 
-    let list = candidates;
-    const level = character ? character.level : null;
-    if (Number.isFinite(level)) {
-      const secondHalf = level >= SECOND_HALF_LEVEL;
-      const filtered = candidates.filter((entry) => (entry.actIndex >= 5) === secondHalf);
-      if (filtered.length) list = filtered;
+    const key = (entry) => entry.actIndex * 1000 + entry.zoneIndex;
+    const position = character && character.position ? character.position : null;
+    if (position) {
+      // Stay in the current act when the name exists there: going back to town must
+      // not teleport the tracker to the same-named zone of a later act.
+      const sameAct = candidates.filter((entry) => entry.actIndex === position.actIndex);
+      if (sameAct.length) {
+        const current = position.actIndex * 1000 + position.zoneIndex;
+        return sameAct.find((entry) => key(entry) >= current) || sameAct[sameAct.length - 1];
+      }
+
+      // Otherwise advance at most one act (normal progression), then any later act.
+      const nextAct = candidates.filter((entry) => entry.actIndex === position.actIndex + 1);
+      if (nextAct.length) return nextAct[0];
+      const forward = candidates
+        .filter((entry) => entry.actIndex > position.actIndex)
+        .sort((a, b) => a.actIndex - b.actIndex || a.zoneIndex - b.zoneIndex);
+      if (forward.length) return forward[0];
+      const backward = candidates
+        .filter((entry) => entry.actIndex < position.actIndex)
+        .sort((a, b) => b.actIndex - a.actIndex || b.zoneIndex - a.zoneIndex);
+      return backward[0] || candidates[0];
     }
 
-    const cursor = character && Number.isFinite(character.actCursor) ? character.actCursor : 0;
-    return list.find((entry) => entry.actIndex >= cursor) || list[list.length - 1];
+    // No sequence to lean on: nearest act to the rough level band. This only picks
+    // the occurrence; it never marks objectives done.
+    const level = character ? character.level : null;
+    const guess = inferActIndex(level);
+    if (guess === null) return candidates[0];
+    return candidates.reduce((best, entry) =>
+      Math.abs(entry.actIndex - guess) < Math.abs(best.actIndex - guess) ? entry : best
+    );
   }
 
   #visit(character, zoneName) {
@@ -250,7 +350,10 @@ class CampaignTracker {
     const entry = this.resolveZone(zoneName, character);
     character.currentZone = zoneName;
     character.currentActId = entry ? entry.actId : null;
-    if (entry && entry.actIndex > (character.actCursor || 0)) character.actCursor = entry.actIndex;
+    if (entry) {
+      character.position = { actIndex: entry.actIndex, zoneIndex: entry.zoneIndex };
+      character.actCursor = entry.actIndex;
+    }
     const duplicate = character.visits.some(
       (visit) => normalizeZone(visit.zone) === key && (!entry || !visit.actId || visit.actId === entry.actId)
     );
@@ -265,7 +368,7 @@ class CampaignTracker {
     if (!event) return false;
 
     if (event.type === 'level') {
-      const character = this.#ensureCharacter(event.name, event.level);
+      const character = this.#ensureCharacter(event.name, event.level, event.className);
       if (this.store.pendingZone && !character.currentZone) {
         this.#visit(character, this.store.pendingZone);
         this.store.pendingZone = null;
@@ -293,25 +396,42 @@ class CampaignTracker {
    */
   prime(lines) {
     let character = this.store.activeId ? this.store.characters[this.store.activeId] : null;
-    let zone = null;
+    let lastLevelAt = -1;
+    let lastLevelName = null;
 
-    for (const line of lines) {
+    for (const [index, line] of lines.entries()) {
       const event = parseLogLine(line);
-      if (!event) continue;
-      if (event.type === 'level') {
-        character = this.#ensureCharacter(event.name, event.level);
-        this.store.activeId = character.id;
-      } else if (event.type === 'zone') {
-        zone = event.zone;
-      }
+      if (!event || event.type !== 'level') continue;
+      lastLevelAt = index;
+      lastLevelName = event.name;
+      character = this.#ensureCharacter(event.name, event.level, event.className);
+      this.store.activeId = character.id;
     }
 
-    if (character && zone) this.#visit(character, zone);
-    else if (!character && zone) this.store.pendingZone = zone;
+    // Zones before the last level-up may belong to another character; replay from
+    // that point so sequence resolution starts from a known owner.
+    const zones = [];
+    for (const [index, line] of lines.entries()) {
+      if (index <= lastLevelAt && lastLevelName) continue;
+      const event = parseLogLine(line);
+      if (!event || event.type !== 'zone') continue;
+      zones.push(event.zone);
+    }
+
+    let lastZone = null;
+    if (character) {
+      for (const zone of zones) {
+        this.#visit(character, zone);
+        lastZone = zone;
+      }
+    } else if (zones.length) {
+      this.store.pendingZone = zones[zones.length - 1];
+      lastZone = this.store.pendingZone;
+    }
 
     this.#write();
     this.#notify();
-    return { character: character ? character.name : null, zone };
+    return { character: character ? character.name : null, zone: lastZone };
   }
 
   setActive(id) {
@@ -347,6 +467,33 @@ class CampaignTracker {
     return true;
   }
 
+  /**
+   * "I started using Sarn mid-campaign": mark everything before the current position
+   * done, so the checklist starts from here instead of listing old acts.
+   */
+  completeBefore(characterId = null) {
+    const id = characterId || this.store.activeId;
+    const character = id ? this.store.characters[id] : null;
+    if (!character || !character.position) return { ok: false, reason: 'no-position' };
+
+    const current = character.position.actIndex * 1000 + character.position.zoneIndex;
+    const done = new Set(character.done);
+    let added = 0;
+    for (const act of this.index.acts) {
+      for (const zone of this.index.zonesByAct.get(act.id) || []) {
+        if (zone.actIndex * 1000 + zone.zoneIndex >= current) continue;
+        for (const objective of zone.objectives) {
+          if (done.has(objective.id)) continue;
+          done.add(objective.id);
+          added += 1;
+        }
+      }
+    }
+    character.done = [...done];
+    this.#touch(character);
+    return { ok: true, added };
+  }
+
   toggle(objectiveId, done, characterId = null) {
     const id = characterId || this.store.activeId;
     const character = id ? this.store.characters[id] : null;
@@ -363,45 +510,67 @@ class CampaignTracker {
   state() {
     const active = this.store.activeId ? this.store.characters[this.store.activeId] : null;
     const done = new Set(active ? active.done : []);
-    const zoneEntry = active && active.currentZone ? this.resolveZone(active.currentZone, active) : null;
+    const zoneCandidates =
+      active && active.currentZone ? this.index.byName.get(normalizeZone(active.currentZone)) || [] : [];
+    const zoneEntry =
+      active && active.currentZone
+        ? (active.currentActId
+            ? zoneCandidates.find((entry) => entry.actId === active.currentActId) || null
+            : this.resolveZone(active.currentZone, active)) || null
+        : null;
+    const position = active ? active.position : null;
+    const actIndex = position ? position.actIndex : null;
 
     const here = zoneEntry
       ? zoneEntry.objectives.map((objective) => ({ ...objective, done: done.has(objective.id) }))
       : null;
 
+    // Missed = objectives in earlier areas of the current act that are still undone.
+    // Earlier acts are history, not a to-do list, and are not shown here.
+    const missed = [];
     const seen = new Set();
-    const forgotten = [];
-    if (active) {
-      for (const visit of active.visits) {
-        if (active.currentZone && normalizeZone(visit.zone) === normalizeZone(active.currentZone)) continue;
-        const candidates = this.index.byName.get(normalizeZone(visit.zone)) || [];
-        const entry = visit.actId
-          ? candidates.find((candidate) => candidate.actId === visit.actId) || null
-          : this.resolveZone(visit.zone, active);
-        if (!entry) continue;
-        for (const objective of entry.objectives) {
-          if (done.has(objective.id) || seen.has(objective.id)) continue;
-          seen.add(objective.id);
-          forgotten.push({ ...objective, done: false });
-        }
-      }
-      // Zones the player never entered still matter once their act is behind them.
-      if (zoneEntry) {
-        for (const act of this.index.acts) {
-          if (act.actIndex >= zoneEntry.actIndex) break;
-          for (const objective of act.objectives) {
+    if (active && position) {
+      const act = this.index.acts[position.actIndex];
+      if (act) {
+        for (const zone of this.index.zonesByAct.get(act.id) || []) {
+          if (zone.zoneIndex >= position.zoneIndex) break;
+          for (const objective of zone.objectives) {
             if (done.has(objective.id) || seen.has(objective.id)) continue;
             seen.add(objective.id);
-            forgotten.push({ ...objective, done: false });
+            missed.push({ ...objective, done: false });
           }
         }
       }
+    }
 
-      forgotten.sort((a, b) => {
-        const actA = this.index.acts.findIndex((act) => act.id === a.actId);
-        const actB = this.index.acts.findIndex((act) => act.id === b.actId);
-        return actA - actB || a.zone.localeCompare(b.zone);
-      });
+    // Next = the first undone objective after the current position.
+    // How many objectives sit before the current position (drives the catch-up button).
+    let earlierUndone = 0;
+    if (active && position) {
+      const current = position.actIndex * 1000 + position.zoneIndex;
+      for (const act of this.index.acts) {
+        for (const zone of this.index.zonesByAct.get(act.id) || []) {
+          if (zone.actIndex * 1000 + zone.zoneIndex >= current) continue;
+          for (const objective of zone.objectives) {
+            if (!done.has(objective.id)) earlierUndone += 1;
+          }
+        }
+      }
+    }
+
+    let next = null;
+    if (position) {
+      const current = position.actIndex * 1000 + position.zoneIndex;
+      outer: for (const act of this.index.acts.slice(position.actIndex)) {
+        for (const zone of this.index.zonesByAct.get(act.id) || []) {
+          if (zone.actIndex * 1000 + zone.zoneIndex <= current) continue;
+          for (const objective of zone.objectives) {
+            if (done.has(objective.id)) continue;
+            next = { ...objective, done: false };
+            break outer;
+          }
+        }
+      }
     }
 
     const acts = this.index.acts.map((act) => ({
@@ -409,8 +578,10 @@ class CampaignTracker {
       name: act.name,
       total: act.total,
       done: act.objectives.filter((objective) => done.has(objective.id)).length,
-      current: Boolean(zoneEntry && zoneEntry.actId === act.id)
+      current: Boolean(position && position.actIndex === act.actIndex)
     }));
+
+    const inferred = actIndex !== null ? this.index.acts[actIndex] : null;
 
     return {
       ok: true,
@@ -422,6 +593,7 @@ class CampaignTracker {
         .map((character) => ({
           id: character.id,
           name: character.name,
+          className: character.className || null,
           level: character.level,
           zone: character.currentZone,
           done: character.done.length
@@ -430,6 +602,7 @@ class CampaignTracker {
         ? {
             id: active.id,
             name: active.name,
+            className: active.className || null,
             level: active.level,
             zone: active.currentZone,
             done: active.done.length
@@ -439,14 +612,22 @@ class CampaignTracker {
       zone: zoneEntry
         ? { name: zoneEntry.name, actName: zoneEntry.actName, actId: zoneEntry.actId, known: true }
         : active && active.currentZone
-          ? { name: active.currentZone, actName: null, actId: null, known: false }
+          ? {
+              name: active.currentZone,
+              actName: inferred ? inferred.name : null,
+              actId: inferred ? inferred.id : null,
+              known: false
+            }
           : null,
       here,
-      forgotten,
+      forgotten: missed,
+      earlierUndone,
+      next,
       acts,
       reason: !active ? 'no-character' : !zoneEntry ? (active.currentZone ? 'unknown-zone' : 'no-zone') : null
     };
   }
+
 }
 
 module.exports = {

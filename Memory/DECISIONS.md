@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-038 — Sequence beats level; catch-up covers late starts
+
+Act detection replays the log's zone sequence and only lets a level band pick between
+same-named zones when there is no sequence at all. Completion assumptions are not inferred
+from level: instead, a "Mark earlier objectives done" button lets a player who installs
+Sarn mid-campaign (or on maps) declare the past done once. "Missed" is scoped to earlier
+areas of the current act, so the Companion never turns into a list of old acts.
+
 ## D-037 — Campaign tracking is log-only, per character, manual ticks
 
 Client.txt gives area entries and your level-ups, no objective confirmations. So the

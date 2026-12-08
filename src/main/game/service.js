@@ -102,6 +102,12 @@ function createCampaignService({ settings, userDataDir, onChanged, tail = true }
     return state();
   }
 
+  function completeBefore() {
+    if (tracker) tracker.completeBefore();
+    notify();
+    return state();
+  }
+
   function toggle(payload = {}) {
     if (tracker) {
       tracker.toggle(String(payload.objectiveId || ''), Boolean(payload.done), payload.characterId || null);
@@ -123,6 +129,7 @@ function createCampaignService({ settings, userDataDir, onChanged, tail = true }
     setCharacter,
     createCharacter,
     deleteCharacter,
+    completeBefore,
     toggle,
     refresh,
     restartIfNeeded

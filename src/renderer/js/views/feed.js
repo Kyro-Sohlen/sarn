@@ -1,111 +1,227 @@
-import { esc, kbdHtml, fmtBytes, timeAgo } from '../lib.js';
+import { esc } from '../lib.js';
 
-function trackerSummary(ctx) {
-  const tracker = ctx.tracker;
-  if (!tracker) return '<p class="muted small" style="margin:0">Campaign tracking is starting…</p>';
-  if (tracker.ok === false) {
-    return `<p class="muted small" style="margin:0">Campaign tracking is unavailable${
-      tracker.dataError === 'missing' ? ' for this game profile' : ''
-    }. The Campaign tab has the details.</p>`;
-  }
+const TYPE_LABEL = {
+  skill: 'skill point',
+  trial: 'trial',
+  lab: 'lab',
+  respec: 'respec',
+  quest: 'quest'
+};
 
-  const character = tracker.character
-    ? `${esc(tracker.character.name)} · level ${tracker.character.level || '?'}`
-    : 'No character yet — Sarn learns the name from the first level-up line.';
-  const zone = tracker.zone ? ` · ${esc(tracker.zone.name)}` : '';
-  const done = (tracker.acts || []).reduce((sum, act) => sum + act.done, 0);
-  const total = (tracker.acts || []).reduce((sum, act) => sum + act.total, 0);
-  const forgotten = (tracker.forgotten || []).length;
+function objectiveRow(objective, { showZone = false } = {}) {
+  const done = Boolean(objective.done);
+  const bits = [TYPE_LABEL[objective.type] || objective.type];
+  if (objective.lab) bits.push(`${objective.lab} lab`);
+  if (objective.optional) bits.push('optional');
+  const meta = showZone
+    ? `${esc(objective.actName || '')} · ${esc(objective.zone || '')} · ${esc(bits.join(' · '))}`
+    : esc(bits.join(' · '));
 
   return `
-    <p class="muted small" style="margin:0 0 4px">${character}${zone}</p>
-    <p class="muted small" style="margin:0">
-      <span class="chip ${forgotten ? 'chip-warn' : 'chip-good'}">${forgotten} forgotten</span>
-      <span class="chip">${done}/${total} objectives</span>
-      <span class="chip ${tracker.watching ? 'chip-good' : 'chip-warn'}">${
-        tracker.watching ? 'watching Client.txt' : esc(tracker.logError || 'not watching')
-      }</span>
-    </p>`;
+    <li class="check-item ${done ? 'is-done' : ''}">
+      <button class="check" data-objective="${esc(objective.id)}" data-done="${done ? 'false' : 'true'}"
+        aria-pressed="${done}" aria-label="${done ? 'Mark not done' : 'Mark done'}: ${esc(objective.text)}">
+        <svg class="icon"><use href="#i-check" /></svg>
+      </button>
+      <div class="check-body">
+        <span class="check-name">${esc(objective.text)}</span>
+        <span class="check-meta">${meta}</span>
+      </div>
+    </li>`;
+}
+
+function empty(text) {
+  return `<div class="empty"><span class="small">${esc(text)}</span></div>`;
+}
+
+function characterHero(tracker, ctx) {
+  const characters = tracker.characters || [];
+  const active = tracker.character;
+
+  const picker =
+    characters.length > 1
+      ? `<select class="input hero-select" id="campaign-character" aria-label="Active character">${characters
+          .map(
+            (character) =>
+              `<option value="${esc(character.id)}" ${
+                character.id === tracker.activeId ? 'selected' : ''
+              }>${esc(character.name)}</option>`
+          )
+          .join('')}</select>`
+      : `<span class="hero-name">${active ? esc(active.name) : 'No character yet'}</span>`;
+
+  const newRow = ctx.campaignNew
+    ? `<div class="campaign-row hero-new">
+        <input class="input" id="campaign-new-name" placeholder="Character name" value="${esc(
+          ctx.campaignDraft || ''
+        )}" autocomplete="off" />
+        <button class="btn btn-primary" data-action="campaign-create">Add</button>
+        <button class="btn btn-ghost" data-action="campaign-cancel">Cancel</button>
+      </div>`
+    : '';
+
+  const zoneName = tracker.zone ? tracker.zone.name : tracker.pendingZone || 'Waiting for a zone…';
+  const actName = tracker.zone ? tracker.zone.actName : null;
+  const level = active && active.level ? `Level ${active.level}` : 'Level unknown';
+  const klass = active && active.className ? ` · ${active.className}` : '';
+
+  const chips = [
+    tracker.watching
+      ? '<span class="chip chip-good">watching Client.txt</span>'
+      : `<span class="chip chip-warn">${esc(tracker.logError || (tracker.logPath ? 'not watching' : 'no log path'))}</span>`
+  ].join('');
+
+  return `
+    <section class="card campaign-hero">
+      <div class="hero-top">
+        <div class="hero-ident">
+          ${picker}
+          <span class="hero-meta">${esc(level)}${klass}</span>
+        </div>
+        <div class="hero-actions">
+          ${chips}
+          <button class="btn btn-ghost btn-compact" data-action="campaign-new" title="Add a character">＋</button>
+          ${
+            active
+              ? `<button class="btn btn-ghost btn-compact ${
+                  ctx.campaignDeleteArm ? 'is-danger' : ''
+                }" data-action="campaign-delete" title="Delete this character">${
+                  ctx.campaignDeleteArm ? 'Sure?' : '✕'
+                }</button>`
+              : ''
+          }
+        </div>
+      </div>
+      ${newRow}
+      <div class="hero-location">${esc(zoneName)}</div>
+      <div class="hero-sub">${actName ? esc(actName) : 'Path of Exile 1 campaign'}</div>
+      ${
+        tracker.earlierUndone
+          ? `<div class="hero-catchup">
+              <button class="btn btn-ghost" data-action="catch-up">${
+                ctx.catchUpArm
+                  ? 'Sure? Mark everything before this area done'
+                  : `Mark ${tracker.earlierUndone} earlier objectives done`
+              }</button>
+            </div>`
+          : ''
+      }
+    </section>`;
+}
+
+function hereCard(tracker) {
+  const pending = (tracker.here || []).filter((objective) => !objective.done);
+  return `
+    <section class="card">
+      <div class="card-head">
+        <span class="eyebrow">Here now</span>
+        ${pending.length ? `<span class="chip chip-brass">${pending.length}</span>` : ''}
+      </div>
+      ${
+        pending.length
+          ? `<ul class="checklist">${pending.map((objective) => objectiveRow(objective)).join('')}</ul>`
+          : empty('Nothing left in this area. Keep moving.')
+      }
+    </section>`;
+}
+
+function missedCard(tracker) {
+  const missed = tracker.forgotten || [];
+  if (!missed.length) return '';
+  return `
+    <section class="card">
+      <div class="card-head">
+        <span class="eyebrow">Missed</span>
+        <span class="chip chip-warn">${missed.length}</span>
+      </div>
+      <ul class="checklist">${missed
+        .map((objective) => objectiveRow(objective, { showZone: true }))
+        .join('')}</ul>
+    </section>`;
+}
+
+function nextCard(tracker) {
+  const next = tracker.next;
+  return `
+    <section class="card campaign-next">
+      <div class="card-head">
+        <span class="eyebrow">Next up</span>
+        ${next ? `<span class="chip">${esc(next.actName || '')}</span>` : ''}
+      </div>
+      ${
+        next
+          ? `<ul class="checklist">${objectiveRow(next, { showZone: true })}</ul>`
+          : empty('Campaign complete — nothing queued.')
+      }
+    </section>`;
 }
 
 export function render(ctx) {
-  const { state, log } = ctx;
-  const zoneName = log && log.ok && log.lastZone ? log.lastZone : null;
-
-  const locationChip = !log
-    ? '<span class="chip">not read</span>'
-    : log.ok
-      ? `<span class="chip chip-good">read ${esc(timeAgo(log.mtime))}</span>`
-      : `<span class="chip chip-warn">${esc(log.reason || 'unreadable')}</span>`;
-
-  const logLine = !log
-    ? `<p class="muted small">Campaign tracking reads Client.txt in the background. This button is a one-off health check of the file.</p>`
-    : log.ok
-      ? `<p class="muted small mono" title="${esc(log.path)}">${esc(fmtBytes(log.sizeBytes))} · ${esc(
-          log.lineCount
-        )} lines in tail${log.lastZone ? '' : ' · no zone line found'}</p>`
-      : `<p class="muted small">Could not read the log (${esc(log.reason || 'unknown')}). Set the path in Settings.</p>`;
-
-  return `
-    <div class="stack">
-      <section class="card">
-        <div class="card-head">
-          <span class="eyebrow">Location</span>
-          ${locationChip}
-        </div>
-        <div class="hero-zone ${zoneName ? '' : 'is-unknown'}">${zoneName ? esc(zoneName) : 'Not read yet'}</div>
-        <div class="hero-sub">
-          ${ctx.tracker && ctx.tracker.zone ? `<span class="chip chip-brass">${esc(ctx.tracker.zone.name)}</span>` : ''}
-        </div>
-        ${logLine}
-        <div class="hero-actions">
-          <button class="btn btn-primary" data-action="refresh">
-            <svg class="icon"><use href="#i-refresh" /></svg>
-            Read log once
-          </button>
-          <span class="hint">${kbdHtml(state.settings.hotkeys.refresh)}</span>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <span class="eyebrow">Campaign</span>
-          <span class="chip">live</span>
-        </div>
-        ${trackerSummary(ctx)}
-        <div class="hero-actions">
-          <button class="btn" data-action="open-campaign">Open campaign checklist</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <span class="eyebrow">Notes</span>
-          <span class="muted small" id="notes-status">saved</span>
-        </div>
-        <textarea class="notes" id="notes" spellcheck="false" placeholder="Build notes, shopping list, what to do next…">${esc(
-          state.settings.ui.notes || ''
-        )}</textarea>
-      </section>
-    </div>`;
+  const tracker = ctx.tracker;
+  if (!tracker) {
+    return `<section class="card">${empty('Campaign tracking is starting…')}</section>`;
+  }
+  if (tracker.ok === false) {
+    return `<section class="card">
+      <div class="card-head"><span class="eyebrow">Campaign</span><span class="chip chip-warn">unavailable</span></div>
+      ${empty(
+        tracker.dataError === 'missing'
+          ? 'No campaign data for this game profile.'
+          : 'Campaign tracking is not running.'
+      )}
+    </section>`;
+  }
+  return [
+    characterHero(tracker, ctx),
+    hereCard(tracker),
+    missedCard(tracker),
+    nextCard(tracker)
+  ].join('');
 }
 
 export function bind(panel, ctx) {
-  panel.querySelectorAll('[data-action="refresh"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.refresh());
+  panel.querySelector('#campaign-character')?.addEventListener('change', (event) => {
+    ctx.setCampaignCharacter(event.target.value);
   });
 
-  panel.querySelector('[data-action="open-campaign"]')?.addEventListener('click', () => {
-    ctx.openCampaign();
+  panel.querySelector('[data-action="campaign-new"]')?.addEventListener('click', () => {
+    ctx.campaignNew = true;
+    ctx.campaignDraft = '';
+    ctx.render();
   });
 
-  const notes = panel.querySelector('#notes');
-  if (notes) {
-    const save = ctx.debouncedSaveNotes();
-    notes.addEventListener('input', () => {
-      const status = panel.querySelector('#notes-status');
-      if (status) status.textContent = 'saving…';
-      save(notes.value);
+  panel.querySelector('[data-action="campaign-cancel"]')?.addEventListener('click', () => {
+    ctx.campaignNew = false;
+    ctx.campaignDraft = '';
+    ctx.render();
+  });
+
+  panel.querySelector('[data-action="campaign-create"]')?.addEventListener('click', () => {
+    const input = panel.querySelector('#campaign-new-name');
+    ctx.createCampaignCharacter(input ? input.value : '');
+  });
+
+  panel.querySelector('#campaign-new-name')?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    ctx.createCampaignCharacter(event.target.value);
+  });
+
+  panel.querySelector('#campaign-new-name')?.addEventListener('input', (event) => {
+    ctx.campaignDraft = event.target.value;
+  });
+
+  panel.querySelector('[data-action="campaign-delete"]')?.addEventListener('click', () => {
+    ctx.deleteCampaignCharacter();
+  });
+
+  panel.querySelector('[data-action="catch-up"]')?.addEventListener('click', () => {
+    ctx.completeEarlier();
+  });
+
+  panel.querySelectorAll('[data-objective]').forEach((button) => {
+    button.addEventListener('click', () => {
+      ctx.toggleObjective(button.dataset.objective, button.dataset.done === 'true');
     });
-  }
+  });
 }

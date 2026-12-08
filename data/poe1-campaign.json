@@ -41,26 +41,6 @@
           "objectives": []
         },
         {
-          "name": "The Flooded Depths",
-          "objectives": [
-            {
-              "id": "a1-dweller",
-              "type": "skill",
-              "text": "Kill the Dweller of the Deep — skill point"
-            }
-          ]
-        },
-        {
-          "name": "The Ship Graveyard Cave",
-          "objectives": [
-            {
-              "id": "a1-fairgraves",
-              "type": "skill",
-              "text": "Defeat Fairgraves, take the Allflame — skill point"
-            }
-          ]
-        },
-        {
           "name": "The Fetid Pool",
           "objectives": [
             {
@@ -72,6 +52,16 @@
           ]
         },
         {
+          "name": "The Flooded Depths",
+          "objectives": [
+            {
+              "id": "a1-dweller",
+              "type": "skill",
+              "text": "Kill the Dweller of the Deep — skill point"
+            }
+          ]
+        },
+        {
           "name": "The Lower Prison",
           "objectives": [
             {
@@ -79,6 +69,16 @@
               "type": "trial",
               "text": "Trial of Ascendancy — spike traps",
               "lab": "normal"
+            }
+          ]
+        },
+        {
+          "name": "The Ship Graveyard Cave",
+          "objectives": [
+            {
+              "id": "a1-fairgraves",
+              "type": "skill",
+              "text": "Defeat Fairgraves, take the Allflame — skill point"
             }
           ]
         }

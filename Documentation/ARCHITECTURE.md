@@ -12,7 +12,8 @@
   changes, exposes state/actions to IPC.
 - `data/poe1-campaign.json` — acts → zones → objectives (skill / trial / lab / respec /
   quest), overridable from the userData `data` directory.
-- `src/renderer/js/views/campaign.js` — Here now, Forgotten, Acts.
+- `src/renderer/js/views/feed.js` — the Companion dashboard: character hero, Here now,
+  Missed, Next up.
 
 IPC: `sarn:campaign:*` (state, character, create, delete, toggle, refresh) plus the
 `sarn:campaign:changed` push.

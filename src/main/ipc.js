@@ -87,6 +87,7 @@ function registerIpc(ctx) {
   ipcMain.handle('sarn:campaign:create', (_event, name) => campaign()?.createCharacter(name) || { ok: false });
   ipcMain.handle('sarn:campaign:delete', (_event, id) => campaign()?.deleteCharacter(id) || { ok: false });
   ipcMain.handle('sarn:campaign:toggle', (_event, payload) => campaign()?.toggle(payload || {}) || { ok: false });
+  ipcMain.handle('sarn:campaign:complete-before', () => campaign()?.completeBefore() || { ok: false });
   ipcMain.handle('sarn:campaign:refresh', () => campaign()?.refresh() || { ok: false });
 
   ipcMain.handle('sarn:clipboard:read', async () => {

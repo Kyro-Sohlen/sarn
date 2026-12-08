@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.49.1 — 2026-12-08 — Companion is the dashboard
+
+- **S always lands on the Companion.** The Campaign tab is gone; the Companion is the
+  checklist: character hero (name, class, level, area), *Here now*, *Missed*, *Next up*.
+  No act list, no duplicate title, no MB/line-count noise, no manual Refresh inside the
+  card (the top-bar button still reads the log once for a health check).
+- **Act resolution is sequence-based, not level-based.** The log is replayed in order and
+  a repeated zone name stays in the current act; the level band is only a tiebreak when a
+  character has no position yet (fresh install/cleared log). A stored position that the
+  level makes impossible is repaired on load.
+- **"Mark earlier objectives done"** button: for players who install Sarn mid-campaign
+  (or on maps), one confirmation marks everything before the current area done. Earlier
+  acts are never shown as a to-do list.
+- **Class is parsed** from level lines ("Kyhro (Warden) is now level 40") and shown next
+  to the level.
+- Fixed Act 1 zone order (Lower Prison before Ship Graveyard) and removed the stale
+  Campaign view module.
+
 ## 0.49.0 — 2026-12-08 — campaign tracking (M2)
 
 The companion now follows the campaign from Client.txt instead of asking for a manual

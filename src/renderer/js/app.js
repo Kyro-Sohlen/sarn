@@ -1,14 +1,12 @@
 import { esc, toast, debounce } from './lib.js';
 import * as feedView from './views/feed.js';
-import * as campaignView from './views/campaign.js';
 import * as settingsView from './views/settings.js';
 
-const VIEWS = { feed: feedView, campaign: campaignView, settings: settingsView };
-const TITLES = { feed: 'Companion', campaign: 'Campaign', settings: 'Settings' };
+const VIEWS = { feed: feedView, settings: settingsView };
+const TITLES = { feed: 'Companion', settings: 'Settings' };
 
 const panels = {
   feed: document.getElementById('view-feed'),
-  campaign: document.getElementById('view-campaign'),
   settings: document.getElementById('view-settings')
 };
 
@@ -21,6 +19,7 @@ const ctx = {
   campaignNew: false,
   campaignDraft: '',
   campaignDeleteArm: false,
+  catchUpArm: false,
   render: renderActive,
   toast,
   save,
@@ -29,9 +28,9 @@ const ctx = {
   setGame,
   toggleQuest,
   setCampaignCharacter,
-  openCampaign,
   createCampaignCharacter,
   deleteCampaignCharacter,
+  completeEarlier,
   toggleObjective,
   refreshCampaign,
   openExternal,
@@ -112,22 +111,12 @@ function setView(name, { persist = true } = {}) {
   renderChrome();
   renderActive();
 
-  if (name === 'campaign') {
-    loadTracker().then(() => {
-      if (ctx.view === 'campaign') renderActive();
-    });
-  }
-
   if (persist && ctx.state && ctx.state.settings.ui.lastView !== name) {
     window.sarn.updateSettings({ ui: { lastView: name } }).catch(() => {});
   }
 }
 
 /* ---------- campaign tracking ---------- */
-
-function openCampaign() {
-  setView('campaign');
-}
 
 async function loadTracker() {
   try {
@@ -140,6 +129,7 @@ async function loadTracker() {
 async function setCampaignCharacter(id) {
   ctx.tracker = await window.sarn.campaignSetCharacter(id);
   ctx.campaignDeleteArm = false;
+  ctx.catchUpArm = false;
   renderActive();
 }
 
@@ -158,6 +148,19 @@ async function createCampaignCharacter(name) {
   ctx.campaignNew = false;
   ctx.campaignDraft = '';
   renderActive();
+}
+
+async function completeEarlier() {
+  if (!ctx.catchUpArm) {
+    ctx.catchUpArm = true;
+    renderActive();
+    return;
+  }
+  ctx.catchUpArm = false;
+  const before = ctx.tracker && ctx.tracker.earlierUndone ? ctx.tracker.earlierUndone : 0;
+  ctx.tracker = await window.sarn.campaignCompleteBefore();
+  renderActive();
+  toast(before ? `Marked ${before} earlier objectives done` : 'Nothing to catch up');
 }
 
 async function deleteCampaignCharacter() {
@@ -401,7 +404,7 @@ async function boot() {
   await loadTracker();
 
   bindChrome();
-  setView(ctx.state.settings.ui.lastView || 'feed', { persist: false });
+  setView('feed', { persist: false });
   renderChrome();
 
   if (ctx.state.hotkeyFailures && ctx.state.hotkeyFailures.length) {
@@ -431,12 +434,17 @@ window.sarn.onState((next) => {
   applyState(next, { renderView: gameChanged });
   if (gameChanged) {
     loadTracker().then(() => {
-      if (ctx.view === 'campaign') renderActive();
+      renderActive();
     });
   }
 });
 
 window.sarn.onRefresh(() => refresh());
+
+// Opening the lens always lands on the Companion, even if another tab was left open.
+window.sarn.onHome(() => {
+  if (ctx.view !== 'feed') setView('feed');
+});
 
 window.sarn.onCampaign((next) => {
   ctx.tracker = next;

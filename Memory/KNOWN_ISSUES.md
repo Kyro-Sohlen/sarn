@@ -4,9 +4,11 @@
 
 - Objectives are ticked by hand: Client.txt does not log quest/trial completion.
 - Character identity needs a level-up line; a brand-new log or a returning character can
-  be added manually from the Campaign tab.
+  be added manually from the Companion ("＋").
 - PoE 2 has no watcher patterns beyond `[SCENE] Set Source` and its campaign data is still
   the skeleton.
+- A log cleared before Sarn's first run leaves no sequence; the level band then picks the
+  act, and the catch-up button is the escape hatch.
 - The campaign dataset is marked `verified: false` (facts sourced from the wiki/guide,
   but not yet checked zone-by-zone in game).
 

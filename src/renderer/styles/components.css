@@ -514,3 +514,95 @@ kbd {
   height: 100%;
   background: var(--brass);
 }
+
+/* Companion home */
+.campaign-hero {
+  background: linear-gradient(158deg, rgba(201, 169, 106, 0.14), rgba(255, 255, 255, 0.025) 48%);
+  border-color: var(--brass-line);
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hero-ident {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hero-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.hero-select {
+  max-width: 210px;
+}
+
+.hero-meta {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.btn-compact {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+.hero-location {
+  margin-top: 16px;
+  font-size: 26px;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.hero-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--brass);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.hero-new {
+  margin-top: 10px;
+}
+
+.campaign-next {
+  border-color: rgba(201, 169, 106, 0.26);
+}
+
+.hero-catchup {
+  margin-top: 12px;
+}
+
+.hero-catchup .btn {
+  width: 100%;
+  justify-content: center;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.hero-catchup .btn:hover {
+  color: var(--text);
+  border-color: var(--brass-line);
+}

@@ -39,6 +39,14 @@ const poe2Line = '2026/12/08 20:00:07 4 cffb06be [INFO Client 1] [SCENE] Set Sou
 
 check('parse: zone', parseLogLine(zoneLine)?.zone === 'The Flooded Depths');
 check('parse: level', parseLogLine(levelLine)?.name === 'Hero' && parseLogLine(levelLine)?.level === 12);
+
+const classLine = '2026/12/08 20:00:05 2 cffb06be [INFO Client 1] : Kyhro (Warden) is now level 41';
+check(
+  'parse: class on level line',
+  parseLogLine(classLine)?.name === 'Kyhro' &&
+    parseLogLine(classLine)?.className === 'Warden' &&
+    parseLogLine(classLine)?.level === 41
+);
 check('parse: party join ignored', parseLogLine(partyLine) === null);
 check('parse: poe2 scene', parseLogLine(poe2Line)?.zone === 'The Coast');
 
@@ -68,7 +76,33 @@ check('forgotten: previous zone not repeated when done', !state.forgotten.some((
 tracker.applyLine('2026/12/08 20:02:00 6 cffb06be [INFO Client 1] : You have entered The Coast.');
 state = tracker.state();
 check('unknown zone: reason', state.reason === 'unknown-zone', state.reason);
-check('forgotten: trial from passed zone', state.forgotten.some((objective) => objective.id === 'a1-trial'));
+
+// Position known again, later in the same act: the trial from the passed zone is missed.
+tracker.applyLine('2026/12/08 20:02:10 6 cffb06be [INFO Client 1] : You have entered The Ship Graveyard Cave.');
+state = tracker.state();
+check('missed: trial from a passed zone in this act', state.forgotten.some((objective) => objective.id === 'a1-trial'));
+check('next: after the current zone', state.next?.id === 'a2-trial-crypt' || state.next?.actId !== 'act1', state.next?.id);
+
+// Level 40 in Act 4 Highgate: the first half is assumed done, act resolves to Act 4,
+// and the next thing is Deshret's skill point (not an Act 9 objective).
+const act4 = new CampaignTracker({ storePath: join(dir, 'progress-act4.json'), campaign: data });
+act4.prime([
+  '2026/12/08 20:20:00 30 cffb06be [INFO Client 30] : Kyhro is now level 40',
+  '2026/12/08 20:21:00 31 cffb06be [INFO Client 30] : You have entered Highgate.'
+]);
+const act4State = act4.state();
+check('act: level 40 Highgate is Act 4', act4State.zone?.actName === 'Act 4', act4State.zone?.actName);
+check('missed: earlier acts assumed done at level 40', act4State.forgotten.length === 0, String(act4State.forgotten.length));
+check('next: Deshret after Highgate', act4State.next?.id === 'a4-deshret', act4State.next?.id);
+
+// Starting Sarn mid-campaign: one button marks everything before this area done.
+check('catch-up: earlier objectives counted', act4State.earlierUndone > 0, String(act4State.earlierUndone));
+const caughtUp = act4.completeBefore();
+const afterCatchUp = act4.state();
+check('catch-up: reported how many were added', caughtUp.ok && caughtUp.added > 0, JSON.stringify(caughtUp));
+check('catch-up: nothing left before this area', afterCatchUp.earlierUndone === 0);
+check('catch-up: next objective unchanged', afterCatchUp.next?.id === 'a4-deshret', afterCatchUp.next?.id);
+check('catch-up: current area not force-completed', afterCatchUp.here?.every((objective) => !objective.done) === true);
 
 // Act progression: once Act 2 is reached, unfinished Act 1 objectives are "forgotten",
 // including quests in zones the player never entered.
@@ -76,8 +110,9 @@ tracker.applyLine('2026/12/08 20:02:30 8 cffb06be [INFO Client 1] : Hero is now 
 tracker.applyLine('2026/12/08 20:02:45 8 cffb06be [INFO Client 1] : You have entered The Western Forest.');
 state = tracker.state();
 check('act: zone resolves to Act 2', state.zone?.actName === 'Act 2', state.zone?.actName);
-check('forgotten: unfinished trial from the previous act', state.forgotten.some((objective) => objective.id === 'a1-trial'));
-check('forgotten: quest in a zone never entered', state.forgotten.some((objective) => objective.id === 'a1-fairgraves'));
+check('missed: earlier trial in this act', state.forgotten.some((objective) => objective.id === 'a2-trial-crypt'));
+check('missed: earlier acts are history, not a to-do', !state.forgotten.some((objective) => objective.actId === 'act1'));
+check('next: Wetlands bandits after Western Forest', state.next?.id === 'a2-bandits', state.next?.id);
 
 // Repeated zone names: level 60 means the Act 6 Lower Prison, not Act 1.
 const lateStore = join(dir, 'progress-late.json');

@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-12-08 (late) — Companion dashboard
+
+- Companion is the only checklist: character hero, Here now, Missed, Next up; act list and
+  log-size noise gone; S always opens it.
+- Act resolution now replays log sequence (repeated zone names stay in the current act);
+  level bands only break ties when there is no sequence.
+- "Mark earlier objectives done" button for mid-campaign installs; earlier acts are never
+  a to-do list.
+- Class parsed from level lines; old stores migrated (class split, impossible positions
+  repaired); Act 1 data order fixed.
+
 ## 2026-12-08 (night) — campaign tracking (M2 start)
 
 - Client.txt watcher with truncation/rotation handling and partial-line buffering; a
