@@ -8,9 +8,10 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut, BrowserWindow, ipcMain, protocol, screen } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
 // transparent always-on-top windows plus D3D swap chains can make the display
@@ -374,11 +375,10 @@ function registerIconProtocol() {
       const { pathname } = new URL(request.url);
       const name = path.basename(decodeURIComponent(pathname));
       if (!/^[a-z0-9._-]+\.png$/i.test(name)) return new Response('bad request', { status: 400 });
-      const data = await fs.promises.readFile(path.join(iconsDir(path.join(app.getPath('userData'), 'cache')), name));
-      return new Response(data, {
-        headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' }
-      });
-    } catch {
+      const target = path.join(iconsDir(path.join(app.getPath('userData'), 'cache')), name);
+      return net.fetch(pathToFileURL(target).toString());
+    } catch (error) {
+      console.error('[sarn-icon] failed', request.url, error.message);
       return new Response('not found', { status: 404 });
     }
   });

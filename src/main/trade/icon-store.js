@@ -148,4 +148,15 @@ async function warmIcons(entries, { cacheDir, concurrency = 3 } = {}) {
   return done;
 }
 
-// Persist anything the debounce has not written yet before the process exits.\nprocess.on('exit', () => {\n  for (const [cacheDir, manifest] of manifests) {\n    try {\n      fs.writeFileSync(manifestPath(cacheDir), JSON.stringify(manifest));\n    } catch {\n      /* best effort */\n    }\n  }\n});\n\nmodule.exports = { ensureIcon, resolveIcon, warmIcons, localUrl, isCached, iconsDir };
+// Persist anything the debounce has not written yet before the process exits.
+process.on('exit', () => {
+  for (const [cacheDir, manifest] of manifests) {
+    try {
+      fs.writeFileSync(manifestPath(cacheDir), JSON.stringify(manifest));
+    } catch {
+      /* best effort */
+    }
+  }
+});
+
+module.exports = { ensureIcon, resolveIcon, warmIcons, localUrl, isCached, iconsDir };

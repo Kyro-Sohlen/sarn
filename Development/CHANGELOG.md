@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.35.1 — 2026-12-08 — icon protocol actually serves
+
+The local icon path shipped in 0.35.0 had three small breakages that were invisible until
+the smoke assertion ran against an existing icon:
+
+- the icon-store tail was written as one escaped line, so `module.exports` never ran and
+  `iconsDir` was undefined in the protocol handler;
+- `main.js` used `pathToFileURL` without importing it;
+- the handler now returns `net.fetch(file://…)` instead of hand-built responses, which
+  gives the renderer a proper content type.
+
+`npm start -- --smoke` now fails if `sarn-icon://icons/chaos.png` is not served when the
+file is cached, so this cannot regress silently.
+
 ## 0.35.0 — 2026-12-08 — icons live in Sarn, not on the CDN
 
 Every currency, fragment, card and oil icon from GGG's static data is now downloaded
