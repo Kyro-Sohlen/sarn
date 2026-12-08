@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.57.1 — 2026-12-09 — magic item tooltips
+
+- Magic items print the base **inside the name** (`Continuous Jade Flask of the Hare`),
+  not on a separate line. The screen parser now finds a known base inside the name line,
+  marks the item Magic, and maps the class (`Jade Flask` → Flasks).
+- Fixes `Alt+S` refusing normal magic flasks/weapons with “No item tooltip found”.
+- Added a magic-flask test (name, base, class, mods).
+
 ## 0.57.0 — 2026-12-09 — screen check reliability
 
 - `Alt+S` no longer OCRs the whole monitor. It captures a **1300×1000 crop around the

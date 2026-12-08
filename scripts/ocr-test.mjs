@@ -92,6 +92,28 @@ assert.equal(noisyItem.item.mods.length, 6);
 assert.ok(noisyItem.item.mods.some((mod) => mod.text.startsWith('+4')));
 assert.ok(!noisyItem.item.mods.some((mod) => /^\d+$/.test(mod.text.trim())));
 
+const flask = buildItemText(
+  [
+    'CONTINUOUS JADE FLASK OF THE HARE',
+    'QUALITY: +20%',
+    'LASTS 7.20 SECONDS',
+    'CONSUMES 30 OF 60 CHARGES ON USE',
+    '+1500 TO EVASION RATING',
+    'REQUIRES LEVEL 27',
+    'USED WHEN CHARGES REACH FULL',
+    '21% INCREASED CHARGE RECOVERY',
+    '8% INCREASED MOVEMENT SPEED'
+  ],
+  { bases: new Set([...bases, 'Jade Flask']), uniques }
+);
+const flaskItem = parseItem(flask);
+assert.equal(flaskItem.ok, true, 'magic flask must parse');
+assert.equal(flaskItem.item.rarity, 'magic');
+assert.equal(flaskItem.item.name, 'Continuous Jade Flask of the Hare');
+assert.equal(flaskItem.item.baseType, 'Jade Flask');
+assert.equal(flaskItem.item.itemClass, 'Flasks');
+assert.ok(flaskItem.item.mods.length >= 3);
+
 assert.throws(() => buildItemText(['PRICE CHECK', 'LISTINGS', '2 buyable now'], { bases, uniques }), /No item tooltip found/);
 
 console.log('ocr tests passed: real tooltip, UI-noise rejection, copied text, currency');

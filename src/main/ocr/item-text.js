@@ -73,9 +73,12 @@ const CAP_WORDS = new Set([
   'auras',
   'buffs',
   'charges',
+  'charge',
   'flask',
   'gems',
   'gem',
+  'rating',
+  'movement',
   'bow',
   'bows',
   'arrow',
@@ -143,7 +146,11 @@ function isModLine(line) {
   if (!/[A-Za-z]/.test(line)) return false;
   if (STAT_WORDS.test(line) && /[A-Za-z]{4,}/.test(line)) {
     if (/^[+-]?\d/.test(line) || /%/.test(line)) return true;
-    if (/\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration)\b/i.test(line)) {
+    if (
+      /\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot)\b/i.test(
+        line
+      )
+    ) {
       return true;
     }
   }
@@ -164,6 +171,18 @@ function titleCase(value) {
     .replace(/['’]?[a-z]+/g, (word) => {
       if (!word) return word;
       return word[0].toUpperCase() + word.slice(1);
+    });
+}
+
+function titleCaseName(value) {
+  const small = new Set(['of', 'the', 'and', 'a', 'an']);
+  let index = 0;
+  return String(value)
+    .toLowerCase()
+    .replace(/[a-z][a-z'’]*/g, (word) => {
+      const keep = index === 0 || !small.has(word);
+      index += 1;
+      return keep ? word[0].toUpperCase() + word.slice(1) : word;
     });
 }
 
@@ -204,12 +223,31 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
     const key = norm(base);
     if (key && !baseKeys.has(key)) baseKeys.set(key, base);
   }
+  const baseList = [...baseKeys.entries()].sort((a, b) => b[0].length - a[0].length);
 
   const candidates = [];
   for (let index = 0; index < lines.length; index += 1) {
-    const key = norm(lines[index]);
-    if (!baseKeys.has(key)) continue;
-    const base = baseKeys.get(key);
+    const lineKey = norm(lines[index]);
+    let base = baseKeys.get(lineKey) || '';
+    let embedded = false;
+
+    // Magic items print "<prefix> <base> of <suffix>" as one line, so the base is
+    // embedded rather than on its own line.
+    if (!base && !isNoise(lines[index]) && !isModLine(lines[index])) {
+      const found = baseList.find(([key]) => {
+        if (key.length < 5) return false;
+        return (
+          lineKey.startsWith(`${key} `) ||
+          lineKey.endsWith(` ${key}`) ||
+          lineKey.includes(` ${key} `)
+        );
+      });
+      if (found) {
+        base = found[1];
+        embedded = true;
+      }
+    }
+    if (!base) continue;
 
     let stats = 0;
     let requiresNearby = false;
@@ -230,21 +268,28 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
       }
     }
 
-    let name = '';
-    for (let previous = index - 1; previous >= 0 && previous >= index - 3; previous -= 1) {
-      const line = lines[previous];
-      if (isNoise(line) || isModLine(line)) continue;
-      if (/^[A-Za-z][A-Za-z' -]{1,48}$/.test(line)) {
-        name = line;
+    let name = embedded ? lines[index] : '';
+    if (!embedded) {
+      for (let previous = index - 1; previous >= 0 && previous >= index - 3; previous -= 1) {
+        const line = lines[previous];
+        if (isNoise(line) || isModLine(line)) continue;
+        if (/^[A-Za-z][A-Za-z' -]{1,48}$/.test(line)) {
+          name = line;
+          break;
+        }
         break;
       }
-      break;
     }
 
-    candidates.push({ index, base, name, stats, requiresNearby, blockEnded });
+    candidates.push({ index, base, name, stats, requiresNearby, blockEnded, embedded });
   }
 
-  candidates.sort((a, b) => b.stats - a.stats || Number(b.requiresNearby) - Number(a.requiresNearby));
+  candidates.sort(
+    (a, b) =>
+      b.stats - a.stats ||
+      Number(a.embedded) - Number(b.embedded) ||
+      Number(b.requiresNearby) - Number(a.requiresNearby)
+  );
   const choice = candidates[0];
 
   if (!choice) {
@@ -255,12 +300,14 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set() } = {}
   }
 
   const { base } = choice;
-  let name = choice.name ? titleCase(choice.name) : '';
+  let name = choice.name ? (choice.embedded ? titleCaseName(choice.name) : titleCase(choice.name)) : '';
   if (name && norm(name) === norm(base)) name = '';
   const uniqueNames = new Set([...uniques].map((value) => String(value).toLowerCase()));
   const knownUnique = name && uniqueNames.has(name.toLowerCase());
-  let rarity = knownUnique ? 'unique' : name ? 'rare' : 'normal';
+  let rarity;
   if (explicitRarity) rarity = explicitRarity;
+  else if (choice.embedded) rarity = knownUnique ? 'unique' : 'magic';
+  else rarity = knownUnique ? 'unique' : name ? 'rare' : 'normal';
   const itemClass = explicitClass || classForBase(base) || (rarity === 'currency' ? 'Currency' : '');
   const displayName = rarity === 'normal' || rarity === 'currency' ? base : name || base;
 
