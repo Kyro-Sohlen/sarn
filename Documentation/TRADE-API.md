@@ -293,6 +293,16 @@ text uses "+#%". Range parsing keeps the sign, bounds stay negative (not clamped
 stat matching ignores the sign before a placeholder. Exposure and minion resistance lines
 are excluded from the player-resistance pseudo aggregate.
 
+## Unique jewels
+
+- A normal unique: `name` + `type` (base).
+- An **unidentified** unique has no printable name, so searching "Timeless Jewel" as a
+  name is invalid. Use `type` + `type_filters.rarity = unique` +
+  `misc_filters.identified = false` (135 listings for Timeless Jewel).
+- **Timeless Jewel seeds** resolve to `explicit.pseudo_timeless_jewel_<akhara>` (e.g.
+  `…_balbala` for "Denoted service of # dekhara in the akhara of Balbala"). The seed is
+  an exact value: send `{ min: seed, max: seed }` (4195 → 8 listings).
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

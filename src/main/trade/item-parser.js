@@ -258,6 +258,7 @@ function parseItem(raw) {
     }
     if (/^Mirrored$/i.test(trimmed)) item.mirrored = true;
     if (/^(Split|Unidentified|Synthesised Item|Unmodifiable)$/i.test(trimmed)) item.flags.push(trimmed);
+    if (/^Unidentified$/i.test(trimmed)) item.unidentified = true;
     if (/^Fractured Item$/i.test(trimmed)) item.fractured = true;
   }
 

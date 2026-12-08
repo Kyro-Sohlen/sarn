@@ -326,6 +326,7 @@ function summaryHtml(result, compact = false, ctx = {}) {
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
     item.visceraSlotLabel ? item.visceraSlotLabel : '',
+    item.unidentified ? 'unidentified' : '',
     item.corrupted ? 'corrupted' : ''
   ].filter(Boolean);
 

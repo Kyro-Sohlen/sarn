@@ -55,10 +55,17 @@ function buildQuery(
   const tradeBase = item.tradeBase || item.baseType;
 
   if (item.rarity === 'unique') {
-    if (item.name) query.name = item.name;
+    // An unidentified unique has no printable name; the base plus "unidentified" is
+    // the only honest query.
+    if (!item.unidentified && item.name) query.name = item.name;
     // 77 unique names exist on more than one base (Precursor's Emblem on five
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
     if (withBase && tradeBase) query.type = tradeBase;
+    if (item.unidentified) {
+      query.filters = query.filters || {};
+      query.filters.type_filters = { filters: { rarity: { option: 'unique' } } };
+      misc.identified = { option: 'false' };
+    }
 
     if (variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
     else if (variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };

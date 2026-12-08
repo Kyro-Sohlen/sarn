@@ -1098,11 +1098,15 @@ async function priceCheck({
   const useExactBase = exactBase === undefined ? item.rarity === 'magic' : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
-  const specs = attempt.mods.map((group) => ({
-    id: group.id,
-    min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
-    max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null
-  }));
+  const specs = attempt.mods.map((group) => {
+    const min = groupMin(group, item, mins, attempt.margin, attempt.rangeMin);
+    const max = Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null;
+    // Timeless jewels are identified by their seed; a range would mix outcomes.
+    if (/^explicit\.pseudo_timeless_jewel_/.test(group.id)) {
+      return { id: group.id, min: group.roll, max: group.roll };
+    }
+    return { id: group.id, min, max };
+  });
 
   // Built before the search so a rate-limited check still shows the item and its
   // stats instead of a bare error card.
@@ -1186,7 +1190,13 @@ async function priceCheck({
 
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
-  if ((search.total || 0) === 0 && item.rarity === 'unique' && item.baseType && fallbackBudget()) {
+  if (
+    (search.total || 0) === 0 &&
+    item.rarity === 'unique' &&
+    !item.unidentified &&
+    item.baseType &&
+    fallbackBudget()
+  ) {
     try {
       const withoutBase = await runSearch(item, appliedSpecs, league, category, {
         ...searchOptions,

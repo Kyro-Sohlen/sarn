@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-033 — Unidentified uniques search by type, Timeless seeds are exact
+
+An unidentified unique prints only its base type, so `name` is invalid — the query uses
+type + unique rarity + `identified: false`. A Timeless Jewel's "Denoted service of #"
+line is a GGG pseudo stat keyed by akhara; the seed determines the jewel's passives, so
+the filter is sent as an exact value rather than a floor.
+
 ## D-032 — Viscera are searched by slot + stripped type
 
 A viscera prints its slot ("Upper Limb") instead of a base type, and the trade type drops

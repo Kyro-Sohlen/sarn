@@ -1,0 +1,11 @@
+Item Class: Jewels
+Rarity: Unique
+Timeless Jewel
+--------
+Item Level: 85
+--------
+Unidentified
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+--------
+Note: ~b/o 31 mirror

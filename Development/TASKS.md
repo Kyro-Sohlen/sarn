@@ -65,6 +65,7 @@
 | M3-19 | Class-aware default stats | done | weapon/caster/armour/shield/quiver/jewellery/jewel/cluster/flask rulesets, DoT multiplier included, scored by roll quality |
 | M3-20 | Viscera support | done | slot line → category (head/arm/body/leg), tier word stripped from the type, implicit roll ticked |
 | M3-21 | Popup minimum height | done | 420 px floor, 6 px hysteresis, fit includes body padding |
+| M3-22 | Unique jewels | done | unidentified uniques by type+rarity+identified:false; timeless seeds exact; Watcher's Eye aura mods resolve |
 
 ## M1 — log depth — open
 

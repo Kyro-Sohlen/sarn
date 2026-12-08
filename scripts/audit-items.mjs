@@ -153,7 +153,10 @@ const fixtures = [
   ['viscera-pocked-arm.txt', (item) => item.itemClass === 'Viscera' && item.visceraSlot === 'arm'],
   ['viscera-blazing-skull.txt', (item) => item.visceraSlot === 'head' && item.tradeBase === 'Blazing Skull'],
   ['viscera-devourer-antenna.txt', (item) => item.visceraSlot === 'arm' && item.tradeBase === "Devourer's Antenna"],
-  ['viscera-flaming-furnace.txt', (item) => item.visceraSlot === 'body' && item.tradeBase === 'Flaming Furnace']
+  ['viscera-flaming-furnace.txt', (item) => item.visceraSlot === 'body' && item.tradeBase === 'Flaming Furnace'],
+  ['brutal-restraint.txt', (item) => item.name === 'Brutal Restraint' && item.baseType === 'Timeless Jewel'],
+  ['timeless-unidentified-85.txt', (item) => item.rarity === 'unique' && item.unidentified === true],
+  ['watchers-eye-a.txt', (item) => item.name === "Watcher's Eye" && item.mods.length === 5]
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -532,6 +535,34 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   }
   const exposureGroups = groupFilters([{ mod: exposure.mods[0], stat: exposureStat }], statData);
   if (exposureGroups[0]?.pseudo) problems.push('signed range: exposure became a player-resistance pseudo');
+}
+
+// Unique jewels: unidentified uniques are searched by type + unique + identified:false,
+// and a Timeless Jewel's seed is an exact value.
+{
+  const { buildQuery } = require('../src/main/trade/query');
+
+  const unidentified = parseItem(
+    readFileSync(new URL('../test/fixtures/timeless-unidentified-85.txt', import.meta.url), 'utf8')
+  ).item;
+  const unidentifiedQuery = buildQuery(unidentified, [], { category: null });
+  if (unidentifiedQuery.query.name) problems.push('unidentified unique: name must be omitted');
+  if (unidentifiedQuery.query.type !== 'Timeless Jewel') problems.push('unidentified unique: type');
+  const rarity = unidentifiedQuery.query.filters?.type_filters?.filters?.rarity?.option;
+  const identified = unidentifiedQuery.query.filters?.misc_filters?.filters?.identified?.option;
+  if (rarity !== 'unique') problems.push('unidentified unique: rarity filter');
+  if (identified !== 'false') problems.push('unidentified unique: identified filter');
+
+  const brutal = parseItem(
+    readFileSync(new URL('../test/fixtures/brutal-restraint.txt', import.meta.url), 'utf8')
+  ).item;
+  const seed = resolveMod(brutal.mods[0], statData.index, brutal.mods[0].type, {});
+  if (!seed || seed.id !== 'explicit.pseudo_timeless_jewel_balbala') {
+    problems.push('timeless jewel: seed stat not resolved');
+  }
+  const seedQuery = buildQuery(brutal, [{ id: seed.id, min: 4195, max: 4195 }], { category: null });
+  const value = seedQuery.query.stats[0].filters[0].value;
+  if (value.min !== 4195 || value.max !== 4195) problems.push('timeless jewel: seed must be an exact value');
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.44.0 — 2026-12-08 — unique jewels
+
+Three jewel shapes that needed their own handling, all verified live in Covens:
+
+- **Watcher's Eye** (and any unique with a real name): name + base search; all five aura
+  mods resolve to trade stats (cold damage while affected by Hatred, reflected physical
+  prevention, …). 10,000+ listings, first 1c.
+- **Unidentified unique** ("Timeless Jewel", no printed name): searching the generic base
+  as a name is invalid, so it now searches **type + rarity unique + identified:false**.
+  135 listings, first 40c.
+- **Timeless Jewel seed** ("Denoted service of 4195 dekhara in the akhara of Balbala"
+  resolves to GGG's `explicit.pseudo_timeless_jewel_balbala`). Ticking that row sends an
+  **exact** value (min = max = 4195), because a seed range mixes outcomes: 8 listings.
+
+"Note: ~b/o …" lines stay out of the mod list; `Unidentified` now appears in the item
+subtitle.
+
 ## 0.43.1 — 2026-12-08 — signed rolls
 
 More viscera shapes exposed three problems with negative stats:
