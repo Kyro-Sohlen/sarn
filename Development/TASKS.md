@@ -69,6 +69,7 @@
 | M3-23 | Wombgifts + Valdo maps | done | wombgift category+type (Hiveblood/grows-into shown); Valdo fixed type, name not searchable |
 | M3-24 | Base-only search | done | normal items exact base; grown bases get defaults; stats/base switch clears stats |
 | M3-25 | Stats/base switch | done | pill switch; base mode keeps fractured stats; belt ES/regen defaults |
+| M3-26 | Remove redundant chips | done | category/exact-base and fractured-only chips gone; number spinners hidden |
 
 ## M1 — log depth — open
 

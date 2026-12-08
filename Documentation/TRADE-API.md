@@ -314,6 +314,10 @@ are excluded from the player-resistance pseudo aggregate.
 
 ## Base item searches
 
+Category/exact-base and fractured-only chips were removed in 0.47.1: the stats/base
+switch is the only base control. Stats mode uses category for rares, exact base for
+normal/magic; base mode always uses the exact base with fractured stats only.
+
 A normal item has no affixes; its base type is the item. The popup's **stats | base**
 switch sends `type: <base>` with only fractured stats (or none) in base mode
 (Simplex Amulet → 3,326 listings; fractured Ezomyte Dagger → 51). Exact base is also the

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.47.1 — 2026-12-08 — fewer controls, cleaner fields
+
+- Removed the **category / exact base** chip. The stats/base switch is the only base
+  control now; normal and magic items always use their exact base, rares their category,
+  uniques name + base.
+- Removed the **fractured** chip (search fractured copies only). Base mode already keeps
+  the item's fractured stats, and a fractured stat can only exist on a fractured item, so
+  the mode covers it.
+- **Number fields have no spinner arrows**; the arrows did not fit the 46 px fields. Type
+  a value, or drag the slider.
+
+Known tradeoff, recorded honestly: in **stats** mode a rare searches its category, so
+"exact base + non-fractured stats" is no longer reachable. Base mode gives exact base with
+fractured stats only. If that combination proves useful, it can return as an option inside
+the switch rather than a chip.
+
 ## 0.47.0 — 2026-12-08 — the stats/base switch
 
 The two chips were the wrong control; a switch says it better:

@@ -31,10 +31,8 @@ const ctx = {
   toggleListing,
   setMin,
   setMax,
-  toggleBase,
   switchToBase,
   switchToStats,
-  toggleFractured,
   toggleCorrupted
 };
 
@@ -336,20 +334,6 @@ function switchToStats() {
   ctx.mins = {};
   ctx.maxs = {};
   void runCheck();
-}
-
-function toggleBase() {
-  const current =
-    ctx.exactBase === undefined || ctx.exactBase === null
-      ? Boolean(ctx.trade && ctx.trade.exactBase)
-      : Boolean(ctx.exactBase);
-  ctx.exactBase = !current;
-  markDirty();
-}
-
-function toggleFractured() {
-  ctx.fracturedOnly = !ctx.fracturedOnly;
-  markDirty();
 }
 
 function toggleCorrupted() {

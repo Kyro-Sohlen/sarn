@@ -259,15 +259,11 @@ function filtersHtml(result, ctx = {}) {
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        ${result.item.rarity === 'unique' || result.isWarrant ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
-          ${result.exactBase ? 'exact base' : 'category'}
-        </button>`}
         ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<div class="mode-switch" role="group" aria-label="Search mode">
           <span class="mode-thumb ${baseItemMode ? 'is-base' : ''}"></span>
           <button class="mode-option ${baseItemMode ? '' : 'is-active'}" data-action="mode-stats" title="Search the item's rolled stats">stats</button>
           <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
         </div>`}
-        ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
         ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
         ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
@@ -481,20 +477,12 @@ export function bind(panel, ctx) {
     button.addEventListener('click', () => ctx.searchNow && ctx.searchNow());
   });
 
-  panel.querySelectorAll('[data-action="base"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.toggleBase && ctx.toggleBase());
-  });
-
   panel.querySelectorAll('[data-action="mode-stats"]').forEach((button) => {
     button.addEventListener('click', () => ctx.switchToStats && ctx.switchToStats());
   });
 
   panel.querySelectorAll('[data-action="mode-base"]').forEach((button) => {
     button.addEventListener('click', () => ctx.switchToBase && ctx.switchToBase());
-  });
-
-  panel.querySelectorAll('[data-action="fractured"]').forEach((button) => {
-    button.addEventListener('click', () => ctx.toggleFractured && ctx.toggleFractured());
   });
 
   panel.querySelectorAll('[data-action="corrupted"]').forEach((button) => {

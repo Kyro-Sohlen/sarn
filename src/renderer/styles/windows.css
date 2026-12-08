@@ -438,3 +438,15 @@
 .mode-option.is-active {
   color: var(--text);
 }
+
+/* Number fields: no spinner arrows (they do not fit the small stat fields). */
+.stat-number::-webkit-outer-spin-button,
+.stat-number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stat-number {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
