@@ -1,0 +1,29 @@
+Item Class: Maps
+Rarity: Unique
+Acton's Nightmare
+Map (Tier 4)
+--------
+Atlas Drops: +88% (augmented)
+Item Rarity: +226% (augmented)
+--------
+Item Level: 72
+--------
+Monster Level: 71
+--------
+{ Unique Modifier }
+Area is inhabited by Skeletons — Unscalable Value
+{ Unique Modifier }
+Area is a large Maze — Unscalable Value
+{ Unique Modifier }
+Restless Dead — Unscalable Value
+{ Unique Modifier }
+Area contains a Large Chest — Unscalable Value
+{ Unique Modifier — Damage, Elemental, Fire }
+Area has patches of Burning Ground
+--------
+Curious, she shook it then,
+And tiny screams emerged.
+Curiouser, she shook again,
+And an eerie silence purred.
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. 

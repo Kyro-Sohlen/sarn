@@ -1,0 +1,9 @@
+Item Class: Map Fragments
+Rarity: Normal
+Fragment of Enslavement
+--------
+Stack Size: 1/10
+--------
+Freedom is won, not given.
+--------
+Can be used in a personal Map Device.

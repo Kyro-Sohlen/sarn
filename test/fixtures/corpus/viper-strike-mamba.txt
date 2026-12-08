@@ -1,0 +1,34 @@
+Item Class: Skill Gems
+Rarity: Gem
+Viper Strike of the Mamba
+--------
+Attack, Duration, Melee, Strike, Chaos
+Level: 8
+Cost: 7 Mana
+Attack Damage: 227.8% of base
+Effectiveness of Added Damage: 227%
+--------
+Requirements:
+Level: 24
+Dex: 58
+--------
+Hits enemies, converting some of your physical damage to chaos damage and inflicting poison which will be affected by modifiers to skill duration. If dual wielding, deals the damage of both weapons in one strike. Requires a claw, dagger or sword.
+--------
+30% less Attack Speed if Dual Wielding
+20% less Hit Damage while Dual Wielding
+Base duration is 2.00 seconds
+60% of Physical Damage Converted to Chaos Damage
+60% chance to Poison on Hit
+(Poison deals Chaos Damage over time, based on the base Physical and Chaos Damage of the Skill. Multiple instances of Poison stack)
+200% more Damage with Poison
+Cannot inflict multiple Poisons in the same Hit
+Cannot inflict Poison on Poisoned Enemies
+
+Additional Effects From Quality:
++0(0-40)% more Damage with Poison
+--------
+Experience: 133.463/169.595
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured

@@ -1,0 +1,18 @@
+Item Class: Maps
+Rarity: Magic
+Ceremonial Map of Giants (Tier 1)
+--------
+Atlas Drops: +23% (augmented)
+Item Rarity: +14% (augmented)
+Monster Pack Size: +9% (augmented)
+--------
+Item Level: 65
+--------
+Monster Level: 68
+--------
+{ Prefix Modifier "Ceremonial" (Tier: 1) }
+Area contains many Totems — Unscalable Value
+{ Suffix Modifier "of Giants" (Tier: 1) }
+Monsters have 45% increased Area of Effect
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. 

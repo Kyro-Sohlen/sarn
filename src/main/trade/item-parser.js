@@ -192,9 +192,31 @@ function parseItem(raw) {
 
   item.typeLine = item.baseType || item.name;
 
+  // Gems: the gem's own level is in the property block (section 2), before the
+  // "Requirements:" block which may also print a bare "Level: N".
+  const properties = sections[1] || [];
+  for (const line of properties) {
+    const trimmed = line.trim();
+    const level = /^Level:\s*(\d+)(\s*\(Max\))?$/i.exec(trimmed);
+    if (level) {
+      item.gemLevel = Number(level[1]);
+      if (level[2]) item.gemLevelMax = true;
+    }
+  }
+  if (/^Transfigured$/im.test(raw)) item.gemTransfigured = true;
+  if (/^Vaal$/im.test(raw)) item.gemVaal = true;
+
   for (const line of lines) {
     const trimmed = line.trim();
     if (/^Item Level:/i.test(trimmed)) item.itemLevel = Number(trimmed.replace(/^Item Level:\s*/i, '')) || null;
+    // Maps print their tier inside the type line: "Ceremonial Map (Tier 11)".
+    const mapTier = /\(Tier (\d+)\)/i.exec(trimmed);
+    if (mapTier && /map/i.test(item.itemClass || '')) item.mapTier = Number(mapTier[1]);
+    const stack = /^Stack Size:\s*(\d+)\s*\/\s*(\d+)$/i.exec(trimmed);
+    if (stack) {
+      item.stackSize = Number(stack[1]);
+      item.stackMax = Number(stack[2]);
+    }
     if (/^Mercenary Level:/i.test(trimmed)) {
       item.mercenaryLevel = Number(trimmed.replace(/^Mercenary Level:\s*/i, '')) || null;
     }
@@ -276,7 +298,12 @@ function parseItem(raw) {
 
   item.fractured = item.mods.some((mod) => mod.type === 'fractured');
 
-  if (!item.mods.length && item.rarity !== 'unique' && item.rarity !== 'normal') {
+  // Gems, currency, cards and fragments carry their information in properties and
+  // description blocks, not in mod lines — an empty mod list is normal for them.
+  const emptyModsAllowed =
+    ['unique', 'normal', 'gem', 'currency', 'divination card'].includes(item.rarity) ||
+    /currency|fragment|divination|map item|gem/i.test(item.itemClass || '');
+  if (!item.mods.length && !emptyModsAllowed) {
     return { ok: false, reason: 'no-mods', item };
   }
 

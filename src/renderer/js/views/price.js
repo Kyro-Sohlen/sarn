@@ -85,13 +85,21 @@ function filtersHtml(result, ctx = {}) {
       </div>`;
 
   if (!result.filters.length) {
+    const description = result.gem
+      ? `Gem — ${[
+          result.gem.level ? `level ${result.gem.level}${result.gem.maxLevel ? ' (max)' : ''}` : null,
+          result.gem.quality ? `${result.gem.quality}% quality` : null,
+          result.gem.corrupted ? 'corrupted' : null
+        ]
+          .filter(Boolean)
+          .join(', ') || 'by name'}`
+      : result.item && result.item.rarity === 'unique'
+        ? 'Unique — compared by name and base type.'
+        : 'No stat filters for this item.';
+
     return `<section class="card">
-      <div class="card-head"><span class="eyebrow">Stat filters</span></div>
-      <p class="muted small" style="margin:0">${
-        result.item && result.item.rarity === 'unique'
-          ? 'Unique — compared by name and base type.'
-          : 'No stat filters for this item.'
-      }</p>
+      <div class="card-head"><span class="eyebrow">Filters</span></div>
+      <p class="muted small" style="margin:0">${description}</p>
       ${searchButton}
     </section>`;
   }

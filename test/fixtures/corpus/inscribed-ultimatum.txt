@@ -1,0 +1,29 @@
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Survive
+Area Level: 73
+Requires Sacrifice: Hallowed Ground
+Reward: Storm's Gift
+--------
+Raging Dead III
+(Many skulls will appear that pursue you and spit Fire when near you)
+Reduced Recovery
+(60% Reduced Life, Mana, and Energy Shield Recovery Rate)
+Drought
+(Cannot gain Flask Charges)
+Ailment and Curse Reflection
+(Curses and Non-damaging Ailments you apply are Reflected
+Monsters are unaffected by Curses)
+Siphoned Charges
+(Lose a Power, Frenzy, and Endurance Charge every second
+Monsters gain Power, Frenzy, and Endurance Charges on hit)
+Unstoppable Monsters
+(Monsters cannot be Slowed or Stunned)
+Shielding Monsters
+(Monsters have 50% chance to Block Attack and Spell Damage)
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.

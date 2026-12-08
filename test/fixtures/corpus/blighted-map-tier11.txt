@@ -1,0 +1,16 @@
+Item Class: Maps
+Rarity: Normal
+Blighted Map (Tier 11)
+--------
+Map Area: Coral Ruins
+--------
+Item Level: 78
+--------
+Monster Level: 78
+--------
+{ Implicit Modifier }
+Area is infested with Fungal Growths
+Can be Anointed up to 3 times — Unscalable Value
+Natural inhabitants of this area have been removed — Unscalable Value
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. 

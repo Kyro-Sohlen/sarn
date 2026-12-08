@@ -283,6 +283,42 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   }
 }
 
+// Corpus of real pasted items (gems, maps, currency, cards, fragments). The parser
+// must classify them all; the ones the trade search cannot answer must be refused
+// by the client without spending a request.
+{
+  const { readdirSync, readFileSync: readFixture } = await import('node:fs');
+  const corpusDir = new URL('../test/fixtures/corpus/', import.meta.url);
+  const files = readdirSync(corpusDir).filter((file) => file.endsWith('.txt'));
+  let gemCount = 0;
+  for (const file of files) {
+    const parsed = parseItem(readFixture(new URL(file, corpusDir), 'utf8'));
+    if (!parsed.ok) {
+      problems.push(`corpus parse: ${file} → ${parsed.reason}`);
+      continue;
+    }
+    if (parsed.item.rarity === 'gem') {
+      gemCount += 1;
+      if (!Number.isFinite(parsed.item.gemLevel)) problems.push(`corpus: ${file} has no gem level`);
+    }
+  }
+  if (files.length < 20) problems.push(`corpus shrank: ${files.length} fixtures`);
+  if (gemCount < 5) problems.push(`corpus: only ${gemCount} gems parsed`);
+
+  const empower = parseItem(readFixture(new URL('empower-support.txt', corpusDir), 'utf8'));
+  if (!empower.ok || empower.item.gemLevel !== 3 || !empower.item.gemLevelMax || !empower.item.corrupted) {
+    problems.push('corpus: Empower Support level/max/corrupted not parsed');
+  }
+  const pact = parseItem(readFixture(new URL('pact-of-ghorr.txt', corpusDir), 'utf8'));
+  if (!pact.ok || pact.item.gemLevel !== 1) problems.push('corpus: Pact of Ghorr level hijacked by requirements');
+  const mamba = parseItem(readFixture(new URL('viper-strike-mamba.txt', corpusDir), 'utf8'));
+  if (!mamba.ok || mamba.item.gemLevel !== 8 || !mamba.item.gemTransfigured) {
+    problems.push('corpus: Viper Strike of the Mamba not transfigured/level 8');
+  }
+  const blighted = parseItem(readFixture(new URL('blighted-map-tier11.txt', corpusDir), 'utf8'));
+  if (!blighted.ok || blighted.item.mapTier !== 11) problems.push('corpus: Blighted Map tier missing');
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.29.0 — 2026-12-08 — gems priced, everything else refused for free
+
+Twenty real pasted items (gems, maps, currency, cards, fragments, ultimatum) became a
+corpus, and it exposed two problems:
+
+- **The parser rejected half of them** (`no-mods`): gems, currency and cards keep their
+  information in properties and description blocks, not affix lines. Empty mod lists are
+  now allowed when the class says so, and the parser reads gem level (from the property
+  block, not the Requirements line), `(Max)`, corruption, transfigured, map tier and
+  stack size.
+- **Maps slipped past the kind gate** and would have searched with `"Map (Tier 4)"` as a
+  base type — two wasted requests per map check, an error card, and exactly the rate-limit
+  risk you warned about.
+
+Now:
+
+| Kind | Behaviour |
+| --- | --- |
+| Gem | **Priced**: `type` = gem name, level exact (or `min` for max-level gems), quality `min`, corruption exact. Verified live: corrupted Empower 3 → 2,508 listings, 2c. |
+| Map, currency, card, fragment | **Refused with `unsupported-kind`, zero requests** |
+| Passive/stat items | unchanged |
+
+The popup's empty card now describes gems ("Gem — level 3 (max), corrupted") instead of
+claiming there are no filters.
+
 ## 0.28.3 — 2026-12-08 — uniques with nothing to filter
 
 Putrid Seed (Mycelium Core) has only unscalable/word-number mods, so it cannot produce a

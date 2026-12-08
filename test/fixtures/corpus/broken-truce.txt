@@ -1,0 +1,11 @@
+Item Class: Divination Cards
+Rarity: Divination Card
+Broken Truce
+--------
+Stack Size: 5/5
+--------
+Cold Iron Point
+--------
+With a single act, years of peace have been shattered. An unknown assassin brings war upon us all.
+--------
+Shift click to unstack.

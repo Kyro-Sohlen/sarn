@@ -1,0 +1,32 @@
+Item Class: Maps
+Rarity: Rare
+Pain Liturgy
+Shaper Guardian Map
+--------
+Atlas Drops: +74% (augmented)
+Item Rarity: +44% (augmented)
+Monster Pack Size: +28% (augmented)
+--------
+Item Level: 83
+--------
+Monster Level: 83
+--------
+{ Implicit Modifier }
+Area is influenced by The Shaper — Unscalable Value
+--------
+{ Prefix Modifier "Shocking" (Tier: 1) — Damage, Physical, Elemental, Lightning }
+Monsters deal 97(90-110)% extra Physical Damage as Lightning
+{ Prefix Modifier "Fleet" (Tier: 1) — Attack, Caster, Speed }
+29(25-30)% increased Monster Movement Speed
+38(35-45)% increased Monster Attack Speed
+43(35-45)% increased Monster Cast Speed
+{ Prefix Modifier "Oppressive" (Tier: 1) }
+Monsters have +60% chance to Suppress Spell Damage
+(40% of Damage from Suppressed Hits and Ailments they inflict is prevented)
+{ Suffix Modifier "of Frenzy" (Tier: 1) }
+Monsters gain a Frenzy Charge on Hit
+{ Suffix Modifier "of Elemental Weakness" (Tier: 1) — Caster, Curse }
+Players are Cursed with Elemental Weakness
+(Elemental Weakness is a Hex which inficts -15% to all Elemental Resistances. It lasts 8 seconds)
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. 

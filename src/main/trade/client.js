@@ -38,6 +38,35 @@ let lastBody = null;
 
 /* ---------------- leagues ---------------- */
 
+/** @returns {string|null} 'currency' | 'divination card' | 'map' | 'fragment' | null */
+function unsupportedKind(item) {
+  if (/^maps$/i.test(item.itemClass || '')) return 'map';
+  if (/^(map fragments|misc map items)$/i.test(item.itemClass || '')) return 'fragment';
+  if (item.rarity === 'currency') return 'currency';
+  if (item.rarity === 'divination card') return 'divination card';
+  return null;
+}
+
+/**
+ * Gems are not affix items: the trade site identifies them by name (the `type`
+ * field) and filters level, quality and corruption. A level-20 gem is not
+ * comparable to a level-1 one, so the level is searched exactly (min = max) unless
+ * the gem is already at its maximum.
+ */
+function buildGemQuery(item) {
+  const misc = { corrupted: { option: item.corrupted ? 'true' : 'false' } };
+  const level = Number.isFinite(item.gemLevel) && item.gemLevel > 0 ? item.gemLevel : null;
+  if (level) misc.gem_level = item.gemLevelMax ? { min: level } : { min: level, max: level };
+  if (Number.isFinite(item.quality) && item.quality > 0) misc.quality = { min: item.quality };
+
+  return {
+    status: { option: 'available' },
+    type: item.baseType,
+    stats: [{ type: 'and', filters: [] }],
+    filters: { misc_filters: { filters: misc } }
+  };
+}
+
 async function getLeagues() {
   if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
   const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
@@ -371,7 +400,7 @@ function widenSteps(item, active) {
 /* ---------------- search ---------------- */
 
 async function runSearch(item, specs, league, category, options = {}) {
-  const body = buildQuery(item, specs, { category, ...options });
+  const body = options.body || buildQuery(item, specs, { category, ...options });
   lastBody = body;
 
   const key = TtlCache.key('search', league, body);
@@ -395,6 +424,119 @@ async function runSearch(item, specs, league, category, options = {}) {
   return searchCache.set(key, json);
 }
 
+/* ---------------- gem price check ---------------- */
+
+async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) {
+  const gem = {
+    level: Number.isFinite(item.gemLevel) ? item.gemLevel : null,
+    maxLevel: Boolean(item.gemLevelMax),
+    quality: Number.isFinite(item.quality) ? item.quality : null,
+    corrupted: Boolean(item.corrupted),
+    transfigured: Boolean(item.gemTransfigured)
+  };
+  const base = {
+    ok: true,
+    item,
+    league,
+    category: 'gem',
+    isWarrant: false,
+    reducedFrom: null,
+    statusOption: 'available',
+    offlineFallback: false,
+    exactBase: true,
+    fractured: false,
+    fracturedOnly: false,
+    corruptedOnly: Boolean(item.corrupted),
+    filters: [],
+    unmatched: [],
+    total: 0,
+    url: '',
+    margin: 1,
+    relaxed: false,
+    widenLevel: 0,
+    canWiden: false,
+    statsCount: 0,
+    gem
+  };
+
+  const waitBeforeStart = cooldownFor(SEARCH_POLICY);
+  if (waitBeforeStart > 5000) {
+    const seconds = Math.ceil(waitBeforeStart / 1000);
+    return {
+      ...base,
+      ok: false,
+      reason: 'rate-limited',
+      retryAfter: seconds,
+      message: `Rate limited by GGG — ${seconds}s to go.`,
+      total: null
+    };
+  }
+
+  onProgress('search');
+  const body = { query: buildGemQuery(item), sort: { price: 'asc' } };
+  let search;
+  try {
+    search = await runSearch(item, [], league, null, { body });
+  } catch (error) {
+    if (error.code === 'rate-limited') {
+      return {
+        ...base,
+        ok: false,
+        reason: 'rate-limited',
+        retryAfter: error.retryAfter || 0,
+        message: error.message,
+        total: null
+      };
+    }
+    throw error;
+  }
+
+  const result = {
+    ...base,
+    total: typeof search.total === 'number' ? search.total : 0,
+    url: tradeUrl(league, search.id)
+  };
+
+  const ids = (search.result || []).slice(0, FETCH_BATCH);
+  if (!ids.length) return { ...result, listings: [] };
+
+  onProgress('fetch');
+  const fetchKey = TtlCache.key('fetch', search.id, ids);
+  let fetched = fetchCache.get(fetchKey);
+  if (!fetched) {
+    try {
+      const { json } = await request(
+        `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+        { policy: FETCH_POLICY }
+      );
+      fetched = fetchCache.set(fetchKey, json);
+    } catch (error) {
+      if (error.code === 'rate-limited') {
+        return {
+          ...result,
+          ok: false,
+          reason: 'rate-limited',
+          retryAfter: error.retryAfter || 0,
+          message: error.message
+        };
+      }
+      throw error;
+    }
+  }
+
+  const listings = (fetched.result || []).map((entry) => mapListing(entry, new Map())).filter(Boolean);
+  try {
+    const icons = await loadCurrencyIcons({ cacheDir });
+    for (const listing of listings) {
+      listing.price.icon = icons[listing.price.currency] || null;
+    }
+  } catch {
+    /* text-only prices are fine */
+  }
+
+  return { ...result, cached: Boolean(search.__cached), listings };
+}
+
 /* ---------------- price check ---------------- */
 
 async function priceCheck({
@@ -414,8 +556,17 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
-  if (item.rarity === 'gem' || item.rarity === 'currency' || item.rarity === 'divination card') {
-    return { ok: false, reason: 'unsupported-kind', item };
+  if (item.rarity === 'gem') {
+    return priceGem(item, { league, cacheDir, onProgress });
+  }
+
+  // Kinds the trade item search cannot answer. Maps need their own tier/category
+  // handling and currency uses the bulk exchange. Refusing here spends no request
+  // at all — the earlier version searched maps with "Map (Tier 4)" as a base type
+  // and burned requests to learn it was wrong.
+  const unsupported = unsupportedKind(item);
+  if (unsupported) {
+    return { ok: false, reason: 'unsupported-kind', item, kind: unsupported };
   }
 
   const waitBeforeStart = cooldownFor(SEARCH_POLICY);
@@ -703,6 +854,7 @@ async function probeScopes(league = 'Standard') {
 module.exports = {
   priceCheck,
   getLeagues,
+  unsupportedKind,
   resolveLeague,
   pickDefaultLeague,
   mapListing,

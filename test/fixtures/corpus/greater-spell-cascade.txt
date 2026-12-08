@@ -1,0 +1,28 @@
+Item Class: Support Gems
+Rarity: Gem
+Greater Spell Cascade Support
+--------
+AoE, Spell, Exceptional, Support
+Level: 1
+Cost & Reservation Multiplier: 140%
+--------
+Requirements:
+Level: 72 (unmet)
+Int: 114
+--------
+Supports spell skills that apply an effect to an area around a targeted location. Cannot support Vaal skills or skills used by totems, traps, or mines. Cannot modify the skills of minions.
+--------
+Supported Skills have 30% less Area of Effect
+Supported Skills deal 30% less Damage
+Supported Area of Effect Skills also affect areas in front of, behind,
+and on each side of the targeted area
+
+Additional Effects From Quality:
+Supported Skills have 0(0-10)% increased Area of Effect
+--------
+Experience: 174.374.594/226.854.909
+--------
+The echoes of lost loved ones surrounded her,
+maddeningly close, but forever out of reach.
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.

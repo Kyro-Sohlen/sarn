@@ -1,0 +1,44 @@
+Item Class: Skill Gems
+Rarity: Gem
+Pact of Ghorr
+--------
+Exceptional, Spell, Pact, AoE, Duration, Projectile, Physical, Trigger
+Level: 1
+Cost: 16 Mana
+Cooldown Time: 4.00 sec
+Cast Time: 0.80 sec
+--------
+Requirements:
+Level: 24
+--------
+Cast a pact, Empowering your damage over time spells but burdening you with an Affliction. This skill also grants the Hunger of Ghorr buff for a duration causing Fleshrend to trigger periodically.
+--------
+Empowers the next 3 non-Ailment Damage over Time Spells you Cast
+Empowered Skills deal 40% more Damage over Time
+Hunger of Ghorr base duration is 6 seconds
+Hunger of Ghorr triggers Fleshrend every 2 seconds
+Hunger of Ghorr triggers Fleshrend 150% faster per Stage
+--------
+Fleshrend
+--------
+Cast Time: Instant
+--------
+Fires a projectile that turns towards enemies in front of it. The projectile does not hit enemies, but as it travels it applies a short physical damage over time debuff to each enemy in an area around it, stacking up to 3 times. The debuff also increases the damage over time they take from all sources.
+--------
+Projectiles Pierce all Targets
+Deals 59.9 Base Physical Damage per second
+Base duration is 0.40 seconds
+Fires 3 Projectiles
+Modifiers to Spell Damage apply to this Skill's Damage Over Time effect
+Fires Projectiles in a circle
+25% increased Damage over Time taken
+
+Additional Effects From Quality:
+0(0-20)% increased Skill Effect Duration
+--------
+Experience: 1/118.383
+--------
+Offer yourself to Ghorr, the gluttonous, the cage of
+flesh trapping souls in the cycle of consumption.
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.

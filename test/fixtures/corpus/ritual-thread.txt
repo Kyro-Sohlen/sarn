@@ -1,0 +1,9 @@
+Item Class: Map Fragments
+Rarity: Normal
+Ritual Thread
+--------
+Stack Size: 56/100
+--------
+Threads Ritual Altars into an Area
+--------
+Can be used in a personal Map Device to add content to a Map.

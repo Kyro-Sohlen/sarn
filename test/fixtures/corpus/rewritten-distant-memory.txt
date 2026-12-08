@@ -1,0 +1,28 @@
+Item Class: Maps
+Rarity: Unique
+Rewritten Distant Memory
+Map (Tier 16)
+--------
+Atlas Drops: +100% (augmented)
+Monster Pack Size: +25% (augmented)
+--------
+Item Level: 84
+--------
+Monster Level: 81
+--------
+{ Unique Modifier }
+100% increased Experience gain
+{ Unique Modifier }
+Map has 4(3-5) additional random Modifiers
+{ Unique Modifier }
+Map has 4(2-4) additional Synthesis Global Modifiers
+{ Unique Modifier }
+Monster Level: 81 — Unscalable Value
+--------
+It was in my oath that I found peace.
+In echoing marble halls I found my voice.
+Before the congregation I found purpose.
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. 
+--------
+Corrupted
