@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-043 — /passives beats inference for skill points
+
+The game writes the /passives summary into Client.txt, naming every claimed skill-point
+quest. That is exact, so it is parsed and applied directly; the earlier "next skill quest
+in this act" heuristic remains only as a fallback for clients/logs where the command was
+never run. Zone and NPC dialogue remain localized, so trigger data stays English-first.
+
 ## D-042 — Dialogue is evidence only when the line is a completion line
 
 Client.txt logs NPC speech, including unique quest-completion quotes. Those lines are used

@@ -507,10 +507,47 @@ for (const act of acts) {
   }
 }
 
+// Quest name (as printed by /passives) -> objective text.
+const SKILL_QUEST_MATCH = [
+  ['The Dweller of the Deep', /Dweller of the Deep/i],
+  ['The Marooned Mariner', /Fairgraves/i],
+  ['The Way Forward', /The Way Forward/i],
+  ['Through Sacred Ground', /Through Sacred Ground/i],
+  ['Deal with the Bandits', /bandit quest complete/i],
+  ["Victario's Secrets", /Victario's Secrets/i],
+  ["Piety's Pets", /Kill Piety \(again\)/i],
+  ['An Indomitable Spirit', /Deshret/i],
+  ['In Service to Science', /Miasmeter/i],
+  ["Kitava's Torments", /Kitava's Torments/i],
+  ['The Father of War', /Tukohama/i],
+  ['The Cloven One', /Abberath/i],
+  ['The Puppet Mistress', /Puppet Mistress/i],
+  ['The Master of a Million Faces', /Ralakesh/i],
+  ['Queen of Despair', /Gruthkul/i],
+  ["Kishara's Star", /Causeway/i],
+  ['Love is Dead', /Ankh of Eternity/i],
+  ['Reflection of Terror', /Yugul/i],
+  ['The Gemling Legion', /Gemling/i],
+  ['Queen of the Sands', /Shakari/i],
+  ['The Ruler of Highgate', /Garukhan/i],
+  ["Vilenta's Vengeance", /Vilenta/i],
+  ['An End to Hunger', /Kill Kitava \(final encounter\)/i]
+];
+
+for (const act of acts) {
+  for (const zone of act.zones) {
+    for (const objective of zone.objectives) {
+      if (objective.quest) continue;
+      const match = SKILL_QUEST_MATCH.find(([, pattern]) => pattern.test(objective.text));
+      if (match) objective.quest = match[0];
+    }
+  }
+}
+
 const data = {
   schemaVersion: 2,
   game: 'poe1',
-  dataVersion: '3.27-campaign.5',
+  dataVersion: '3.27-campaign.6',
   league: 'Covens',
   verified: false,
   updated: '2026-12-08',

@@ -13,6 +13,7 @@ const check = (label, condition, detail = '') => {
 };
 
 const data = JSON.parse(readFileSync(new URL('../data/poe1-campaign.json', import.meta.url), 'utf8'));
+const wikiRewards = JSON.parse(readFileSync(new URL('../data/poe1-wiki-rewards.json', import.meta.url), 'utf8'));
 const objectives = data.acts.flatMap((act) => act.zones.flatMap((zone) => zone.objectives));
 const ids = objectives.map((objective) => objective.id);
 const skill = objectives.filter((objective) => objective.type === 'skill');
@@ -34,6 +35,12 @@ const zoneCount = data.acts.reduce((sum, act) => sum + act.zones.length, 0);
 
 /* ---------- data ---------- */
 check('data: 10 acts', data.acts.length === 10, String(data.acts.length));
+check('rewards: wiki lists 23 skill quests', wikiRewards.skillQuests.length === 23);
+check('rewards: wiki totals 24 skill points', wikiRewards.totals.skill === 24, String(wikiRewards.totals.skill));
+check('rewards: wiki lists 10 respec quests', wikiRewards.respecQuests.length === 10);
+check('rewards: wiki totals 20 respec points', wikiRewards.totals.respec === 20, String(wikiRewards.totals.respec));
+check('rewards: tracker matches the wiki skill total', skillPoints === wikiRewards.totals.skill, String(skillPoints));
+check('rewards: tracker matches the wiki respec total', respecPoints === wikiRewards.totals.respec, String(respecPoints));
 check('data: campaigns have 150+ zones', zoneCount >= 150, String(zoneCount));
 check('data: unique objective ids', new Set(ids).size === ids.length);
 check('data: 24 skill points', skillPoints === 24, String(skillPoints));
@@ -310,6 +317,41 @@ const pointState = pointTracker.state();
 const deshret = pointState.here?.find((objective) => /Deshret/.test(objective.text));
 check('points: skill quest auto-ticks', deshret?.done === true);
 check('points: marked auto', deshret?.auto === true);
+
+/* ---------- /passives output ---------- */
+const passives = new CampaignTracker({ storePath: join(dir, 'passives.json'), campaign: data });
+passives.prime([
+  '2026/12/08 22:50:00 80 cffb06be [INFO Client 80] : Passive is now level 10',
+  '2026/12/08 22:51:00 81 cffb06be [INFO Client 80] : You have entered The Flooded Depths.'
+]);
+check(
+  'parse: /passives quest line',
+  parseLogLine(
+    '2026/12/08 22:52:00 82 cffb06be [INFO Client 80] : (1 from The Dweller of the Deep)'
+  )?.type === 'passive-quest'
+);
+passives.applyLine(
+  '2026/12/08 22:52:00 82 cffb06be [INFO Client 80] : (1 from The Dweller of the Deep)'
+);
+const passivesState = passives.state();
+check(
+  'passives: Dweller auto-ticks',
+  passivesState.here?.find((objective) => /Dweller/.test(objective.text))?.done === true &&
+    passivesState.here?.find((objective) => /Dweller/.test(objective.text))?.auto === true
+);
+
+const finale = new CampaignTracker({ storePath: join(dir, 'finale.json'), campaign: data });
+finale.prime([
+  '2026/12/08 22:55:00 90 cffb06be [INFO Client 90] : Finale is now level 70',
+  "2026/12/08 22:56:00 91 cffb06be [INFO Client 90] : You have entered Kitava's Arena."
+]);
+finale.applyLine(
+  '2026/12/08 22:57:00 92 cffb06be [INFO Client 90] : (2 from An End to Hunger)'
+);
+check(
+  'passives: An End to Hunger auto-ticks',
+  finale.state().here?.find((objective) => /Kill Kitava/.test(objective.text))?.done === true
+);
 
 /* ---------- watcher ---------- */
 const logPath = join(dir, 'Client.txt');

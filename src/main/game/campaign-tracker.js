@@ -84,6 +84,15 @@ function parseLogLine(line) {
     return { type: 'level', name, className, level: value };
   }
 
+  const passiveQuest = /\]\s*:\s*\((\d+) from (.+?)\)\s*$/i.exec(line);
+  if (passiveQuest) {
+    return {
+      type: 'passive-quest',
+      quest: passiveQuest[2].trim(),
+      points: Number(passiveQuest[1])
+    };
+  }
+
   const points = /\]\s*:\s*You have received (a|\d+) Passive (Skill|Respec) Points?\./i.exec(line);
   if (points) {
     return {
@@ -445,6 +454,23 @@ class CampaignTracker {
    * name the quest, so it ticks the next undone skill/respec objective in the current
    * act, in campaign order. Wrong-act points are left untouched rather than guessed.
    */
+  /** "/passives" names the exact quest; tick its objective directly. */
+  #applyPassiveQuest(character, event) {
+    let target = null;
+    for (const zones of this.index.zonesByAct.values()) {
+      for (const entry of zones) {
+        target = entry.objectives.find((objective) => objective.quest === event.quest) || target;
+      }
+    }
+    if (!target) return false;
+    if (character.done.includes(target.id)) return false;
+
+    character.done.push(target.id);
+    if (!character.auto.includes(target.id)) character.auto.push(target.id);
+    this.#touch(character);
+    return true;
+  }
+
   #applyPoints(character, event) {
     const actIndex = character.position
       ? character.position.actIndex
@@ -548,6 +574,12 @@ class CampaignTracker {
     const event = parseLogLine(line);
     if (!event) return false;
 
+    if (event.type === 'passive-quest') {
+      const active = this.store.activeId ? this.store.characters[this.store.activeId] : null;
+      if (!active) return false;
+      return this.#applyPassiveQuest(active, event);
+    }
+
     if (event.type === 'points') {
       const active = this.store.activeId ? this.store.characters[this.store.activeId] : null;
       if (!active) return false;
@@ -630,6 +662,10 @@ class CampaignTracker {
           if (index >= cutoff) this.#applyDialogue(character, event);
         } else if (event.type === 'points') {
           if (index >= cutoff) this.#applyPoints(character, event);
+        } else if (event.type === 'passive-quest') {
+          // /passives names claimed quests explicitly; replay it regardless of where
+          // in the tail it appears.
+          this.#applyPassiveQuest(character, event);
         }
       }
     } else {

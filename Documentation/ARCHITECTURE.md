@@ -8,6 +8,15 @@ render the live campaign state pushed over `sarn:campaign:changed`. Pinned mode 
 in `settings.companion.tasksPinned`; while on, hiding the Companion shows the mini instead,
 and the lens toggles between the two.
 
+## Campaign data sources
+
+- Wiki MediaWiki API (parse): `scripts/fetch-wiki-rewards.mjs` produces
+  `data/poe1-wiki-rewards.json` (23 skill quests = 24 points, 10 respec quests = 20).
+  The wiki Cargo API currently returns MWException, so rendered wikitext is parsed.
+- Exile Companion walkthrough → `data/poe1-act-steps.json` → `data/poe1-campaign.json`.
+- Client.txt `/passives` output is logged and is the authoritative per-character list of
+  claimed skill-point quests; the tracker parses it exactly.
+
 ## Campaign tracking
 
 - `src/main/log/tail.js` — one-off tail reader for the health-check button.

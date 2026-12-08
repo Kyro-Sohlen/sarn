@@ -1,0 +1,177 @@
+{
+  "source": "https://www.poewiki.net/wiki/Passive_skill",
+  "fetched": "2026-12-08",
+  "skillQuests": [
+    {
+      "quest": "The Dweller of the Deep",
+      "act": 1,
+      "points": 1
+    },
+    {
+      "quest": "The Marooned Mariner",
+      "act": 1,
+      "points": 1
+    },
+    {
+      "quest": "The Way Forward",
+      "act": 1,
+      "points": 1
+    },
+    {
+      "quest": "Through Sacred Ground",
+      "act": 2,
+      "points": 1
+    },
+    {
+      "quest": "Deal with the Bandits",
+      "act": 2,
+      "points": 1
+    },
+    {
+      "quest": "Victario's Secrets",
+      "act": 3,
+      "points": 1
+    },
+    {
+      "quest": "Piety's Pets",
+      "act": 3,
+      "points": 1
+    },
+    {
+      "quest": "An Indomitable Spirit",
+      "act": 4,
+      "points": 1
+    },
+    {
+      "quest": "In Service to Science",
+      "act": 5,
+      "points": 1
+    },
+    {
+      "quest": "Kitava's Torments",
+      "act": 5,
+      "points": 1
+    },
+    {
+      "quest": "The Father of War",
+      "act": 6,
+      "points": 1
+    },
+    {
+      "quest": "The Cloven One",
+      "act": 6,
+      "points": 1
+    },
+    {
+      "quest": "The Puppet Mistress",
+      "act": 6,
+      "points": 1
+    },
+    {
+      "quest": "The Master of a Million Faces",
+      "act": 7,
+      "points": 1
+    },
+    {
+      "quest": "Queen of Despair",
+      "act": 7,
+      "points": 1
+    },
+    {
+      "quest": "Kishara's Star",
+      "act": 7,
+      "points": 1
+    },
+    {
+      "quest": "Love is Dead",
+      "act": 8,
+      "points": 1
+    },
+    {
+      "quest": "Reflection of Terror",
+      "act": 8,
+      "points": 1
+    },
+    {
+      "quest": "The Gemling Legion",
+      "act": 8,
+      "points": 1
+    },
+    {
+      "quest": "Queen of the Sands",
+      "act": 9,
+      "points": 1
+    },
+    {
+      "quest": "The Ruler of Highgate",
+      "act": 9,
+      "points": 1
+    },
+    {
+      "quest": "Vilenta's Vengeance",
+      "act": 10,
+      "points": 1
+    },
+    {
+      "quest": "An End to Hunger",
+      "act": 10,
+      "points": 2
+    }
+  ],
+  "respecQuests": [
+    {
+      "quest": "A Dirty Job",
+      "act": 1,
+      "points": 2
+    },
+    {
+      "quest": "Through Sacred Ground",
+      "act": 2,
+      "points": 2
+    },
+    {
+      "quest": "Victario's Secrets",
+      "act": 3,
+      "points": 2
+    },
+    {
+      "quest": "An Indomitable Spirit",
+      "act": 4,
+      "points": 2
+    },
+    {
+      "quest": "Kitava's Torments",
+      "act": 5,
+      "points": 2
+    },
+    {
+      "quest": "Fallen from Grace",
+      "act": 6,
+      "points": 2
+    },
+    {
+      "quest": "Kishara's Star",
+      "act": 7,
+      "points": 2
+    },
+    {
+      "quest": "Love is Dead",
+      "act": 8,
+      "points": 2
+    },
+    {
+      "quest": "Fastis Fortuna",
+      "act": 9,
+      "points": 2
+    },
+    {
+      "quest": "No Love for Old Ghosts",
+      "act": 10,
+      "points": 2
+    }
+  ],
+  "totals": {
+    "skill": 24,
+    "respec": 20
+  }
+}
