@@ -73,6 +73,12 @@ function listingHtml(listing, openSet) {
 }
 
 function filtersHtml(result, ctx = {}) {
+  // Base-item mode: every enabled filter is a fractured one (or none at all), i.e. the
+  // search is the base market, optionally narrowed by its unrerollable stats.
+  const baseItemMode =
+    Array.isArray(result.filters) &&
+    result.filters.length > 0 &&
+    result.filters.every((filter) => !filter.enabled || filter.fractured);
   const busy = ctx.tradeStatus === 'loading' || Boolean(ctx.busy);
   const hasItem = Boolean(ctx.lastItemText) || Boolean(result.item);
   const searchDisabled = busy || !hasItem;
@@ -256,7 +262,8 @@ function filtersHtml(result, ctx = {}) {
         ${result.item.rarity === 'unique' || result.isWarrant ? '' : `<button class="chip" data-action="base" title="Search your item's exact base type or the whole category">
           ${result.exactBase ? 'exact base' : 'category'}
         </button>`}
-        ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<button class="chip" data-action="base-only" title="Search this base type with no stat rolls">base only</button>`}
+        ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<button class="chip ${baseItemMode ? 'chip-good' : ''}" data-action="base-only" title="Search the base item itself, with no rolled stats">base item</button>`}
+        ${result.filters.some((filter) => filter.fractured) ? `<button class="chip ${ctx.keepFractured ? 'chip-good' : ''}" data-action="fractured-stats" title="When searching the base, keep the fractured stat filters (fractured mods cannot be rerolled)">fractured stats</button>` : ''}
         ${result.item.fractured ? `<button class="chip ${result.fracturedOnly ? 'chip-warn' : ''}" data-action="fractured" title="Search only fractured copies">fractured</button>` : ''}
         ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
         ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
@@ -477,6 +484,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="base-only"]').forEach((button) => {
     button.addEventListener('click', () => ctx.searchBaseOnly && ctx.searchBaseOnly());
+  });
+
+  panel.querySelectorAll('[data-action="fractured-stats"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleFracturedStats && ctx.toggleFracturedStats());
   });
 
   panel.querySelectorAll('[data-action="fractured"]').forEach((button) => {

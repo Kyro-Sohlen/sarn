@@ -497,6 +497,8 @@ function groupFilters(resolutions, stats) {
 
   const list = [...groups.values()];
   for (const group of list) {
+    group.fractured = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'fractured');
+    group.implicitOnly = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'implicit');
     group.roll = Math.round(group.rolls.reduce((sum, value) => sum + value, 0));
     group.bounds =
       group.bands.length && group.bands.length === group.mods.length

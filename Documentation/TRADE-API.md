@@ -319,6 +319,13 @@ sends `type: <base>` with an empty stat list (Simplex Amulet → 3,326 listings)
 base is also the default for normal and magic items; uniques use name + base; rares use
 category unless "exact base" is chosen.
 
+### Fractured base searches
+
+Fractured mods cannot be rerolled, so "base only" keeps their stat filters. Weapons (and
+other equipment) index the `(Local)` twin — a dagger's fractured attack speed is
+`fractured.stat_1940865751`, not the global id. Base + fractured stat on an Ezomyte Dagger
+is 51 listings versus 10,000 for the bare base.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline

@@ -613,6 +613,37 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
   }
 }
 
+// Fractured stats are part of the base search. The weapon's local twin is the stat
+// the trade site indexes, so that is the id the filter must carry.
+{
+  const { buildQuery } = require('../src/main/trade/query');
+  const { groupFilters } = require('../src/main/trade/client');
+  const dagger = parseItem(
+    readFileSync(new URL('../test/fixtures/magic-fractured-dagger.txt', import.meta.url), 'utf8')
+  ).item;
+  const daggerGroups = groupFilters(
+    dagger.mods.map((mod) => ({
+      mod,
+      stat: resolveMod(mod, statData.index, mod.type, { preferLocal: true })
+    })),
+    statData
+  );
+  const fractured = daggerGroups.find(
+    (group) => group.mods.length > 0 && group.mods.every((mod) => mod.type === 'fractured')
+  );
+  if (!fractured) problems.push('fractured: group not detected');
+  else if (fractured.id !== 'fractured.stat_1940865751') {
+    problems.push(`fractured: expected the local stat id, got ${fractured.id}`);
+  }
+  if (fractured) {
+    const query = buildQuery(dagger, [{ id: fractured.id, min: fractured.bounds ? fractured.bounds.min : 1 }], {
+      exactBase: true
+    });
+    const applied = query.query.stats[0].filters.map((filter) => filter.id);
+    if (!applied.includes(fractured.id)) problems.push('fractured: stat missing from the query');
+  }
+}
+
 console.log(`fixtures:   ${fixtures.length}`);
 
 const byName = new Map();

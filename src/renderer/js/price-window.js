@@ -18,6 +18,7 @@ const ctx = {
   maxs: {},
   widenLevel: 0,
   dirty: false,
+  keepFractured: true,
   compact: true,
   lastItemText: '',
   toast,
@@ -31,6 +32,7 @@ const ctx = {
   setMax,
   toggleBase,
   searchBaseOnly,
+  toggleFracturedStats,
   toggleFractured,
   toggleCorrupted
 };
@@ -305,13 +307,23 @@ function setMax(id, value) {
   markDirty();
 }
 
-/** Search the base type with no stat rolls at all (Simplex Amulet and friends). */
+/**
+ * Search the base type with no rolled stats (Simplex Amulet and friends). Fractured
+ * stats are part of the base's identity — they cannot be rerolled — so they are kept
+ * unless the user turns that off.
+ */
 function searchBaseOnly() {
-  ctx.enabledIds = [];
+  const filters = (ctx.trade && Array.isArray(ctx.trade.filters) ? ctx.trade.filters : []);
+  ctx.enabledIds = ctx.keepFractured ? filters.filter((filter) => filter.fractured).map((filter) => filter.id) : [];
   ctx.mins = {};
   ctx.maxs = {};
   ctx.exactBase = true;
   void runCheck();
+}
+
+function toggleFracturedStats() {
+  ctx.keepFractured = !ctx.keepFractured;
+  searchBaseOnly();
 }
 
 function toggleBase() {
