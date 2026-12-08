@@ -1,12 +1,22 @@
 # Changelog
 
-## 0.40.6 — 2026-12-08 — quiet exit
+## 0.40.7 — 2026-12-08 — teardown, properly this time
+
+`0.40.6` was premature: the abort returned on the next run. Two changes since, five
+consecutive smoke runs exit 0:
+
+- the `sarn-icon` handler serves icons from a **buffered file read** instead of
+  `net.fetch(file://…)`, so no network-file fetch can be in flight during teardown;
+- smoke leaves with **`app.quit()`** (windows close, renderer work drains) plus a 4 s
+  `app.exit()` fallback, instead of `app.exit()` immediately after `SMOKE_OK`.
+
+## 0.40.6 — 2026-12-08 — quiet exit (superseded)
 
 Smoke sometimes aborted with `exit 134` *after* printing `SMOKE_OK`. The harness calls
 `app.exit()` directly, which skips `before-quit` — so the `sarn-icon` protocol handler
 was still registered while Node tore the environment down. Shutdown is now one
 `shutdownCleanly()` routine used by `before-quit` **and** by the smoke exit paths
-(unhandle protocol, flush icon manifests). Three consecutive smoke runs exit 0.
+(unhandle protocol, flush icon manifests).
 
 ## 0.40.5 — 2026-12-08 — Hide overlay → S reopens it reliably
 

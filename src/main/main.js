@@ -11,7 +11,6 @@
 const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 
 // Overlays over a fullscreen game should not run through the GPU compositor:
 // transparent always-on-top windows plus D3D swap chains can make the display
@@ -439,7 +438,10 @@ function registerIconProtocol() {
       const name = path.basename(decodeURIComponent(pathname));
       if (!/^[a-z0-9._-]+\.png$/i.test(name)) return new Response('bad request', { status: 400 });
       const target = path.join(iconsDir(path.join(app.getPath('userData'), 'cache')), name);
-      return net.fetch(pathToFileURL(target).toString());
+      const data = await fs.promises.readFile(target);
+      return new Response(data, {
+        headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' }
+      });
     } catch (error) {
       console.error('[sarn-icon] failed', request.url, error.message);
       return new Response('not found', { status: 404 });
@@ -800,12 +802,14 @@ async function runSmoke() {
 
     console.log('SMOKE_OK');
     shutdownCleanly();
-    app.exit(0);
+    setTimeout(() => app.exit(0), 4000).unref();
+    app.quit();
   } catch (error) {
     console.error('SMOKE_FAIL ' + error.message);
     console.error(error.stack);
     shutdownCleanly();
-    app.exit(1);
+    setTimeout(() => app.exit(1), 4000).unref();
+    app.quit();
   }
 }
 
