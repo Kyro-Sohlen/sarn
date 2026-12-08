@@ -266,4 +266,6 @@
   min-width: 132px;
   height: 30px;
   padding: 0 18px;
+  justify-content: center;
+  text-align: center;
 }
