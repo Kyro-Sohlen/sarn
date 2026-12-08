@@ -118,17 +118,26 @@ function characterHero(tracker, ctx) {
 
 function hereCard(tracker) {
   const pending = (tracker.here || []).filter((objective) => !objective.done);
+  const forward = !pending.length ? tracker.next : null;
+
+  let body;
+  if (pending.length) {
+    body = `<ul class="checklist">${pending.map((objective) => objectiveRow(objective)).join('')}</ul>`;
+  } else if (forward) {
+    // No local checklist does not mean "nothing to do": the task is to move on.
+    body = `<p class="muted small" style="margin:0 0 8px">Nothing here — head on to the next step.</p>
+      <ul class="checklist">${objectiveRow(forward, { showZone: true })}</ul>`;
+  } else {
+    body = empty('Campaign complete — nothing queued.');
+  }
+
   return `
     <section class="card">
       <div class="card-head">
         <span class="eyebrow">Here now</span>
-        ${pending.length ? `<span class="chip chip-brass">${pending.length}</span>` : ''}
+        ${pending.length ? `<span class="chip chip-brass">${pending.length}</span>` : forward ? '<span class="chip">next</span>' : ''}
       </div>
-      ${
-        pending.length
-          ? `<ul class="checklist">${pending.map((objective) => objectiveRow(objective)).join('')}</ul>`
-          : empty('Nothing left in this area. Keep moving.')
-      }
+      ${body}
     </section>`;
 }
 
@@ -162,6 +171,11 @@ function notesCard(ctx) {
 
 function nextCard(tracker) {
   const next = tracker.next;
+  const pending = (tracker.here || []).filter((objective) => !objective.done);
+  // When the current area has nothing to tick, Here now already shows this as the
+  // forward step; repeating it would be noise.
+  if (next && !pending.length) return '';
+
   return `
     <section class="card campaign-next">
       <div class="card-head">

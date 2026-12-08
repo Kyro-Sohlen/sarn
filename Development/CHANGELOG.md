@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.51.2 — 2026-12-08 — no dead ends
+
+When the current area has no checklist row, "Here now" no longer says "Nothing left in this
+area" — the actual task there is to move forward, so the card shows the next step
+("Nothing here — head on to the next step" + the objective). The separate Next-up card is
+suppressed in that case, and the pinned mini panel does the same, showing the onward task
+instead of "No tasks here."
+
 ## 0.51.1 — 2026-12-08 — quest stages and proof-based ticks
 
 - **Multi-area quest stages are explicit.** Turn-ins that happen in a later area now have

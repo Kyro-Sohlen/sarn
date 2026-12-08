@@ -29,19 +29,23 @@ function render() {
   }
 
   const here = (state.here || []).filter((objective) => !objective.done);
-  listEl.innerHTML = here.length
-    ? here
+  // No local task means the task is the onward step, not "nothing to do".
+  const forward = !here.length ? state.next : null;
+  const items = here.length ? here : forward ? [forward] : [];
+
+  listEl.innerHTML = items.length
+    ? items
         .map((objective) => {
-          const bits = [objective.type];
-          if (objective.lab) bits.push(`${objective.lab} lab`);
-          if (objective.optional) bits.push('optional');
+          const bits = [forward ? 'next' : objective.type];
+          if (!forward && objective.lab) bits.push(`${objective.lab} lab`);
+          if (!forward && objective.optional) bits.push('optional');
           return `<li class="tasks-item">
             <span class="bullet"></span>
             <span>${esc(objective.text)}<span class="tasks-meta">${esc(bits.join(' · '))}</span></span>
           </li>`;
         })
         .join('')
-    : '<li class="tasks-empty">No tasks here.</li>';
+    : '<li class="tasks-empty">Campaign complete.</li>';
 
   fit();
 }
