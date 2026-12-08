@@ -174,23 +174,26 @@ function setClickThrough(value) {  clickThrough = Boolean(value);
 function showCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   // Opening the panel on purpose must hand the mouse back: a click-through panel
-  // cannot be closed, and the lens hides while the panel is open, which used to
-  // make the whole app look gone after one click.
+  // cannot be closed.
   if (clickThrough) setClickThrough(false);
-  if (!companionWindow.isVisible()) {
-    if (clickThrough) companionWindow.showInactive();
-    else companionWindow.show();
-  }
-  // The lens is the way into the panel; while the panel is open it would only
-  // float over whatever is behind it (including the Windows Start menu).
-  if (iconWindow && !iconWindow.isDestroyed()) iconWindow.hide();
+  if (!companionWindow.isVisible()) companionWindow.show();
+  // The lens never hides. Hiding it and restoring it later depended on
+  // showInactive() reliably resurrecting an always-on-top, focusable:false window,
+  // which is exactly the path that could leave the app with no lens and no panel.
+  revealLens();
   broadcast();
+}
+
+/** Show the lens if something hid it; never destroys the only way back in. */
+function revealLens() {
+  if (!iconWindow || iconWindow.isDestroyed()) return;
+  if (!iconWindow.isVisible()) iconWindow.showInactive();
 }
 
 function hideCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   companionWindow.hide();
-  if (iconWindow && !iconWindow.isDestroyed()) iconWindow.showInactive();
+  revealLens();
   broadcast();
 }
 
@@ -456,14 +459,9 @@ async function start() {
   });
   watchRenderer(companionWindow, 'companion');
   companionWindow.setIgnoreMouseEvents(clickThrough, { forward: true });
-  // Keep the lens in sync with the panel no matter which code path shows or hides
-  // it (button, Esc, IPC, hotkey, future additions).
-  companionWindow.on('show', () => {
-    if (iconWindow && !iconWindow.isDestroyed()) iconWindow.hide();
-  });
-  companionWindow.on('hide', () => {
-    if (iconWindow && !iconWindow.isDestroyed()) iconWindow.showInactive();
-  });
+  // The lens is the permanent way in: every panel transition re-asserts it.
+  companionWindow.on('show', revealLens);
+  companionWindow.on('hide', revealLens);
   companionWindow.on('closed', () => {
     companionWindow = null;
   });
@@ -640,7 +638,7 @@ async function runSmoke() {
     // whichever path closed it.
     showCompanion();
     await wait(300);
-    const lensHiddenWithPanel = !iconWindow.isVisible();
+    const lensVisibleWithPanel = iconWindow.isVisible();
     hideCompanion();
     await wait(300);
     const lensRestored = iconWindow.isVisible();
@@ -657,7 +655,7 @@ async function runSmoke() {
     const report = {
       shots,
       priceListings,
-      lensHiddenWithPanel,
+      lensVisibleWithPanel,
       lensRestored,
       clickThroughRecovered,
       sessionRoundTrip,
@@ -677,7 +675,7 @@ async function runSmoke() {
       if (shot.opaquePixels < 500) throw new Error(`${shot.name}: window appears blank`);
     }
     if (rendererErrors.length) throw new Error(`renderer reported ${rendererErrors.length} error(s)`);
-    if (!lensHiddenWithPanel) throw new Error('lens stayed visible while the panel was open');
+    if (!lensVisibleWithPanel) throw new Error('lens disappeared when the panel opened');
     if (!lensRestored) throw new Error('lens did not come back after the panel closed');
     if (!clickThroughRecovered) throw new Error('opening the panel left click-through on');
 

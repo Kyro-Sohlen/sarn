@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.39.1 — 2026-12-08 — the S never leaves
+
+The lens is the only way into Sarn, and hiding it depended on `showInactive()`
+resurrecting an always-on-top, `focusable: false` window later. That path failed on a
+real machine: click once → panel opens, lens gone; close the panel → lens never comes
+back. `0.39.0` fixed one trigger (click-through) but not the design.
+
+- **The lens is never hidden.** Opening or closing the panel no longer touches its
+  visibility; every panel transition calls `revealLens()`, which only acts if the lens is
+  somehow invisible.
+- **Escape closes the panel** instead of turning click-through on — that left a visible
+  but unclickable panel with the lens already gone, which also looked like the app had
+  vanished.
+- **The window is shaped to a circle** (`BrowserWindow.setShape`) so the rectangle around
+  the S cannot appear even on systems where transparent windows composite as an opaque
+  rounded square.
+- Smoke now requires the lens to be **visible while the panel is open** and after it
+  closes (`lensVisibleWithPanel`, `lensRestored`).
+
 ## 0.39.0 — 2026-12-08 — clean lens, and the S can no longer vanish
 
 - **Rectangle halo around the lens**: the circular button carried an outer box-shadow

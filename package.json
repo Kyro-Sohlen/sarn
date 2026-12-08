@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.39.0",
+  "version": "0.39.1",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",

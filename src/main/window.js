@@ -113,6 +113,27 @@ function createCompanionWindow({ preloadPath, settings, onBoundsChange }) {
 
 /* ---------------- icon ---------------- */
 
+/**
+ * A true circular window region. On some Windows/driver combinations a transparent
+ * frameless window paints its corners as an opaque rounded square, so the lens gets a
+ * real shape instead of relying on alpha: the rectangle cannot appear if the window
+ * does not have one.
+ */
+function lensShape(size) {
+  const rects = [];
+  const radius = (size - 10) / 2 + 1;
+  const center = size / 2;
+  for (let y = 0; y < size; y += 1) {
+    const dy = y + 0.5 - center;
+    const half = Math.sqrt(Math.max(0, radius * radius - dy * dy));
+    if (half < 0.5) continue;
+    const x = Math.max(0, Math.floor(center - half));
+    const width = Math.min(size, Math.ceil(center + half)) - x;
+    if (width > 0) rects.push({ x, y, width, height: 1 });
+  }
+  return rects;
+}
+
 function createIconWindow({ preloadPath, settings, onBoundsChange }) {
   const stored = settings.icon || {};
   const position = placeOnDisplay({
@@ -153,7 +174,13 @@ function createIconWindow({ preloadPath, settings, onBoundsChange }) {
 
   // The lens is the app's only permanent surface — it must appear on its own.
   win.once('ready-to-show', () => {
-    if (!win.isDestroyed()) win.showInactive();
+    if (win.isDestroyed()) return;
+    try {
+      win.setShape(lensShape(ICON_SIZE));
+    } catch {
+      /* shaping is cosmetic; a plain window still works */
+    }
+    win.showInactive();
   });
   setTimeout(() => {
     if (!win.isDestroyed() && !win.isVisible()) win.showInactive();

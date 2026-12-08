@@ -304,10 +304,10 @@ function bindChrome() {
   // Escape is the panic hatch: whatever state you are in, hand the mouse back.
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.activeElement === document.body) {
-      window.sarn.setClickThrough(true).then((next) => {
-        applyState({ ...ctx.state, clickThrough: next });
-        toast('Click-through on');
-      });
+      // Esc closes the panel like any other window. Turning click-through on here
+      // left a visible but unclickable panel and a hidden lens — it looked like the
+      // app had vanished.
+      window.sarn.hideWindow();
     }
   });
 }
