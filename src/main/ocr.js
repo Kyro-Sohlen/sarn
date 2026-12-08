@@ -28,12 +28,12 @@ function runPowerShell(args) {
   });
 }
 
-async function captureScreen() {
+async function captureScreen({ crop = true, scale = 2, name = 'ocr-screen.png' } = {}) {
   const point = screen.getCursorScreenPoint();
   const display = screen.getDisplayNearestPoint(point);
-  const scale = display.scaleFactor || 1;
-  const width = Math.round(display.size.width * scale);
-  const height = Math.round(display.size.height * scale);
+  const scaleFactor = display.scaleFactor || 1;
+  const width = Math.round(display.size.width * scaleFactor);
+  const height = Math.round(display.size.height * scaleFactor);
 
   const sources = await desktopCapturer.getSources({
     types: ['screen'],
@@ -43,10 +43,30 @@ async function captureScreen() {
   const source =
     sources.find((entry) => String(entry.display_id) === String(display.id)) || sources[0];
 
-  const image = source.thumbnail;
+  let image = source.thumbnail;
   if (!image || image.isEmpty()) throw new Error('Screen capture came back empty.');
 
-  const file = path.join(app.getPath('userData'), 'ocr-screen.png');
+  if (crop) {
+    const size = image.getSize();
+    const cropWidth = Math.min(1300, size.width);
+    const cropHeight = Math.min(1000, size.height);
+    const cursorX = Math.round((point.x - display.bounds.x) * (size.width / display.size.width));
+    const cursorY = Math.round((point.y - display.bounds.y) * (size.height / display.size.height));
+    // PoE opens tooltips toward the screen centre; around the cursor, biased
+    // upward, keeps the whole tooltip and little else.
+    const x = Math.max(0, Math.min(size.width - cropWidth, Math.round(cursorX - cropWidth / 2)));
+    const y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.7)));
+    image = image.crop({ x, y, width: cropWidth, height: cropHeight });
+    if (scale > 1) {
+      image = image.resize({
+        width: Math.round(cropWidth * scale),
+        height: Math.round(cropHeight * scale),
+        quality: 'best'
+      });
+    }
+  }
+
+  const file = path.join(app.getPath('userData'), name);
   fs.writeFileSync(file, image.toPNG());
   return file;
 }
@@ -73,27 +93,57 @@ async function ocrImage(file) {
 }
 
 async function readScreenItemText() {
-  const file = await captureScreen();
+  let catalog = null;
   try {
-    const lines = await ocrImage(file);
-    let catalog = null;
+    const { loadItems } = require('./trade/items-data');
+    catalog = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache') });
+  } catch {
+    /* item index is optional; suffix detection still works */
+  }
+  const { parseItem } = require('./trade/item-parser');
+
+  const attempt = async (options) => {
+    const file = await captureScreen(options);
     try {
-      const { loadItems } = require('./trade/items-data');
-      catalog = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache') });
-    } catch {
-      /* item index is optional; suffix detection still works */
+      const lines = await ocrImage(file);
+      const text = buildItemText(lines, {
+        bases: catalog ? catalog.bases : new Set(),
+        uniques: catalog ? catalog.uniques : new Set()
+      });
+      const parsed = parseItem(text);
+      const score = parsed.ok
+        ? parsed.item.mods.length + (parsed.item.name ? 3 : 0) + (parsed.item.rarity === 'unique' ? 2 : 0)
+        : 0;
+      return { text, score };
+    } finally {
+      try {
+        fs.unlinkSync(file);
+      } catch {
+        /* the screenshot is disposable */
+      }
     }
-    return buildItemText(lines, {
-      bases: catalog ? catalog.bases : new Set(),
-      uniques: catalog ? catalog.uniques : new Set()
-    });
-  } finally {
+  };
+
+  let best = null;
+  let error = null;
+  try {
+    best = await attempt({ crop: true, scale: 2, name: 'ocr-crop.png' });
+  } catch (caught) {
+    error = caught;
+  }
+
+  // If the cursor-centred crop missed the tooltip, retry the full display.
+  if (!best || best.score < 3) {
     try {
-      fs.unlinkSync(file);
-    } catch {
-      /* the screenshot is disposable */
+      const full = await attempt({ crop: false, scale: 1, name: 'ocr-full.png' });
+      if (!best || full.score > best.score) best = full;
+    } catch (caught) {
+      if (!best) throw caught;
     }
   }
+
+  if (!best) throw error || new Error('No item tooltip found on screen.');
+  return best.text;
 }
 
 module.exports = { captureScreen, ocrImage, buildItemText, readScreenItemText };

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.57.0 — 2026-12-09 — screen check reliability
+
+- `Alt+S` no longer OCRs the whole monitor. It captures a **1300×1000 crop around the
+  cursor, biased upward** (where PoE opens tooltips), **upscales it 2×**, and OCRs that.
+- If the crop misses the tooltip, Sarn retries the full display and keeps whichever read
+  produced more real mods.
+- Fewer HUD/stash lines in frame, better recognition of the gold item name and stat text.
+- Verified against a displayed tooltip: name, base, class and mods come through the real
+  screen-capture path.
+
 ## 0.56.2 — 2026-12-08 — warrant regression + OCR block selection
 
 - **Mercenary Warrants work again.** The new Map Fragments → bulk-currency routing
