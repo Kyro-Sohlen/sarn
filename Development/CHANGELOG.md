@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.55.1 — 2026-12-08 — price colour, not weight
+
+- Listing price amount keeps the brass colour, but drops to 400 weight (was 500/white).
+  Same hierarchy, without the heavy “cheap” look.
+
+## 0.55.0 — 2026-12-08 — Companion density pass
+
+- Compact hero: full character name, level/class, area and act in one tight card.
+- Eye/pin status icons instead of text labels; grey when inactive, green when active,
+  tooltips on hover.
+- Character add/remove removed from the hero; Sarn follows the character in the log.
+- Tighter task rows, no repeated “quest” meta.
+- Mini panel checkbox is empty until the task is actually done.
+- Listing prices use brass body text instead of the heavy display-serif number.
+
 ## 0.54.1 — 2026-12-08 — full quest database pulled
 
 - **`data/poe1-quests.json`**: all 78 quest pages fetched through the wiki API with act,
