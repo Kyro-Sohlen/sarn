@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.48.0 — 2026-12-08 — maps are their rolls
+
+Rare, magic and normal maps now go through the same stat pipeline as any other item
+instead of a fixed "category + tier" body:
+
+- **Map mods become filters.** Every resolvable monster/player mod gets a row; maps with
+  explicit rolls tick up to **two** by default (map roll sets are sparse; more would
+  routinely return zero), including numberless mods (chilled ground,
+  charge stealing) as presence filters.
+- **Tier and bonuses become `map_filters`**: `map_tier` exact, blight/blight-ravaged
+  flags, and `map_iiq` / `map_iir` / `map_packsize` / `map_bonus` floors from the printed
+  properties ("Item Rarity: +124%", "Atlas Drops: +61%").
+- **Too-tight maps relax in two steps**: first the bonus floors are dropped (keeping
+  tier and mods) — **bonuses relaxed**; if the roll combination still has no listings, the
+  search falls back to the tier market — **rolls relaxed**.
+- **Unique maps** search by name only (the printed "Map (Tier N)" line is not a type).
+
+Live on the three samples: Abandoned Solace 307 listings (was tier-only 10,000+),
+Ominous Trek 35, Steel Trek falls back to its tier market (its 124% IIR + roll
+combination has no current listings).
+
 ## 0.47.1 — 2026-12-08 — fewer controls, cleaner fields
 
 - Removed the **category / exact base** chip. The stats/base switch is the only base

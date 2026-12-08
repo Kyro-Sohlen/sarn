@@ -261,6 +261,19 @@ function parseItem(raw) {
     if (hiveblood) item.hiveblood = Number(hiveblood[1]);
     const grows = /Can grow into an? (.+?) item on the Genesis Tree/i.exec(trimmed);
     if (grows) item.growsInto = grows[1];
+    const mapProp = /^(Item Quantity|Item Rarity|Monster Pack Size|Atlas Drops):\s*([+-]?\d+(?:\.\d+)?)%/i.exec(
+      trimmed
+    );
+    if (mapProp) {
+      item.mapBonus = item.mapBonus || {};
+      const key = {
+        'item quantity': 'map_iiq',
+        'item rarity': 'map_iir',
+        'monster pack size': 'map_packsize',
+        'atlas drops': 'map_bonus'
+      }[mapProp[1].toLowerCase()];
+      if (key) item.mapBonus[key] = Number(mapProp[2]);
+    }
     const mapArea = /^Map Area:\s*(.+)$/i.exec(trimmed);
     if (mapArea) item.mapArea = mapArea[1].trim();
     const reward = /^Reward:\s*(.+)$/i.exec(trimmed);

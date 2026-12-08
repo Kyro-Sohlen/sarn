@@ -1,0 +1,24 @@
+Item Class: Maps
+Rarity: Rare
+Abandoned Solace
+Map (Tier 16)
+--------
+Atlas Drops: +43% (augmented)
+Item Rarity: +26% (augmented)
+Monster Pack Size: +17% (augmented)
+--------
+Item Level: 85
+--------
+Monster Level: 83
+--------
+{ Prefix Modifier "Impervious" (Tier: 1) — Physical, Chaos, Attack, Ailment }
+Monsters have a 50% chance to avoid Poison, Impale, and Bleeding
+{ Suffix Modifier "of Enervation" (Tier: 1) }
+Monsters steal Power, Frenzy and Endurance charges on Hit
+{ Suffix Modifier "of Ice" (Tier: 1) }
+Area has patches of Chilled Ground
+(You are Chilled while standing in Chilled Ground)
+{ Suffix Modifier "of Imprecision" (Tier: 1) }
+Players have 25% less Accuracy Rating
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once.

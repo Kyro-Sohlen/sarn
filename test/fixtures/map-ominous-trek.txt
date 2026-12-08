@@ -1,0 +1,28 @@
+Item Class: Maps
+Rarity: Rare
+Ominous Trek
+Map (Tier 16)
+--------
+Atlas Drops: +67% (augmented)
+Item Rarity: +204% (augmented)
+Monster Pack Size: +25% (augmented)
+--------
+Item Level: 83
+--------
+Monster Level: 83
+--------
+{ Implicit Modifier }
+Area is Influenced by the Originator's Memories — Unscalable Value
+--------
+{ Prefix Modifier "Prismatic" (Tier: 1) }
+Monsters gain 189(180-200)% of their Physical Damage as Extra Damage of a random Element
+{ Prefix Modifier "Savage" (Tier: 1) }
+31(30-40)% increased Monster Damage
+{ Prefix Modifier "Chaining" (Tier: 1) }
+Monsters' skills Chain 3 additional times
+Monsters' Projectiles can Chain when colliding with Terrain
+{ Suffix Modifier "of Deadliness" (Tier: 1) }
+Monsters have 674(650-700)% increased Critical Strike Chance
++75(70-75)% to Monster Critical Strike Multiplier
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once.

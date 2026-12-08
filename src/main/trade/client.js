@@ -227,6 +227,7 @@ function archetypeFor(item) {
   const base = String(item.baseType || '').toLowerCase();
 
   if (/viscera/.test(klass)) return 'viscera';
+  if (/^maps$/i.test(item.itemClass || '')) return 'map';
   if (/jewel/.test(klass)) return /cluster/.test(base) ? 'cluster' : 'jewel';
   if (/flask/.test(klass)) return 'flask';
   if (/quiver/.test(klass) || /quiver/.test(base)) return 'quiver';
@@ -246,6 +247,11 @@ function archetypeFor(item) {
 }
 
 const STAT_WEIGHTS = {
+  // Map pricing is the mod set: every monster/player mod contributes to how the map
+  // plays and what it is worth. Ticked by default, capped at four below.
+  map: [
+    { match: /Monsters|Players|Area has|Area is|Projectiles|Chain/i, weight: 0.8 }
+  ],
   viscera: [
     { match: /Evasion Rating from Equipped|Armour and Evasion|Armour, Evasion and Energy Shield/i, weight: 1 },
     { match: /maximum Life|Resistance|Ward|Damage/i, weight: 0.8 }
@@ -367,7 +373,9 @@ function defaultEnabledIds(grouped, item = {}, limit = 4) {
   const scored = grouped
     // Viscera are nothing but an implicit roll, so the implicit is the stat to price.
     .filter((group) => archetype === 'viscera' || !group.mods.every((mod) => mod.type === 'implicit'))
-    .filter((group) => group.roll > 0 || group.bounds)
+    // Map mods can be numberless (chilled ground, charge stealing) and still change
+    // what the map is; keep them as presence filters.
+    .filter((group) => archetype === 'map' || group.roll > 0 || group.bounds)
     .map((group) => {
       const quality =
         group.bounds && group.bounds.max > 0 ? Math.min(1, group.roll / group.bounds.max) : 0.6;
@@ -1038,9 +1046,8 @@ async function priceCheck({
   if (/^wombgifts$/i.test(item.itemClass || '')) {
     return priceWombgift(item, { league, cacheDir, onProgress });
   }
-  if (/^maps$/i.test(item.itemClass || '')) {
-    return priceMap(item, { league, cacheDir, onProgress });
-  }
+  // Maps go through the stat pipeline like any other item: their mods are the price.
+  // (priceMap remains for anything that still needs a body without stats.)
   if (
     item.rarity === 'currency' ||
     item.rarity === 'divination card' ||
@@ -1108,13 +1115,15 @@ async function priceCheck({
   // unique is identified by its name and a magic base by its base type, and one
   // mod roll would collapse either market.
   const viscera = /^viscera$/i.test(item.itemClass || '');
+  const isMap = /^maps$/i.test(item.itemClass || '');
   // A normal item with explicit mods is a grown/crafted base (Simplex Amulet from a
   // Wombgift, for example); its explicit rolls are what the market prices.
   const grownBase = item.rarity === 'normal' && item.mods.some((mod) => mod.type === 'explicit');
+  const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'rare' || viscera || grownBase
-        ? defaultEnabledIds(grouped, item)
+      ? item.rarity === 'rare' || viscera || grownBase || rolledMap
+        ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
         : []
       : enabledIds;
   // Support gems follow their skill in the clipboard when it prints links, but the
@@ -1133,8 +1142,11 @@ async function priceCheck({
   // the item. Rares are compared across their category.
   // Magic and normal items are identified by their base; a Simplex Amulet is not
   // comparable to a random rare amulet of the same category.
-  const useExactBase =
-    exactBase === undefined ? item.rarity === 'magic' || item.rarity === 'normal' : Boolean(exactBase);
+  const useExactBase = isMap
+    ? false
+    : exactBase === undefined
+      ? item.rarity === 'magic' || item.rarity === 'normal'
+      : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
   const specs = attempt.mods.map((group) => {
@@ -1229,6 +1241,35 @@ async function priceCheck({
 
   // Uniques: name + base first, then name alone if that base combination has no
   // listings (some trade entries carry a base the clipboard does not print).
+  // These maps carry huge IIR/packsize rolls; requiring at least this map's values can
+  // leave nothing. Retry with the stat rolls but without the bonus floors.
+  let mapRelaxed = false;
+  if (
+    (search.total || 0) === 0 &&
+    isMap &&
+    item.mapBonus &&
+    Object.keys(item.mapBonus).length
+  ) {
+    search = await runSearch(item, appliedSpecs, league, category, {
+      ...searchOptions,
+      mapBonuses: false
+    });
+    mapRelaxed = true;
+  }
+
+  // Still nothing: the roll combination itself is too rare. Fall back to the tier
+  // market so the item can be priced at all.
+  let mapRollsRelaxed = false;
+  if ((search.total || 0) === 0 && isMap && appliedSpecs.length) {
+    search = await runSearch(item, [], league, category, {
+      ...searchOptions,
+      mapBonuses: false
+    });
+    mapRollsRelaxed = true;
+    mapRelaxed = true;
+    appliedSpecs = [];
+  }
+
   if (
     (search.total || 0) === 0 &&
     item.rarity === 'unique' &&
@@ -1297,6 +1338,8 @@ async function priceCheck({
     url,
     margin: chosen.margin,
     relaxed: chosen.margin < 0.9,
+    mapRelaxed,
+    mapRollsRelaxed,
     widenLevel: level,
     canWiden,
     statsCount: stats.count

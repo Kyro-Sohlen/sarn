@@ -33,7 +33,8 @@ function buildQuery(
     exactBase = false,
     miscFilters = true,
     fracturedOnly = false,
-    corruptedOnly = false
+    corruptedOnly = false,
+    mapBonuses = true
   } = {}
 ) {
   const stats = filters.map((filter) => {
@@ -53,6 +54,7 @@ function buildQuery(
   const misc = {};
 
   const tradeBase = item.tradeBase || item.baseType;
+  const isMap = /^maps$/i.test(item.itemClass || '');
 
   if (item.rarity === 'unique') {
     // An unidentified unique has no printable name; the base plus "unidentified" is
@@ -60,7 +62,7 @@ function buildQuery(
     if (!item.unidentified && item.name) query.name = item.name;
     // 77 unique names exist on more than one base (Precursor's Emblem on five
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
-    if (withBase && tradeBase) query.type = tradeBase;
+    if (withBase && tradeBase && !isMap) query.type = tradeBase;
     if (item.unidentified) {
       query.filters = query.filters || {};
       query.filters.type_filters = { filters: { rarity: { option: 'unique' } } };
@@ -83,6 +85,24 @@ function buildQuery(
   if (/^viscera$/i.test(item.itemClass || '') && tradeBase) {
     query.type = tradeBase;
     if (category) query.filters = { type_filters: { filters: { category: { option: category } } } };
+  }
+
+  // Maps are their tier and their rolls. The printed "Map (Tier N)" line is not a trade
+  // type; tier and bonuses live under map_filters.
+  if (isMap) {
+    const mapFilters = {};
+    if (Number.isFinite(item.mapTier)) mapFilters.map_tier = { min: item.mapTier, max: item.mapTier };
+    if (/blight-ravaged/i.test(tradeBase || '')) mapFilters.map_uberblighted = { option: 'true' };
+    else if (/blighted/i.test(tradeBase || '')) mapFilters.map_blighted = { option: 'true' };
+    if (mapBonuses !== false) {
+      for (const [key, value] of Object.entries(item.mapBonus || {})) {
+        if (Number.isFinite(value)) mapFilters[key] = { min: value };
+      }
+    }
+    if (Object.keys(mapFilters).length) {
+      query.filters = query.filters || {};
+      query.filters.map_filters = { filters: mapFilters };
+    }
   }
 
   // Fractured and corrupted copies are priced differently, but they are not

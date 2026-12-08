@@ -70,6 +70,7 @@
 | M3-24 | Base-only search | done | normal items exact base; grown bases get defaults; stats/base switch clears stats |
 | M3-25 | Stats/base switch | done | pill switch; base mode keeps fractured stats; belt ES/regen defaults |
 | M3-26 | Remove redundant chips | done | category/exact-base and fractured-only chips gone; number spinners hidden |
+| M3-27 | Map rolls | done | map mods as stats, tier/bonus map_filters, bonus relax retry, unique maps name-only |
 
 ## M1 — log depth — open
 

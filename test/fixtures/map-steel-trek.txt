@@ -1,0 +1,32 @@
+Item Class: Maps
+Rarity: Rare
+Steel Trek
+Map (Tier 16)
+--------
+Atlas Drops: +61% (augmented)
+Item Rarity: +124% (augmented)
+Monster Pack Size: +23% (augmented)
+More Threads: +60% (augmented)
+--------
+Item Level: 83
+--------
+Monster Level: 83
+--------
+{ Implicit Modifier }
+Area is Influenced by the Originator's Memories — Unscalable Value
+--------
+{ Prefix Modifier "Afflicting" (Tier: 1) }
+All Monster Damage can Ignite, Freeze and Shock
+(Ignite deals Fire Damage over time, based on the base Fire Damage of the Skill, for 4 seconds)
+(Freeze lowers Enemy Action Speed to zero, preventing them from acting. Duration is based on the Cold Damage of the Hit)
+(Shock increases Damage taken by up to 50%, depending on the amount of Lightning Damage in the hit, for 2 seconds)
+Monsters Ignite, Freeze and Shock on Hit
+{ Prefix Modifier "Magnifying" (Tier: 1) }
+Monsters have 100% increased Area of Effect
+Monsters fire 2 additional Projectiles
+{ Suffix Modifier "of Congealment" (Tier: 1) }
+Players have 55(60-50)% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech
+{ Suffix Modifier "of Impotence" (Tier: 1) }
+Players have 30(30-25)% less Area of Effect
+--------
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once.

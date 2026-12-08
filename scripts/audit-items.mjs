@@ -159,7 +159,10 @@ const fixtures = [
   ['watchers-eye-a.txt', (item) => item.name === "Watcher's Eye" && item.mods.length === 5],
   ['wombgift-provisioning.txt', (item) => item.itemClass === 'Wombgifts' && item.hiveblood === 1239],
   ['valdo-death-vault.txt', (item) => item.mapArea === 'Maze' && /Foil Veil of the Night/.test(item.reward || '')],
-  ['simplex-amulet.txt', (item) => item.rarity === 'normal' && item.baseType === 'Simplex Amulet']
+  ['simplex-amulet.txt', (item) => item.rarity === 'normal' && item.baseType === 'Simplex Amulet'],
+  ['map-abandoned-solace.txt', (item) => item.mapTier === 16 && item.mapBonus?.map_iir === 26],
+  ['map-steel-trek.txt', (item) => item.mapTier === 16 && /Originator/i.test(item.mods.map((mod) => mod.text).join(' '))],
+  ['map-ominous-trek.txt', (item) => item.mapTier === 16 && item.mods.some((mod) => /Critical Strike Multiplier/.test(mod.text))]
 ];
 
 // Magic names hide the base: "<prefix> <base>". Resolve it the way the app does.
@@ -669,6 +672,45 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
     const applied = query.query.stats[0].filters.map((filter) => filter.id);
     if (!applied.includes(fractured.id)) problems.push('fractured: stat missing from the query');
   }
+}
+
+// Maps: tier and bonus properties become map_filters, the mods become stat filters,
+// and the printed "(Tier N)" line is never a trade type.
+{
+  const { buildQuery } = require('../src/main/trade/query');
+  const { defaultEnabledIds, archetypeFor } = require('../src/main/trade/client');
+
+  const map = parseItem(
+    readFileSync(new URL('../test/fixtures/map-abandoned-solace.txt', import.meta.url), 'utf8')
+  ).item;
+  if (archetypeFor(map) !== 'map') problems.push('maps: archetype');
+
+  const query = buildQuery(map, [], { category: 'map' });
+  if (query.query.type) problems.push('maps: printed tier must not be a type');
+  const mapFilters = query.query.filters?.map_filters?.filters || {};
+  if (mapFilters.map_tier?.min !== 16 || mapFilters.map_tier?.max !== 16) problems.push('maps: tier filter');
+  if (mapFilters.map_iir?.min !== 26) problems.push('maps: iir floor');
+  if (mapFilters.map_packsize?.min !== 17) problems.push('maps: packsize floor');
+
+  const relaxed = buildQuery(map, [], { category: 'map', mapBonuses: false });
+  const relaxedFilters = relaxed.query.filters?.map_filters?.filters || {};
+  if (relaxedFilters.map_iir) problems.push('maps: bonuses should drop when relaxed');
+  if (relaxedFilters.map_tier?.min !== 16) problems.push('maps: tier must survive relaxation');
+
+  const groups = groupFilters(
+    map.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+    statData
+  );
+  const defaults = defaultEnabledIds(groups, map);
+  if (!defaults.includes('explicit.stat_144665660')) problems.push('maps: avoid-poison mod not ticked');
+  if (defaults.length > 4) problems.push('maps: more than four defaults');
+
+  const uniqueMap = parseItem(
+    ['Item Class: Maps', 'Rarity: Unique', 'Doryani\'s Machinarium', 'Map (Tier 16)', '--------', 'Item Level: 83', ''].join('\n')
+  ).item;
+  const uniqueQuery = buildQuery(uniqueMap, [], { category: null });
+  if (uniqueQuery.query.type) problems.push('maps: unique map must not send a type');
+  if (uniqueQuery.query.name !== "Doryani's Machinarium") problems.push('maps: unique map name');
 }
 
 console.log(`fixtures:   ${fixtures.length}`);

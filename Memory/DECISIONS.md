@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-036 — Maps are rolls, not tiers
+
+Maps previously sent category + tier only, so every rare map of a tier looked the same.
+They now use the normal stat pipeline: mods are filters (up to four ticked by default),
+tier/bonuses are `map_filters` floors, and a zero-result search retries once without the
+bonus floors. Cost: a map with rare mod combinations can return very few listings, which
+is honest — that is the market for that roll set.
+
 ## D-035 — Base-only is a first-class search
 
 For bases whose type carries the value (Simplex Amulet, grown Wombgift items), a

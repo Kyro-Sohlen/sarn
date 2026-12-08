@@ -331,6 +331,30 @@ other equipment) index the `(Local)` twin — a dagger's fractured attack speed 
 `fractured.stat_1940865751`, not the global id. Base + fractured stat on an Ezomyte Dagger
 is 51 listings versus 10,000 for the bare base.
 
+## Maps: rolls and tier
+
+Maps are not priced by tier alone. The query carries both:
+
+```json
+{ "filters": {
+    "type_filters": { "filters": { "category": { "option": "map" } } },
+    "map_filters": { "filters": {
+      "map_tier": { "min": 16, "max": 16 },
+      "map_iir": { "min": 124 },
+      "map_packsize": { "min": 23 }
+    } } },
+  "stats": [{ "type": "and", "filters": [ …mod ids… ] }] }
+```
+
+- `map_iiq` / `map_iir` / `map_packsize` / `map_bonus` come from the printed properties
+  (Item Quantity, Item Rarity, Monster Pack Size, Atlas Drops) and are floors.
+- Mods are ordinary explicit stats; secondary lines GGG does not index (e.g. "Monsters
+  steal Power, Frenzy and Endurance charges on Hit", "Players have #% less Accuracy
+  Rating") simply do not become rows.
+- If the bonus floors return zero, one retry drops them and keeps tier + mods; if the
+  mod combination still has no listings, a second retry falls back to the tier market.
+- Unique maps use `name` only: "Map (Tier 16)" is not a trade type.
+
 ## Not supported yet
 
 Gems, currency, divination cards, maps (the parser recognises them, the pipeline
