@@ -12,6 +12,8 @@
  */
 
 const { request, cooldownFor, HttpError } = require('./http');
+const fs = require('node:fs');
+const path = require('node:path');
 const { parseItem, isMercenaryWarrant, shouldPriceAsCurrency } = require('./item-parser');
 const { uniqueDust } = require('./dust');
 const { isClusterJewel, buildClusterPlan } = require('./cluster');
@@ -25,6 +27,14 @@ const { ninjaPrice } = require('./ninja');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
+const LISTING_DEFAULT = 20;
+const LISTING_MAX = 30;
+
+function clampListingLimit(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return LISTING_DEFAULT;
+  return Math.max(FETCH_BATCH, Math.min(LISTING_MAX, Math.round(number / FETCH_BATCH) * FETCH_BATCH));
+}
 
 const SEARCH_POLICY = 'search';
 const FETCH_POLICY = 'fetch';
@@ -49,7 +59,112 @@ function unsupportedKind(item) {
   return null;
 }
 
-/** Heist blueprint reveal filters, mapped to the trade site's heist_filters. */
+/** Defence/weapon properties are trade filters, not stat ids. */
+function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
+  const rows = [];
+  const add = (
+    id,
+    text,
+    value,
+    enabledByDefault,
+    { factor = 0.9, step = 1, format = (number) => String(number), minValue = null } = {}
+  ) => {
+    if (!Number.isFinite(value) || value <= 0) return;
+    const enabled =
+      enabledIds === undefined ? enabledByDefault : enabledIds.includes(id);
+    const rawMin = Number.isFinite(mins[id])
+      ? mins[id]
+      : Number.isFinite(minValue)
+        ? minValue
+        : Math.round(value * factor * 100) / 100;
+    const min = step === 1 ? Math.round(rawMin) : rawMin;
+    rows.push({
+      id,
+      text,
+      display: `${text} ${format(value)}`,
+      enabled,
+      min,
+      max: Number.isFinite(maxs[id]) ? maxs[id] : null,
+      bounds: null,
+      tier: null,
+      pseudo: false,
+      implicit: false,
+      fractured: false,
+      mercenary: null,
+      linkGroup: null,
+      property: true,
+      step
+    });
+  };
+
+  const defences = item.defences || {};
+  add('armour.ar', 'Armour', defences.armour, true, {
+    format: (v) => Number(v).toLocaleString('en-US')
+  });
+  add('armour.ev', 'Evasion Rating', defences.evasion, true, {
+    format: (v) => Number(v).toLocaleString('en-US')
+  });
+  add('armour.es', 'Energy Shield', defences.energyShield, true, {
+    format: (v) => Number(v).toLocaleString('en-US')
+  });
+  add('armour.ward', 'Ward', defences.ward, true, {
+    format: (v) => Number(v).toLocaleString('en-US')
+  });
+  add('armour.block', 'Block', defences.block, true, {
+    format: (v) => `${v}%`
+  });
+
+  // Links dominate body-armour and two-hand pricing. Keep the row visible for
+  // socketed items, but only enable it for the two markets where it matters:
+  // five and six links.
+  if (item.links > 0) {
+    add('socket.links', 'Links', item.links, item.links >= 5, {
+      factor: 1,
+      minValue: item.links,
+      step: 1,
+      format: (v) => String(v)
+    });
+    const linkRow = rows[rows.length - 1];
+    if (linkRow) linkRow.max = item.links;
+  }
+
+  const weapon = item.weapon || {};
+  const weaponDefault = true;
+  add('weapon.dps', 'Total DPS', weapon.dps, weaponDefault, { factor: 0.97, step: 0.1 });
+  add('weapon.pdps', 'Physical DPS', weapon.pdps, false, { factor: 0.97, step: 0.1 });
+  add('weapon.edps', 'Elemental DPS', weapon.edps, false, { factor: 0.97, step: 0.1 });
+  add('weapon.aps', 'Attacks per Second', weapon.aps, weaponDefault, {
+    factor: 0.99,
+    step: 0.01,
+    format: (v) => String(v)
+  });
+  add('weapon.crit', 'Critical Strike Chance', weapon.crit, weaponDefault, {
+    factor: 0.99,
+    step: 0.01,
+    format: (v) => `${v}%`
+  });
+
+  const affixes = item.affixes || {};
+  if (affixes.emptyPrefixes > 0) {
+    add(
+      'pseudo.pseudo_number_of_empty_prefix_mods',
+      'Open Prefixes',
+      affixes.emptyPrefixes,
+      false,
+      { factor: 1, minValue: affixes.emptyPrefixes, format: (v) => String(v) }
+    );
+  }
+  if (affixes.emptySuffixes > 0) {
+    add(
+      'pseudo.pseudo_number_of_empty_suffix_mods',
+      'Open Suffixes',
+      affixes.emptySuffixes,
+      false,
+      { factor: 1, minValue: affixes.emptySuffixes, format: (v) => String(v) }
+    );
+  }
+  return rows;
+}
 function blueprintGroups(item) {
   const blueprint = item.blueprint;
   if (!blueprint) return [];
@@ -164,6 +279,298 @@ function buildGemQuery(item) {
   };
 }
 
+function medianOf(sorted) {
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function quantile(sorted, fraction) {
+  if (sorted.length === 1) return sorted[0];
+  const position = (sorted.length - 1) * fraction;
+  const base = Math.floor(position);
+  const rest = position - base;
+  return sorted[base] + rest * ((sorted[base + 1] ?? sorted[base]) - sorted[base]);
+}
+
+function isBaitLow(sorted) {
+  if (sorted.length < 4) return false;
+  const median = medianOf(sorted);
+  const first = sorted[0];
+  const second = sorted[1];
+  const q1 = quantile(sorted, 0.25);
+  const q3 = quantile(sorted, 0.75);
+  const iqr = q3 - q1;
+  const iqrLow = iqr > 0 && first < q1 - 1.5 * iqr;
+  // Also catch tiny samples where the IQR fence is too wide: the cheapest must be
+  // both far below the median and far below the next listing.
+  const gapLow = first < median * 0.25 && first < second * 0.4;
+  return iqrLow || gapLow;
+}
+
+function listingPriceSummary(listings) {
+  const groups = new Map();
+  for (const listing of listings) {
+    const amount = Number(listing.price?.amount);
+    const currency = listing.price?.currency;
+    if (!Number.isFinite(amount) || amount <= 0 || !currency) continue;
+    if (!groups.has(currency)) groups.set(currency, []);
+    groups.get(currency).push({ amount, account: listing.account || '' });
+  }
+  const ranked = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+  const [currency, entries] = ranked[0] || [];
+  if (!currency || entries.length < 3) return null;
+
+  const rawAmounts = entries.map((entry) => entry.amount);
+  const rawLow = Math.min(...rawAmounts);
+  const rawHigh = Math.max(...rawAmounts);
+
+  // One seller's stack should count once, otherwise a single fixer listing five
+  // cheap copies looks like five independent market samples.
+  const bySeller = new Map();
+  entries.forEach((entry, index) => {
+    const key = entry.account.trim() || `anon:${index}`;
+    if (!bySeller.has(key) || entry.amount < bySeller.get(key)) {
+      bySeller.set(key, entry.amount);
+    }
+  });
+  let amounts = [...bySeller.values()].sort((a, b) => a - b);
+  let ignored = entries.length - amounts.length;
+  if (amounts.length < 3) {
+    amounts = [...rawAmounts].sort((a, b) => a - b);
+    ignored = 0;
+  }
+
+  // The result set only enforces minimum rolls, so every more expensive listing
+  // can simply be a better roll. The honest headline is the cheapest credible
+  // comparable, not the median of the better ones. Only remove a genuinely
+  // implausible low outlier; a normal cheap listing is market data.
+  let suspicious = 0;
+  while (amounts.length >= 4 && suspicious < 2 && isBaitLow(amounts)) {
+    amounts = amounts.slice(1);
+    ignored += 1;
+    suspicious += 1;
+  }
+
+  const median = medianOf(amounts);
+  const low = amounts[0];
+  const unit = currency === 'divine' ? 'div' : currency;
+  const format = (value) => (value >= 10 ? Math.round(value) : Math.round(value * 10) / 10);
+  return {
+    currency,
+    amount: low,
+    median,
+    count: amounts.length,
+    rawCount: entries.length,
+    sellers: bySeller.size,
+    low: rawLow,
+    high: rawHigh,
+    ignored,
+    label: `from ${format(low)} ${unit}`
+  };
+}
+
+function iconVariantKeys(icon) {
+  const match = String(icon || '').match(/\/gen\/image\/([^/]+)\//);
+  if (!match) return [];
+  try {
+    const data = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
+    const params = data && data[2] ? data[2] : {};
+    return Object.keys(params).filter((key) => !['f', 'w', 'h', 'scale'].includes(key));
+  } catch {
+    return [];
+  }
+}
+
+function listingPresentation(listings, item) {
+  if (!listings.length) return { icon: null, priceSummary: null };
+  const base = String(item.baseType || '').trim().toLowerCase();
+  const name = String(item.name || '').trim().toLowerCase();
+  const rarity = String(item.rarity || '').trim().toLowerCase();
+
+  // Unique and non-unique items can share a base type but use completely different
+  // artwork (e.g. Ahuana's Bite vs a rare Sharktooth Arrow Quiver). Never let a
+  // unique listing's icon stand in for a rare/magic base, or vice versa.
+  const candidates = listings.filter((listing) => {
+    const listingRarity = String(listing.rarity || '').trim().toLowerCase();
+    if (!base || String(listing.baseType || '').trim().toLowerCase() !== base) return false;
+    if (rarity === 'unique') {
+      return listingRarity === 'unique' && String(listing.name || '').trim().toLowerCase() === name;
+    }
+    return listingRarity !== 'unique';
+  });
+
+  // The CDN art URL encodes influence/flags (elder, fractured, …). Prefer a plain
+  // identified copy so a random elder/fractured listing does not define the item's
+  // icon. A unique's own art is usually flagged too, so this scoring only picks
+  // between copies of the same base.
+  const expected = new Set();
+  if (item.fractured) expected.add('fractured');
+  for (const influence of item.influences || []) expected.add(String(influence).toLowerCase());
+
+  const score = (listing) => {
+    let value = listing.unidentified ? 100 : 0;
+    const keys = iconVariantKeys(listing.icon);
+    for (const key of keys) value += expected.has(key) ? 0 : 10;
+    return value + keys.length;
+  };
+  const match = [...candidates].sort((a, b) => score(a) - score(b))[0] || null;
+
+  return {
+    icon: match?.icon || null,
+    priceSummary: listingPriceSummary(listings)
+  };
+}
+
+const baseIconCaches = new Map();
+
+function baseIconStore(cacheDir) {
+  const key = cacheDir ? path.resolve(cacheDir) : '';
+  let store = baseIconCaches.get(key);
+  if (store) return store;
+  store = { file: key ? path.join(key, 'base-icons.json') : null, icons: {} };
+  if (store.file) {
+    try {
+      const disk = JSON.parse(fs.readFileSync(store.file, 'utf8'));
+      if (disk && disk.icons) store.icons = disk.icons;
+    } catch {
+      /* first run */
+    }
+  }
+  baseIconCaches.set(key, store);
+  return store;
+}
+
+function saveBaseIconStore(store) {
+  if (!store.file) return;
+  try {
+    fs.mkdirSync(path.dirname(store.file), { recursive: true });
+    fs.writeFileSync(store.file, JSON.stringify({ icons: store.icons }, null, 2));
+  } catch {
+    /* cache write is best effort */
+  }
+}
+
+/**
+ * Non-unique item art is the base art. The current result page often contains
+ * only other bases, so look up the exact base once and cache the icon forever.
+ * Unique items are deliberately excluded: their art comes from the unique name.
+ */
+async function resolveBaseIcon(item, { league, cacheDir } = {}) {
+  const rarity = String(item.rarity || '').toLowerCase();
+  const base = String(item.baseType || '').trim();
+  if (!base || !league || rarity === 'unique') return null;
+
+  const key = `${league}|${base.toLowerCase()}`;
+  const store = baseIconStore(cacheDir);
+  if (store.icons[key]) return store.icons[key];
+
+  try {
+    const body = {
+      query: {
+        status: { option: 'available' },
+        type: base,
+        stats: [{ type: 'and', filters: [] }]
+      },
+      sort: { price: 'asc' }
+    };
+    const { json: search } = await request(
+      `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+      { method: 'POST', body: JSON.stringify(body), policy: SEARCH_POLICY }
+    );
+    const ids = (search.result || []).slice(0, 10);
+    if (!ids.length) return null;
+
+    const { json: fetched } = await request(
+      `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+      { policy: FETCH_POLICY }
+    );
+    const candidates = (fetched.result || [])
+      .map((entry) => entry.item || {})
+      .filter(
+        (entry) =>
+          String(entry.baseType || '').trim().toLowerCase() === base.toLowerCase() &&
+          String(entry.rarity || '').toLowerCase() !== 'unique'
+      );
+    const plain = candidates.filter((entry) => iconVariantKeys(entry.icon).length === 0);
+    const pick = plain.find((entry) => !entry.unidentified) || plain[0] || candidates[0];
+    const icon = pick?.icon || null;
+    if (icon) {
+      store.icons[key] = icon;
+      saveBaseIconStore(store);
+    }
+    return icon;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Unique rolls have a fixed range but the clipboard does not include it. The
+ * fetched listings carry each mod's exact magnitude range, so use those to turn
+ * unique stat rows into real sliders.
+ */
+function augmentUniqueBounds(filters, entries) {
+  if (!entries?.length) return;
+  const ranges = new Map();
+
+  for (const entry of entries) {
+    const item = entry.item || {};
+    const perListing = new Map();
+    for (const groupName of ['explicitMods', 'implicitMods', 'craftedMods', 'fracturedMods', 'enchantMods']) {
+      for (const mod of item[groupName] || []) {
+        const id = String(mod.hash || '').replace(/^stat\./, '');
+        if (!id) continue;
+        let min = 0;
+        let max = 0;
+        let count = 0;
+        for (const part of mod.mods || []) {
+          const magnitudes = part.magnitudes || [];
+          for (const magnitude of magnitudes) {
+            const lo = Number(magnitude.min);
+            const hi = Number(magnitude.max);
+            if (!Number.isFinite(lo) || !Number.isFinite(hi)) continue;
+            min += lo;
+            max += hi;
+            count += 1;
+          }
+        }
+        if (!count) continue;
+        const range = { min: min / count, max: max / count };
+        const previous = perListing.get(id);
+        if (previous) {
+          previous.min += range.min;
+          previous.max += range.max;
+        } else {
+          perListing.set(id, range);
+        }
+      }
+    }
+    for (const [id, range] of perListing) {
+      const existing = ranges.get(id);
+      if (!existing) ranges.set(id, { ...range });
+      else {
+        existing.min = Math.min(existing.min, range.min);
+        existing.max = Math.max(existing.max, range.max);
+      }
+    }
+  }
+
+  for (const filter of filters) {
+    const range = ranges.get(filter.id);
+    if (!range || !(range.max > range.min)) continue;
+    // The listing's stat version can differ from the item (legacy/modified
+    // variants). Don't offer a slider whose band excludes the item's own roll.
+    if (Number.isFinite(filter.min) && (filter.min < range.min - 0.01 || filter.min > range.max + 0.01)) {
+      continue;
+    }
+    filter.bounds = {
+      roll: Number.isFinite(filter.min) ? filter.min : range.min,
+      min: range.min,
+      max: range.max
+    };
+  }
+}
+
 async function getLeagues() {
   if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
   const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
@@ -218,7 +625,7 @@ function modsByText(mods) {
   return map;
 }
 
-function compareMods(listingItem, userModsByText) {
+function compareMods(listingItem, userModsByText, parsedItem) {
   const groups = [
     ['implicit', listingItem.implicitMods],
     ['explicit', listingItem.explicitMods],
@@ -226,6 +633,11 @@ function compareMods(listingItem, userModsByText) {
     ['enchant', listingItem.enchantMods],
     ['fractured', listingItem.fracturedMods]
   ];
+
+  const labels = new Map();
+  for (const mod of parsedItem?.mods || []) {
+    if (mod.label && mod.label !== 'explicit') labels.set(normalizeText(mod.text), mod.label);
+  }
 
   const rows = [];
   for (const [type, lines] of groups) {
@@ -242,15 +654,77 @@ function compareMods(listingItem, userModsByText) {
         typeof mine === 'number' && typeof value === 'number'
           ? Number((value - mine).toFixed(2))
           : null;
-      rows.push({ type, text, value, mine: mine === undefined ? null : mine, delta });
+      rows.push({
+        type,
+        label: labels.get(normalizeText(text)) || type,
+        text,
+        value,
+        mine: mine === undefined ? null : mine,
+        delta
+      });
     }
   }
   return rows;
 }
 
-function mapListing(entry, userModsByText) {  const listing = entry.listing || {};
+function decodeListingItem(item) {
+  const encoded = item?.extended?.text;
+  if (typeof encoded !== 'string' || !encoded) return null;
+  try {
+    const text = Buffer.from(encoded, 'base64').toString('utf8');
+    if (!/^Item Class:/i.test(text.trim())) return null;
+    const parsed = parseItem(text);
+    return parsed.ok ? parsed.item : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetched listings label each affix with tier "P1"/"P2"/… or "S1"/"S2"/… on
+ * explicit/crafted/fractured mods. Distinct name+tier pairs are the affix slots,
+ * which gives us open prefix/suffix counts without the advanced clipboard text.
+ */
+function affixesFromTradeItem(item) {
+  const rarity = String(item.rarity || '').toLowerCase();
+  if (rarity !== 'rare' && rarity !== 'magic') return null;
+  const max = rarity === 'rare' ? 3 : 1;
+  const seen = new Set();
+  let unknown = false;
+  for (const group of ['explicitMods', 'craftedMods', 'fracturedMods']) {
+    for (const mod of item[group] || []) {
+      let found = false;
+      for (const part of mod.mods || []) {
+        const tier = String(part.tier || '');
+        if (!/^[PS]\d+/i.test(tier)) continue;
+        found = true;
+        const type = /^P/i.test(tier) ? 'prefix' : 'suffix';
+        seen.add(`${type}:${tier}:${part.name || ''}`);
+      }
+      // Crafted/fractured/veiled mods without P/S metadata still occupy a slot;
+      // don't pretend an open slot exists when we cannot place it.
+      if (!found && (mod.mods || []).length) unknown = true;
+    }
+  }
+  if (unknown) return null;
+  const prefixes = [...seen].filter((key) => key.startsWith('prefix:')).length;
+  const suffixes = [...seen].filter((key) => key.startsWith('suffix:')).length;
+  if (!prefixes && !suffixes) return null;
+  return {
+    prefixes,
+    suffixes,
+    maxPrefixes: max,
+    maxSuffixes: max,
+    emptyPrefixes: Math.max(0, max - prefixes),
+    emptySuffixes: Math.max(0, max - suffixes)
+  };
+}
+
+function mapListing(entry, userModsByText) {
+  const listing = entry.listing || {};
   const item = entry.item || {};
   if (!listing.price) return null;
+  const parsedItem = decodeListingItem(item);
 
   const qualityProperty = (item.properties || []).find((property) => /^Quality$/i.test(property.name || ''));
   const qualityMatch = qualityProperty
@@ -269,10 +743,14 @@ function mapListing(entry, userModsByText) {  const listing = entry.listing || {
     rarity: item.rarity || 'rare',
     name: item.name || '',
     typeLine: item.typeLine || '',
+    baseType: item.baseType || '',
+    icon: item.icon || null,
+    unidentified: Boolean(item.unidentified),
     ilvl: item.ilvl ?? null,
     corrupted: Boolean(item.corrupted),
     quality: qualityMatch ? Number(qualityMatch[1]) : null,
-    mods: compareMods(item, userModsByText)
+    affixes: parsedItem?.affixes || affixesFromTradeItem(item),
+    mods: compareMods(item, userModsByText, parsedItem)
   };
 }
 
@@ -576,6 +1054,8 @@ function groupFilters(resolutions, stats) {
   for (const group of list) {
     group.fractured = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'fractured');
     group.implicitOnly = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'implicit');
+    const labels = [...new Set(group.mods.map((mod) => mod.label).filter(Boolean))];
+    group.label = labels.length === 1 ? labels[0] : null;
     group.roll = Math.round(group.rolls.reduce((sum, value) => sum + value, 0));
     group.bounds =
       group.bands.length && group.bands.length === group.mods.length
@@ -922,7 +1402,27 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
  * than by stat filters (gems, maps). Both use the same limiter, cache and listing
  * mapping as normal checks.
  */
-async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgress = () => {} } = {}) {
+async function fetchListingResults(ids, queryId) {
+  const entries = [];
+  let allCached = true;
+  for (let offset = 0; offset < ids.length; offset += FETCH_BATCH) {
+    const chunk = ids.slice(offset, offset + FETCH_BATCH);
+    const key = TtlCache.key('fetch', queryId, chunk);
+    let fetched = fetchCache.get(key);
+    if (!fetched) {
+      allCached = false;
+      const { json } = await request(
+        `https://www.pathofexile.com/api/trade/fetch/${chunk.join(',')}?query=${encodeURIComponent(queryId)}`,
+        { policy: FETCH_POLICY }
+      );
+      fetched = fetchCache.set(key, json);
+    }
+    entries.push(...(fetched.result || []));
+  }
+  return { entries, cached: allCached };
+}
+
+async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
   const base = {
     ok: true,
     item,
@@ -979,40 +1479,37 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
     throw error;
   }
 
+  const limit = clampListingLimit(listingLimit);
   const result = {
     ...base,
     total: typeof search.total === 'number' ? search.total : 0,
-    url: tradeUrl(league, search.id)
+    url: tradeUrl(league, search.id),
+    listingLimit: limit,
+    canLoadMore: (search.result || []).length > limit && limit < LISTING_MAX,
+    nextListingCount: Math.min(FETCH_BATCH, LISTING_MAX - limit)
   };
 
-  const ids = (search.result || []).slice(0, FETCH_BATCH);
+  const ids = (search.result || []).slice(0, limit);
   if (!ids.length) return { ...result, listings: [] };
 
   onProgress('fetch');
-  const fetchKey = TtlCache.key('fetch', search.id, ids);
-  let fetched = fetchCache.get(fetchKey);
-  if (!fetched) {
-    try {
-      const { json } = await request(
-        `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
-        { policy: FETCH_POLICY }
-      );
-      fetched = fetchCache.set(fetchKey, json);
-    } catch (error) {
-      if (error.code === 'rate-limited') {
-        return {
-          ...result,
-          ok: false,
-          reason: 'rate-limited',
-          retryAfter: error.retryAfter || 0,
-          message: error.message
-        };
-      }
-      throw error;
+  let fetched;
+  try {
+    fetched = await fetchListingResults(ids, search.id);
+  } catch (error) {
+    if (error.code === 'rate-limited') {
+      return {
+        ...result,
+        ok: false,
+        reason: 'rate-limited',
+        retryAfter: error.retryAfter || 0,
+        message: error.message
+      };
     }
+    throw error;
   }
 
-  const listings = (fetched.result || []).map((entry) => mapListing(entry, new Map())).filter(Boolean);
+  const listings = fetched.entries.map((entry) => mapListing(entry, new Map())).filter(Boolean);
   try {
     const icons = await loadCurrencyIcons({ cacheDir });
     for (const listing of listings) {
@@ -1022,14 +1519,23 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
     /* text-only prices are fine */
   }
 
-  return { ...result, cached: Boolean(search.__cached), listings };
+  const presentation = listingPresentation(listings, item);
+  const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
+  return {
+    ...result,
+    cached: Boolean(search.__cached),
+    icon,
+    priceSummary: presentation.priceSummary,
+    listings
+  };
 }
 
-async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) {
+async function priceGem(item, { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
   return priceWithBody(item, {
     league,
     cacheDir,
     onProgress,
+    listingLimit,
     body: { query: buildGemQuery(item), sort: { price: 'asc' } },
     meta: {
       category: 'gem',
@@ -1044,11 +1550,12 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {} } = {}) 
   });
 }
 
-async function priceWombgift(item, { league, cacheDir, onProgress = () => {} } = {}) {
+async function priceWombgift(item, { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
   return priceWithBody(item, {
     league,
     cacheDir,
     onProgress,
+    listingLimit,
     body: {
       query: {
         status: { option: 'available' },
@@ -1069,11 +1576,12 @@ async function priceWombgift(item, { league, cacheDir, onProgress = () => {} } =
   });
 }
 
-async function priceMap(item, { league, cacheDir, onProgress = () => {} } = {}) {
+async function priceMap(item, { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
   return priceWithBody(item, {
     league,
     cacheDir,
     onProgress,
+    listingLimit,
     body: { query: buildMapQuery(item), sort: { price: 'asc' } },
     meta: {
       category: 'map',
@@ -1101,7 +1609,8 @@ async function priceCheck({
   fracturedOnly = false,
   corruptedOnly = false,
   fromOcr = false,
-  maxs = {}
+  maxs = {},
+  listingLimit = LISTING_DEFAULT
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -1113,10 +1622,10 @@ async function priceCheck({
   // routing below, which would otherwise swallow every warrant.
   const isWarrant = isMercenaryWarrant(item);
   if (item.rarity === 'gem') {
-    return priceGem(item, { league, cacheDir, onProgress });
+    return priceGem(item, { league, cacheDir, onProgress, listingLimit });
   }
   if (/^wombgifts$/i.test(item.itemClass || '')) {
-    return priceWombgift(item, { league, cacheDir, onProgress });
+    return priceWombgift(item, { league, cacheDir, onProgress, listingLimit });
   }
   // Maps go through the stat pipeline like any other item: their mods are the price.
   // (priceMap remains for anything that still needs a body without stats.)
@@ -1146,6 +1655,7 @@ async function priceCheck({
       league,
       cacheDir,
       onProgress,
+      listingLimit,
       body: { query: plan.query, sort: { price: 'asc' } },
       meta: {
         ...plan.meta,
@@ -1179,7 +1689,14 @@ async function priceCheck({
         .map((mod) => ({
           mod,
           stat: resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
-        }));
+        }))
+        // Local defence rolls are already baked into the armour/evasion/ES property
+        // values. Listing them again would double-count them and lets a low local
+        // percentage distort a high absolute defence roll.
+        .filter(({ stat }) => {
+          if (!stat || !/\(Local\)/i.test(stat.text || '')) return true;
+          return !/(Armour|Evasion|Energy Shield|Ward)/i.test(stat.text);
+        });
 
   if (isWarrant) {
     for (const mod of mercenaryMods(item, stats)) {
@@ -1206,9 +1723,14 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'rare' || viscera || grownBase || rolledMap
-        ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
-        : []
+      ? fromOcr
+        ? // OCR can insert noise and can still miss a line. Show every recognised
+          // stat and let the player untick what does not belong, instead of
+          // silently deciding which OCR lines are trustworthy.
+          grouped.map((group) => group.id)
+        : item.rarity === 'rare' || viscera || grownBase || rolledMap
+          ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
+          : []
       : enabledIds;
   // Support gems follow their skill in the clipboard when it prints links, but the
   // order is not guaranteed; never drop a support from the query because its skill
@@ -1233,6 +1755,7 @@ async function priceCheck({
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
+  const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs });
   const specs = [
     ...heistGroups
       .filter((group) =>
@@ -1245,6 +1768,9 @@ async function priceCheck({
         min: Number.isFinite(mins[group.id]) ? Math.round(mins[group.id]) : group.roll,
         max: null
       })),
+    ...propertyRows
+      .filter((row) => row.enabled)
+      .map((row) => ({ id: row.id, min: row.min, max: row.max })),
     ...attempt.mods.map((group) => {
       const min = groupMin(group, item, mins, attempt.margin, attempt.rangeMin);
       const max = Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null;
@@ -1258,44 +1784,49 @@ async function priceCheck({
 
   // Built before the search so a rate-limited check still shows the item and its
   // stats instead of a bare error card.
-  const filters = grouped.map((group) => {
-    const roll = group.roll;
-    // OCR text has no affix ranges, so the UI would show a bare number box. Give
-    // OCR-derived filters a visual band around the printed roll; the typed minimum
-    // still controls the search.
-    const bounds = group.bounds
-      ? { roll, min: group.bounds.min, max: group.bounds.max }
-      : fromOcr && Number.isFinite(roll) && roll !== 0
-        ? {
-            roll,
-            min: Math.min(0, roll * 2),
-            max: Math.max(1, roll * 2)
-          }
-        : null;
-    return {
-      id: group.id,
-      text: group.text,
-      display: group.display,
-      tier: group.tier,
-      pseudo: group.pseudo,
-      implicit: group.heist ? false : group.mods.every((mod) => mod.type === 'implicit'),
-      fractured: group.heist ? false : group.mods.every((mod) => mod.type === 'fractured'),
-      mercenary: group.mercenary || null,
-      linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
-      enabled: group.heist
-        ? enabledIds === undefined
-          ? group.enabledByDefault !== false
-          : enabledIds.includes(group.id)
-        : defaultIds.includes(group.id),
-      min: group.heist
-        ? Number.isFinite(mins[group.id])
-          ? Math.round(mins[group.id])
-          : group.roll
-        : groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
-      max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
-      bounds
-    };
-  });
+  const filters = [
+    ...propertyRows,
+    ...grouped.map((group) => {
+      const roll = group.roll;
+      // OCR text has no affix ranges, so the UI would show a bare number box. Give
+      // OCR-derived filters a visual band around the printed roll; the typed minimum
+      // still controls the search.
+      const bounds = group.bounds
+        ? { roll, min: group.bounds.min, max: group.bounds.max }
+        : fromOcr && Number.isFinite(roll) && roll !== 0
+          ? {
+              roll,
+              min: Math.min(0, roll * 2),
+              max: Math.max(1, roll * 2)
+            }
+          : null;
+      return {
+        id: group.id,
+        text: group.text,
+        display: group.display,
+        tier: group.tier,
+        label: group.label || null,
+        pseudo: group.pseudo,
+        pseudoCount: group.pseudo ? group.mods.length : 0,
+        implicit: group.heist ? false : group.mods.every((mod) => mod.type === 'implicit'),
+        fractured: group.heist ? false : group.mods.every((mod) => mod.type === 'fractured'),
+        mercenary: group.mercenary || null,
+        linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
+        enabled: group.heist
+          ? enabledIds === undefined
+            ? group.enabledByDefault !== false
+            : enabledIds.includes(group.id)
+          : defaultIds.includes(group.id),
+        min: group.heist
+          ? Number.isFinite(mins[group.id])
+            ? Math.round(mins[group.id])
+            : group.roll
+          : groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
+        max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
+        bounds
+      };
+    })
+  ];
 
   const preview = {
     ok: false,
@@ -1439,7 +1970,8 @@ async function priceCheck({
     if (usedMins.has(filter.id)) filter.min = usedMins.get(filter.id);
   }
 
-  const ids = (search.result || []).slice(0, FETCH_BATCH);
+  const limit = clampListingLimit(listingLimit);
+  const ids = (search.result || []).slice(0, limit);
   const base = {
     ok: true,
     item,
@@ -1447,6 +1979,9 @@ async function priceCheck({
     dust,
     category,
     isWarrant,
+    listingLimit: limit,
+    canLoadMore: (search.result || []).length > limit && limit < LISTING_MAX,
+    nextListingCount: Math.min(FETCH_BATCH, LISTING_MAX - limit),
     reducedFrom: appliedSpecs.length < specs.length ? specs.length : null,
     statusOption: 'available',
     offlineFallback,
@@ -1470,25 +2005,16 @@ async function priceCheck({
   if (!ids.length) return { ...base, listings: [] };
 
   onProgress('fetch');
-  const fetchKey = TtlCache.key('fetch', search.id, ids);
-  let fetched = fetchCache.get(fetchKey);
-  const cachedFetch = Boolean(fetched);
-
-  if (!fetched) {
-    try {
-      const { json } = await request(
-        `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
-        { policy: FETCH_POLICY }
-      );
-      fetched = fetchCache.set(fetchKey, json);
-    } catch (error) {
-      if (error.code === 'rate-limited') return rateLimitPreview(error);
-      throw error;
-    }
+  let fetched;
+  try {
+    fetched = await fetchListingResults(ids, search.id);
+  } catch (error) {
+    if (error.code === 'rate-limited') return rateLimitPreview(error);
+    throw error;
   }
 
   const userModsByText = modsByText(item.mods.map((mod) => ({ text: mod.text })));
-  const listings = (fetched.result || [])
+  const listings = fetched.entries
     .map((entry) => mapListing(entry, userModsByText))
     .filter(Boolean);
 
@@ -1503,7 +2029,18 @@ async function priceCheck({
     /* text-only prices are fine */
   }
 
-  return { ...base, cached: Boolean(search.__cached) || cachedFetch, listings };
+  const presentation = listingPresentation(listings, item);
+  if (String(item.rarity || '').toLowerCase() === 'unique') {
+    augmentUniqueBounds(filters, fetched.entries);
+  }
+  const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
+  return {
+    ...base,
+    cached: Boolean(search.__cached) || Boolean(fetched.cached),
+    icon,
+    priceSummary: presentation.priceSummary,
+    listings
+  };
 }
 
 /* ---------------- diagnostics ---------------- */

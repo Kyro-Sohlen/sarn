@@ -5,7 +5,7 @@
  * never gets a general-purpose bridge to the filesystem or the network.
  */
 
-const { app, clipboard, dialog, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { inspect } = require('./log/tail');
@@ -13,6 +13,7 @@ const campaigns = require('./data/campaigns');
 const { priceCheck, getLeagues, resolveLeague, probeScopes } = require('./trade/client');
 const { cooldownFor, setSession, lastRateFor } = require('./trade/http');
 const tradeSession = require('./trade/session');
+const library = require('./library');
 
 function describePolicy(policy) {
   const rate = lastRateFor(policy);
@@ -140,18 +141,71 @@ function registerIpc(ctx) {
 
     const point = screen.getCursorScreenPoint();
     const { workArea } = screen.getDisplayNearestPoint(point);
-    const maxHeight = Math.max(360, workArea.height - 56);
-    const nextHeight = Math.max(420, Math.min(maxHeight, height));
+    const maxHeight = Math.max(320, workArea.height - 56);
+    const minHeight = Math.min(420, maxHeight);
+    const nextHeight = Math.max(minHeight, Math.min(maxHeight, height));
+    const maxWidth = Math.max(320, workArea.width - 16);
+    const currentWidth = win.getSize()[0];
+    const nextWidth = Math.min(currentWidth, maxWidth);
 
-    const [width] = win.getSize();
     const [x, y] = win.getPosition();
-    const nextY = Math.max(workArea.y + 8, Math.min(y, workArea.y + workArea.height - nextHeight - 8));
+    const nextY = Math.max(workArea.y + 4, Math.min(y, workArea.y + workArea.height - nextHeight - 4));
+    const nextX = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - nextWidth));
     // Ignore sub-6px changes: a warning line or a spinner appearing should not make
     // the whole window twitch.
-    if (Math.abs(nextHeight - win.getSize()[1]) < 6 && nextY === y) return true;
+    if (
+      Math.abs(nextHeight - win.getSize()[1]) < 6 &&
+      nextWidth === currentWidth &&
+      nextY === y &&
+      nextX === x
+    ) {
+      return true;
+    }
 
-    win.setBounds({ x, y: nextY, width, height: nextHeight });
+    win.setBounds({ x: nextX, y: nextY, width: nextWidth, height: nextHeight });
     return true;
+  });
+
+  ipcMain.handle('sarn:library:list', (_event, kind) => library.list(kind));
+  ipcMain.handle('sarn:library:save', (_event, payload) =>
+    library.save(payload && payload.kind, payload || {})
+  );
+  ipcMain.handle('sarn:library:delete', (_event, payload) =>
+    library.remove(payload && payload.kind, payload && payload.id)
+  );
+  ipcMain.handle('sarn:library:copy', (_event, text) => {
+    clipboard.writeText(String(text || ''));
+    return true;
+  });
+  ipcMain.handle('sarn:library:folder', async (_event, kind) => {
+    const dir = library.folder(kind);
+    const error = await shell.openPath(dir);
+    return { ok: !error, path: dir, error: error || null };
+  });
+
+  for (const kind of ['notes', 'regex']) {
+    library.watch(kind, (changed) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) win.webContents.send('sarn:library:changed', { kind: changed });
+      }
+    });
+  }
+
+  ipcMain.handle('sarn:note:open', (_event, payload) => {
+    ctx.openNote?.(payload || {});
+    return true;
+  });
+  ipcMain.handle('sarn:window:close', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win && !win.isDestroyed()) win.close();
+    return true;
+  });
+  ipcMain.handle('sarn:window:toggle-max', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || win.isDestroyed()) return false;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+    return win.isMaximized();
   });
 
   ipcMain.on('sarn:icon:move', (_event, position) => ctx.moveIcon?.(position));
@@ -200,7 +254,7 @@ function registerIpc(ctx) {
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
           if (typeof id === 'string' && id.length <= 80 && Number.isFinite(value)) {
-            mins[id] = Math.max(0, Math.round(value));
+            mins[id] = Math.max(0, Math.round(value * 100) / 100);
           }
         }
       }
@@ -208,10 +262,11 @@ function registerIpc(ctx) {
       if (payload.maxs && typeof payload.maxs === 'object') {
         for (const [id, value] of Object.entries(payload.maxs).slice(0, 30)) {
           if (typeof id === 'string' && id.length <= 80 && Number.isFinite(value)) {
-            maxs[id] = Math.max(0, Math.round(value));
+            maxs[id] = Math.max(0, Math.round(value * 100) / 100);
           }
         }
       }
+      const listingLimit = Math.max(10, Math.min(30, Number(payload.listingLimit) || 20));
       // A ceiling below the floor is not a query GGG accepts; treat it as no ceiling.
       for (const id of Object.keys(maxs)) {
         if (Number.isFinite(mins[id]) && maxs[id] < mins[id]) delete maxs[id];
@@ -225,6 +280,7 @@ function registerIpc(ctx) {
         widenLevel,
         mins,
         maxs,
+        listingLimit,
         exactBase,
         fracturedOnly,
         corruptedOnly

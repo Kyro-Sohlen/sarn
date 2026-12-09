@@ -1,12 +1,15 @@
 import { esc, toast, debounce } from './lib.js';
 import * as feedView from './views/feed.js';
 import * as settingsView from './views/settings.js';
+import { regexView, notesView } from './views/library.js';
 
-const VIEWS = { feed: feedView, settings: settingsView };
-const TITLES = { feed: 'Companion', settings: 'Settings' };
+const VIEWS = { feed: feedView, regex: regexView, notes: notesView, settings: settingsView };
+const TITLES = { feed: 'Companion', regex: 'Regex', notes: 'Notes', settings: 'Settings' };
 
 const panels = {
   feed: document.getElementById('view-feed'),
+  regex: document.getElementById('view-regex'),
+  notes: document.getElementById('view-notes'),
   settings: document.getElementById('view-settings')
 };
 
@@ -115,6 +118,9 @@ function setView(name, { persist = true } = {}) {
   if (persist && ctx.state && ctx.state.settings.ui.lastView !== name) {
     window.sarn.updateSettings({ ui: { lastView: name } }).catch(() => {});
   }
+
+  // Re-read the folder when opening the tab, so edits made outside Sarn show up.
+  VIEWS[name]?.refresh?.(ctx);
 }
 
 /* ---------- campaign tracking ---------- */
@@ -448,6 +454,13 @@ window.sarn.onState((next) => {
 });
 
 window.sarn.onRefresh(() => refresh());
+
+window.sarn.onLibraryChanged(({ kind } = {}) => {
+  const view = VIEWS[kind];
+  if (!view) return;
+  if (ctx.view === kind) view.refresh?.(ctx);
+  else view.markStale?.();
+});
 
 // Opening the lens always lands on the Companion, even if another tab was left open.
 window.sarn.onHome(() => {

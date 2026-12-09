@@ -25,6 +25,18 @@ const { createTray, updateTray, destroyTray } = require('./tray');
 // Sarn has no GPU-heavy content, so software compositing costs nothing.
 app.disableHardwareAcceleration();
 
+// Some Windows/driver combinations still reset the GPU when transparent
+// always-on-top windows go through DirectComposition. Opt-in compatibility mode
+// removes that path entirely.
+const COMPAT = process.argv.includes('--compat') || process.env.SARN_COMPAT === '1';
+if (COMPAT) {
+  app.commandLine.appendSwitch('disable-gpu');
+  app.commandLine.appendSwitch('disable-gpu-compositing');
+  app.commandLine.appendSwitch('disable-direct-composition');
+  app.commandLine.appendSwitch('disable-features', 'DirectComposition');
+  console.log('[sarn] compatibility mode: GPU/DirectComposition disabled');
+}
+
 // Custom scheme for locally cached item icons (see trade/icon-store.js). It must be
 // registered before the app is ready, and only the icon cache directory is served.
 protocol.registerSchemesAsPrivileged([
@@ -34,10 +46,11 @@ protocol.registerSchemesAsPrivileged([
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
 const tradeSession = require('./trade/session');
-const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown } = require('./input');
+const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown, onMouseUp, onMouseMove } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
+  createNoteWindow,
   createPriceWindow,
   createTasksWindow,
   positionNearCursor,
@@ -71,10 +84,12 @@ let gameFocused = SMOKE;
 let stopGameWatch = null;
 let campaignService = null;
 let tasksWindow = null;
+let noteWindow = null;
 let tasksPinned = Boolean(settingsStore.get().companion && settingsStore.get().companion.tasksPinned);
 let priceWindow = null;
 
 let clickThrough = false;
+let lensDrag = null;
 let hotkeyFailures = [];
 let lastHotkeySignature = null;
 const rendererErrors = [];
@@ -211,6 +226,85 @@ function presentCompanion() {
   companionWindow.moveTop();
 }
 
+function overlayVisible() {
+  return [companionWindow, tasksWindow, priceWindow, noteWindow].some(
+    (win) => win && !win.isDestroyed() && win.isVisible()
+  );
+}
+
+function pointInWindow(win, event, pad = 0) {
+  if (!win || win.isDestroyed() || !win.isVisible()) return false;
+  const [x, y] = win.getPosition();
+  const [width, height] = win.getSize();
+  return (
+    event.x >= x - pad &&
+    event.x <= x + width + pad &&
+    event.y >= y - pad &&
+    event.y <= y + height + pad
+  );
+}
+
+let lensHideTimer = null;
+
+function hideLensNow() {
+  if (lensHideTimer) {
+    clearTimeout(lensHideTimer);
+    lensHideTimer = null;
+  }
+  if (iconWindow && !iconWindow.isDestroyed() && iconWindow.isVisible()) iconWindow.hide();
+}
+
+/**
+ * The lens lives while the game is focused or while a Sarn panel is open. It must
+ * never disappear simply because opening the companion took focus from the game.
+ */
+function keepLensOnTop() {
+  if (!iconWindow || iconWindow.isDestroyed() || !iconWindow.isVisible()) return;
+  iconWindow.setAlwaysOnTop(true, 'screen-saver');
+  iconWindow.moveTop();
+}
+
+function revealLens() {
+  if (!gameRunning && !overlayVisible()) return;
+  if (!iconWindow || iconWindow.isDestroyed()) return;
+  if (lensHideTimer) {
+    clearTimeout(lensHideTimer);
+    lensHideTimer = null;
+  }
+  if (!iconWindow.isVisible()) iconWindow.showInactive();
+  // The game's mouse capture can swallow Chromium's pointer events; the global
+  // hook owns lens clicks, but the window itself must still accept hit testing.
+  try {
+    iconWindow.setIgnoreMouseEvents(false);
+  } catch {
+    /* not fatal */
+  }
+  keepLensOnTop();
+}
+
+/**
+ * Hide only when the game is not active and no Sarn surface is open. The short
+ * delay absorbs stash/loading focus blips without leaving the S on the desktop.
+ */
+function syncLensVisibility({ delayHide = 0 } = {}) {
+  if (lensHideTimer) {
+    clearTimeout(lensHideTimer);
+    lensHideTimer = null;
+  }
+  if (gameRunning || overlayVisible()) {
+    revealLens();
+    return;
+  }
+  if (delayHide > 0) {
+    lensHideTimer = setTimeout(() => {
+      lensHideTimer = null;
+      if (!gameRunning && !overlayVisible()) hideLensNow();
+    }, delayHide);
+  } else {
+    hideLensNow();
+  }
+}
+
 function showCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   // Opening the panel on purpose must hand the mouse back, but it must NOT take the
@@ -229,42 +323,65 @@ function showCompanion() {
       bounds: companionWindow.getBounds()
     });
   }
-  // The lens never hides. Hiding it and restoring it later depended on
-  // showInactive() reliably resurrecting an always-on-top, focusable:false window,
-  // which is exactly the path that could leave the app with no lens and no panel.
-  revealLens();
+  // The lens stays as the way back in while the panel is open, even though the
+  // panel now owns focus and gameFocused is false.
+  syncLensVisibility();
   broadcast();
 }
 
 /** Show the lens if something hid it; never destroys the only way back in. */
-function revealLens() {
-  // The lens only exists while a PoE client is focused.
-  if (!gameFocused) return;
-  if (!iconWindow || iconWindow.isDestroyed()) return;
-  if (!iconWindow.isVisible()) iconWindow.showInactive();
-}
-
 function hideCompanion({ refocusGame = true } = {}) {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   companionWindow.hide();
-  revealLens();
-  // Closing the panel while the game is behind it should hand focus back, so the
-  // lens returns. Click-away passes refocusGame:false so clicking Discord/browser
-  // doesn't yank the game forward.
+  // Pinned mode: closing the full panel hands over to the mini task panel.
+  if (tasksPinned) showTasks();
+  syncLensVisibility({ delayHide: 900 });
+  // Closing the panel always hands focus back to the game when it is running.
+  // Click-away used to pass refocusGame:false, but the click can be consumed before
+  // Windows gives the game focus, leaving an invisible Sarn window as foreground
+  // and the lens hidden forever.
   if (refocusGame && !SMOKE && gameRunning && !gameFocused) {
     focusGame().then((result) => {
       if (!result.ok) return;
       gameFocused = true;
-      revealLens();
+      syncLensVisibility();
     });
   }
-  // Pinned mode: closing the full panel hands over to the mini task panel.
-  if (tasksPinned) showTasks();
   broadcast();
 }
 
-function ensureTasksWindow() {
-  if (tasksWindow && !tasksWindow.isDestroyed()) return tasksWindow;
+function openNoteWindow(payload = {}) {
+  const note = {
+    id: typeof payload.id === 'string' ? payload.id : null,
+    name: typeof payload.name === 'string' ? payload.name : '',
+    body: typeof payload.body === 'string' ? payload.body : ''
+  };
+
+  if (noteWindow && !noteWindow.isDestroyed()) {
+    if (noteWindow.isMinimized()) noteWindow.restore();
+    noteWindow.webContents.send('sarn:note:data', note);
+    noteWindow.show();
+    noteWindow.focus();
+    return noteWindow;
+  }
+
+  noteWindow = createNoteWindow({ preloadPath: PRELOAD });
+  watchRenderer(noteWindow, 'note');
+  noteWindow.once('ready-to-show', () => {
+    if (!noteWindow || noteWindow.isDestroyed()) return;
+    noteWindow.show();
+    noteWindow.focus();
+  });
+  noteWindow.webContents.once('did-finish-load', () => {
+    if (noteWindow && !noteWindow.isDestroyed()) noteWindow.webContents.send('sarn:note:data', note);
+  });
+  noteWindow.on('closed', () => {
+    noteWindow = null;
+  });
+  return noteWindow;
+}
+
+function ensureTasksWindow() {  if (tasksWindow && !tasksWindow.isDestroyed()) return tasksWindow;
   tasksWindow = createTasksWindow({
     preloadPath: PRELOAD,
     settings: settingsStore.get(),
@@ -272,6 +389,7 @@ function ensureTasksWindow() {
     anchor: iconWindow && !iconWindow.isDestroyed() ? iconWindow.getBounds() : null
   });
   watchRenderer(tasksWindow, 'tasks');
+  for (const event of ['move', 'focus', 'show']) tasksWindow.on(event, keepLensOnTop);
   tasksWindow.on('closed', () => {
     tasksWindow = null;
   });
@@ -287,10 +405,12 @@ function showTasks() {
   const panel = ensureTasksWindow();
   pushTasksState();
   panel.showInactive();
+  revealLens();
 }
 
 function hideTasks() {
   if (tasksWindow && !tasksWindow.isDestroyed()) tasksWindow.hide();
+  syncLensVisibility({ delayHide: 260 });
 }
 
 function setTasksPinned(value) {
@@ -301,7 +421,7 @@ function setTasksPinned(value) {
     if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
       companionWindow.hide();
     }
-    revealLens();
+    syncLensVisibility();
   } else {
     hideTasks();
   }
@@ -338,7 +458,12 @@ function moveIcon(position) {
 function applyAppearance() {
   if (!iconWindow || iconWindow.isDestroyed()) return;
   const value = Number(settingsStore.get().appearance && settingsStore.get().appearance.iconOpacity);
-  if (Number.isFinite(value)) iconWindow.setOpacity(Math.min(1, Math.max(0.3, value)));
+  if (!Number.isFinite(value)) return;
+  if (value < 1) {
+    iconWindow.setOpacity(Math.min(1, Math.max(0.3, value)));
+  } else if (iconWindow.getOpacity() !== 1) {
+    iconWindow.setOpacity(1);
+  }
 }
 
 function toggleCompanion() {
@@ -355,6 +480,7 @@ function ensurePriceWindow() {
 
   priceWindow = createPriceWindow({ preloadPath: PRELOAD });
   watchRenderer(priceWindow, 'price');
+  for (const event of ['move', 'focus', 'show']) priceWindow.on(event, keepLensOnTop);
 
   priceWindow.on('blur', () => {
     // Smoke runs keep it open so screenshots are deterministic.
@@ -462,9 +588,13 @@ async function openPriceCheck(options = {}) {
     errorText: options.errorText || null,
     fromScreen
   });
+  // A visible popup still shows the previous item until the renderer paints the
+  // new one. Hide it while the fresh check starts, then reveal it on first paint.
+  if (win.isVisible()) win.hide();
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
   win.showInactive();
+  revealLens();
   // Do not call moveTop() here: on Windows it can activate the popup and take focus
   // from the game, which makes a second Alt+D fail to copy. alwaysOnTop already
   // keeps it above the game.
@@ -494,6 +624,7 @@ async function openSnipCheck() {
 function closePrice() {
   if (!priceWindow || priceWindow.isDestroyed()) return;
   priceWindow.hide();
+  syncLensVisibility({ delayHide: 260 });
 }
 
 /* ---------------- hotkeys ---------------- */
@@ -660,17 +791,22 @@ async function start() {
   // outside its bounds dismisses it, exactly like clicking away from a tooltip.
   onMouseDown((event) => {
     if (SMOKE) return;
-    const insideWindow = (win, pad = 0) => {
-      if (!win || win.isDestroyed() || !win.isVisible()) return false;
-      const [x, y] = win.getPosition();
-      const [width, height] = win.getSize();
-      return (
-        event.x >= x - pad &&
-        event.x <= x + width + pad &&
-        event.y >= y - pad &&
-        event.y <= y + height + pad
-      );
-    };
+    // The game can hold the mouse capture while focused, so Chromium sees hover
+    // but never a click. Drive the lens from the global hook instead. Use the
+    // Electron cursor point so hit testing stays in DIPs on scaled displays.
+    const cursor = screen.getCursorScreenPoint();
+    if (event.button === 1 && pointInWindow(iconWindow, cursor)) {
+      const [winX, winY] = iconWindow.getPosition();
+      lensDrag = {
+        startX: cursor.x,
+        startY: cursor.y,
+        winX,
+        winY,
+        moved: false
+      };
+      return;
+    }
+    const insideWindow = (win, pad = 0) => pointInWindow(win, cursor, pad);
 
     // Price popup: clicking outside dismisses it.
     if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) {
@@ -682,10 +818,33 @@ async function start() {
     // "away" — the lens toggle handler owns those, otherwise S would hide then reopen.
     if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
       const { closeOnClickAway } = settingsStore.get().companion || {};
-      if (closeOnClickAway !== false && !insideWindow(companionWindow) && !insideWindow(iconWindow, 2)) {
-        hideCompanion({ refocusGame: false });
+      if (
+        closeOnClickAway !== false &&
+        !insideWindow(companionWindow) &&
+        !insideWindow(iconWindow, 2) &&
+        !insideWindow(noteWindow)
+      ) {
+        hideCompanion();
       }
     }
+  });
+
+  onMouseMove(() => {
+    if (!lensDrag) return;
+    const cursor = screen.getCursorScreenPoint();
+    const dx = cursor.x - lensDrag.startX;
+    const dy = cursor.y - lensDrag.startY;
+    if (!lensDrag.moved && Math.hypot(dx, dy) < 4) return;
+    lensDrag.moved = true;
+    moveIcon({ x: Math.round(lensDrag.winX + dx), y: Math.round(lensDrag.winY + dy) });
+  });
+
+  onMouseUp((event) => {
+    if (!lensDrag) return;
+    if (event.button !== 1) return;
+    const moved = lensDrag.moved;
+    lensDrag = null;
+    if (!moved) toggleCompanion();
   });
 
   registerIpc({
@@ -696,6 +855,7 @@ async function start() {
     setClickThrough,
     toggleCompanion,
     hideCompanion,
+    openNote: openNoteWindow,
     moveIcon,
     applyAppearance,
     closePrice,
@@ -725,6 +885,7 @@ async function start() {
     onBoundsChange: (bounds) => settingsStore.update({ window: bounds })
   });
   watchRenderer(companionWindow, 'companion');
+  for (const event of ['move', 'focus', 'show']) companionWindow.on(event, keepLensOnTop);
   companionWindow.setIgnoreMouseEvents(clickThrough, { forward: true });
   companionWindow.on('focus', () => {
     if (companionWindow && !companionWindow.isDestroyed()) {
@@ -760,7 +921,7 @@ async function start() {
   iconWindow = createIconWindow({
     preloadPath: PRELOAD,
     settings: settingsStore.get(),
-    autoShow: gameFocused,
+    autoShow: gameRunning,
     onBoundsChange: (position) => settingsStore.update({ icon: position })
   });
   watchRenderer(iconWindow, 'icon');
@@ -782,19 +943,17 @@ async function start() {
       });
       updateTray(status, { onOpen: showCompanion, onExit: () => app.quit() });
 
-      if (gameFocused) {
-        revealLens();
-      } else if (iconWindow && !iconWindow.isDestroyed()) {
-        iconWindow.hide();
-      }
-
-      // When the game exits entirely, clear the rest of the overlay surfaces too.
       if (!gameRunning) {
+        // When the game exits entirely, clear the panel surfaces and the lens.
         if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
           companionWindow.hide();
         }
         if (tasksWindow && !tasksWindow.isDestroyed() && tasksWindow.isVisible()) tasksWindow.hide();
         if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) priceWindow.hide();
+        hideLensNow();
+      } else {
+        // Stash/loading focus blips should not make the S flicker.
+        syncLensVisibility({ delayHide: 420 });
       }
     });
     createTray({

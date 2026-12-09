@@ -18,6 +18,8 @@ let cachedHook;
 let started = false;
 let altHeld = false;
 const mouseHandlers = new Set();
+const mouseUpHandlers = new Set();
+const mouseMoveHandlers = new Set();
 const ALT_KEYS = new Set(['Alt', 'AltRight']);
 
 function hook() {
@@ -50,6 +52,24 @@ function ensureStarted() {
     });
     uIOhook.on('mousedown', (event) => {
       for (const handler of mouseHandlers) {
+        try {
+          handler(event);
+        } catch {
+          /* a bad listener must not kill the hook */
+        }
+      }
+    });
+    uIOhook.on('mouseup', (event) => {
+      for (const handler of mouseUpHandlers) {
+        try {
+          handler(event);
+        } catch {
+          /* a bad listener must not kill the hook */
+        }
+      }
+    });
+    uIOhook.on('mousemove', (event) => {
+      for (const handler of mouseMoveHandlers) {
         try {
           handler(event);
         } catch {
@@ -204,6 +224,20 @@ function onMouseDown(handler) {
   return () => mouseHandlers.delete(handler);
 }
 
+function onMouseUp(handler) {
+  if (typeof handler !== 'function') return () => {};
+  mouseUpHandlers.add(handler);
+  ensureStarted();
+  return () => mouseUpHandlers.delete(handler);
+}
+
+function onMouseMove(handler) {
+  if (typeof handler !== 'function') return () => {};
+  mouseMoveHandlers.add(handler);
+  ensureStarted();
+  return () => mouseMoveHandlers.delete(handler);
+}
+
 module.exports = {
   available,
   prepare,
@@ -212,5 +246,7 @@ module.exports = {
   looksLikeItem,
   readClipboardText,
   onMouseDown,
+  onMouseUp,
+  onMouseMove,
   stop
 };

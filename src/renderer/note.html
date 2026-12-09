@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Sarn — Note</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/components.css" />
+    <link rel="stylesheet" href="./styles/note.css" />
+  </head>
+  <body class="note-body">
+    <header class="note-head">
+      <span class="note-brand">S</span>
+      <div class="note-heading">
+        <span class="eyebrow">Note</span>
+        <span class="note-title" id="note-title">Untitled</span>
+      </div>
+      <div class="note-head-actions">
+        <button class="note-icon-btn" id="btn-max" title="Maximize / restore" aria-label="Maximize or restore">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M9 4 4 9M15 20l5-5" /></svg>
+        </button>
+        <button class="note-icon-btn" id="btn-close" title="Close (Esc)" aria-label="Close">✕</button>
+      </div>
+    </header>
+
+    <main class="note-main">
+      <input class="note-name" id="note-name" type="text" maxlength="80" placeholder="Note name" spellcheck="false" />
+      <textarea class="note-text" id="note-text" spellcheck="false" placeholder="Write anything — builds, shopping lists, reminders…"></textarea>
+      <footer class="note-foot">
+        <button class="btn" id="btn-save">Save</button>
+        <span class="muted small" id="note-status">ready</span>
+        <span class="spacer"></span>
+        <span class="muted small">Ctrl+S to save · Esc to close</span>
+      </footer>
+    </main>
+
+    <script type="module" src="./js/note-window.js"></script>
+  </body>
+</html>

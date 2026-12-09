@@ -1,0 +1,128 @@
+.note-body {
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0d0f14;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--stroke);
+  background: #11141a;
+  -webkit-app-region: drag;
+}
+
+.note-brand {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 169, 106, 0.5);
+  border-radius: 50%;
+  color: var(--brass-bright);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+.note-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.note-title {
+  max-width: 46vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.note-head-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+
+.note-icon-btn {
+  width: 26px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  cursor: pointer;
+}
+
+.note-icon-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.note-icon-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px;
+}
+
+.note-name,
+.note-text {
+  width: 100%;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.26);
+  color: var(--text);
+  font: inherit;
+  padding: 7px 9px;
+}
+
+.note-name {
+  flex: none;
+  font-size: 13px;
+}
+
+.note-text {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.note-name:focus,
+.note-text:focus {
+  outline: none;
+  border-color: rgba(201, 169, 106, 0.55);
+}
+
+.note-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+}

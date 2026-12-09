@@ -173,7 +173,7 @@ function createIconWindow({ preloadPath, settings, onBoundsChange, autoShow = tr
 
   win.setAlwaysOnTop(true, 'screen-saver');
   const lensOpacity = Number(settings.appearance && settings.appearance.iconOpacity);
-  if (Number.isFinite(lensOpacity)) {
+  if (Number.isFinite(lensOpacity) && lensOpacity < 1) {
     win.setOpacity(Math.min(1, Math.max(0.3, lensOpacity)));
   }
   win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
@@ -181,14 +181,19 @@ function createIconWindow({ preloadPath, settings, onBoundsChange, autoShow = tr
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   rememberPosition(win, (bounds) => onBoundsChange({ x: bounds.x, y: bounds.y }));
 
-  // The lens appears by itself only when it should (a game is running, or smoke).
-  win.once('ready-to-show', () => {
+  const applyLensShape = () => {
     if (win.isDestroyed()) return;
     try {
       win.setShape(lensShape(ICON_SIZE));
     } catch {
-      /* shaping is cosmetic; a plain window still works */
+      /* transparent corners already make it circular */
     }
+  };
+
+  // The lens appears by itself only when it should (a game is running, or smoke).
+  win.once('ready-to-show', () => {
+    if (win.isDestroyed()) return;
+    applyLensShape();
     if (autoShow) win.showInactive();
   });
   setTimeout(() => {
@@ -233,8 +238,8 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
     width,
     height,
     frame: false,
-    transparent: true,
-    backgroundColor: '#00000000',
+    transparent: false,
+    backgroundColor: '#07080a',
     hasShadow: false,
     resizable: false,
     minimizable: false,
@@ -264,6 +269,32 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
   }
 
   return panel;
+}
+
+/* ---------------- note editor ---------------- */
+
+const NOTE = { width: 680, height: 620, minWidth: 420, minHeight: 320 };
+
+function createNoteWindow({ preloadPath }) {
+  const win = new BrowserWindow({
+    ...NOTE,
+    frame: false,
+    transparent: false,
+    backgroundColor: '#0d0f14',
+    resizable: true,
+    minimizable: true,
+    maximizable: true,
+    fullscreenable: false,
+    show: false,
+    title: 'Sarn — Note',
+    webPreferences: webPreferences(preloadPath)
+  });
+
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'note.html'));
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+  return win;
 }
 
 function createPriceWindow({ preloadPath }) {
@@ -298,7 +329,10 @@ function createPriceWindow({ preloadPath }) {
 function positionNearCursor(win, margin = 24) {
   const point = screen.getCursorScreenPoint();
   const { workArea } = screen.getDisplayNearestPoint(point);
-  const [width, height] = win.getSize();
+  const [winWidth, winHeight] = win.getSize();
+  const width = Math.min(winWidth, Math.max(320, workArea.width - 16));
+  const height = Math.min(winHeight, Math.max(320, workArea.height - 16));
+  if (width !== winWidth || height !== winHeight) win.setSize(width, height);
 
   let x = point.x + margin;
   let y = point.y + margin;
@@ -306,8 +340,10 @@ function positionNearCursor(win, margin = 24) {
   if (x + width > workArea.x + workArea.width) x = point.x - width - margin;
   if (y + height > workArea.y + workArea.height) y = workArea.y + workArea.height - height;
 
-  x = clamp(x, workArea.x, workArea.x + workArea.width - width);
-  y = clamp(y, workArea.y, workArea.y + workArea.height - height);
+  const maxX = Math.max(workArea.x, workArea.x + workArea.width - width);
+  const maxY = Math.max(workArea.y, workArea.y + workArea.height - height);
+  x = clamp(x, workArea.x, maxX);
+  y = clamp(y, workArea.y, maxY);
 
   win.setPosition(Math.round(x), Math.round(y));
 }
@@ -315,20 +351,26 @@ function positionNearCursor(win, margin = 24) {
 /**
  * Size the popup to the display under the cursor: tall enough for the item, its
  * affixes and a screenful of listings, never taller than the screen allows.
+ * Electron sizes are DIPs, so this is already DPI-independent; the only failure
+ * mode is a work area smaller than our preferred minimums.
  */
 function fitPriceWindow(win) {
   const point = screen.getCursorScreenPoint();
   const { workArea } = screen.getDisplayNearestPoint(point);
-  const height = Math.round(clamp(workArea.height - 72, PRICE.minHeight, PRICE.height));
-  const [width, currentHeight] = win.getSize();
+  const available = Math.max(320, workArea.height - 72);
+  const minHeight = Math.min(PRICE.minHeight, available);
+  const height = Math.round(Math.max(minHeight, Math.min(PRICE.height, available)));
+  const width = Math.round(Math.min(PRICE.width, Math.max(320, workArea.width - 24)));
+  const [currentWidth, currentHeight] = win.getSize();
   // Only resize when it actually changes: a setSize on every hotkey forces the
   // compositor to rebuild the window surface.
-  if (width !== PRICE.width || currentHeight !== height) win.setSize(PRICE.width, height);
+  if (currentWidth !== width || currentHeight !== height) win.setSize(width, height);
 }
 
 module.exports = {
   createCompanionWindow,
   createIconWindow,
+  createNoteWindow,
   createPriceWindow,
   createTasksWindow,
   positionNearCursor,

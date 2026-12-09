@@ -72,24 +72,60 @@ function extractValues(text) {
 function parseSockets(line) {
   const body = line.replace(/^Sockets:\s*/i, '').trim();
   if (!body) return [];
-  return body.split(/[\s-]+/).filter(Boolean);
+  return body.split(/\s+/).filter(Boolean);
+}
+
+/** Socket groups are space-separated; links use '-' inside a group. */
+function parseSocketGroups(line) {
+  return parseSockets(line).map((group) => group.split('-').filter(Boolean));
 }
 
 /** "{ Fractured Prefix Modifier "of the Titan" (Tier: 2) — Attribute }" */
 function parseAdvancedHeader(line) {
   const tier = /\(Tier:\s*(\d+)\)/i.exec(line);
   const affix = /Modifier\s+"([^"]+)"/i.exec(line);
+  const affixType = /\bprefix modifier\b/i.test(line)
+    ? 'prefix'
+    : /\bsuffix modifier\b/i.test(line)
+      ? 'suffix'
+      : null;
 
   let type = 'explicit';
-  if (/\bimplicit\b/i.test(line)) type = 'implicit';
-  else if (/\bfractured\b/i.test(line)) type = 'fractured';
-  else if (/master crafted/i.test(line)) type = 'crafted';
-  else if (/\benchant\b/i.test(line)) type = 'enchant';
+  let label = 'explicit';
+  if (/searing exarch|eater of worlds/i.test(line)) {
+    // Eldritch implicits are implicit stats on the trade site, but the item card
+    // should say which influence they came from.
+    type = 'implicit';
+    label = 'eldritch';
+  } else if (/\bimplicit\b/i.test(line)) {
+    type = 'implicit';
+    label = 'implicit';
+  } else if (/\bfractured\b/i.test(line)) {
+    type = 'fractured';
+    label = 'fractured';
+  } else if (/master crafted|crafted/i.test(line)) {
+    type = 'crafted';
+    label = 'crafted';
+  } else if (/\benchant\b/i.test(line)) {
+    type = 'enchant';
+    label = 'enchant';
+  } else if (/\bscourge\b/i.test(line)) {
+    type = 'scourge';
+    label = 'scourge';
+  } else if (/\bveiled\b/i.test(line)) {
+    type = 'veiled';
+    label = 'veiled';
+  } else if (/\bdelve\b/i.test(line)) {
+    type = 'delve';
+    label = 'delve';
+  }
 
   return {
     tier: tier ? Number(tier[1]) : null,
     affix: affix ? affix[1] : null,
-    type
+    affixType,
+    type,
+    label
   };
 }
 
@@ -152,9 +188,13 @@ function parseItem(raw) {
     corrupted: false,
     mirrored: false,
     sockets: [],
+    socketGroups: [],
+    links: 0,
     mods: [],
     flags: [],
-    blueprint: null
+    blueprint: null,
+    defences: null,
+    weapon: null
   };
 
   const sections = [];
@@ -238,6 +278,69 @@ function parseItem(raw) {
   if (/^Transfigured$/im.test(raw)) item.gemTransfigured = true;
   if (/^Vaal$/im.test(raw)) item.gemVaal = true;
 
+  // Item property block: defences for armour and the damage line for weapons.
+  // These are not mods, so the trade stat resolver never sees them.
+  const integer = (text) => Number(String(text).replace(/,/g, ''));
+  const damagePairs = (text) => {
+    const pairs = [];
+    for (const match of String(text).matchAll(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/g)) {
+      const min = Number(match[1]);
+      const max = Number(match[2]);
+      if (Number.isFinite(min) && Number.isFinite(max)) pairs.push([min, max]);
+    }
+    return pairs;
+  };
+  const defences = {};
+  const weapon = { physical: [], elemental: [], chaos: [], aps: null, crit: null };
+
+  for (const line of properties) {
+    const trimmed = line.trim();
+    let match = /^Armour:\s*([\d,]+)/i.exec(trimmed);
+    if (match) defences.armour = integer(match[1]);
+    match = /^Evasion Rating:\s*([\d,]+)/i.exec(trimmed);
+    if (match) defences.evasion = integer(match[1]);
+    match = /^Energy Shield:\s*([\d,]+)/i.exec(trimmed);
+    if (match) defences.energyShield = integer(match[1]);
+    match = /^Ward:\s*([\d,]+)/i.exec(trimmed);
+    if (match) defences.ward = integer(match[1]);
+    match = /^(?:Chance to Block|Block):\s*(\d+(?:\.\d+)?)/i.exec(trimmed);
+    if (match) defences.block = Number(match[1]);
+    match = /^Physical Damage:\s*(.+)$/i.exec(trimmed);
+    if (match) weapon.physical.push(...damagePairs(match[1]));
+    match = /^Elemental Damage:\s*(.+)$/i.exec(trimmed);
+    if (match) weapon.elemental.push(...damagePairs(match[1]));
+    match = /^Chaos Damage:\s*(.+)$/i.exec(trimmed);
+    if (match) weapon.chaos.push(...damagePairs(match[1]));
+    match = /^Attacks per Second:\s*(\d+(?:\.\d+)?)/i.exec(trimmed);
+    if (match) weapon.aps = Number(match[1]);
+    match = /^Critical Strike Chance:\s*(\d+(?:\.\d+)?)%/i.exec(trimmed);
+    if (match) weapon.crit = Number(match[1]);
+  }
+
+  if (Object.keys(defences).length) item.defences = defences;
+  if (weapon.physical.length || weapon.elemental.length || weapon.chaos.length) {
+    const pairSum = (pairs) =>
+      pairs.reduce((sum, [min, max]) => sum + (min + max) / 2, 0);
+    const physical = pairSum(weapon.physical);
+    const elemental = pairSum(weapon.elemental);
+    const chaos = pairSum(weapon.chaos);
+    const aps = weapon.aps;
+    if (Number.isFinite(aps) && aps > 0) {
+      const round = (value) => Math.round(value * 10) / 10;
+      item.weapon = {
+        physical: weapon.physical,
+        elemental: weapon.elemental,
+        chaos: weapon.chaos,
+        aps,
+        crit: weapon.crit,
+        dps: round((physical + elemental + chaos) * aps),
+        pdps: round(physical * aps),
+        edps: round(elemental * aps),
+        cdps: round(chaos * aps)
+      };
+    }
+  }
+
   for (const line of lines) {
     const trimmed = line.trim();
     if (/^Item Level:/i.test(trimmed)) item.itemLevel = Number(trimmed.replace(/^Item Level:\s*/i, '')) || null;
@@ -283,7 +386,12 @@ function parseItem(raw) {
       const match = trimmed.match(/([+-]?\d+)%/);
       if (match) item.quality = Number(match[1]);
     }
-    if (/^Sockets:/i.test(trimmed)) item.sockets = parseSockets(trimmed);
+    if (/^Sockets:/i.test(trimmed)) {
+      const groups = parseSocketGroups(trimmed);
+      item.socketGroups = groups;
+      item.sockets = groups.flat();
+      item.links = groups.reduce((max, group) => Math.max(max, group.length), 0);
+    }
     if (/^Corrupted$/i.test(trimmed)) item.corrupted = true;
     if (/^Twice Corrupted$/i.test(trimmed)) {
       item.corrupted = true;
@@ -331,6 +439,7 @@ function parseItem(raw) {
   // marking the whole first block implicit (as an earlier version did) turned
   // unique mods into implicit stats the trade site does not have.
   let firstModLine = !advanced;
+  let affixGroup = 0;
 
   for (let index = modStart; index < sections.length; index += 1) {
     let currentHeader = null;
@@ -342,7 +451,7 @@ function parseItem(raw) {
       if (/^(Place into|Right click|Can be exchanged|This item|Grand Spectrum)/i.test(trimmed)) continue;
 
       if (ADVANCED_HEADER.test(trimmed)) {
-        currentHeader = parseAdvancedHeader(trimmed);
+        currentHeader = { ...parseAdvancedHeader(trimmed), group: affixGroup++ };
         continue;
       }
 
@@ -382,12 +491,38 @@ function parseItem(raw) {
         bounds,
         unscalable,
         tier: currentHeader ? currentHeader.tier : null,
-        affix: currentHeader ? currentHeader.affix : null
+        affix: currentHeader ? currentHeader.affix : null,
+        affixType: currentHeader ? currentHeader.affixType : null,
+        affixId: currentHeader && currentHeader.group !== undefined ? currentHeader.group : null,
+        label: currentHeader ? currentHeader.label : null
       });
     }
   }
 
   item.fractured = item.mods.some((mod) => mod.type === 'fractured');
+
+  // Open affix slots matter for rares and magics. Only advanced headers name the
+  // prefix/suffix, so leave this unknown when the copy has no affix metadata.
+  if (item.rarity === 'rare' || item.rarity === 'magic') {
+    const known = new Map();
+    for (const mod of item.mods) {
+      if ((mod.affixType !== 'prefix' && mod.affixType !== 'suffix') || mod.affixId === null) continue;
+      known.set(`${mod.affixType}:${mod.affixId}`, mod.affixType);
+    }
+    if (known.size) {
+      const max = item.rarity === 'rare' ? 3 : 1;
+      const prefixes = [...known.values()].filter((type) => type === 'prefix').length;
+      const suffixes = [...known.values()].filter((type) => type === 'suffix').length;
+      item.affixes = {
+        prefixes,
+        suffixes,
+        maxPrefixes: max,
+        maxSuffixes: max,
+        emptyPrefixes: Math.max(0, max - prefixes),
+        emptySuffixes: Math.max(0, max - suffixes)
+      };
+    }
+  }
 
   // Gems, currency, cards and fragments carry their information in properties and
   // description blocks, not in mod lines — an empty mod list is normal for them.

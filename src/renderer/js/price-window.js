@@ -17,6 +17,7 @@ const ctx = {
   busy: null,
   maxs: {},
   widenLevel: 0,
+  listingLimit: 20,
   dirty: false,
   mode: 'stats',
   savedStats: null,
@@ -27,9 +28,11 @@ const ctx = {
   priceCheck,
   searchNow,
   widen,
+  loadMore,
   toggleFilter,
   toggleListing,
   setMin,
+  setMinLive,
   setMax,
   switchToBase,
   switchToStats,
@@ -66,9 +69,27 @@ function requestFit() {
       const fixed = root.querySelector('.price-fixed');
       const scroller = root.querySelector('.price-scroll');
       const inner = scroller ? scroller.firstElementChild : null;
-      const content = scroller
-        ? (fixed ? fixed.offsetHeight + 8 : 0) + (inner ? inner.offsetHeight : scroller.scrollHeight)
-        : root.scrollHeight;
+      let scrollHeight = inner ? inner.offsetHeight : scroller ? scroller.scrollHeight : root.scrollHeight;
+
+      // The window should be tall enough for ten collapsed listings, not the whole
+      // result set. The remaining rows stay inside the listing scroller.
+      const list = scroller ? scroller.querySelector('.listing-list') : null;
+      if (list && inner) {
+        const rows = [...list.querySelectorAll('.listing')].slice(0, 10);
+        if (rows.length === 10) {
+          const card = list.closest('.card');
+          const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+          const heads = rows
+            .map((row) => row.querySelector('.listing-head') || row)
+            .reduce((sum, head) => sum + head.getBoundingClientRect().height, 0);
+          const visible = heads + gap * 9;
+          const cardPadding = card ? parseFloat(getComputedStyle(card).paddingBottom) || 0 : 0;
+          const desiredCard = list.getBoundingClientRect().top - (card ? card.getBoundingClientRect().top : 0) + visible + cardPadding + 2;
+          scrollHeight = Math.min(scrollHeight, Math.ceil(desiredCard));
+        }
+      }
+
+      const content = (fixed ? fixed.offsetHeight + 8 : 0) + scrollHeight;
       if (!content) return;
       // popup-body padding: 2px top + 12px bottom, plus 2px slack against rounding.
       const height = Math.ceil(
@@ -189,6 +210,7 @@ function applyOptions(opts) {
   if ('fracturedOnly' in opts) ctx.fracturedOnly = Boolean(opts.fracturedOnly);
   if ('corruptedOnly' in opts) ctx.corruptedOnly = Boolean(opts.corruptedOnly);
   if ('widenLevel' in opts) ctx.widenLevel = Number(opts.widenLevel) || 0;
+  if ('listingLimit' in opts) ctx.listingLimit = Number(opts.listingLimit) || 20;
   if (typeof opts.itemText === 'string') ctx.lastItemText = opts.itemText;
 }
 
@@ -240,6 +262,7 @@ async function runCheck() {
       fromOcr: ctx.fromOcr === true,
       mins: ctx.mins,
       maxs: ctx.maxs,
+      listingLimit: ctx.listingLimit || 20,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly
@@ -249,6 +272,7 @@ async function runCheck() {
     ctx.tradeStatus = 'idle';
     ctx.openListings.clear();
     ctx.dirty = false;
+    if (result.ok) ctx.listingLimit = result.listingLimit || ctx.listingLimit || 20;
     if (result.ok && Array.isArray(result.filters)) {
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
     }
@@ -285,6 +309,12 @@ function widen() {
   void runCheck();
 }
 
+function loadMore() {
+  if (!ctx.trade || !ctx.trade.canLoadMore) return;
+  ctx.listingLimit = Math.min(30, (ctx.trade.listingLimit || ctx.listingLimit || 20) + 10);
+  void runCheck();
+}
+
 function toggleFilter(id) {
   const enabled = new Set(ctx.enabledIds || []);
   if (enabled.has(id)) enabled.delete(id);
@@ -295,13 +325,19 @@ function toggleFilter(id) {
 
 function setMin(id, value) {
   if (!Number.isFinite(value)) return;
-  ctx.mins = { ...ctx.mins, [id]: Math.round(value) };
+  ctx.mins = { ...ctx.mins, [id]: Math.round(value * 100) / 100 };
   markDirty();
+}
+
+function setMinLive(id, value) {
+  if (!Number.isFinite(value)) return;
+  ctx.mins = { ...ctx.mins, [id]: Math.round(value * 100) / 100 };
+  ctx.dirty = true;
 }
 
 function setMax(id, value) {
   const next = { ...ctx.maxs };
-  if (Number.isFinite(value)) next[id] = Math.round(value);
+  if (Number.isFinite(value)) next[id] = Math.round(value * 100) / 100;
   else delete next[id];
   ctx.maxs = next;
   markDirty();
@@ -403,11 +439,18 @@ window.sarn.onPriceBegin((payload) => {
   ctx.maxs = {};
   ctx.enabledIds = undefined;
   ctx.exactBase = undefined;
-  ctx.tradeStatus = 'idle';
-  ctx.tradeStep = '';
+  // New item: never treat this as a background refresh. Without clearing the old
+  // trade the popup keeps the previous item's cards visible while the new search
+  // runs, which reads as opening the wrong item.
+  ctx.trade = null;
+  ctx.openListings.clear();
+  ctx.tradeStatus = 'loading';
+  ctx.tradeStep = 'reading the new item';
+  ctx.tradeError = '';
+  draw();
   // A new item is not a filter tweak: run immediately and show the full loading
   // state instead of the debounced background refresh.
-  priceCheck({ itemText: text, enabledIds: undefined, mins: {}, maxs: {}, widenLevel: 0, immediate: true });
+  priceCheck({ itemText: text, enabledIds: undefined, mins: {}, maxs: {}, widenLevel: 0, listingLimit: 20, immediate: true });
   // Tell the main process the first frame is painted so it can show the window
   // already filled — avoids the empty flash when it appears.
   requestAnimationFrame(() => {

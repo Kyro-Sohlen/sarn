@@ -38,7 +38,16 @@ function buildQuery(
   } = {}
 ) {
   const heist = {};
+  const propertyGroups = { armour: {}, weapon: {}, socket: {} };
   for (const filter of filters) {
+    const property = /^(armour|weapon|socket)\.([a-z_]+)$/.exec(filter.id);
+    if (property) {
+      const value = {};
+      if (Number.isFinite(filter.min)) value.min = filter.min;
+      if (Number.isFinite(filter.max)) value.max = filter.max;
+      if (Object.keys(value).length) propertyGroups[property[1]][property[2]] = value;
+      continue;
+    }
     if (!/^heist_/.test(filter.id)) continue;
     const value = {};
     if (Number.isFinite(filter.min)) value.min = filter.min;
@@ -47,7 +56,7 @@ function buildQuery(
   }
 
   const stats = filters
-    .filter((filter) => !/^heist_/.test(filter.id))
+    .filter((filter) => !/^heist_/.test(filter.id) && !/^(armour|weapon|socket)\./.test(filter.id))
     .map((filter) => {
       const entry = { id: filter.id, disabled: false, hide: false };
       const value = {};
@@ -145,6 +154,12 @@ function buildQuery(
   if (Object.keys(heist).length) {
     query.filters = query.filters || {};
     query.filters.heist_filters = { filters: heist };
+  }
+
+  for (const [group, groupFilters] of Object.entries(propertyGroups)) {
+    if (!Object.keys(groupFilters).length) continue;
+    query.filters = query.filters || {};
+    query.filters[`${group}_filters`] = { filters: groupFilters };
   }
 
   // Corruption is deliberately NOT filtered: it would hide most of the market.

@@ -17,6 +17,19 @@ function currency(id) {
   return CURRENCY_LABEL[id] || id || '?';
 }
 
+function commerceHtml(result) {
+  const found = Number.isFinite(result.total)
+    ? `${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now${result.cached ? ' · cached' : ''}`
+    : '';
+  const dust = result.dust
+    ? `<span class="dust-line" title="Kingsmarch disenchant value. Formula: 5 × floor(25 × per-item value × clamp(ilvl−64,1,20) × quality/influence factor).">Dust ≈ <strong>${Number(result.dust.value).toLocaleString('en-US')}</strong></span>`
+    : '';
+  if (!found && !dust) return '';
+  return `<div class="commerce-row">${
+    found ? `<p class="found-line">${found}</p>` : '<span></span>'
+  }${dust}</div>`;
+}
+
 function priceHtml(price) {
   const amount = typeof price.amount === 'number' ? price.amount : Number(price.amount);
   const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(/0$/, '');
@@ -38,8 +51,12 @@ function modRowsHtml(listing) {
   return `<div class="mod-list">${listing.mods
     .map((mod) => {
       const delta = mod.delta === null ? '' : `<span class="delta ${deltaClass(mod.delta)}">${mod.delta > 0 ? '+' : ''}${mod.delta}</span>`;
+      const tag =
+        mod.label && mod.label !== 'explicit'
+          ? `<span class="mod-tag mod-tag-${esc(mod.label)}">${esc(mod.label)}</span>`
+          : '';
       return `<div class="mod-row mod-${esc(mod.type)}">
-        <span class="mod-text">${esc(mod.text)}</span>
+        <span class="mod-text">${tag}${esc(mod.text)}</span>
         ${delta}
       </div>`;
     })
@@ -66,13 +83,21 @@ function listingHtml(listing, openSet) {
       </button>
       <div class="listing-detail" ${isOpen ? '' : 'hidden'}>
         <div class="listing-account">${esc(listing.account)} · ${esc(listing.typeLine)}</div>
+        ${
+          listing.affixes && (listing.affixes.emptyPrefixes || listing.affixes.emptySuffixes)
+            ? `<div class="listing-affixes">
+                 ${listing.affixes.emptyPrefixes ? `<span class="chip">open prefix ${listing.affixes.emptyPrefixes}</span>` : ''}
+                 ${listing.affixes.emptySuffixes ? `<span class="chip">open suffix ${listing.affixes.emptySuffixes}</span>` : ''}
+               </div>`
+            : ''
+        }
         ${modRowsHtml(listing)}
         ${corruptedChip && !isOpen ? '' : ''}
       </div>
     </article>`;
 }
 
-function filtersHtml(result, ctx = {}) {
+function filtersHtml(result, ctx = {}, headerHtml = '') {
   // Base-item mode: every enabled filter is a fractured one (or none at all), i.e. the
   // search is the base market, optionally narrowed by its unrerollable stats.
   const baseItemMode =
@@ -175,8 +200,10 @@ function filtersHtml(result, ctx = {}) {
           : 'No stat filters for this item.';
 
     return `<section class="card">
+      ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
       <div class="card-head"><span class="eyebrow">Filters</span></div>
       <p class="muted small" style="margin:0">${description}</p>
+      ${commerceHtml(result)}
       ${searchButton}
     </section>`;
   }
@@ -203,22 +230,57 @@ function filtersHtml(result, ctx = {}) {
       Number.isFinite(minValue) &&
       (minValue < filter.bounds.min || minValue > filter.bounds.max);
 
+    // Uniques have one fixed roll band; a range slider is the natural control and
+    // lets the minimum be lowered all the way to the band floor.
+    const uniqueSlider =
+      result.item &&
+      result.item.rarity === 'unique' &&
+      !filter.property &&
+      filter.bounds &&
+      Number.isFinite(filter.bounds.min) &&
+      Number.isFinite(filter.bounds.max) &&
+      filter.bounds.max > filter.bounds.min;
+    const sliderStep =
+      Number.isInteger(filter.bounds?.min) && Number.isInteger(filter.bounds?.max) ? 1 : 0.1;
+    const sliderValue = uniqueSlider
+      ? Math.min(filter.bounds.max, Math.max(filter.bounds.min, Number(value) || filter.bounds.min))
+      : value;
+    const sliderDecimals = sliderStep < 1 ? 1 : 0;
+
     const numberInput = enabled && hasValue
-      ? `<span class="stat-range-fields">
-           <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" step="1" value="${value}"
-             data-min="${esc(filter.id)}" placeholder="min"
-             title="${outsideBand ? 'Outside this affix tier — the search still uses this value' : 'Minimum accepted value'}" />
-           <input class="stat-number" type="number" step="1" value="${Number.isFinite(maxValue) ? maxValue : ''}"
-             data-max="${esc(filter.id)}" placeholder="MAX" title="Maximum accepted value (leave empty for unlimited)" />
-         </span>`
+      ? uniqueSlider
+        ? `<span class="stat-range-fields roll-range-fields">
+             <input class="roll-slider" type="range" step="${sliderStep}"
+               min="${filter.bounds.min}" max="${filter.bounds.max}" value="${sliderValue}"
+               data-roll-slider="${esc(filter.id)}"
+               title="Minimum roll — from ${filter.bounds.min} to ${filter.bounds.max}" />
+             <span class="roll-readout">
+               <strong data-roll-value="${esc(filter.id)}">${Number(sliderValue).toFixed(sliderDecimals)}</strong>
+               <span class="roll-range">${filter.bounds.min}–${filter.bounds.max}</span>
+             </span>
+           </span>`
+        : `<span class="stat-range-fields">
+             <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" step="${filter.step || 1}" value="${value}"
+               data-min="${esc(filter.id)}" placeholder="min"
+               title="${outsideBand ? 'Outside this affix tier — the search still uses this value' : 'Minimum accepted value'}" />
+             <input class="stat-number" type="number" step="${filter.step || 1}" value="${Number.isFinite(maxValue) ? maxValue : ''}"
+               data-max="${esc(filter.id)}" placeholder="MAX" title="Maximum accepted value (leave empty for unlimited)" />
+           </span>`
       : '';
 
     const badges = [
-      filter.implicit ? '<span class="stat-tier">implicit</span>' : '',
-      filter.fractured ? '<span class="stat-tier stat-tier-warn">fractured</span>' : '',
+      filter.label && filter.label !== 'explicit'
+        ? `<span class="stat-tier ${filter.label === 'fractured' ? 'stat-tier-warn' : `stat-tier-${esc(filter.label)}`}">${esc(filter.label)}</span>`
+        : filter.fractured
+          ? '<span class="stat-tier stat-tier-warn">fractured</span>'
+          : filter.implicit
+            ? '<span class="stat-tier">implicit</span>'
+            : '',
       filter.mercenary === 'skill' ? '<span class="stat-tier">skill</span>' : '',
       filter.mercenary === 'support' ? '<span class="stat-tier">support</span>' : '',
-      filter.pseudo ? '<span class="stat-tier">Σ</span>' : '',
+      filter.pseudo
+        ? `<span class="stat-tier stat-tier-pseudo" title="Pseudo total — ${filter.pseudoCount > 1 ? `sum of ${filter.pseudoCount} modifiers` : 'not a single affix roll'}. The individual rolls are hidden.">pseudo${filter.pseudoCount > 1 ? ` ×${filter.pseudoCount}` : ''}</span>`
+        : '',
       filter.tier ? `<span class="stat-tier">T${esc(filter.tier)}</span>` : ''
     ]
       .filter(Boolean)
@@ -233,23 +295,35 @@ function filtersHtml(result, ctx = {}) {
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body">
-          <div class="stat-label">${esc(filter.display || filter.mod)} ${badges}</div>
+          <div class="stat-label"><span class="stat-name">${esc(filter.display || filter.mod)}</span> ${badges}</div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;
   };
 
-  // Supports are listed flat for now: the clipboard order does not reliably pair
-  // them with their skill, and hiding them removed real information.
-  const implicit = result.filters.filter((filter) => filter.implicit);
-  const explicit = result.filters.filter((filter) => !filter.implicit);
-  const divider = implicit.length && explicit.length ? '<div class="stat-divider"></div>' : '';
-  const rows = implicit.map(rowHtml).join('') + divider + explicit.map(rowHtml).join('');
+  // Base properties (defences/DPS) are not affixes; keep them visually separate.
+  const propertyFilters = result.filters.filter((filter) => filter.property);
+  const implicit = result.filters.filter((filter) => !filter.property && filter.implicit);
+  const explicit = result.filters.filter((filter) => !filter.property && !filter.implicit);
+  const sectionLabel = (text) => `<div class="stat-section-label">${esc(text)}</div>`;
+  const propertyRows = propertyFilters.length
+    ? `${sectionLabel('Properties')}${propertyFilters.map(rowHtml).join('')}`
+    : '';
+  const modifierRows = [
+    implicit.length ? `${sectionLabel('Modifiers')}${implicit.map(rowHtml).join('')}` : '',
+    explicit.length ? `${implicit.length ? '<div class="stat-divider"></div>' : sectionLabel('Modifiers')}${explicit.map(rowHtml).join('')}` : ''
+  ]
+    .filter(Boolean)
+    .join('');
+  const divider =
+    propertyFilters.length && (implicit.length || explicit.length) ? '<div class="stat-divider"></div>' : '';
+  const rows = `${propertyRows}${divider}${modifierRows}`;
 
   const enabledCount = result.filters.filter((filter) => filter.enabled).length;
 
   return `
     <section class="card">
+      ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
         ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<div class="mode-switch" role="group" aria-label="Search mode">
@@ -263,12 +337,12 @@ function filtersHtml(result, ctx = {}) {
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>
       <div class="stat-list">${rows}</div>
-      <p class="found-line">${Number.isFinite(result.total) ? (result.total >= 10000 ? '10,000+' : esc(result.total)) : '—'} buyable now${result.cached ? ' · cached' : ''}</p>
+      ${commerceHtml(result)}
       ${searchButton}
     </section>`;
 }
 
-function summaryHtml(result, compact = false, ctx = {}) {
+function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const item = result.item;
 
   // Bulk items: the name is the item, and "buyable now" is meaningless — there is
@@ -324,9 +398,12 @@ function summaryHtml(result, compact = false, ctx = {}) {
   const flags = [
     item.itemLevel ? `ilvl ${item.itemLevel}` : '',
     item.quality ? `+${item.quality}% quality` : '',
+    item.links >= 5 ? `${item.links}L` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
     item.visceraSlotLabel ? item.visceraSlotLabel : '',
+    item.affixes?.emptyPrefixes ? `open prefix${item.affixes.emptyPrefixes > 1 ? 'es' : ''} ${item.affixes.emptyPrefixes}` : '',
+    item.affixes?.emptySuffixes ? `open suffix${item.affixes.emptySuffixes > 1 ? 'es' : ''} ${item.affixes.emptySuffixes}` : '',
     item.unidentified ? 'unidentified' : '',
     item.hiveblood ? `${item.hiveblood} Hiveblood` : '',
     item.growsInto ? `grows ${item.growsInto}` : '',
@@ -341,17 +418,33 @@ function summaryHtml(result, compact = false, ctx = {}) {
   const title = named ? item.name || item.baseType : item.baseType;
   const kind = named ? item.baseType : item.itemClass;
   const subtitle = [kind, ...flags].filter(Boolean).join(' · ');
-  const dust = result.dust;
-  const dustLine = dust
-    ? `<div class="dust-line" title="Kingsmarch disenchant value. Formula: 5 × floor(25 × per-item value × clamp(ilvl−64,1,20) × quality/influence factor).">Dust ≈ <strong>${Number(dust.value).toLocaleString('en-US')}</strong>${dust.assumedIlvl ? ' (ilvl 84 assumed)' : ` (ilvl ${dust.ilvl})`}${dust.quality ? ` · ${dust.quality}% quality` : ''}</div>`
+  const icon = result.icon
+    ? `<img class="item-thumb" src="${esc(result.icon)}" alt="" title="${esc(title)}" />`
     : '';
+  const summary = result.priceSummary;
+  const median = summary
+    ? `<span class="item-median" title="Lowest of ${summary.count} listings from ${summary.sellers} seller${
+        summary.sellers === 1 ? '' : 's'
+      } in ${esc(summary.currency)} · range ${summary.low}–${summary.high} · median ${summary.median}${
+        summary.ignored
+          ? ` · ${summary.ignored} duplicate/low listing${summary.ignored === 1 ? '' : 's'} ignored`
+          : ''
+      }">${esc(summary.label)}</span>`
+    : '';
+  const header = `
+      <div class="item-title-row">
+        ${icon}
+        <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
+        ${median}
+      </div>
+      <div class="muted small">${esc(subtitle)}</div>`;
+
+  if (embedded) return `<div class="item-header-block">${header}</div>`;
 
   return `
     <section class="card">
-      <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
-      <div class="muted small">${esc(subtitle)}</div>
-      ${dustLine}
-      ${Number.isFinite(result.total) && !result.filters.length ? `<p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>` : ''}
+      ${header}
+      ${Number.isFinite(result.total) && !result.filters.length ? commerceHtml(result) : ''}
     </section>`;
 }
 
@@ -438,8 +531,8 @@ export function render(ctx) {
     );
   }
 
-  const summary = summaryHtml(result, Boolean(ctx.compact), ctx);
-  const filters = filtersHtml(result, ctx);
+  const summary = summaryHtml(result, Boolean(ctx.compact), ctx, Boolean(result.item) && !result.currency);
+  const filters = filtersHtml(result, ctx, Boolean(result.item) && !result.currency ? summary : '');
 
   // A currency check has no item listings: the merged bulk card carries everything.
   if (result.currency) {
@@ -453,13 +546,18 @@ export function render(ctx) {
   // The item and its filters stay pinned (you may be adjusting them while browsing);
   // only the listings scroll.
   return layout(
-    `${summary}${filters}`,
+    Boolean(result.item) && !result.currency ? filters : `${summary}${filters}`,
     `<section class="card">
       <div class="card-head">
         <span class="eyebrow">Listings</span>
         <span class="chip">${result.listings.length} shown</span>
       </div>
       <div class="listing-list">${listings || `<div class="empty"><span class="small">No priced listings came back.</span></div>`}</div>
+      ${
+        result.canLoadMore
+          ? `<div class="listing-more-row"><button class="btn listing-more" data-action="load-more">Load ${result.nextListingCount || 10} more</button></div>`
+          : ''
+      }
     </section>`
   );
 }
@@ -477,6 +575,10 @@ export function bind(panel, ctx) {
     button.addEventListener('click', () => ctx.searchNow && ctx.searchNow());
   });
 
+  panel.querySelectorAll('[data-action="load-more"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.loadMore && ctx.loadMore());
+  });
+
   panel.querySelectorAll('[data-action="mode-stats"]').forEach((button) => {
     button.addEventListener('click', () => ctx.switchToStats && ctx.switchToStats());
   });
@@ -487,6 +589,20 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="corrupted"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleCorrupted && ctx.toggleCorrupted());
+  });
+
+  panel.querySelectorAll('[data-roll-slider]').forEach((input) => {
+    const id = input.dataset.rollSlider;
+    const readout = panel.querySelector(`[data-roll-value="${id}"]`);
+    const decimals = Number(input.step) < 1 ? 1 : 0;
+    input.addEventListener('input', () => {
+      const value = Number(input.value);
+      if (readout) readout.textContent = value.toFixed(decimals);
+      if (ctx.setMinLive) ctx.setMinLive(id, value);
+    });
+    input.addEventListener('change', () => {
+      if (ctx.setMin) ctx.setMin(id, Number(input.value));
+    });
   });
 
   panel.querySelectorAll('[data-max]').forEach((input) => {

@@ -13,9 +13,19 @@ $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 
 function Await($operation, $resultType) {
     $task = $asTask.MakeGenericMethod($resultType).Invoke($null, @($operation))
-    $task.Wait()
-    $task.Result
+    try {
+        $task.GetAwaiter().GetResult()
+    } catch {
+        $exception = $_.Exception
+        while ($exception.InnerException) { $exception = $exception.InnerException }
+        throw "OCR async operation failed: $($exception.Message)"
+    }
 }
+
+if (-not (Test-Path -LiteralPath $Path)) {
+    throw "OCR image not found: $Path"
+}
+$Path = (Resolve-Path -LiteralPath $Path).Path
 
 $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($Path)) ([Windows.Storage.StorageFile])
 $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])

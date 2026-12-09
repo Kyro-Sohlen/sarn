@@ -15,11 +15,13 @@ function runPowerShell(args) {
   return new Promise((resolve, reject) => {
     execFile(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', OCR_SCRIPT, ...args],
+      ['-NoProfile', '-NonInteractive', '-Sta', '-ExecutionPolicy', 'Bypass', '-File', OCR_SCRIPT, ...args],
       { windowsHide: true, timeout: 20000, maxBuffer: 4 * 1024 * 1024 },
       (error, stdout, stderr) => {
         if (error) {
-          reject(new Error((stderr || stdout || error.message).trim()));
+          const raw = (stderr || stdout || error.message).trim();
+          const match = /OCR (?:async operation failed|image not found):\s*(.+)/i.exec(raw);
+          reject(new Error(match ? match[1] : raw.slice(0, 400)));
           return;
         }
         resolve(stdout);
@@ -59,15 +61,15 @@ async function captureScreen({ crop = 'focus', scale = 2, name = 'ocr-screen.png
       // Wide tooltips (uniques) extend far left of the cursor. Keep the full width
       // and a tall band above the cursor.
       cropWidth = size.width;
-      cropHeight = Math.min(1100, size.height);
+      cropHeight = Math.min(1300, size.height);
       x = 0;
-      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.75)));
+      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.78)));
       scale = Math.min(scale, 1.5);
     } else {
-      cropWidth = Math.min(1300, size.width);
-      cropHeight = Math.min(1000, size.height);
+      cropWidth = Math.min(1500, size.width);
+      cropHeight = Math.min(1300, size.height);
       x = Math.max(0, Math.min(size.width - cropWidth, Math.round(cursorX - cropWidth / 2)));
-      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.7)));
+      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.72)));
     }
     image = image.crop({ x, y, width: cropWidth, height: cropHeight });
     if (scale > 1) {
@@ -79,13 +81,30 @@ async function captureScreen({ crop = 'focus', scale = 2, name = 'ocr-screen.png
     }
   }
 
-  const file = path.join(app.getPath('userData'), name);
+  const base = String(name || 'ocr-screen').replace(/\.png$/i, '');
+  const file = path.join(
+    app.getPath('userData'),
+    `${base}-${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 7)}.png`
+  );
   fs.writeFileSync(file, image.toPNG());
   return file;
 }
 
 async function ocrImageDetailed(file) {
-  const stdout = await runPowerShell(['-Path', path.resolve(file)]);
+  let stdout = null;
+  let lastError = null;
+  // Windows OCR occasionally faults one WinRT operation even though the same
+  // bitmap reads fine immediately after. Retry once before surfacing the error.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      stdout = await runPowerShell(['-Path', path.resolve(file)]);
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 140));
+    }
+  }
+  if (stdout === null) throw lastError || new Error('OCR failed.');
   let payload;
   try {
     const raw = stdout
@@ -268,15 +287,15 @@ async function readScreenItemText() {
   const attempts = [
     { crop: 'focus', scale: 2, name: 'ocr-focus.png' },
     { crop: 'wide', scale: 1.5, name: 'ocr-wide.png' },
-    { crop: 'full', scale: 1.5, name: 'ocr-full.png' }
+    { crop: 'full', scale: 1, name: 'ocr-full.png' }
   ];
 
   for (const options of attempts) {
     try {
       const result = await attempt(options);
       if (!best || result.score > best.score) best = result;
-      // A name plus a handful of mods is a confident read; stop early.
-      if (best.score >= 6) break;
+      // Do not stop on the first partial read. A tooltip that OCR only half-reads
+      // must not win just because it got a name plus three mods.
     } catch (caught) {
       if (!error) error = caught;
     }
