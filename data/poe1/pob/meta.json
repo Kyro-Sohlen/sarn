@@ -1,0 +1,220 @@
+{
+  "source": "repoe-fork/pob-data",
+  "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
+  "downloaded": "2026-12-09T19:36:02.402Z",
+  "files": [
+    {
+      "file": "Bases\\amulet.json",
+      "bytes": 78795
+    },
+    {
+      "file": "Bases\\axe.json",
+      "bytes": 41869
+    },
+    {
+      "file": "Bases\\belt.json",
+      "bytes": 8309
+    },
+    {
+      "file": "Bases\\body.json",
+      "bytes": 99641
+    },
+    {
+      "file": "Bases\\boots.json",
+      "bytes": 60333
+    },
+    {
+      "file": "Bases\\bow.json",
+      "bytes": 23487
+    },
+    {
+      "file": "Bases\\claw.json",
+      "bytes": 24785
+    },
+    {
+      "file": "Bases\\dagger.json",
+      "bytes": 30414
+    },
+    {
+      "file": "Bases\\fishing.json",
+      "bytes": 402
+    },
+    {
+      "file": "Bases\\flask.json",
+      "bytes": 17046
+    },
+    {
+      "file": "Bases\\gloves.json",
+      "bytes": 60112
+    },
+    {
+      "file": "Bases\\graft.json",
+      "bytes": 5787
+    },
+    {
+      "file": "Bases\\helmet.json",
+      "bytes": 71176
+    },
+    {
+      "file": "Bases\\jewel.json",
+      "bytes": 3780
+    },
+    {
+      "file": "Bases\\mace.json",
+      "bytes": 71486
+    },
+    {
+      "file": "Bases\\quiver.json",
+      "bytes": 12759
+    },
+    {
+      "file": "Bases\\ring.json",
+      "bytes": 28602
+    },
+    {
+      "file": "Bases\\shield.json",
+      "bytes": 88147
+    },
+    {
+      "file": "Bases\\staff.json",
+      "bytes": 26138
+    },
+    {
+      "file": "Bases\\sword.json",
+      "bytes": 75748
+    },
+    {
+      "file": "Bases\\tincture.json",
+      "bytes": 4604
+    },
+    {
+      "file": "Bases\\wand.json",
+      "bytes": 26404
+    },
+    {
+      "file": "Uniques\\amulet.json",
+      "bytes": 60589
+    },
+    {
+      "file": "Uniques\\axe.json",
+      "bytes": 16344
+    },
+    {
+      "file": "Uniques\\belt.json",
+      "bytes": 42810
+    },
+    {
+      "file": "Uniques\\body.json",
+      "bytes": 52538
+    },
+    {
+      "file": "Uniques\\boots.json",
+      "bytes": 40285
+    },
+    {
+      "file": "Uniques\\bow.json",
+      "bytes": 20560
+    },
+    {
+      "file": "Uniques\\claw.json",
+      "bytes": 14801
+    },
+    {
+      "file": "Uniques\\dagger.json",
+      "bytes": 13238
+    },
+    {
+      "file": "Uniques\\flask.json",
+      "bytes": 22468
+    },
+    {
+      "file": "Uniques\\gloves.json",
+      "bytes": 38757
+    },
+    {
+      "file": "Uniques\\helmet.json",
+      "bytes": 58879
+    },
+    {
+      "file": "Uniques\\jewel.json",
+      "bytes": 67031
+    },
+    {
+      "file": "Uniques\\mace.json",
+      "bytes": 31616
+    },
+    {
+      "file": "Uniques\\quiver.json",
+      "bytes": 13681
+    },
+    {
+      "file": "Uniques\\ring.json",
+      "bytes": 73842
+    },
+    {
+      "file": "Uniques\\shield.json",
+      "bytes": 44996
+    },
+    {
+      "file": "Uniques\\staff.json",
+      "bytes": 29339
+    },
+    {
+      "file": "Uniques\\sword.json",
+      "bytes": 36784
+    },
+    {
+      "file": "Uniques\\tincture.json",
+      "bytes": 1619
+    },
+    {
+      "file": "Uniques\\wand.json",
+      "bytes": 18000
+    },
+    {
+      "file": "Uniques\\Special\\WatchersEye.json",
+      "bytes": 47001
+    },
+    {
+      "file": "Uniques\\Special\\BoundByDestiny.json",
+      "bytes": 18477
+    },
+    {
+      "file": "Uniques\\Special\\race.json",
+      "bytes": 3188
+    },
+    {
+      "file": "ClusterJewels.json",
+      "bytes": 35928
+    },
+    {
+      "file": "ModItem.json",
+      "bytes": 4357783
+    },
+    {
+      "file": "ModItemExclusive.json",
+      "bytes": 3468224
+    },
+    {
+      "file": "ModExplicit.json",
+      "bytes": 2098801
+    },
+    {
+      "file": "ModImplicit.json",
+      "bytes": 3158284
+    },
+    {
+      "file": "ModJewel.json",
+      "bytes": 191169
+    },
+    {
+      "file": "ModJewelCluster.json",
+      "bytes": 347673
+    },
+    {
+      "file": "ModFoulborn.json",
+      "bytes": 149564
+    }
+  ],
+  "commitDate": "2026-12-09T12:11:14Z"
+}

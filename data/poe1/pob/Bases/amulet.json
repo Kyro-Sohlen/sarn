@@ -1,0 +1,2386 @@
+{
+  "Agate Amulet":{
+    "implicit":"+(16-24) to Strength and Intelligence",
+    "implicitIds":["HybridStrInt"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":16
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Amber Amulet":{
+    "implicit":"+(20-30) to Strength",
+    "implicitIds":["StrengthImplicitAmulet1"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":5
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Ape Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+1 to Minimum Endurance, Frenzy and Power Charges",
+    "enchantIds":["TalismanEnchantMinimumEndurancePowerFrenzyCharges"],
+    "enchantModTypes":[["endurance_charge","power_charge","frenzy_charge"]],
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Ashscale Talisman":{
+    "flavourText":["\"This land was always harsh and brutal,","ever seeking ways to kill and maim us.","We had to grow and change to survive,","but each clan had its own ideas how...\""],
+    "implicit":"(20-30)% increased Fire Damage",
+    "implicitIds":["TalismanIncreasedFireDamage"],
+    "implicitModTypes":[["elemental_damage","damage","elemental","fire"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Astrolabe Amulet":{
+    "implicit":"Implicit Modifiers Cannot Be Changed\nHas Elder, Shaper and all Conqueror Influences",
+    "implicitIds":["CanHaveEveryInfluenceTypeImplicitE1"],
+    "implicitModTypes":[[],[]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":69
+    },
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "experimental_base":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Avian Twins Talisman":{
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicit":"50% of Lightning Damage from Hits taken as Fire Damage",
+    "implicitIds":["TalismanLightningTakenAsFire"],
+    "implicitModTypes":[["elemental","fire","lightning"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Avian Twins Talisman (Cold-To-Fire)":{
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicit":"50% of Cold Damage from Hits taken as Lightning Damage",
+    "implicitIds":["TalismanColdTakenAsLightning"],
+    "implicitModTypes":[["elemental","cold","lightning"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Avian Twins Talisman (Cold-To-Lightning)":{
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicit":"50% of Cold Damage from Hits taken as Fire Damage",
+    "implicitIds":["TalismanColdTakenAsFire"],
+    "implicitModTypes":[["elemental","fire","cold"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Avian Twins Talisman (Fire-To-Cold)":{
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicit":"50% of Fire Damage from Hits taken as Cold Damage",
+    "implicitIds":["TalismanFireTakenAsCold"],
+    "implicitModTypes":[["elemental","fire","cold"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Avian Twins Talisman (Fire-To-Lightning)":{
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicit":"50% of Fire Damage from Hits taken as Lightning Damage",
+    "implicitIds":["TalismanFireTakenAsLightning"],
+    "implicitModTypes":[["elemental","fire","lightning"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Avian Twins Talisman (Lightning-To-Cold)":{
+    "flavourText":["\"The Druids emerged from the forests to greet","and warn the new settlers. This was an ancient","land full of mysteries and dangers. Lysanda sent","her best men to study and learn with them.\""],
+    "implicit":"50% of Lightning Damage from Hits taken as Cold Damage",
+    "implicitIds":["TalismanLightningTakenAsCold"],
+    "implicitModTypes":[["elemental","cold","lightning"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Black Maw Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Has 1 Socket",
+    "enchantIds":["TalismanHasOneSocket_"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"There are some stories that may never","be known, never be heard. But to history,","I say, let it be known the the Ezomytes","of Myr persevered... and built a home.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Black Widow Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Utility Flasks gain 2 Charges every 3 seconds",
+    "enchantIds":["TalismanEnchantUtilityFlaskPassiveChargeGain"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"The Royal Wedding of Lysanda of Myr","lasted for a full month. The hunts were","vigorous, and the meat and drink flowed","freely for all. There was much rejoicing.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Blood Viper Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"20% increased Cooldown Recovery Rate",
+    "enchantIds":["TalismanEnchantGlobalCooldownRecovery"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"Those that departed sought the way of","cities and roads. Theirs would be a path","fraught with danger and hardship, as they","set out to find and build a new home.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Blue Pearl Amulet":{
+    "implicit":"(48-56)% increased Mana Regeneration Rate",
+    "implicitIds":["ManaRegenerationImplicitAmulet2"],
+    "implicitModTypes":[["resource","mana"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":77
+    },
+    "tags":{
+      "amulet":true,
+      "amuletatlas1":true,
+      "atlas_base_type":true,
+      "default":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Bonespire Talisman":{
+    "flavourText":["\"We held our trust in the First Ones long","before we learned runes. Long before we","were shown the ways of cities and roads.\""],
+    "implicit":"(20-30)% increased maximum Mana",
+    "implicitIds":["TalismanIncreasedMana"],
+    "implicitModTypes":[["resource","mana"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Breakrib Talisman":{
+    "flavourText":["\"When they set out to find and build","Ezomyr, they encountered creatures of","deadly variety and intent. Many died,","for none yet knew how to fight back.\""],
+    "implicit":"(20-30)% increased Global Physical Damage",
+    "implicitIds":["TalismanIncreasedPhysicalDamage"],
+    "implicitModTypes":[["physical_damage","damage","physical"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Carrion Queen Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+1 to maximum number of Spectres",
+    "enchantIds":["TalismanEnchantMaximumSpectreCount"],
+    "enchantModTypes":[["minion"]],
+    "flavourText":["\"Romance never interested Queen Lysanda,","but her advisors insisted heirs were needed.","To spite them, she took the Hag's only son as","her Consort - a quiet, pale, and strange man.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Chieftain Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"16% increased Area of Effect",
+    "enchantIds":["TalismanEnchantAreaOfEffect"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"I know where we found our belief in","the First Ones. I see it every time I walk","the untouched forests and hills. The","primordial world is still here. With us.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Chimeral Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"30% increased Projectile Speed",
+    "enchantIds":["TalismanEnchantProjectileSpeed"],
+    "enchantModTypes":[["speed"]],
+    "flavourText":["\"When they set out to find and build","Ezomyr, they encountered creatures of","deadly variety and intent. Many died,","for none yet knew how to fight back.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Chrysalis Talisman":{
+    "flavourText":["\"A great headless monstrosity with arms like","teeth stalked the lands they hoped to settle.","No other weapon would find purchase. They","surrounded it with fire, burning it for days.\""],
+    "implicit":"(20-30)% increased Spell Damage",
+    "implicitIds":["TalismanSpellDamage"],
+    "implicitModTypes":[["caster_damage","damage","caster"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Citrine Amulet":{
+    "implicit":"+(16-24) to Strength and Dexterity",
+    "implicitIds":["HybridStrDex"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":16
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Clutching Talisman":{
+    "flavourText":["\"The night refused to end, and the Winter Curse","howled. The people wailed, and Lysanda raged.","It was then that the sky tore open, unleashing","a saviour fury... at the behest of the Druids.\""],
+    "implicit":"(15-25)% increased Global Defences",
+    "implicitIds":["TalismanGlobalDefensesPercent"],
+    "implicitModTypes":[["defences"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Cobra Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+1 to Maximum Frenzy Charges",
+    "enchantIds":["TalismanEnchantMaximumFrenzyCharges"],
+    "enchantModTypes":[["frenzy_charge"]],
+    "flavourText":["\"Each new valley, each new grove, held new","dangers. Many Knights paid the price. Lysanda","had never been known for her beauty, but she","bore a new scar each season, earned gladly.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Coral Amulet":{
+    "implicit":"Regenerate (2-4) Life per second",
+    "implicitIds":["LifeRegenerationImplicitAmulet1"],
+    "implicitModTypes":[["flat_life_regen","resource","life"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Craicic Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"100% increased Aspect of the Crab Buff Effect",
+    "enchantIds":["TalismanEnchantCrabAspectBuffEffect"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"The sea calmed, and contact was","renewed with the Isles of Skothe.","It was said that Craiceann had","given a blessing to the people.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Croaker Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+1 to Level of all Skill Gems",
+    "enchantIds":["TalismanEnchantGlobalSkillGemLevel"],
+    "enchantModTypes":[["gem"]],
+    "flavourText":["\"Ezomyr grew on a foundation of","choice. Its climate was chosen. Its","animals were chosen. For once,","Wraeclast was not harsh, but kind.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Deadhand Talisman":{
+    "flavourText":["\"Lysanda of Myr was but a girl on that exodus.","Ezomyr almost met its end before it began...","but she could not hear that deadly lure. She","took the Siren's head with her bare hands.\""],
+    "implicit":"(19-31)% increased Chaos Damage",
+    "implicitIds":["TalismanIncreasedChaosDamage"],
+    "implicitModTypes":[["chaos_damage","damage","chaos"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Deep One Talisman":{
+    "flavourText":["\"Those that departed sought the way of","cities and roads. Theirs would be a path","fraught with danger and hardship, as they","set out to find and build a new home.\""],
+    "implicit":"(20-30)% increased Cold Damage",
+    "implicitIds":["TalismanIncreasedColdDamage"],
+    "implicitModTypes":[["elemental_damage","damage","elemental","cold"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Devourer Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Damage Penetrates 15% Fire Resistance",
+    "enchantIds":["TalismanEnchantFireResistancePenetration"],
+    "enchantModTypes":[["elemental_damage","damage","elemental","fire"]],
+    "flavourText":["\"A great headless monstrosity with arms like","teeth stalked the lands they hoped to settle.","No other weapon would find purchase. They","surrounded it with fire, burning it for days.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Fangjaw Talisman":{
+    "flavourText":["\"As the Ezomytes of Myr prospered, they","needed more and spreading lands. Queen","Lysanda led the ongoing campaign to","slaughter every last creature of darkness.\""],
+    "implicit":"(8-12)% increased maximum Life",
+    "implicitIds":["TalismanIncreasedLife"],
+    "implicitModTypes":[["resource","life"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Farric Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"100% increased Aspect of the Cat Buff Effect",
+    "enchantIds":["TalismanEnchantCatAspectBuffEffect"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"Forty-six years into her reign, Lysanda","slew the last deadly creature. She smiled,","took a wineskin, and rode off into the forest.","One last hunt, it was said. Farrul would stalk","by her side, in this life... and the next.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Fenumal Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"100% increased Aspect of the Spider Debuff Effect",
+    "enchantIds":["TalismanEnchantSpiderAspectDebuffEffect"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"The Spiders that had been driven","back by the Blue Knight now sought","peace and cooperation. It was said","that Fenumus had commanded it.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Flame Hellion Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+4% to maximum Fire Resistance",
+    "enchantIds":["TalismanEnchantMaximumFireResist"],
+    "enchantModTypes":[["elemental","fire","resistance"]],
+    "flavourText":["\"Against the Winter Curse, only the forges of","runesmiths could stand. The people huddled,","shoulder to shoulder, while those within were","pressed against the fires, screaming in agony.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Focused Amulet":{
+    "implicit":"-1 Prefix Modifier allowed\n-2 Suffix Modifiers allowed\nImplicit Modifiers Cannot Be Changed\n100% increased Explicit Modifier magnitudes",
+    "implicitIds":["MaxPrefixMaxSuffixModEffectImplicitE3"],
+    "implicitModTypes":[[],[],[],[]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":24
+    },
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "experimental_base":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Frost Hellion Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+4% to maximum Cold Resistance",
+    "enchantIds":["TalismanEnchantMaximumColdResist"],
+    "enchantModTypes":[["elemental","cold","resistance"]],
+    "flavourText":["\"And still the Winter Curse raged in through","every window and every door. The fathers","and mothers of those within let themselves","freeze solid, sealing the gaps with their lives.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Gargantuan Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"15% increased maximum Life",
+    "enchantIds":["TalismanEnchantMaximumLifeIncreasePercent"],
+    "enchantModTypes":[["resource","life"]],
+    "flavourText":["\"We held our trust in the First Ones long","before we learned runes. Long before we","were shown the ways of cities and roads.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Goatman Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Hits ignore Enemy Physical Damage Reduction",
+    "enchantIds":["TalismanEnchantIgnoreEnemyArmour"],
+    "enchantModTypes":[["physical"]],
+    "flavourText":["\"Lysanda and her Knights brought the","settling clans to what would become","Ezomyr... but there was one beast against","which even they could not stand.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Gold Amulet":{
+    "implicit":"(12-20)% increased Rarity of Items found",
+    "implicitIds":["ItemFoundRarityIncreaseImplicitAmulet1"],
+    "implicitModTypes":[["drop"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":8
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Goliath Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Projectiles Pierce 3 additional Targets",
+    "enchantIds":["TalismanEnchantAdditionalPierce"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"This land was always harsh and brutal,","ever seeking ways to kill and maim us.","We had to grow and change to survive,","but each clan had its own ideas how...\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Great Maw Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"15% increased Attributes",
+    "enchantIds":["TalismanEnchantPercentageAllAttributes"],
+    "enchantModTypes":[["attribute"]],
+    "flavourText":["\"Decades into Lysanda's reign, the","lands of the Ezomytes of Myr slowly","became known as Ezo De Myr, and","then simply Ezomyr. And so it was.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Greatwolf Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"44% increased Damage per Moon Rite completed",
+    "enchantIds":["TalismanEnchantGreatwolf"],
+    "enchantModTypes":[[]],
+    "flavourText":["The wolf greeted the king,","In the light of the harvest moon.","The wolf offered the strength of the wild,","And the king paid for it in blood."],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Hexclaw Talisman":{
+    "flavourText":["\"The clans had travelled to their new home","united, and they did love Lysanda, but some","men must go their own way. Those that braved","the inland sea settled the Isles of Skothe.\""],
+    "implicit":"(40-50)% increased Global Critical Strike Chance",
+    "implicitIds":["TalismanIncreasedCriticalChance"],
+    "implicitModTypes":[["critical"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Horned Talisman":{
+    "flavourText":["\"Each new valley, each new grove, held new","dangers. Many Knights paid the price. Lysanda","had never been known for her beauty, but she","bore a new scar each season, earned gladly.\""],
+    "implicit":"Projectiles Pierce 2 additional Targets",
+    "implicitIds":["TalismanAdditionalPierce"],
+    "implicitModTypes":[[]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Hybrid Arachnid Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Minions have +30% to Damage over Time Multiplier",
+    "enchantIds":["TalismanEnchantMinionDotMultiplier"],
+    "enchantModTypes":[["damage","minion"]],
+    "flavourText":["\"Twenty-two years into Lysanda's reign, the","Spiders swarmed from out of the dark. Her","Knights were ill-equipped for this foe, and","the people fled in droves, seeking safety.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Jade Amulet":{
+    "implicit":"+(20-30) to Dexterity",
+    "implicitIds":["DexterityImplicitAmulet1"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":5
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Jet Amulet":{
+    "implicit":"+(8-12)% to all Elemental Resistances",
+    "implicitIds":["AllResistancesImplicitVictorAmulet"],
+    "implicitModTypes":[["elemental","resistance"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":12
+    },
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "demigods":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Lapis Amulet":{
+    "implicit":"+(20-30) to Intelligence",
+    "implicitIds":["IntelligenceImplicitAmulet1"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":5
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Lone Antler Talisman":{
+    "flavourText":["\"A great rift formed, between clans,","between families. Those that remained","resolved to endure times of struggle,","if it meant we could keep our ways.\""],
+    "implicit":"(20-30)% increased Lightning Damage",
+    "implicitIds":["TalismanIncreasedLightningDamage"],
+    "implicitModTypes":[["elemental_damage","damage","elemental","lightning"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Longtooth Talisman":{
+    "flavourText":["\"But there were some who could not forget","the horrors of the Winter Curse, and of the","Hag that had sent it. Alasdair dropped his","wine goblet, and fell to the ground, choking.\""],
+    "implicit":"(4-6)% additional Physical Damage Reduction",
+    "implicitIds":["TalismanReducedPhysicalDamageTaken_"],
+    "implicitModTypes":[["physical"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Lynx Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+4% to maximum Lightning Resistance",
+    "enchantIds":["TalismanEnchantMaximumLightningResistance"],
+    "enchantModTypes":[["elemental","lightning","resistance"]],
+    "flavourText":["\"The night refused to end, and the Winter Curse","howled. The people wailed, and Lysanda raged.","It was then that the sky tore open, unleashing","a saviour fury... at the behest of the Druids.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Magma Hound Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Unaffected by Ignite",
+    "enchantIds":["TalismanEnchantUnaffectedByIgnite"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"They bound the Hag of the Winter Curse","and set her alight, to no avail. Her cackle","was gleeful and wicked. Even if they slew","her, she boasted, she had many daughters...\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Mandible Talisman":{
+    "flavourText":["\"Lysanda and her Knights brought the","settling clans to what would become","Ezomyr... but there was one beast against","which even they could not stand.\""],
+    "implicit":"(6-10)% increased Attack and Cast Speed",
+    "implicitIds":["TalismanAttackAndCastSpeed"],
+    "implicitModTypes":[["attack","caster","speed"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Marble Amulet":{
+    "implicit":"Regenerate (1.2-1.6)% of Life per second",
+    "implicitIds":["LifeRegenerationImplicitAmulet2"],
+    "implicitModTypes":[["resource","life"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":74
+    },
+    "tags":{
+      "amulet":true,
+      "amuletatlas2":true,
+      "atlas_base_type":true,
+      "default":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Monkey Paw Talisman":{
+    "flavourText":["\"In the years that followed, Queen Lysanda","poured herself into the long and brutal task","of securing the lands of the Ezomytes of Myr.","Every fell beast, every creature, had to die.\""],
+    "implicit":"10% chance to gain an Endurance Charge on Kill",
+    "implicitIds":["TalismanEnduranceChargeOnKill_"],
+    "implicitModTypes":[["endurance_charge"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Monkey Paw Talisman (Frenzy)":{
+    "flavourText":["\"In the years that followed, Queen Lysanda","poured herself into the long and brutal task","of securing the lands of the Ezomytes of Myr.","Every fell beast, every creature, had to die.\""],
+    "implicit":"10% chance to gain a Frenzy Charge on Kill",
+    "implicitIds":["TalismanFrenzyChargeOnKill"],
+    "implicitModTypes":[["frenzy_charge"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Monkey Paw Talisman (Power)":{
+    "flavourText":["\"In the years that followed, Queen Lysanda","poured herself into the long and brutal task","of securing the lands of the Ezomytes of Myr.","Every fell beast, every creature, had to die.\""],
+    "implicit":"10% chance to gain a Power Charge on Kill",
+    "implicitIds":["TalismanPowerChargeOnKill"],
+    "implicitModTypes":[["power_charge"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Monkey Twins Talisman":{
+    "flavourText":["\"The Royal Wedding of Lysanda of Myr","lasted for a full month. The hunts were","vigorous, and the meat and drink flowed","freely for all. There was much rejoicing.\""],
+    "implicit":"(5-8)% increased Area of Effect",
+    "implicitIds":["TalismanIncreasedAreaOfEffect"],
+    "implicitModTypes":[[]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Octopus Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"20% chance to Freeze Enemies for 1 second when they Hit you",
+    "enchantIds":["TalismanEnchantFreezeEnemiesWhenHitChance"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"The Blue Knight stood against the swarm,","icy and unassailable. His identity was not","known, and he never removed his helmet.","Glimpses were caught of piercing blue eyes.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Onyx Amulet":{
+    "implicit":"+(10-16) to all Attributes",
+    "implicitIds":["AllAttributesImplicitAmulet1"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":20
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Paua Amulet":{
+    "implicit":"(20-30)% increased Mana Regeneration Rate",
+    "implicitIds":["ManaRegenerationImplicitAmulet1"],
+    "implicitModTypes":[["resource","mana"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Pearlescent Amulet":{
+    "implicit":"+(8-10)% to all Elemental Resistances",
+    "implicitIds":["AllResistancesImplicitAmulet1"],
+    "implicitModTypes":[["elemental","resistance"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":8
+    },
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Pitbull Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Warcries Exert 1 additional Attack",
+    "enchantIds":["TalismanEnchantWarcriesExertAnAdditionalAttack"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"Lysanda roared, and hacked the Hag apart","limb by limb, not stopping until the deed","was done. Her daughters, however, were","spared... and tasked with service and duty.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Plagued Arachnid Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"35% increased Effect of Withered",
+    "enchantIds":["TalismanEnchantWitheredEffect"],
+    "enchantModTypes":[["chaos"]],
+    "flavourText":["\"With the headless beast incinerated, the","settlers rejoiced, and began building homes.","They would soon find that this hostile land","had more insidious ways of rejecting them.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Primal Skull Talisman":{
+    "flavourText":["\"The journey was over, the land was being","secured, and the foundations for the first city","had been laid. Winter hit them with horrible","fury, sent not by nature, but by a curse.\""],
+    "implicit":"Regenerate 2% of Life per second",
+    "implicitIds":["TalismanPercentLifeRegeneration"],
+    "implicitModTypes":[["resource","life"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Retch Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+1 to Maximum Power Charges",
+    "enchantIds":["TalismanEnchantIncreasedMaximumPowerCharges"],
+    "enchantModTypes":[["power_charge"]],
+    "flavourText":["\"As the Ezomytes of Myr prospered, they","needed more and spreading lands. Queen","Lysanda led the ongoing campaign to","slaughter every last creature of darkness.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Rhex Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"100% of Cold and Lightning Damage from Hits taken as Fire Damage",
+    "enchantIds":["TalismanEnchantColdAndLightningDamageTakenAsFire"],
+    "enchantModTypes":[["elemental","fire","cold","lightning"]],
+    "flavourText":["\"There began an eternal summer, as the","daughters of the Hag perfected their mastery","of the Tower. The forests became as gardens.","The hungry had only to pick a fruit and eat.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Rhoa Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Gain 15% of Maximum Life as Extra Armour",
+    "enchantIds":["TalismanEnchantMaximumLifeAddedAsArmour"],
+    "enchantModTypes":[["defences"]],
+    "flavourText":["\"A great rift formed, between clans,","between families. Those that remained","resolved to endure times of struggle,","if it meant we could keep our ways.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Rot Head Talisman":{
+    "flavourText":["\"Those that swore loyalty to Lysanda, that","forged ahead with her to clear the way.","became known as the first Knights...","armoured, battered, and courageous.\""],
+    "implicit":"(30-40)% increased Fish Bite Sensitivity",
+    "implicitIds":["TalismanFishBiteSensitivity"],
+    "implicitModTypes":[["green_herring"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Rotfeather Talisman":{
+    "flavourText":["\"There followed a time of fear and fire.","None would speak against their fellows.","None would say who had poisoned him.","Lysanda's justice was swift and brutal.\""],
+    "implicit":"(25-35)% increased Damage",
+    "implicitIds":["TalismanIncreasedDamage"],
+    "implicitModTypes":[["damage"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Ruby Amulet":{
+    "implicit":"+(20-30)% to Fire Resistance",
+    "implicitIds":["FireResistImplicitAmulet1"],
+    "implicitModTypes":[["elemental","fire","resistance"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Sand Spitter Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"12% increased Movement Speed",
+    "enchantIds":["TalismanEnchantMovementVelocity"],
+    "enchantModTypes":[["speed"]],
+    "flavourText":["\"It turned out, Lysanda made for an excellent","vanguard - a light, evasive girl who could scout","and lead the way. The people came to see her","as their guide, their hope, and then... their leader.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Saqawine Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"100% increased Aspect of the Avian Buff Effect",
+    "enchantIds":["TalismanEnchantAvianAspectBuffEffect"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"The skies were clear and blue, yet","brought rains when needed. It was","said that the people had proven","themselves to Saqawal and his flocks.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Savage Crab Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Damage Penetrates 15% Cold Resistance",
+    "enchantIds":["TalismanEnchantColdResistancePenetration"],
+    "enchantModTypes":[["elemental_damage","damage","elemental","cold"]],
+    "flavourText":["\"The journey was over, the land was being","secured, and the foundations for the first city","had been laid. Winter hit them with horrible","fury, sent not by nature, but by a curse.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Scorpion Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+20% to Damage over Time Multiplier",
+    "enchantIds":["TalismanEnchantGlobalDamageOverTimeMultiplier"],
+    "enchantModTypes":[["dot_multi","damage"]],
+    "flavourText":["\"But there were some who could not forget","the horrors of the Winter Curse, and of the","Hag that had sent it. Alasdair dropped his","wine goblet, and fell to the ground, choking.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Scrabbler Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+2 to Level of all Herald Skill Gems",
+    "enchantIds":["TalismanEnchantGlobalHeraldGemlevel"],
+    "enchantModTypes":[["gem"]],
+    "flavourText":["\"Queen Lysanda's spiteful choice of Consort","spited only herself. Alasdair was unlike any","man she had ever met. It was not long before","the trumpets sounded for the Royal Wedding.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Seaglass Amulet":{
+    "implicit":"(10-15)% faster start of Energy Shield Recharge",
+    "implicitIds":["ReducedEnergyShieldDelayImplicit1_"],
+    "implicitModTypes":[["defences","energy_shield"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":74
+    },
+    "tags":{
+      "amulet":true,
+      "amuletatlas3":true,
+      "atlas_base_type":true,
+      "default":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Shield Crab Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"30% increased Global Defences",
+    "enchantIds":["TalismanEnchantAllDefences"],
+    "enchantModTypes":[["defences"]],
+    "flavourText":["\"Those that swore loyalty to Lysanda, that","forged ahead with her to clear the way.","became known as the first Knights...","armoured, battered, and courageous.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Simplex Amulet":{
+    "implicit":"-2 Prefix Modifiers allowed\n-1 Suffix Modifier allowed\nImplicit Modifiers Cannot Be Changed\n100% increased Explicit Modifier magnitudes",
+    "implicitIds":["MaxPrefixMaxSuffixModEffectImplicitE2"],
+    "implicitModTypes":[[],[],[],[]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":24
+    },
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "experimental_base":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Spider Crab Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+15% to Quality of all Skill Gems",
+    "enchantIds":["TalismanEnchantGlobalSkillGemQuality"],
+    "enchantModTypes":[["gem"]],
+    "flavourText":["\"As deadly and dangerous creatures were","culled, the Queen chose to leave those","that were docile or beauteous. Tide pools","became known as places of wonder.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Spinefuse Talisman":{
+    "flavourText":["\"Romance never interested Queen Lysanda,","but her advisors insisted heirs were needed.","To spite them, she took the Hag's only son as","her Consort - a quiet, pale, and strange man.\""],
+    "implicit":"+(12-18)% to Damage over Time Multiplier",
+    "implicitIds":["TalismanGlobalDamageOverTimeMultiplier"],
+    "implicitModTypes":[["dot_multi","damage"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Splitnewt Talisman":{
+    "flavourText":["\"And still the Winter Curse raged in through","every window and every door. The fathers","and mothers of those within let themselves","freeze solid, sealing the gaps with their lives.\""],
+    "implicit":"(4-6)% chance to Freeze, Shock and Ignite",
+    "implicitIds":["TalismanChanceToFreezeShockIgnite_"],
+    "implicitModTypes":[["elemental","fire","cold","lightning","ailment"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Squid Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"30% increased maximum Mana",
+    "enchantIds":["TalismanEnchantMaximumManaIncreasePercent"],
+    "enchantModTypes":[["resource","mana"]],
+    "flavourText":["\"Lysanda of Myr was but a girl on that exodus.","Ezomyr almost met its end before it began...","but she could not hear that deadly lure. She","took the Siren's head with her bare hands.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Taurus Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+1 to Maximum Endurance Charges",
+    "enchantIds":["TalismanEnchantMaximumEnduranceCharges"],
+    "enchantModTypes":[["endurance_charge"]],
+    "flavourText":["\"The first city was completed, and others sprouted.","The clans came together to declare Lysanda of Myr","the Queen. Henceforth, they became known as the","Ezomytes of Myr, and their numbers swelled.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Three Hands Talisman":{
+    "flavourText":["\"The Blue Knight stood against the swarm,","icy and unassailable. His identity was not","known, and he never removed his helmet.","Glimpses were caught of piercing blue eyes.\""],
+    "implicit":"Gain (6-12)% of Physical Damage as Extra Damage of a random Element",
+    "implicitIds":["TalismanDamageDealtAddedAsRandomElement"],
+    "implicitModTypes":[["physical_damage","elemental_damage","damage","physical","elemental"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Three Rat Talisman":{
+    "flavourText":["\"Queen Lysanda's spiteful choice of Consort","spited only herself. Alasdair was unlike any","man she had ever met. It was not long before","the trumpets sounded for the Royal Wedding.\""],
+    "implicit":"(12-16)% increased Attributes",
+    "implicitIds":["TalismanIncreasedAllAttributes"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Tiger Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"8% increased Action Speed",
+    "enchantIds":["TalismanEnchantActionSpeedReduction"],
+    "enchantModTypes":[["speed"]],
+    "flavourText":["\"There followed a time of fear and fire.","None would speak against their fellows.","None would say who had poisoned him.","Lysanda's justice was swift and brutal.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Turquoise Amulet":{
+    "implicit":"+(16-24) to Dexterity and Intelligence",
+    "implicitIds":["HybridDexInt"],
+    "implicitModTypes":[["attribute"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":16
+    },
+    "tags":{
+      "amulet":true,
+      "default":true
+    },
+    "type":"Amulet"
+  },
+  "Undying Flesh Talisman":{
+    "flavourText":["\"It turned out, Lysanda made for an excellent","vanguard - a light, evasive girl who could scout","and lead the way. The people came to see her","as their guide, their hope, and then... their leader.\""],
+    "implicit":"+1 to maximum number of Raised Zombies",
+    "implicitIds":["TalismanAdditionalZombie"],
+    "implicitModTypes":[["minion"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Unset Amulet":{
+    "implicit":"Has 1 Socket",
+    "implicitIds":["AmuletHasOneSocket"],
+    "implicitModTypes":[[]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":{
+      "level":5
+    },
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "not_for_sale":true
+    },
+    "type":"Amulet"
+  },
+  "Ursa Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"30% increased Effect of your Marks",
+    "enchantIds":["TalismanEnchantMarkEffect"],
+    "enchantModTypes":[["caster","curse"]],
+    "flavourText":["\"With the Hag's daughters easing the climate,","an age of plenty and bounty began. Lysanda","revived the Phaaryl tradition of the hunt,","so the people never forgot their roots.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Vulture Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Skills fire an additional Projectile",
+    "enchantIds":["TalismanEnchantAdditionalProjectiles"],
+    "enchantModTypes":[[]],
+    "flavourText":["\"In the years that followed, Queen Lysanda","poured herself into the long and brutal task","of securing the lands of the Ezomytes of Myr.","Every fell beast, every creature, had to die.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Watcher Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"Damage Penetrates 15% Lightning Resistance",
+    "enchantIds":["TalismanEnchantLightningResistancePenetration"],
+    "enchantModTypes":[["elemental_damage","damage","elemental","lightning"]],
+    "flavourText":["\"The clans had travelled to their new home","united, and they did love Lysanda, but some","men must go their own way. Those that braved","the inland sea settled the Isles of Skothe.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Wereclaw Talisman":{
+    "flavourText":["\"Against the Winter Curse, only the forges of","runesmiths could stand. The people huddled,","shoulder to shoulder, while those within were","pressed against the fires, screaming in agony.\""],
+    "implicit":"+(24-36)% to Global Critical Strike Multiplier",
+    "implicitIds":["TalismanIncreasedCriticalStrikeMultiplier_"],
+    "implicitModTypes":[["damage","critical"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Wolf Alpha Talisman":{
+    "cannotBeAnointed":true,
+    "enchant":"+40% to Global Critical Strike Multiplier",
+    "enchantIds":["TalismanEnchantCriticalStrikeMultiplier"],
+    "enchantModTypes":[["damage","critical"]],
+    "flavourText":["\"With the Winter Curse held at bay, Lysanda","and her Knights pursued the fell power that","had sent it... a Hag who made her lair in a","Tower that was ancient beyond ancient.\""],
+    "implicitModTypes":[],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  },
+  "Writhing Talisman":{
+    "flavourText":["\"With the headless beast incinerated, the","settlers rejoiced, and began building homes.","They would soon find that this hostile land","had more insidious ways of rejecting them.\""],
+    "implicit":"(20-30)% increased Attack Damage",
+    "implicitIds":["TalismanAttackDamage"],
+    "implicitModTypes":[["damage","attack"]],
+    "influenceTags":{
+      "adjudicator":"amulet_adjudicator",
+      "basilisk":"amulet_basilisk",
+      "cleansing":"amulet_cleansing",
+      "crusader":"amulet_crusader",
+      "elder":"amulet_elder",
+      "eyrie":"amulet_eyrie",
+      "shaper":"amulet_shaper",
+      "tangle":"amulet_tangle"
+    },
+    "req":[],
+    "subType":"Talisman",
+    "tags":{
+      "amulet":true,
+      "default":true,
+      "talisman":true
+    },
+    "type":"Amulet"
+  }
+}

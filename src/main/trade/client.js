@@ -17,6 +17,7 @@ const path = require('node:path');
 const { parseItem, isMercenaryWarrant, shouldPriceAsCurrency } = require('./item-parser');
 const { uniqueDust } = require('./dust');
 const { isClusterJewel, buildClusterPlan } = require('./cluster');
+const poeDb = require('../data/poe-db');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
@@ -1735,6 +1736,11 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
+  const baseInfo = poeDb.baseInfo(item.baseType);
+  if (baseInfo) {
+    item.baseType = baseInfo.name;
+    item.baseClass = baseInfo.type || null;
+  }
   // Authoritative unique layout: names/bases are fixed, but OCR cannot tell an
   // implicit from a gem-support line. The cached layout supplies the real stat ids
   // and domains; OCR only supplies rolls.
@@ -1742,7 +1748,10 @@ async function priceCheck({
     // Some uniques share a name/base but swap one mod by variant (Replica
     // Dragonfang's Flight gem, Watcher's Eye aura). A cached single layout must
     // not overwrite the actual variant; those items use their parsed mods.
-    const variantSensitive = item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
+    const variantSensitive =
+      /^Replica\s/i.test(item.name) ||
+      /^Watcher'?s Eye$/i.test(item.name) ||
+      item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
     if (!variantSensitive) {
       const layout = await getUniqueLayout(item, { league, cacheDir });
       if (layout) {

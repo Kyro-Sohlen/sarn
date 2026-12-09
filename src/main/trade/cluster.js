@@ -1,16 +1,21 @@
 'use strict';
 
 const { normalizeText, resolveMod } = require('./stats');
+const { clusterInfo } = require('../data/poe-db');
 
 const CLUSTER_BASE = /^(Large|Medium|Small) Cluster Jewel$/i;
 
 function isClusterJewel(item) {
-  return Boolean(item && CLUSTER_BASE.test(String(item.baseType || '').trim()));
+  if (!item) return false;
+  if (CLUSTER_BASE.test(String(item.baseType || '').trim())) return true;
+  return Boolean(clusterInfo(item.baseType));
 }
 
 function clusterSize(item) {
   const match = CLUSTER_BASE.exec(String(item.baseType || '').trim());
-  return match ? match[1].toLowerCase() : null;
+  if (match) return match[1].toLowerCase();
+  const info = clusterInfo(item.baseType);
+  return info && info.size ? String(info.size).toLowerCase() : null;
 }
 
 function rawLines(item) {

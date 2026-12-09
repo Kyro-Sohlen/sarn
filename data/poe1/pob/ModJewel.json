@@ -1,0 +1,6000 @@
+{
+  "AccuracyAndCritsJewel":{
+    "affix":"of Deadliness",
+    "group":"AccuracyAndCritsForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1106,1130],
+    "tradeHashes":{
+      "587431675":["(6-10)% increased Global Critical Strike Chance"],
+      "624954515":["(6-10)% increased Global Accuracy Rating"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[0,150],
+    "1":"(6-10)% increased Global Accuracy Rating",
+    "2":"(6-10)% increased Global Critical Strike Chance"
+  },
+  "AddedChaosDamageJewelCorrupted":{
+    "affix":"",
+    "group":"ChaosDamage",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos","attack"],
+    "statOrder":[1059],
+    "tradeHashes":{
+      "674553446":["Adds 1 to (2-3) Chaos Damage to Attacks"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"Adds 1 to (2-3) Chaos Damage to Attacks"
+  },
+  "AllAttributesJewel":{
+    "affix":"of Adaption",
+    "group":"AllAttributesForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[847],
+    "tradeHashes":{
+      "1379411836":["+(6-8) to all Attributes"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[300],
+    "1":"+(6-8) to all Attributes"
+  },
+  "AllResistancesJewel":{
+    "affix":"of Resistance",
+    "group":"AllResistancesForJewel",
+    "level":1,
+    "modTags":["elemental","resistance"],
+    "statOrder":[1292],
+    "tradeHashes":{
+      "2901986750":["+(8-10)% to all Elemental Resistances"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[300],
+    "1":"+(8-10)% to all Elemental Resistances"
+  },
+  "AreaDamageJewel":{
+    "affix":"of Blasting",
+    "group":"AreaDamageForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[1709],
+    "tradeHashes":{
+      "4251717817":["(10-12)% increased Area Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[500],
+    "1":"(10-12)% increased Area Damage"
+  },
+  "ArmourEnergyShieldJewel":{
+    "affix":"Paladin's",
+    "group":"ArmourEnergyShieldForJewel",
+    "level":1,
+    "modTags":["defences","armour","energy_shield"],
+    "statOrder":[1211,1231],
+    "tradeHashes":{
+      "2482852589":["(2-4)% increased maximum Energy Shield"],
+      "2866361420":["(6-12)% increased Armour"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-12)% increased Armour",
+    "2":"(2-4)% increased maximum Energy Shield"
+  },
+  "ArmourEvasionJewel":{
+    "affix":"Fighter's",
+    "group":"ArmourEvasionForJewel",
+    "level":1,
+    "modTags":["defences","armour","evasion"],
+    "statOrder":[1211,1219],
+    "tradeHashes":{
+      "2106365538":["(6-12)% increased Evasion Rating"],
+      "2866361420":["(6-12)% increased Armour"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-12)% increased Armour",
+    "2":"(6-12)% increased Evasion Rating"
+  },
+  "AttackAndCastSpeedJewel":{
+    "affix":"of Zeal",
+    "group":"AttackAndCastSpeedForJewel",
+    "level":1,
+    "modTags":["attack","caster","speed"],
+    "statOrder":[1720],
+    "tradeHashes":{
+      "2672805335":["(2-4)% increased Attack and Cast Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[350],
+    "1":"(2-4)% increased Attack and Cast Speed"
+  },
+  "AttackSpeedJewel":{
+    "affix":"of Berserking",
+    "group":"IncreasedAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1082],
+    "tradeHashes":{
+      "681332047":["(3-5)% increased Attack Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[500],
+    "1":"(3-5)% increased Attack Speed"
+  },
+  "AuraRadiusJewel":{
+    "affix":"Hero's FIX ME",
+    "group":"AuraRadiusForJewel",
+    "level":1,
+    "modTags":["aura"],
+    "statOrder":[1899],
+    "tradeHashes":{
+      "895264825":["(10-15)% increased Area of Effect of Aura Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(10-15)% increased Area of Effect of Aura Skills"
+  },
+  "AvoidChillJewel":{
+    "affix":"Heating FIX ME",
+    "group":"AvoidChillForJewel",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1518],
+    "tradeHashes":{
+      "3483999943":["(6-8)% chance to Avoid being Chilled"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-8)% chance to Avoid being Chilled"
+  },
+  "AvoidFreezeJewel":{
+    "affix":"Thawing FIX ME",
+    "group":"AvoidFreezeForJewel",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1519],
+    "tradeHashes":{
+      "1514829491":["(6-8)% chance to Avoid being Frozen"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-8)% chance to Avoid being Frozen"
+  },
+  "AvoidIgniteJewel":{
+    "affix":"Dousing FIX ME",
+    "group":"AvoidIgniteForJewel",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1520],
+    "tradeHashes":{
+      "1783006896":["(6-8)% chance to Avoid being Ignited"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-8)% chance to Avoid being Ignited"
+  },
+  "AvoidShockJewel":{
+    "affix":"Insulating FIX ME",
+    "group":"AvoidShockForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[1522],
+    "tradeHashes":{
+      "1871765599":["(6-8)% chance to Avoid being Shocked"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-8)% chance to Avoid being Shocked"
+  },
+  "AvoidStunJewel":{
+    "affix":"FIX ME",
+    "group":"AvoidStunForJewel",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1525],
+    "tradeHashes":{
+      "4262448838":["(6-8)% chance to Avoid being Stunned"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-8)% chance to Avoid being Stunned"
+  },
+  "AxeAttackSpeedJewel":{
+    "affix":"Cleaving",
+    "group":"AxeAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1092],
+    "tradeHashes":{
+      "3550868361":["(6-8)% increased Attack Speed with Axes"]
+    },
+    "type":"Prefix",
+    "weightKey":["axe","specific_weapon","not_int","default"],
+    "weightVal":[500,0,500,0],
+    "1":"(6-8)% increased Attack Speed with Axes"
+  },
+  "AxeDamageJewel":{
+    "affix":"Sinister",
+    "group":"IncreasedAxeDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[973],
+    "tradeHashes":{
+      "3314142259":["(14-16)% increased Damage with Axes"]
+    },
+    "type":"Prefix",
+    "weightKey":["axe","specific_weapon","not_int","default"],
+    "weightVal":[500,0,500,0],
+    "1":"(14-16)% increased Damage with Axes"
+  },
+  "BleedChanceAndDurationForJewel__":{
+    "affix":"of Bleeding",
+    "group":"BleedChanceAndDurationForJewel",
+    "level":1,
+    "modTags":["bleed","physical","attack","ailment"],
+    "statOrder":[2169,4721],
+    "tradeHashes":{
+      "1459321413":["(12-16)% increased Bleeding Duration"],
+      "3204820200":["Attacks have (3-5)% chance to cause Bleeding"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,350],
+    "1":"Attacks have (3-5)% chance to cause Bleeding",
+    "2":"(12-16)% increased Bleeding Duration"
+  },
+  "BleedDamageForJewel":{
+    "affix":"of Haemophilia",
+    "group":"BleedDamageForJewel",
+    "level":1,
+    "modTags":["physical_damage","bleed","damage","physical","attack","ailment"],
+    "statOrder":[2864],
+    "tradeHashes":{
+      "1294118672":["(16-20)% increased Damage with Bleeding"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,500],
+    "1":"(16-20)% increased Damage with Bleeding"
+  },
+  "BleedDurationOnYouJewel":{
+    "affix":"of Stemming",
+    "group":"ReducedBleedDuration",
+    "level":1,
+    "modTags":["bleed","physical","ailment"],
+    "statOrder":[9815],
+    "tradeHashes":{
+      "1692879867":["(30-35)% reduced Bleed Duration on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(30-35)% reduced Bleed Duration on you"
+  },
+  "BlockDualWieldingJewel":{
+    "affix":"Parrying",
+    "group":"BlockDualWieldingForJewel",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[833],
+    "tradeHashes":{
+      "2166444903":["+(2-3)% Chance to Block Attack Damage while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["staff","two_handed_mod","shield_mod","default"],
+    "weightVal":[0,0,0,350],
+    "1":"+(2-3)% Chance to Block Attack Damage while Dual Wielding"
+  },
+  "BlockShieldJewel":{
+    "affix":"Shielding",
+    "group":"BlockShieldForJewel",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[811],
+    "tradeHashes":{
+      "4061558269":["+(2-3)% Chance to Block Attack Damage while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dual_wielding_mod","default"],
+    "weightVal":[0,0,350],
+    "1":"+(2-3)% Chance to Block Attack Damage while holding a Shield"
+  },
+  "BlockStaffJewel":{
+    "affix":"Deflecting",
+    "group":"BlockStaffForJewel",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[826],
+    "tradeHashes":{
+      "1778298516":["+(2-3)% Chance to Block Attack Damage while wielding a Staff"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","staff","specific_weapon","shield_mod","dual_wielding_mod","not_dex","default"],
+    "weightVal":[0,350,0,0,0,350,0],
+    "1":"+(2-3)% Chance to Block Attack Damage while wielding a Staff"
+  },
+  "BowAttackSpeedJewel":{
+    "affix":"Volleying",
+    "group":"BowAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1097],
+    "tradeHashes":{
+      "3759735052":["(6-8)% increased Attack Speed with Bows"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","melee_mod","dual_wielding_mod","shield_mod","bow","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0,500,0,0,500],
+    "1":"(6-8)% increased Attack Speed with Bows"
+  },
+  "BowDamageJewel":{
+    "affix":"Fierce",
+    "group":"IncreasedBowDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[1003],
+    "tradeHashes":{
+      "4188894176":["(14-16)% increased Damage with Bows"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","melee_mod","dual_wielding_mod","shield_mod","bow","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0,500,0,0,500],
+    "1":"(14-16)% increased Damage with Bows"
+  },
+  "BurningDamageForJewel":{
+    "affix":"of Combusting",
+    "group":"BurningDamageForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire","ailment"],
+    "statOrder":[1551],
+    "tradeHashes":{
+      "1175385867":["(16-20)% increased Burning Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[500],
+    "1":"(16-20)% increased Burning Damage"
+  },
+  "CastSpeedJewel":{
+    "affix":"of Enchanting",
+    "group":"IncreasedCastSpeedForJewel",
+    "level":1,
+    "modTags":["caster","speed"],
+    "statOrder":[1118],
+    "tradeHashes":{
+      "2891184298":["(2-4)% increased Cast Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(2-4)% increased Cast Speed"
+  },
+  "ChanceToBeCritJewelCorrupted":{
+    "affix":"",
+    "group":"ChanceToTakeCriticalStrike",
+    "level":1,
+    "modTags":["critical"],
+    "statOrder":[2826],
+    "tradeHashes":{
+      "165218607":["Hits have (60-100)% increased Critical Strike Chance against you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"Hits have (60-100)% increased Critical Strike Chance against you"
+  },
+  "ChanceToFreezeJewel":{
+    "affix":"FIX ME",
+    "group":"ChanceToFreezeForJewel",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1703],
+    "tradeHashes":{
+      "44571480":["(2-3)% chance to Freeze"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(2-3)% chance to Freeze"
+  },
+  "ChanceToIgniteJewel_":{
+    "affix":"FIX ME",
+    "group":"ChanceToIgniteForJewel",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1700],
+    "tradeHashes":{
+      "1335054179":["(2-3)% chance to Ignite"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(2-3)% chance to Ignite"
+  },
+  "ChanceToShockJewel":{
+    "affix":"FIX ME",
+    "group":"ChanceToShockForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[1707],
+    "tradeHashes":{
+      "1538773178":["(2-3)% chance to Shock"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(2-3)% chance to Shock"
+  },
+  "ChaosCritChanceJewel":{
+    "affix":"Obliterating",
+    "group":"ChaosCritChanceForJewel",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos","critical"],
+    "statOrder":[1156],
+    "tradeHashes":{
+      "1424360933":["(12-16)% increased Critical Strike Chance with Chaos Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(12-16)% increased Critical Strike Chance with Chaos Skills"
+  },
+  "ChaosCritMultiplier":{
+    "affix":"",
+    "group":"ChaosCritMultiplierForJewel",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos","critical"],
+    "statOrder":[1182],
+    "tradeHashes":{
+      "2710238363":["+(8-10)% to Critical Strike Multiplier with Chaos Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Chaos Skills"
+  },
+  "ChaosDamageJewel":{
+    "affix":"Chaotic",
+    "group":"ChaosDamageForJewel",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos"],
+    "statOrder":[1057],
+    "tradeHashes":{
+      "736967255":["(9-13)% increased Chaos Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[200],
+    "1":"(9-13)% increased Chaos Damage"
+  },
+  "ChaosDamagePerCorruptedItemJewelCorrupted":{
+    "affix":"",
+    "group":"ChaosDamagePerCorruptedItem",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos"],
+    "statOrder":[2793],
+    "tradeHashes":{
+      "4004011170":["1% increased Chaos Damage for each Corrupted Item Equipped"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"1% increased Chaos Damage for each Corrupted Item Equipped"
+  },
+  "ChaosGemCastSpeedJewel":{
+    "affix":"Withering",
+    "group":"ChaosGemCastSpeedForJewel",
+    "level":1,
+    "modTags":["chaos","caster","speed"],
+    "statOrder":[1064],
+    "tradeHashes":{
+      "2054902222":["(3-5)% increased Cast Speed with Chaos Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(3-5)% increased Cast Speed with Chaos Skills"
+  },
+  "ChaosResistJewelCorrupted":{
+    "affix":"",
+    "group":"ChaosResistance",
+    "level":1,
+    "modTags":["chaos","resistance"],
+    "statOrder":[1315],
+    "tradeHashes":{
+      "2923486259":["+(1-3)% to Chaos Resistance"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"+(1-3)% to Chaos Resistance"
+  },
+  "ChaosResistanceJewel":{
+    "affix":"of Order",
+    "group":"ChaosResistanceForJewel",
+    "level":1,
+    "modTags":["chaos","resistance"],
+    "statOrder":[1315],
+    "tradeHashes":{
+      "2923486259":["+(7-13)% to Chaos Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[100],
+    "1":"+(7-13)% to Chaos Resistance"
+  },
+  "ChillAndShockEffectOnYouJewel":{
+    "affix":"of Insulation",
+    "group":"ChillAndShockEffectOnYouJewel",
+    "level":1,
+    "modTags":["elemental","cold","lightning","ailment"],
+    "statOrder":[9864],
+    "tradeHashes":{
+      "1984113628":["15% reduced Effect of Chill and Shock on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"15% reduced Effect of Chill and Shock on you"
+  },
+  "ChillEffectOnYouJewel":{
+    "affix":"of the Snowbreather",
+    "group":"ChillEffectivenessOnSelf",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1319],
+    "tradeHashes":{
+      "1478653032":["(30-35)% reduced Effect of Chill on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(30-35)% reduced Effect of Chill on you"
+  },
+  "ClawAttackSpeedJewel":{
+    "affix":"Ripping",
+    "group":"ClawAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1094],
+    "tradeHashes":{
+      "1421645223":["(6-8)% increased Attack Speed with Claws"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","claw","specific_weapon","not_dex","default"],
+    "weightVal":[0,500,0,0,500],
+    "1":"(6-8)% increased Attack Speed with Claws"
+  },
+  "ClawDamageJewel":{
+    "affix":"Savage",
+    "group":"IncreasedClawDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[985],
+    "tradeHashes":{
+      "1069260037":["(14-16)% increased Damage with Claws"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","claw","specific_weapon","not_dex","default"],
+    "weightVal":[0,500,0,0,500],
+    "1":"(14-16)% increased Damage with Claws"
+  },
+  "ColdCritChanceJewel":{
+    "affix":"Avalanching",
+    "group":"ColdCritChanceForJewel",
+    "level":1,
+    "modTags":["elemental","cold","critical"],
+    "statOrder":[1154],
+    "tradeHashes":{
+      "3337344042":["(14-18)% increased Critical Strike Chance with Cold Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[200,250],
+    "1":"(14-18)% increased Critical Strike Chance with Cold Skills"
+  },
+  "ColdCritMultiplier":{
+    "affix":"Arctic",
+    "group":"ColdCritMultiplierForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold","critical"],
+    "statOrder":[1180],
+    "tradeHashes":{
+      "915908446":["+(15-18)% to Critical Strike Multiplier with Cold Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[200,250],
+    "1":"+(15-18)% to Critical Strike Multiplier with Cold Skills"
+  },
+  "ColdDamageJewel":{
+    "affix":"Chilling",
+    "group":"ColdDamageForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[1038],
+    "tradeHashes":{
+      "3291658075":["(14-16)% increased Cold Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[400,500],
+    "1":"(14-16)% increased Cold Damage"
+  },
+  "ColdGemCastSpeedJewel":{
+    "affix":"Cryomantic",
+    "group":"ColdGemCastSpeedForJewel",
+    "level":1,
+    "modTags":["elemental","cold","caster","speed"],
+    "statOrder":[1048],
+    "tradeHashes":{
+      "928238845":["(3-5)% increased Cast Speed with Cold Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(3-5)% increased Cast Speed with Cold Skills"
+  },
+  "ColdLightningResistanceJewel":{
+    "affix":"of Shelter",
+    "group":"ColdLightningResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","cold","lightning","resistance"],
+    "statOrder":[2494],
+    "tradeHashes":{
+      "4277795662":["+(10-12)% to Cold and Lightning Resistances"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[450,250],
+    "1":"+(10-12)% to Cold and Lightning Resistances"
+  },
+  "ColdResistanceJewel":{
+    "affix":"of the Beast",
+    "group":"ColdResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","cold","resistance"],
+    "statOrder":[1304],
+    "tradeHashes":{
+      "4220027924":["+(12-15)% to Cold Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[300,500],
+    "1":"+(12-15)% to Cold Resistance"
+  },
+  "CritChanceWithAxeJewel":{
+    "affix":"of Biting FIX ME",
+    "group":"CritChanceWithAxeForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1143],
+    "tradeHashes":{
+      "2560468845":["(12-16)% increased Critical Strike Chance with Axes"]
+    },
+    "type":"Prefix",
+    "weightKey":["axe","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Axes"
+  },
+  "CritChanceWithBowJewel":{
+    "affix":"of the Sniper FIX ME",
+    "group":"CritChanceWithBowForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1136],
+    "tradeHashes":{
+      "2091591880":["(12-16)% increased Critical Strike Chance with Bows"]
+    },
+    "type":"Prefix",
+    "weightKey":["bow","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Bows"
+  },
+  "CritChanceWithClawJewel":{
+    "affix":"of the Eagle FIX ME",
+    "group":"CritChanceWithClawForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1137],
+    "tradeHashes":{
+      "3428039188":["(12-16)% increased Critical Strike Chance with Claws"]
+    },
+    "type":"Prefix",
+    "weightKey":["claw","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Claws"
+  },
+  "CritChanceWithDaggerJewel":{
+    "affix":"of Needling FIX ME",
+    "group":"CritChanceWithDaggerForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1138],
+    "tradeHashes":{
+      "4018186542":["(12-16)% increased Critical Strike Chance with Daggers"]
+    },
+    "type":"Prefix",
+    "weightKey":["dagger","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Daggers"
+  },
+  "CritChanceWithMaceJewel":{
+    "affix":"of Striking FIX ME",
+    "group":"CritChanceWithMaceForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1140],
+    "tradeHashes":{
+      "107161577":["(12-16)% increased Critical Strike Chance with Maces or Sceptres"]
+    },
+    "type":"Prefix",
+    "weightKey":["mace","specific_weapon","not_str","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Maces or Sceptres"
+  },
+  "CritChanceWithStaffJewel":{
+    "affix":"of Tyranny FIX ME",
+    "group":"CritChanceWithStaffForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1141],
+    "tradeHashes":{
+      "1207586028":["(12-16)% increased Critical Strike Chance with Staves"]
+    },
+    "type":"Prefix",
+    "weightKey":["staff","specific_weapon","not_str","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Staves"
+  },
+  "CritChanceWithSwordJewel":{
+    "affix":"of Stinging FIX ME",
+    "group":"CritChanceWithSwordForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1139],
+    "tradeHashes":{
+      "2630620421":["(12-16)% increased Critical Strike Chance with Swords"]
+    },
+    "type":"Prefix",
+    "weightKey":["sword","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Swords"
+  },
+  "CritChanceWithWandJewel":{
+    "affix":"of Divination FIX ME",
+    "group":"CritChanceWithWandForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1142],
+    "tradeHashes":{
+      "1729982003":["(12-16)% increased Critical Strike Chance with Wands"]
+    },
+    "type":"Prefix",
+    "weightKey":["wand","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(12-16)% increased Critical Strike Chance with Wands"
+  },
+  "CritMultiplierWithAxeJewel":{
+    "affix":"of Execution FIX ME",
+    "group":"CritMultiplierWithAxeForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1166],
+    "tradeHashes":{
+      "4219746989":["+(8-10)% to Critical Strike Multiplier with Axes"]
+    },
+    "type":"Prefix",
+    "weightKey":["axe","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Axes"
+  },
+  "CritMultiplierWithBowJewel":{
+    "affix":"of the Hunter FIX ME",
+    "group":"CritMultiplierWithBowForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1167],
+    "tradeHashes":{
+      "1712221299":["+(8-10)% to Critical Strike Multiplier with Bows"]
+    },
+    "type":"Prefix",
+    "weightKey":["bow","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Bows"
+  },
+  "CritMultiplierWithClawJewel":{
+    "affix":"of the Bear FIX ME",
+    "group":"CritMultiplierWithClawForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1170],
+    "tradeHashes":{
+      "2811834828":["+(8-10)% to Critical Strike Multiplier with Claws"]
+    },
+    "type":"Prefix",
+    "weightKey":["claw","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Claws"
+  },
+  "CritMultiplierWithDaggerJewel":{
+    "affix":"of Assassination FIX ME",
+    "group":"CritMultiplierWithDaggerForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1164],
+    "tradeHashes":{
+      "3998601568":["+(8-10)% to Critical Strike Multiplier with Daggers"]
+    },
+    "type":"Prefix",
+    "weightKey":["dagger","specific_weapon","not_dex","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Daggers"
+  },
+  "CritMultiplierWithMaceJewel":{
+    "affix":"of Crushing FIX ME",
+    "group":"CritMultiplierWithMaceForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1165],
+    "tradeHashes":{
+      "458899422":["+(8-10)% to Critical Strike Multiplier with Maces or Sceptres"]
+    },
+    "type":"Prefix",
+    "weightKey":["mace","specific_weapon","not_str","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Maces or Sceptres"
+  },
+  "CritMultiplierWithStaffJewel":{
+    "affix":"of Trauma FIX ME",
+    "group":"CritMultiplierWithStaffForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1171],
+    "tradeHashes":{
+      "1474913037":["+(8-10)% to Critical Strike Multiplier with Staves"]
+    },
+    "type":"Prefix",
+    "weightKey":["staff","specific_weapon","not_str","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Staves"
+  },
+  "CritMultiplierWithSwordJewel":{
+    "affix":"of Severing FIX ME",
+    "group":"CritMultiplierWithSwordForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1168],
+    "tradeHashes":{
+      "3114492047":["+(8-10)% to Critical Strike Multiplier with Swords"]
+    },
+    "type":"Prefix",
+    "weightKey":["sword","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Swords"
+  },
+  "CritMultiplierWithWandJewel_":{
+    "affix":"of Evocation FIX ME",
+    "group":"CritMultiplierWithWandForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1169],
+    "tradeHashes":{
+      "1241396104":["+(8-10)% to Critical Strike Multiplier with Wands"]
+    },
+    "type":"Prefix",
+    "weightKey":["wand","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Wands"
+  },
+  "CriticalStrikeChanceJewel":{
+    "affix":"of Menace",
+    "group":"CritChanceForJewel",
+    "level":1,
+    "modTags":["critical"],
+    "statOrder":[1130],
+    "tradeHashes":{
+      "587431675":["(8-12)% increased Global Critical Strike Chance"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(8-12)% increased Global Critical Strike Chance"
+  },
+  "CriticalStrikeMultiplierJewel":{
+    "affix":"of Potency",
+    "group":"CritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","critical"],
+    "statOrder":[1159],
+    "tradeHashes":{
+      "3556824919":["+(9-12)% to Global Critical Strike Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"+(9-12)% to Global Critical Strike Multiplier"
+  },
+  "CurseCastSpeedJewel_":{
+    "affix":"of Blasphemy",
+    "group":"CurseCastSpeedForJewel",
+    "level":1,
+    "modTags":["caster","speed","curse"],
+    "statOrder":[1889],
+    "tradeHashes":{
+      "2378065031":["Curse Skills have (5-10)% increased Cast Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"Curse Skills have (5-10)% increased Cast Speed"
+  },
+  "CurseEffectOnYouJewel":{
+    "affix":"of Hexwarding",
+    "group":"CurseEffectOnYouJewel",
+    "level":1,
+    "modTags":["curse"],
+    "statOrder":[1845],
+    "tradeHashes":{
+      "3407849389":["(25-30)% reduced Effect of Curses on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(25-30)% reduced Effect of Curses on you"
+  },
+  "CurseRadiusJewel":{
+    "affix":"Hexing FIX ME",
+    "group":"CurseRadiusForJewel",
+    "level":1,
+    "modTags":["caster","curse"],
+    "statOrder":[1900],
+    "tradeHashes":{
+      "153777645":["(8-10)% increased Area of Effect of Hex Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(8-10)% increased Area of Effect of Hex Skills"
+  },
+  "DaggerAttackSpeedJewel":{
+    "affix":"Slicing",
+    "group":"DaggerAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1095],
+    "tradeHashes":{
+      "2538566497":["(6-8)% increased Attack Speed with Daggers"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dagger","specific_weapon","not_dex","default"],
+    "weightVal":[0,500,0,0,500],
+    "1":"(6-8)% increased Attack Speed with Daggers"
+  },
+  "DaggerDamageJewel":{
+    "affix":"Lethal",
+    "group":"IncreasedDaggerDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[991],
+    "tradeHashes":{
+      "3586984690":["(14-16)% increased Damage with Daggers"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dagger","specific_weapon","not_dex","default"],
+    "weightVal":[0,500,0,0,500],
+    "1":"(14-16)% increased Damage with Daggers"
+  },
+  "DamageJewel":{
+    "affix":"of Wounding",
+    "group":"DamageForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[862],
+    "tradeHashes":{
+      "2154246560":["(8-10)% increased Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[350],
+    "1":"(8-10)% increased Damage"
+  },
+  "DamageOverTimeJewel":{
+    "affix":"of Entropy",
+    "group":"DamageOverTimeForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[881],
+    "tradeHashes":{
+      "967627487":["(10-12)% increased Damage over Time"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[500],
+    "1":"(10-12)% increased Damage over Time"
+  },
+  "DamageWhileDeadJewelCorrupted":{
+    "affix":"",
+    "group":"DamageWhileDead",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[2790],
+    "tradeHashes":{
+      "3582580206":["(20-30)% increased Damage while Dead"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-30)% increased Damage while Dead"
+  },
+  "DelveAbyssJewelSocket1":{
+    "affix":"of the Underground",
+    "group":"AbyssJewelSocket",
+    "level":1,
+    "modTags":[],
+    "statOrder":[62],
+    "tradeHashes":{
+      "3527617737":["Has 1 Abyssal Socket"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","weapon","helmet","boots","gloves","body_armour","default"],
+    "weightVal":[0,0,2000,2000,2000,2000,2000,0],
+    "1":"Has 1 Abyssal Socket"
+  },
+  "DelveAmuletBeltManaRecoveryRate1":{
+    "affix":"of the Underground",
+    "group":"ManaRecoveryRate",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1259],
+    "tradeHashes":{
+      "3513180117":["(8-12)% increased Mana Recovery rate"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","belt","amulet","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(8-12)% increased Mana Recovery rate"
+  },
+  "DelveAmuletCannotBeChilledOrFrozenWhileMoving1":{
+    "affix":"of the Underground",
+    "group":"CannotBeChilledOrFrozenWhileMoving",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[5155],
+    "tradeHashes":{
+      "628032624":["Cannot be Chilled or Frozen while moving"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","amulet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Cannot be Chilled or Frozen while moving"
+  },
+  "DelveAmuletVaalSkillDuration1":{
+    "affix":"of the Underground",
+    "group":"VaalSkillDuration",
+    "level":1,
+    "modTags":["vaal"],
+    "statOrder":[2799],
+    "tradeHashes":{
+      "547412107":["Vaal Skills have (15-25)% increased Skill Effect Duration"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","amulet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Vaal Skills have (15-25)% increased Skill Effect Duration"
+  },
+  "DelveArmourArmour1":{
+    "affix":"of the Underground",
+    "group":"LocalPhysicalDamageReductionRatingPercentSuffix",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[1212],
+    "tradeHashes":{
+      "1062208444":["(25-50)% increased Armour"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","str_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Armour"
+  },
+  "DelveArmourArmourAndEnergyShield1__":{
+    "affix":"of the Underground",
+    "group":"LocalArmourAndEnergyShieldSuffix",
+    "level":1,
+    "modTags":["defences","armour","energy_shield"],
+    "statOrder":[1222],
+    "tradeHashes":{
+      "3321629045":["(25-50)% increased Armour and Energy Shield"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","str_int_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Armour and Energy Shield"
+  },
+  "DelveArmourArmourAndEvasion1_":{
+    "affix":"of the Underground",
+    "group":"LocalArmourAndEvasionSuffix",
+    "level":1,
+    "modTags":["defences","armour","evasion"],
+    "statOrder":[1223],
+    "tradeHashes":{
+      "2451402625":["(25-50)% increased Armour and Evasion"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","str_dex_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Armour and Evasion"
+  },
+  "DelveArmourAttackBlock":{
+    "affix":"of the Underground",
+    "group":"BlockPercent",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[810],
+    "tradeHashes":{
+      "2530372417":["(3-4)% Chance to Block Attack Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","boots","helmet","str_armour","str_int_armour","str_dex_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"(3-4)% Chance to Block Attack Damage"
+  },
+  "DelveArmourAvoidBleeding1":{
+    "affix":"of the Underground",
+    "group":"ChanceToAvoidBleeding",
+    "level":1,
+    "modTags":["bleed","physical","attack","ailment"],
+    "statOrder":[3912],
+    "tradeHashes":{
+      "1618589784":["50% chance to Avoid Bleeding"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","helmet","boots","body_armour","default"],
+    "weightVal":[0,0,1600,1600,1600,1600,0],
+    "1":"50% chance to Avoid Bleeding"
+  },
+  "DelveArmourAvoidPoison1":{
+    "affix":"of the Underground",
+    "group":"ChanceToAvoidPoison",
+    "level":1,
+    "modTags":["poison","chaos","ailment"],
+    "statOrder":[1523],
+    "tradeHashes":{
+      "4053951709":["50% chance to Avoid being Poisoned"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","helmet","boots","body_armour","default"],
+    "weightVal":[0,0,1600,1600,1600,1600,0],
+    "1":"50% chance to Avoid being Poisoned"
+  },
+  "DelveArmourBlindChance":{
+    "affix":"of the Underground",
+    "group":"GlobalChanceToBlindOnHit",
+    "level":1,
+    "modTags":[],
+    "statOrder":[2652],
+    "tradeHashes":{
+      "2221570601":["(4-6)% Global chance to Blind Enemies on hit"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","boots","helmet","dex_armour","dex_int_armour","str_dex_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"(4-6)% Global chance to Blind Enemies on hit"
+  },
+  "DelveArmourChaosResistance1_":{
+    "affix":"Subterranean",
+    "group":"ChaosResistancePrefix",
+    "level":1,
+    "modTags":["chaos","resistance"],
+    "statOrder":[1315],
+    "tradeHashes":{
+      "2923486259":["+(20-35)% to Chaos Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","quiver","shield","body_armour","boots","gloves","default"],
+    "weightVal":[0,0,0,0,0,0,0,0],
+    "1":"+(20-35)% to Chaos Resistance"
+  },
+  "DelveArmourDefences1":{
+    "affix":"of the Underground",
+    "group":"LocalArmourAndEvasionAndEnergyShieldSuffix",
+    "level":1,
+    "modTags":["defences","armour","evasion","energy_shield"],
+    "statOrder":[1225],
+    "tradeHashes":{
+      "3523867985":["(25-50)% increased Armour, Evasion and Energy Shield"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","str_dex_int_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Armour, Evasion and Energy Shield"
+  },
+  "DelveArmourDodgeAndSpellDodge_":{
+    "affix":"of the Underground",
+    "group":"ChanceToDodgeAndSpellDodge",
+    "level":1,
+    "modTags":[],
+    "statOrder":[814],
+    "tradeHashes":{
+      "223497523":[""],
+      "492027537":["+(4-6)% chance to Suppress Spell Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","gloves","helmet","dex_armour","dex_int_armour","str_dex_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"+(4-6)% chance to Suppress Spell Damage"
+  },
+  "DelveArmourDoubleArmourEffectOnHit":{
+    "affix":"of the Underground",
+    "group":"ChanceWhenHitForArmourToBeDoubled",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[5374],
+    "tradeHashes":{
+      "327253797":["(10-20)% chance to Defend with 200% of Armour"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","gloves","helmet","str_armour","str_int_armour","str_dex_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"(10-20)% chance to Defend with 200% of Armour"
+  },
+  "DelveArmourElementalAilmentDuration1___":{
+    "affix":"of the Underground",
+    "group":"SelfStatusAilmentDuration",
+    "level":1,
+    "modTags":["elemental","ailment"],
+    "statOrder":[1541],
+    "tradeHashes":{
+      "1745952865":["(20-30)% reduced Elemental Ailment Duration on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","helmet","gloves","boots","default"],
+    "weightVal":[0,0,2000,2000,2000,2000,2000,0],
+    "1":"(20-30)% reduced Elemental Ailment Duration on you"
+  },
+  "DelveArmourEnergyShield1":{
+    "affix":"of the Underground",
+    "group":"LocalEnergyShieldPercentSuffix",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[1230],
+    "tradeHashes":{
+      "4015621042":["(25-50)% increased Energy Shield"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","int_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Energy Shield"
+  },
+  "DelveArmourEnergyShieldLeechSpells_":{
+    "affix":"of the Underground",
+    "group":"EnergyShieldLeechPermyriad",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[1396],
+    "tradeHashes":{
+      "11106713":["0.3% of Spell Damage Leeched as Energy Shield"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","boots","helmet","int_armour","dex_int_armour","str_int_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"0.3% of Spell Damage Leeched as Energy Shield"
+  },
+  "DelveArmourEnergyShieldRegen":{
+    "affix":"of the Underground",
+    "group":"EnergyShieldRegenerationPerMinute",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[2327],
+    "tradeHashes":{
+      "3594640492":["Regenerate 1% of Energy Shield per second"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","gloves","helmet","int_armour","dex_int_armour","str_int_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"Regenerate 1% of Energy Shield per second"
+  },
+  "DelveArmourEvasion1":{
+    "affix":"of the Underground",
+    "group":"LocalEvasionRatingIncreasePercentSuffix",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[1220],
+    "tradeHashes":{
+      "124859000":["(25-50)% increased Evasion Rating"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","dex_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Evasion Rating"
+  },
+  "DelveArmourEvasionAndEnergyShield1":{
+    "affix":"of the Underground",
+    "group":"LocalEvasionAndEnergyShieldSuffix",
+    "level":1,
+    "modTags":["defences","evasion","energy_shield"],
+    "statOrder":[1224],
+    "tradeHashes":{
+      "1999113824":["(25-50)% increased Evasion and Energy Shield"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","dex_int_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(25-50)% increased Evasion and Energy Shield"
+  },
+  "DelveArmourEvasionOnFullLife":{
+    "affix":"of the Underground",
+    "group":"GlobalEvasionRatingPercentOnFullLife",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[6236],
+    "tradeHashes":{
+      "88817332":["(25-50)% increased Global Evasion Rating when on Full Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","gloves","boots","dex_armour","dex_int_armour","str_dex_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"(25-50)% increased Global Evasion Rating when on Full Life"
+  },
+  "DelveArmourFortifyEffect":{
+    "affix":"of the Underground",
+    "group":"FortifyEffect",
+    "level":1,
+    "modTags":[],
+    "statOrder":[8924],
+    "tradeHashes":{
+      "335507772":["+(3-5) to maximum Fortification"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","gloves","boots","str_armour","str_int_armour","str_dex_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"+(3-5) to maximum Fortification"
+  },
+  "DelveArmourLifeRegen1":{
+    "affix":"of the Underground",
+    "group":"LifeRegenerationRatePercentage",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1618],
+    "tradeHashes":{
+      "836936635":["Regenerate 1% of Life per second"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","shield","body_armour","helmet","gloves","boots","default"],
+    "weightVal":[0,0,2000,2000,2000,2000,2000,2000,0],
+    "1":"Regenerate 1% of Life per second"
+  },
+  "DelveArmourLocalDisplaySocketedAttacksManaCost1_":{
+    "affix":"of the Underground",
+    "group":"SocketedAttacksManaCost",
+    "level":1,
+    "modTags":["skill","resource","mana","attack","gem"],
+    "statOrder":[290],
+    "tradeHashes":{
+      "2264586521":["Socketed Attacks have -15 to Total Mana Cost"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","shield","boots","helmet","default"],
+    "weightVal":[0,0,2000,2000,2000,2000,0],
+    "1":"Socketed Attacks have -15 to Total Mana Cost"
+  },
+  "DelveArmourMinionLife1":{
+    "affix":"of the Underground",
+    "group":"MinionLife",
+    "level":74,
+    "modTags":["resource","life","minion"],
+    "statOrder":[1440],
+    "tradeHashes":{
+      "770672621":["Minions have (20-30)% increased maximum Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","shield","belt","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"Minions have (20-30)% increased maximum Life"
+  },
+  "DelveArmourPhysDamageTaken1":{
+    "affix":"of the Underground",
+    "group":"FlatPhysicalDamageTaken",
+    "level":1,
+    "modTags":["physical"],
+    "statOrder":[1910],
+    "tradeHashes":{
+      "321765853":["-(75-50) Physical Damage taken from Hits"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"-(75-50) Physical Damage taken from Hits"
+  },
+  "DelveArmourPhysDamageTakenv2_1":{
+    "affix":"of the Underground",
+    "group":"FlatPhysicalDamageTaken",
+    "level":1,
+    "modTags":["physical"],
+    "statOrder":[1910],
+    "tradeHashes":{
+      "321765853":["-(34-20) Physical Damage taken from Hits"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"-(34-20) Physical Damage taken from Hits"
+  },
+  "DelveArmourPhysDamageTakenv2_2":{
+    "affix":"of the Underground",
+    "group":"FlatPhysicalDamageTaken",
+    "level":30,
+    "modTags":["physical"],
+    "statOrder":[1910],
+    "tradeHashes":{
+      "321765853":["-(49-35) Physical Damage taken from Hits"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"-(49-35) Physical Damage taken from Hits"
+  },
+  "DelveArmourPhysDamageTakenv2_3":{
+    "affix":"of the Underground",
+    "group":"FlatPhysicalDamageTaken",
+    "level":60,
+    "modTags":["physical"],
+    "statOrder":[1910],
+    "tradeHashes":{
+      "321765853":["-(75-50) Physical Damage taken from Hits"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"-(75-50) Physical Damage taken from Hits"
+  },
+  "DelveArmourQuality":{
+    "affix":"of the Underground",
+    "group":"LocalItemQuality",
+    "level":1,
+    "modTags":[],
+    "statOrder":[7734],
+    "tradeHashes":{
+      "2016708976":["+(10-20)% to Quality"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"+(10-20)% to Quality"
+  },
+  "DelveArmourSocketedSpellsManaCost1_":{
+    "affix":"of the Underground",
+    "group":"SocketedSpellsManaCost",
+    "level":1,
+    "modTags":["skill","resource","mana","caster","gem"],
+    "statOrder":[309],
+    "tradeHashes":{
+      "1688834903":["Socketed Spells have 20% reduced Mana Cost"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","boots","helmet","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"Socketed Spells have 20% reduced Mana Cost"
+  },
+  "DelveArmourSpellBlock__":{
+    "affix":"of the Underground",
+    "group":"SpellBlockPercentage",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[831],
+    "tradeHashes":{
+      "561307714":["(3-4)% Chance to Block Spell Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","shield","body_armour","boots","gloves","int_armour","dex_int_armour","str_int_armour","default"],
+    "weightVal":[0,0,0,0,0,0,2000,2000,2000,0],
+    "1":"(3-4)% Chance to Block Spell Damage"
+  },
+  "DelveArmourVaalSoulsOnKill1_":{
+    "affix":"of the Underground",
+    "group":"AdditionalVaalSoulOnKill",
+    "level":1,
+    "modTags":["vaal"],
+    "statOrder":[2798],
+    "tradeHashes":{
+      "1962922582":["(5-8)% chance to gain an additional Vaal Soul on Kill"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","body_armour","boots","shield","default"],
+    "weightVal":[0,0,2000,2000,2000,2000,0],
+    "1":"(5-8)% chance to gain an additional Vaal Soul on Kill"
+  },
+  "DelveBeltChanceToGainOnslaughtOnFlaskUse1":{
+    "affix":"of the Underground",
+    "group":"ChanceToGainOnslaughtOnFlaskUse",
+    "level":1,
+    "modTags":["flask"],
+    "statOrder":[5397],
+    "tradeHashes":{
+      "1324450398":["(15-20)% chance to gain Onslaught when you use a Flask"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","belt","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(15-20)% chance to gain Onslaught when you use a Flask"
+  },
+  "DelveBodyArmourAuraEffect1_":{
+    "affix":"of the Underground",
+    "group":"AuraEffect",
+    "level":1,
+    "modTags":["aura"],
+    "statOrder":[3262],
+    "tradeHashes":{
+      "1880071428":["(20-25)% increased effect of Non-Curse Auras from your Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(20-25)% increased effect of Non-Curse Auras from your Skills"
+  },
+  "DelveBodyArmourAvoidCold1":{
+    "affix":"Subterranean",
+    "group":"ColdDamageAvoidance",
+    "level":1,
+    "modTags":["elemental","cold"],
+    "statOrder":[3070],
+    "tradeHashes":{
+      "3743375737":["(6-10)% chance to Avoid Cold Damage from Hits"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","body_armour","shield","quiver","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"(6-10)% chance to Avoid Cold Damage from Hits"
+  },
+  "DelveBodyArmourAvoidFire1_":{
+    "affix":"Subterranean",
+    "group":"FireDamageAvoidance",
+    "level":1,
+    "modTags":["elemental","fire"],
+    "statOrder":[3069],
+    "tradeHashes":{
+      "42242677":["(8-10)% chance to Avoid Fire Damage from Hits"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","body_armour","shield","quiver","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"(8-10)% chance to Avoid Fire Damage from Hits"
+  },
+  "DelveBodyArmourAvoidLightning1":{
+    "affix":"Subterranean",
+    "group":"LightningDamageAvoidance",
+    "level":1,
+    "modTags":["elemental","lightning"],
+    "statOrder":[3071],
+    "tradeHashes":{
+      "2889664727":["(6-10)% chance to Avoid Lightning Damage from Hits"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","body_armour","shield","quiver","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"(6-10)% chance to Avoid Lightning Damage from Hits"
+  },
+  "DelveBodyArmourChaosDegenResist1":{
+    "affix":"of the Underground",
+    "group":"ChaosResistanceAgainstDamageOverTime",
+    "level":1,
+    "modTags":["chaos","resistance"],
+    "statOrder":[5438],
+    "tradeHashes":{
+      "2266636761":["+(30-40)% Chaos Resistance against Damage Over Time"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","shield","quiver","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"+(30-40)% Chaos Resistance against Damage Over Time"
+  },
+  "DelveBodyArmourLife1":{
+    "affix":"Subterranean",
+    "group":"LifeAndPercentLife",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1241,1243],
+    "tradeHashes":{
+      "983749596":["(3-5)% increased maximum Life"],
+      "3299347043":["+(25-40) to maximum Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"+(25-40) to maximum Life",
+    "2":"(3-5)% increased maximum Life"
+  },
+  "DelveBodyArmourSocketedSkillsSupportedByArcaneSurge1_":{
+    "affix":"of the Underground",
+    "group":"SupportedByArcaneSurge",
+    "level":1,
+    "modTags":["support","gem"],
+    "statOrder":[250],
+    "tradeHashes":{
+      "2287264161":[""]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,600,0],
+    "1":"Socketed Gems are Supported by Level 1 Arcane Surge Support"
+  },
+  "DelveBodyArmourSocketedSkillsSupportedByMaim1":{
+    "affix":"of the Underground",
+    "group":"SupportedByMaim",
+    "level":1,
+    "modTags":["support","gem"],
+    "statOrder":[250],
+    "tradeHashes":{
+      "3826977109":[""]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"Socketed Gems are Supported by Level 1 Maim Support"
+  },
+  "DelveBodyDamageRemovedFromManaBeforeLife1_":{
+    "affix":"of the Underground",
+    "group":"DamageRemovedFromManaBeforeLife",
+    "level":1,
+    "modTags":["resource","life","mana"],
+    "statOrder":[2381],
+    "tradeHashes":{
+      "458438597":["(5-10)% of Damage is taken from Mana before Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(5-10)% of Damage is taken from Mana before Life"
+  },
+  "DelveBodyDamageRemovedFromManaBeforeLifeNew1":{
+    "affix":"Subterranean",
+    "group":"DamageRemovedFromManaBeforeLife",
+    "level":1,
+    "modTags":["resource","life","mana"],
+    "statOrder":[2381],
+    "tradeHashes":{
+      "458438597":["(5-10)% of Damage is taken from Mana before Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(5-10)% of Damage is taken from Mana before Life"
+  },
+  "DelveBodyFrenzyChargeWhenHit1":{
+    "affix":"of the Underground",
+    "group":"FrenzyChargeWhenHit",
+    "level":1,
+    "modTags":["frenzy_charge"],
+    "statOrder":[4239],
+    "tradeHashes":{
+      "881914531":["(15-20)% chance to gain a Frenzy Charge when Hit"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","body_armour","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(15-20)% chance to gain a Frenzy Charge when Hit"
+  },
+  "DelveBootsAdditionalSpectre1_":{
+    "affix":"of the Underground",
+    "group":"MinionGlobalSkillLevel",
+    "level":1,
+    "modTags":["skill","minion","gem"],
+    "statOrder":[1289],
+    "tradeHashes":{
+      "2120904498":[""],
+      "2739830820":[""],
+      "3235814433":["+1 to Level of all Raise Spectre Gems"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"+1 to Level of all Raise Spectre Gems"
+  },
+  "DelveBootsManaRegenerationRateWhileMoving1":{
+    "affix":"of the Underground",
+    "group":"ManaRegenerationRateWhileMoving",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[8005],
+    "tradeHashes":{
+      "1327522346":["(50-70)% increased Mana Regeneration Rate while moving"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(50-70)% increased Mana Regeneration Rate while moving"
+  },
+  "DelveBootsMovementSpeedIfHitRecently1":{
+    "affix":"of the Underground",
+    "group":"MovementSpeedIfHitRecently",
+    "level":1,
+    "modTags":["speed"],
+    "statOrder":[9244],
+    "tradeHashes":{
+      "3178542354":["(4-6)% increased Movement Speed if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(4-6)% increased Movement Speed if you've Hit an Enemy Recently"
+  },
+  "DelveBootsPhyiscalDamageReductionRatingWhileMoving1":{
+    "affix":"of the Underground",
+    "group":"AdditionalPhysicalDamageReductionWhileMoving",
+    "level":1,
+    "modTags":["physical"],
+    "statOrder":[4292],
+    "tradeHashes":{
+      "2713357573":["(3-5)% additional Physical Damage Reduction while moving"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(3-5)% additional Physical Damage Reduction while moving"
+  },
+  "DelveBootsSocketedChaosGemLevel1":{
+    "affix":"Subterranean",
+    "group":"LocalIncreaseSocketedChaosGemLevel",
+    "level":1,
+    "modTags":["chaos","gem"],
+    "statOrder":[170],
+    "tradeHashes":{
+      "2675603254":["+2 to Level of Socketed Chaos Gems"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"+2 to Level of Socketed Chaos Gems"
+  },
+  "DelveBootsSocketedColdGemLevel1":{
+    "affix":"Subterranean",
+    "group":"LocalIncreaseSocketedColdGemLevel",
+    "level":1,
+    "modTags":["elemental","cold","gem"],
+    "statOrder":[167],
+    "tradeHashes":{
+      "1645459191":["+2 to Level of Socketed Cold Gems"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"+2 to Level of Socketed Cold Gems"
+  },
+  "DelveBootsSocketedFireGemLevel1":{
+    "affix":"Subterranean",
+    "group":"LocalIncreaseSocketedFireGemLevel",
+    "level":1,
+    "modTags":["elemental","fire","gem"],
+    "statOrder":[166],
+    "tradeHashes":{
+      "339179093":["+2 to Level of Socketed Fire Gems"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"+2 to Level of Socketed Fire Gems"
+  },
+  "DelveBootsSocketedLightningGemLevel1_":{
+    "affix":"Subterranean",
+    "group":"LocalIncreaseSocketedLightningGemLevel",
+    "level":1,
+    "modTags":["elemental","lightning","gem"],
+    "statOrder":[168],
+    "tradeHashes":{
+      "4043416969":["+2 to Level of Socketed Lightning Gems"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","boots","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"+2 to Level of Socketed Lightning Gems"
+  },
+  "DelveDexterityGemLevel1":{
+    "affix":"of the Underground",
+    "group":"DelveDexterityGemLevel",
+    "level":1,
+    "modTags":["attribute","gem"],
+    "statOrder":[157],
+    "tradeHashes":{
+      "2718698372":["+1 to Level of Socketed Dexterity Gems"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","staff","sceptre","mace","axe","sword","bow","dagger","claw","wand","str_armour","int_armour","dex_armour","str_dex_armour","str_int_armour","dex_int_armour","str_dex_int_armour","unset_ring","default"],
+    "weightVal":[0,0,750,750,750,1000,1000,1600,1000,1000,750,750,750,1600,1000,750,1000,1000,1000,0],
+    "1":"+1 to Level of Socketed Dexterity Gems"
+  },
+  "DelveGlovesAddedPhysicalDamageVsBleedingEnemies1":{
+    "affix":"Subterranean",
+    "group":"AddedPhysicalDamageVsBleedingEnemies",
+    "level":1,
+    "modTags":["physical_damage","damage","physical"],
+    "statOrder":[2174],
+    "tradeHashes":{
+      "1244003614":["Adds (7-11) to (12-18) Physical Damage against Bleeding Enemies"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,1600,0],
+    "1":"Adds (7-11) to (12-18) Physical Damage against Bleeding Enemies"
+  },
+  "DelveGlovesAddedPhysicalDamageVsPoisonedEnemies1":{
+    "affix":"Subterranean",
+    "group":"AddedPhysicalDamageVsPoisonedEnemies",
+    "level":1,
+    "modTags":["physical_damage","damage","physical"],
+    "statOrder":[9070],
+    "tradeHashes":{
+      "424026624":["Adds (7-11) to (12-18) Physical Damage against Poisoned Enemies"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,1600,0],
+    "1":"Adds (7-11) to (12-18) Physical Damage against Poisoned Enemies"
+  },
+  "DelveGlovesAttackAndCastSpeedIfHitRecently1":{
+    "affix":"of the Underground",
+    "group":"AttackAndCastSpeedIfHitRecently",
+    "level":1,
+    "modTags":["attack","caster","speed"],
+    "statOrder":[4533],
+    "tradeHashes":{
+      "1483753325":["(5-10)% increased Attack and Cast Speed if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(5-10)% increased Attack and Cast Speed if you've Hit an Enemy Recently"
+  },
+  "DelveGlovesChaosDamageToSpells1":{
+    "affix":"Subterranean",
+    "group":"GlobalAddedChaosDamage",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos"],
+    "statOrder":[1058],
+    "tradeHashes":{
+      "3531280422":["Adds (15-20) to (21-30) Chaos Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Adds (15-20) to (21-30) Chaos Damage"
+  },
+  "DelveGlovesColdDamageToSpells1":{
+    "affix":"Subterranean",
+    "group":"GlobalAddedColdDamage",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[1040],
+    "tradeHashes":{
+      "2387423236":["Adds (20-25) to (26-35) Cold Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Adds (20-25) to (26-35) Cold Damage"
+  },
+  "DelveGlovesFireDamageToSpells1":{
+    "affix":"Subterranean",
+    "group":"GlobalAddedFireDamage",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[1031],
+    "tradeHashes":{
+      "321077055":["Adds (20-25) to (26-35) Fire Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Adds (20-25) to (26-35) Fire Damage"
+  },
+  "DelveGlovesGlobalAddedPhysicalDamage1":{
+    "affix":"Subterranean",
+    "group":"GlobalAddedPhysicalDamage",
+    "level":1,
+    "modTags":["physical_damage","damage","physical"],
+    "statOrder":[937],
+    "tradeHashes":{
+      "960081730":["Adds (6-8) to (9-11) Physical Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Adds (6-8) to (9-11) Physical Damage"
+  },
+  "DelveGlovesLightningDamageToSpells1":{
+    "affix":"Subterranean",
+    "group":"GlobalAddedLightningDamage",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[1051],
+    "tradeHashes":{
+      "1334060246":["Adds 1 to (48-60) Lightning Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Adds 1 to (48-60) Lightning Damage"
+  },
+  "DelveGlovesLocalDisplaySocketedSkillsAttackSpeed1":{
+    "affix":"of the Underground",
+    "group":"SocketedSkillsAttackSpeed",
+    "level":1,
+    "modTags":["skill","attack","speed","gem"],
+    "statOrder":[302],
+    "tradeHashes":{
+      "2881124988":["Socketed Skills have 18% increased Attack Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Socketed Skills have 18% increased Attack Speed"
+  },
+  "DelveGlovesManaGainPerTarget1":{
+    "affix":"of the Underground",
+    "group":"ManaGainPerTarget",
+    "level":1,
+    "modTags":["resource","mana","attack"],
+    "statOrder":[1418],
+    "tradeHashes":{
+      "820939409":["Gain (2-4) Mana per Enemy Hit with Attacks"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Gain (2-4) Mana per Enemy Hit with Attacks"
+  },
+  "DelveGlovesMinionDamage1":{
+    "affix":"Subterranean",
+    "group":"MinionDamage",
+    "level":1,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (20-30)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Minions deal (20-30)% increased Damage"
+  },
+  "DelveGlovesSocketedSkillsCastSpeed1_":{
+    "affix":"of the Underground",
+    "group":"SocketedSkillsCastSpeed",
+    "level":1,
+    "modTags":["skill","caster","speed","gem"],
+    "statOrder":[303],
+    "tradeHashes":{
+      "3425934849":["Socketed Skills have 18% increased Cast Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","gloves","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Socketed Skills have 18% increased Cast Speed"
+  },
+  "DelveGlovesVaalSkillCriticalChance1":{
+    "affix":"of the Underground",
+    "group":"VaalSkillCriticalStrikeChance",
+    "level":1,
+    "modTags":["critical","vaal"],
+    "statOrder":[2801],
+    "tradeHashes":{
+      "3165492062":["(80-120)% increased Vaal Skill Critical Strike Chance"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","gloves","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(80-120)% increased Vaal Skill Critical Strike Chance"
+  },
+  "DelveHelmBaseManaRegeneration1":{
+    "affix":"of the Underground",
+    "group":"BaseManaRegeneration",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1254],
+    "tradeHashes":{
+      "3188455409":["Regenerate 0.5% of Mana per second"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Regenerate 0.5% of Mana per second"
+  },
+  "DelveHelmIgnoreArmourMovementPenalties1":{
+    "affix":"of the Underground",
+    "group":"IgnoreArmourMovementPenalties",
+    "level":1,
+    "modTags":["speed"],
+    "statOrder":[1856],
+    "tradeHashes":{
+      "1311723478":["Ignore all Movement Penalties from Armour"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Ignore all Movement Penalties from Armour"
+  },
+  "DelveHelmetEnemyChaosResistanceAura1":{
+    "affix":"of the Underground",
+    "group":"NearbyEnemyChaosDamageResistance",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos","resistance"],
+    "statOrder":[7694],
+    "tradeHashes":{
+      "1902595112":["Enemies within 6 metres have -9% to Chaos Resistance"],
+      "2923486259":["-9% to Chaos Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Enemies within 6 metres have -9% to Chaos Resistance"
+  },
+  "DelveHelmetEnemyColdResistanceAura1":{
+    "affix":"of the Underground",
+    "group":"NearbyEnemyColdDamageResistance",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold","resistance"],
+    "statOrder":[7695],
+    "tradeHashes":{
+      "2674336304":["Enemies within 6 metres have -9% to Cold Resistance"],
+      "4220027924":["-9% to Cold Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Enemies within 6 metres have -9% to Cold Resistance"
+  },
+  "DelveHelmetEnemyFireResistanceAura1":{
+    "affix":"of the Underground",
+    "group":"NearbyEnemyFireDamageResistance",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire","resistance"],
+    "statOrder":[7697],
+    "tradeHashes":{
+      "3372524247":["-9% to Fire Resistance"],
+      "3914021960":["Enemies within 6 metres have -9% to Fire Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Enemies within 6 metres have -9% to Fire Resistance"
+  },
+  "DelveHelmetEnemyLightningResistanceAura1":{
+    "affix":"of the Underground",
+    "group":"NearbyEnemyLightningDamageResistance",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning","resistance"],
+    "statOrder":[7699],
+    "tradeHashes":{
+      "1671376347":["-9% to Lightning Resistance"],
+      "1849749435":["Enemies within 6 metres have -9% to Lightning Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Enemies within 6 metres have -9% to Lightning Resistance"
+  },
+  "DelveHelmetEnemyPhysicalDamageTakenAura1":{
+    "affix":"of the Underground",
+    "group":"NearbyEnemyPhysicalDamageTaken",
+    "level":1,
+    "modTags":["physical_damage","damage","physical"],
+    "statOrder":[7701],
+    "tradeHashes":{
+      "415837237":["Enemies within 6 metres take 9% increased Physical Damage"],
+      "3853018505":["9% increased Physical Damage taken"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Enemies within 6 metres take 9% increased Physical Damage"
+  },
+  "DelveHelmetManaReservationEfficiency1":{
+    "affix":"of the Underground",
+    "group":"ManaReservationEfficiency",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1903],
+    "tradeHashes":{
+      "4237190083":["10% increased Mana Reservation Efficiency of Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"10% increased Mana Reservation Efficiency of Skills"
+  },
+  "DelveHelmetReducedManaReserved1":{
+    "affix":"of the Underground",
+    "group":"ReducedReservation",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1907],
+    "tradeHashes":{
+      "1269219558":["(8-10)% increased Mana Reservation Efficiency of Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","helmet","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(8-10)% increased Mana Reservation Efficiency of Skills"
+  },
+  "DelveIntelligenceGemLevel1":{
+    "affix":"of the Underground",
+    "group":"DelveIntelligenceGemLevel",
+    "level":1,
+    "modTags":["attribute","gem"],
+    "statOrder":[158],
+    "tradeHashes":{
+      "1719423857":["+1 to Level of Socketed Intelligence Gems"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","staff","sceptre","mace","axe","sword","bow","dagger","claw","wand","str_armour","int_armour","dex_armour","str_dex_armour","str_int_armour","dex_int_armour","str_dex_int_armour","unset_ring","default"],
+    "weightVal":[0,0,1000,1000,750,750,750,750,1000,1000,1600,750,1600,750,750,1000,1000,1000,1000,0],
+    "1":"+1 to Level of Socketed Intelligence Gems"
+  },
+  "DelveJewelAilmentDamage1__":{
+    "affix":"of the Underground",
+    "group":"AilmentDamage",
+    "level":1,
+    "modTags":["damage","ailment"],
+    "statOrder":[4708],
+    "tradeHashes":{
+      "690707482":["(15-20)% increased Damage with Ailments"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(15-20)% increased Damage with Ailments"
+  },
+  "DelveJewelArmourIfYouHitRecently1":{
+    "affix":"of the Underground",
+    "group":"PhysicalDamageReductionRatingIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[9491],
+    "tradeHashes":{
+      "2368149582":["+(250-300) to Armour if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[300,300,0],
+    "1":"+(250-300) to Armour if you've Hit an Enemy Recently"
+  },
+  "DelveJewelAttackLeech1":{
+    "affix":"of the Underground",
+    "group":"LifeLeechFromAttacksPermyriad",
+    "level":1,
+    "modTags":["resource","life","attack"],
+    "statOrder":[1338],
+    "tradeHashes":{
+      "141810208":["0.3% of Attack Damage Leeched as Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"0.3% of Attack Damage Leeched as Life"
+  },
+  "DelveJewelAvoidInterruptionWhileCasting1":{
+    "affix":"of the Underground",
+    "group":"AvoidInterruptionWhileCasting",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1572],
+    "tradeHashes":{
+      "1916706958":["(15-20)% chance to Ignore Stuns while Casting"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(15-20)% chance to Ignore Stuns while Casting"
+  },
+  "DelveJewelChanceToGainOnslaughtOnFlaskUse1":{
+    "affix":"of the Underground",
+    "group":"ChanceToGainOnslaughtOnFlaskUse",
+    "level":1,
+    "modTags":["flask"],
+    "statOrder":[5397],
+    "tradeHashes":{
+      "1324450398":["(5-10)% chance to gain Onslaught when you use a Flask"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(5-10)% chance to gain Onslaught when you use a Flask"
+  },
+  "DelveJewelChaosDamage1":{
+    "affix":"of the Underground",
+    "group":"IncreasedChaosDamage",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos"],
+    "statOrder":[1057],
+    "tradeHashes":{
+      "736967255":["(13-19)% increased Chaos Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(13-19)% increased Chaos Damage"
+  },
+  "DelveJewelColdPenetration1":{
+    "affix":"Subterranean",
+    "group":"ColdResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[2677],
+    "tradeHashes":{
+      "3417711605":["Damage Penetrates 1% Cold Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"Damage Penetrates 1% Cold Resistance"
+  },
+  "DelveJewelDamageTakenGainedAsMana1":{
+    "affix":"of the Underground",
+    "group":"PercentDamageGoesToMana",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[2134],
+    "tradeHashes":{
+      "472520716":["(2-3)% of Damage taken Recouped as Mana"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(2-3)% of Damage taken Recouped as Mana"
+  },
+  "DelveJewelElementalPenetration1":{
+    "affix":"Subterranean",
+    "group":"ElementalPenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[2674],
+    "tradeHashes":{
+      "2101383955":["Damage Penetrates 1% Elemental Resistances"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","default"],
+    "weightVal":[1600,1600,0],
+    "1":"Damage Penetrates 1% Elemental Resistances"
+  },
+  "DelveJewelEnergyShieldRegenIfYouHitRecently1_":{
+    "affix":"of the Underground",
+    "group":"EnergyShieldRegenerationRatePerMinuteIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[6197],
+    "tradeHashes":{
+      "588560583":["Regenerate 0.3% of Energy Shield per second if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[300,300,0],
+    "1":"Regenerate 0.3% of Energy Shield per second if you've Hit an Enemy Recently"
+  },
+  "DelveJewelEvasionIfYouHitRecently1":{
+    "affix":"of the Underground",
+    "group":"EvasionRatingIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[6229],
+    "tradeHashes":{
+      "2935548106":["+(250-300) to Evasion Rating if Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[300,300,0],
+    "1":"+(250-300) to Evasion Rating if Hit an Enemy Recently"
+  },
+  "DelveJewelFirePenetration1":{
+    "affix":"Subterranean",
+    "group":"FireResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[2675],
+    "tradeHashes":{
+      "2653955271":["Damage Penetrates 1% Fire Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"Damage Penetrates 1% Fire Resistance"
+  },
+  "DelveJewelGlobalDefences1":{
+    "affix":"Subterranean",
+    "group":"AllDefences",
+    "level":1,
+    "modTags":["defences"],
+    "statOrder":[2527],
+    "tradeHashes":{
+      "1389153006":["(4-6)% increased Global Defences"]
+    },
+    "type":"Prefix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(4-6)% increased Global Defences"
+  },
+  "DelveJewelLifeRegeneration1":{
+    "affix":"Subterranean",
+    "group":"LifeRegenerationRatePercentage",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1618],
+    "tradeHashes":{
+      "836936635":["Regenerate 0.3% of Life per second"]
+    },
+    "type":"Prefix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"Regenerate 0.3% of Life per second"
+  },
+  "DelveJewelLightningPenetration1":{
+    "affix":"Subterranean",
+    "group":"LightningResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[2678],
+    "tradeHashes":{
+      "818778753":["Damage Penetrates 1% Lightning Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"Damage Penetrates 1% Lightning Resistance"
+  },
+  "DelveJewelMinionAttackAndCastSpeed1":{
+    "affix":"of the Underground",
+    "group":"MinionAttackAndCastSpeed",
+    "level":1,
+    "modTags":["attack","caster","speed","minion"],
+    "statOrder":[2601,2602],
+    "tradeHashes":{
+      "3375935924":["Minions have (4-6)% increased Attack Speed"],
+      "4000101551":["Minions have (4-6)% increased Cast Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","default"],
+    "weightVal":[0,2000,0],
+    "1":"Minions have (4-6)% increased Attack Speed",
+    "2":"Minions have (4-6)% increased Cast Speed"
+  },
+  "DelveJewelPhysicalDamageOverTimeTaken1":{
+    "affix":"Subterranean",
+    "group":"PhysicalDamageOverTimeTaken",
+    "level":1,
+    "modTags":["physical"],
+    "statOrder":[4784],
+    "tradeHashes":{
+      "511024200":["(1-2)% reduced Physical Damage taken over time"]
+    },
+    "type":"Prefix",
+    "weightKey":["jewel","abyss_jewel","default"],
+    "weightVal":[1000,1000,0],
+    "1":"(1-2)% reduced Physical Damage taken over time"
+  },
+  "DelveJewelVaalSoulsOnKill1":{
+    "affix":"of the Underground",
+    "group":"AdditionalVaalSoulOnKill",
+    "level":1,
+    "modTags":["vaal"],
+    "statOrder":[2798],
+    "tradeHashes":{
+      "1962922582":["(3-5)% chance to gain an additional Vaal Soul on Kill"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","default"],
+    "weightVal":[2000,2000,0],
+    "1":"(3-5)% chance to gain an additional Vaal Soul on Kill"
+  },
+  "DelveJewelryAilmentDamage1_":{
+    "affix":"of the Underground",
+    "group":"AilmentDamage",
+    "level":1,
+    "modTags":["damage","ailment"],
+    "statOrder":[4708],
+    "tradeHashes":{
+      "690707482":["(30-40)% increased Damage with Ailments"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","ring","amulet","belt","default"],
+    "weightVal":[0,0,1600,1600,1600,1600,0],
+    "1":"(30-40)% increased Damage with Ailments"
+  },
+  "DelveJewelryChanceToEvade":{
+    "affix":"of the Underground",
+    "group":"AdditionalChanceToEvade",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[5376],
+    "tradeHashes":{
+      "2021058489":["+(1-2)% chance to Evade Attack Hits"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","ring","amulet","belt","default"],
+    "weightVal":[0,0,1600,1600,1600,1600,0],
+    "1":"+(1-2)% chance to Evade Attack Hits"
+  },
+  "DelveJewelryChanceWhenHitForArmourToBeDoubled1":{
+    "affix":"of the Underground",
+    "group":"ChanceWhenHitForArmourToBeDoubled",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[5374],
+    "tradeHashes":{
+      "327253797":["20% chance to Defend with 200% of Armour"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","ring","amulet","belt","default"],
+    "weightVal":[0,0,1600,1600,1600,0],
+    "1":"20% chance to Defend with 200% of Armour"
+  },
+  "DelveJewelryChaosDamage1":{
+    "affix":"Subterranean",
+    "group":"IncreasedChaosDamagePrefix",
+    "level":1,
+    "modTags":["chaos_damage","damage","chaos"],
+    "statOrder":[1057],
+    "tradeHashes":{
+      "736967255":["(20-30)% increased Chaos Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","amulet","belt","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(20-30)% increased Chaos Damage"
+  },
+  "DelveJewelryColdDamage1":{
+    "affix":"Subterranean",
+    "group":"ColdDamagePercentagePrefix",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[1038],
+    "tradeHashes":{
+      "3291658075":["(20-30)% increased Cold Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","amulet","belt","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(20-30)% increased Cold Damage"
+  },
+  "DelveJewelryElementalPenetration1":{
+    "affix":"Subterranean",
+    "group":"ElementalPenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[2674],
+    "tradeHashes":{
+      "2101383955":["Damage Penetrates (3-5)% Elemental Resistances"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","quiver","amulet","default"],
+    "weightVal":[0,0,1600,1600,0],
+    "1":"Damage Penetrates (3-5)% Elemental Resistances"
+  },
+  "DelveJewelryFireDamage1":{
+    "affix":"Subterranean",
+    "group":"FireDamagePercentagePrefix",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[1029],
+    "tradeHashes":{
+      "3962278098":["(20-30)% increased Fire Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","amulet","belt","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(20-30)% increased Fire Damage"
+  },
+  "DelveJewelryFlaskLifeRecovery1":{
+    "affix":"of the Underground",
+    "group":"GlobalFlaskLifeRecovery",
+    "level":1,
+    "modTags":["flask","resource","life"],
+    "statOrder":[1733],
+    "tradeHashes":{
+      "821241191":["(20-30)% increased Life Recovery from Flasks"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","ring","amulet","belt","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"(20-30)% increased Life Recovery from Flasks"
+  },
+  "DelveJewelryIncreasedEnergyShieldFromBodyArmour1":{
+    "affix":"of the Underground",
+    "group":"MaximumEnergyShieldFromBodyArmour",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[8940],
+    "tradeHashes":{
+      "1195319608":["(20-30)% increased Energy Shield from Equipped Body Armour"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","ring","amulet","belt","default"],
+    "weightVal":[0,0,1600,1600,1600,0],
+    "1":"(20-30)% increased Energy Shield from Equipped Body Armour"
+  },
+  "DelveJewelryLightningDamage1":{
+    "affix":"Subterranean",
+    "group":"LightningDamagePercentagePrefix",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[1049],
+    "tradeHashes":{
+      "2231156303":["(20-30)% increased Lightning Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","amulet","belt","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(20-30)% increased Lightning Damage"
+  },
+  "DelveJewelryMinionRunSpeed1":{
+    "affix":"of the Underground",
+    "group":"MinionRunSpeed",
+    "level":74,
+    "modTags":["speed","minion"],
+    "statOrder":[1443],
+    "tradeHashes":{
+      "174664100":["Minions have (15-30)% increased Movement Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","ring","amulet","default"],
+    "weightVal":[0,0,2000,2000,2000,0],
+    "1":"Minions have (15-30)% increased Movement Speed"
+  },
+  "DelveJewelryPhysicalDamage1":{
+    "affix":"Subterranean",
+    "group":"PhysicalDamagePercentPrefix",
+    "level":1,
+    "modTags":["physical_damage","damage","physical"],
+    "statOrder":[902],
+    "tradeHashes":{
+      "1310194496":["(20-30)% increased Global Physical Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","amulet","belt","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(20-30)% increased Global Physical Damage"
+  },
+  "DelveJewelryVaalSkillDamage1":{
+    "affix":"of the Underground",
+    "group":"VaalSkillDamage",
+    "level":1,
+    "modTags":["damage","vaal"],
+    "statOrder":[2789],
+    "tradeHashes":{
+      "2257141320":["(20-40)% increased Damage with Vaal Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","belt","ring","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(20-40)% increased Damage with Vaal Skills"
+  },
+  "DelveNonBodyArmourLife1":{
+    "affix":"Subterranean",
+    "group":"LifeAndPercentLife",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1241,1243],
+    "tradeHashes":{
+      "983749596":["(2-3)% increased maximum Life"],
+      "3299347043":["+(15-25) to maximum Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","shield","boots","helmet","gloves","default"],
+    "weightVal":[0,0,0,0,0,0,0],
+    "1":"+(15-25) to maximum Life",
+    "2":"(2-3)% increased maximum Life"
+  },
+  "DelveQuiverFrenzyChargeOnHittingRareOrUnique1":{
+    "affix":"of the Underground",
+    "group":"FrenzyChargeOnHittingRareOrUnique",
+    "level":1,
+    "modTags":["frenzy_charge"],
+    "statOrder":[6512],
+    "tradeHashes":{
+      "4179663748":["(3-5)% chance to gain a Frenzy Charge when you Hit a Rare or Unique Enemy"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(3-5)% chance to gain a Frenzy Charge when you Hit a Rare or Unique Enemy"
+  },
+  "DelveQuiverIncreasedMana1":{
+    "affix":"of the Underground",
+    "group":"MaximumManaIncreasePercent",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1253],
+    "tradeHashes":{
+      "2748665614":["(20-30)% increased maximum Mana"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","quiver","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(20-30)% increased maximum Mana"
+  },
+  "DelveRingCannotBeShockedWhileMoving1":{
+    "affix":"of the Underground",
+    "group":"CannotBeShockedOrIgnitedWhileMoving",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[5171],
+    "tradeHashes":{
+      "3592330380":["Cannot be Shocked or Ignited while moving"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Cannot be Shocked or Ignited while moving"
+  },
+  "DelveRingChaosLeech1":{
+    "affix":"Subterranean",
+    "group":"ChaosDamageLifeLeechPermyriad",
+    "level":1,
+    "modTags":["resource","life","chaos"],
+    "statOrder":[1356],
+    "tradeHashes":{
+      "744082851":["0.2% of Chaos Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,600,0],
+    "1":"0.2% of Chaos Damage Leeched as Life"
+  },
+  "DelveRingColdLeech1":{
+    "affix":"Subterranean",
+    "group":"ColdDamageLifeLeechPermyriad",
+    "level":1,
+    "modTags":["resource","life","elemental","cold"],
+    "statOrder":[1349],
+    "tradeHashes":{
+      "3999401129":["0.2% of Cold Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,600,0],
+    "1":"0.2% of Cold Damage Leeched as Life"
+  },
+  "DelveRingElementalDamage1":{
+    "affix":"of the Underground",
+    "group":"ElementalDamagePercent",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(25-30)% increased Elemental Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","belt","ring","default"],
+    "weightVal":[0,0,1600,1600,0],
+    "1":"(25-30)% increased Elemental Damage"
+  },
+  "DelveRingFireLeech1":{
+    "affix":"Subterranean",
+    "group":"FireDamageLifeLeechPermyriad",
+    "level":1,
+    "modTags":["resource","life","elemental","fire"],
+    "statOrder":[1344],
+    "tradeHashes":{
+      "3848282610":["0.2% of Fire Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,600,0],
+    "1":"0.2% of Fire Damage Leeched as Life"
+  },
+  "DelveRingLightningLeech1_":{
+    "affix":"Subterranean",
+    "group":"LightningDamageLifeLeechPermyriad",
+    "level":1,
+    "modTags":["resource","life","elemental","lightning"],
+    "statOrder":[1353],
+    "tradeHashes":{
+      "80079005":["0.2% of Lightning Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,600,0],
+    "1":"0.2% of Lightning Damage Leeched as Life"
+  },
+  "DelveRingManaCostReduction1":{
+    "affix":"of the Underground",
+    "group":"ManaCostReduction",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1557],
+    "tradeHashes":{
+      "474294393":["(4-6)% reduced Mana Cost of Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(4-6)% reduced Mana Cost of Skills"
+  },
+  "DelveRingPhysicalLeech1":{
+    "affix":"Subterranean",
+    "group":"PhysicalDamageLifeLeechPermyriad",
+    "level":1,
+    "modTags":["resource","life","physical"],
+    "statOrder":[1340],
+    "tradeHashes":{
+      "3764265320":["0.2% of Physical Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","ring","default"],
+    "weightVal":[0,0,600,0],
+    "1":"0.2% of Physical Damage Leeched as Life"
+  },
+  "DelveShieldPhysicalDamageReductionRating1":{
+    "affix":"Subterranean",
+    "group":"ReducedPhysicalDamageTaken",
+    "level":1,
+    "modTags":["physical"],
+    "statOrder":[1950],
+    "tradeHashes":{
+      "3771516363":["(3-5)% additional Physical Damage Reduction"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","shield","quiver","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"(3-5)% additional Physical Damage Reduction"
+  },
+  "DelveStrengthGemLevel1":{
+    "affix":"of the Underground",
+    "group":"DelveStrengthGemLevel",
+    "level":1,
+    "modTags":["attribute","gem"],
+    "statOrder":[155],
+    "tradeHashes":{
+      "916797432":["+1 to Level of Socketed Strength Gems"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","staff","sceptre","mace","axe","sword","bow","dagger","claw","wand","str_armour","int_armour","dex_armour","str_dex_armour","str_int_armour","dex_int_armour","str_dex_int_armour","unset_ring","default"],
+    "weightVal":[0,0,1000,1000,1600,1000,1000,750,750,750,750,1600,750,750,1000,1000,750,1000,1000,0],
+    "1":"+1 to Level of Socketed Strength Gems"
+  },
+  "DelveWeaponArmourIfYouHitRecently1h1":{
+    "affix":"of the Underground",
+    "group":"PhysicalDamageReductionRatingIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[9491],
+    "tradeHashes":{
+      "2368149582":["+500 to Armour if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","sceptre","mace","axe","sword","default"],
+    "weightVal":[0,0,0,1600,1600,1600,1600,0],
+    "1":"+500 to Armour if you've Hit an Enemy Recently"
+  },
+  "DelveWeaponArmourIfYouHitRecently2h1":{
+    "affix":"of the Underground",
+    "group":"PhysicalDamageReductionRatingIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[9491],
+    "tradeHashes":{
+      "2368149582":["+1000 to Armour if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","staff","mace","axe","sword","default"],
+    "weightVal":[0,0,0,1600,1600,1600,1600,0],
+    "1":"+1000 to Armour if you've Hit an Enemy Recently"
+  },
+  "DelveWeaponChanceToGainOnslaughtOnKill1h1_":{
+    "affix":"of the Underground",
+    "group":"ChanceToGainOnslaughtOnKill",
+    "level":1,
+    "modTags":[],
+    "statOrder":[2687],
+    "tradeHashes":{
+      "2988593550":["10% chance to gain Onslaught for 4 seconds on Kill"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","shield","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"10% chance to gain Onslaught for 4 seconds on Kill"
+  },
+  "DelveWeaponChanceToGainOnslaughtOnKill2h1":{
+    "affix":"of the Underground",
+    "group":"ChanceToGainOnslaughtOnKill",
+    "level":1,
+    "modTags":[],
+    "statOrder":[2687],
+    "tradeHashes":{
+      "2988593550":["20% chance to gain Onslaught for 4 seconds on Kill"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"20% chance to gain Onslaught for 4 seconds on Kill"
+  },
+  "DelveWeaponColdPenetration1h1":{
+    "affix":"Subterranean",
+    "group":"ColdResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[2677],
+    "tradeHashes":{
+      "3417711605":["Damage Penetrates (5-7)% Cold Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Damage Penetrates (5-7)% Cold Resistance"
+  },
+  "DelveWeaponColdPenetration2h1":{
+    "affix":"Subterranean",
+    "group":"ColdResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[2677],
+    "tradeHashes":{
+      "3417711605":["Damage Penetrates (12-15)% Cold Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Damage Penetrates (12-15)% Cold Resistance"
+  },
+  "DelveWeaponDamageOnFullLife1h1__":{
+    "affix":"of the Underground",
+    "group":"DamageOnFullLife",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[5800],
+    "tradeHashes":{
+      "592020238":["(50-60)% increased Damage when on Full Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(50-60)% increased Damage when on Full Life"
+  },
+  "DelveWeaponDamageOnFullLife2h1":{
+    "affix":"of the Underground",
+    "group":"DamageOnFullLife",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[5800],
+    "tradeHashes":{
+      "592020238":["(100-120)% increased Damage when on Full Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"(100-120)% increased Damage when on Full Life"
+  },
+  "DelveWeaponDespairOnHit1h1":{
+    "affix":"of the Underground",
+    "group":"CurseOnHitDespair",
+    "level":1,
+    "modTags":["caster","curse"],
+    "statOrder":[2208],
+    "tradeHashes":{
+      "2764915899":["Curse Enemies with Despair on Hit"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Curse Enemies with Despair on Hit"
+  },
+  "DelveWeaponDespairOnHit2h1":{
+    "affix":"of the Underground",
+    "group":"CurseOnHitDespair",
+    "level":1,
+    "modTags":["caster","curse"],
+    "statOrder":[2208],
+    "tradeHashes":{
+      "2764915899":["Curse Enemies with Despair on Hit"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Curse Enemies with Despair on Hit"
+  },
+  "DelveWeaponElementalDamage1h1":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(40-60)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(40-60)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamage2h1":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(80-120)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,0,0],
+    "1":"(80-120)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_1h1":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(19-25)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(19-25)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_1h2_":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":25,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(26-32)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(26-32)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_1h3":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":50,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(33-39)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(33-39)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_1h4":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":75,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(40-49)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(40-49)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_2h1":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(37-50)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(37-50)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_2h2__":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":25,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(51-65)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(51-65)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_2h3":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":50,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(66-79)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(66-79)% increased Elemental Damage"
+  },
+  "DelveWeaponElementalDamagev2_2h4_":{
+    "affix":"Subterranean",
+    "group":"ElementalDamagePercent",
+    "level":75,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[1654],
+    "tradeHashes":{
+      "3141070085":["(80-94)% increased Elemental Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"(80-94)% increased Elemental Damage"
+  },
+  "DelveWeaponEnergyShieldRegenIfYouHitRecently1h1":{
+    "affix":"of the Underground",
+    "group":"EnergyShieldRegenerationRatePerMinuteIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[6197],
+    "tradeHashes":{
+      "588560583":["Regenerate 0.5% of Energy Shield per second if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","dagger","claw","wand","sceptre","default"],
+    "weightVal":[0,0,1600,1600,1600,1600,0],
+    "1":"Regenerate 0.5% of Energy Shield per second if you've Hit an Enemy Recently"
+  },
+  "DelveWeaponEnergyShieldRegenIfYouHitRecently2h1":{
+    "affix":"of the Underground",
+    "group":"EnergyShieldRegenerationRatePerMinuteIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[6197],
+    "tradeHashes":{
+      "588560583":["Regenerate 1% of Energy Shield per second if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","staff","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Regenerate 1% of Energy Shield per second if you've Hit an Enemy Recently"
+  },
+  "DelveWeaponEvasionIfYouHitRecently1h1":{
+    "affix":"of the Underground",
+    "group":"EvasionRatingIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[6229],
+    "tradeHashes":{
+      "2935548106":["+500 to Evasion Rating if Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","axe","sword","dagger","claw","default"],
+    "weightVal":[0,0,0,1600,1600,1600,1600,0],
+    "1":"+500 to Evasion Rating if Hit an Enemy Recently"
+  },
+  "DelveWeaponEvasionIfYouHitRecently2h1":{
+    "affix":"of the Underground",
+    "group":"EvasionRatingIfYouHaveHitAnEnemyRecently",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[6229],
+    "tradeHashes":{
+      "2935548106":["+1000 to Evasion Rating if Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","axe","sword","bow","default"],
+    "weightVal":[0,0,0,1600,1600,1600,0],
+    "1":"+1000 to Evasion Rating if Hit an Enemy Recently"
+  },
+  "DelveWeaponFirePenetration1h1_":{
+    "affix":"Subterranean",
+    "group":"FireResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[2675],
+    "tradeHashes":{
+      "2653955271":["Damage Penetrates (5-7)% Fire Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Damage Penetrates (5-7)% Fire Resistance"
+  },
+  "DelveWeaponFirePenetration2h1":{
+    "affix":"Subterranean",
+    "group":"FireResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[2675],
+    "tradeHashes":{
+      "2653955271":["Damage Penetrates (12-15)% Fire Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Damage Penetrates (12-15)% Fire Resistance"
+  },
+  "DelveWeaponIncreasedDamageFromAuras1h1":{
+    "affix":"of the Underground",
+    "group":"IncreasedDamageFromAuras",
+    "level":1,
+    "modTags":["damage","aura"],
+    "statOrder":[3154],
+    "tradeHashes":{
+      "3729445224":["Auras from your Skills grant 2% increased Damage to you and Allies"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Auras from your Skills grant 2% increased Damage to you and Allies"
+  },
+  "DelveWeaponIncreasedDamageFromAuras2h1":{
+    "affix":"of the Underground",
+    "group":"IncreasedDamageFromAuras",
+    "level":1,
+    "modTags":["damage","aura"],
+    "statOrder":[3154],
+    "tradeHashes":{
+      "3729445224":["Auras from your Skills grant 4% increased Damage to you and Allies"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Auras from your Skills grant 4% increased Damage to you and Allies"
+  },
+  "DelveWeaponIntimidateOnHit1":{
+    "affix":"of the Underground",
+    "group":"LocalChanceToIntimidateOnHit",
+    "level":1,
+    "modTags":["attack"],
+    "statOrder":[7655],
+    "tradeHashes":{
+      "2089652545":["15% chance to Intimidate Enemies for 4 seconds on Hit"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"15% chance to Intimidate Enemies for 4 seconds on Hit"
+  },
+  "DelveWeaponLightningPenetration1h1":{
+    "affix":"Subterranean",
+    "group":"LightningResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[2678],
+    "tradeHashes":{
+      "818778753":["Damage Penetrates (5-7)% Lightning Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Damage Penetrates (5-7)% Lightning Resistance"
+  },
+  "DelveWeaponLightningPenetration2h1":{
+    "affix":"Subterranean",
+    "group":"LightningResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[2678],
+    "tradeHashes":{
+      "818778753":["Damage Penetrates (12-15)% Lightning Resistance"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Damage Penetrates (12-15)% Lightning Resistance"
+  },
+  "DelveWeaponLocalAttackReduceEnemyElementalResistance1h1":{
+    "affix":"Subterranean",
+    "group":"LocalAttackReduceEnemyElementalResistance",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","attack"],
+    "statOrder":[3457],
+    "tradeHashes":{
+      "4064396395":["Attacks with this Weapon Penetrate (9-12)% Elemental Resistances"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"Attacks with this Weapon Penetrate (9-12)% Elemental Resistances"
+  },
+  "DelveWeaponLocalChanceForBleedingDamage100FinalInflictedWithThisWeapon1":{
+    "affix":"Subterranean",
+    "group":"LocalChanceForBleedingDamage100FinalInflictedWithThisWeapon",
+    "level":1,
+    "modTags":["physical_damage","bleed","damage","physical","attack","ailment"],
+    "statOrder":[7650],
+    "tradeHashes":{
+      "1560880986":["60% chance for Bleeding inflicted with this Weapon to deal 100% more Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"60% chance for Bleeding inflicted with this Weapon to deal 100% more Damage"
+  },
+  "DelveWeaponLocalChanceForPoisonDamage100FinalInflictedWithThisWeapon1":{
+    "affix":"Subterranean",
+    "group":"LocalChanceForPoisonDamage100FinalInflictedWithThisWeapon",
+    "level":1,
+    "modTags":["chaos_damage","poison","damage","chaos","attack","ailment"],
+    "statOrder":[7651],
+    "tradeHashes":{
+      "2523146878":["60% chance for Poisons inflicted with this Weapon to deal 100% more Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"60% chance for Poisons inflicted with this Weapon to deal 100% more Damage"
+  },
+  "DelveWeaponManaRegeneratedIfYouveHitRecently1h1":{
+    "affix":"of the Underground",
+    "group":"ManaRegeneratedIfYouveHitRecently",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[7993],
+    "tradeHashes":{
+      "2602865453":["Regenerate 0.4% of Mana per second if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","shield","default"],
+    "weightVal":[0,0,2000,2000,0],
+    "1":"Regenerate 0.4% of Mana per second if you've Hit an Enemy Recently"
+  },
+  "DelveWeaponManaRegeneratedIfYouveHitRecently2h1_":{
+    "affix":"of the Underground",
+    "group":"ManaRegeneratedIfYouveHitRecently",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[7993],
+    "tradeHashes":{
+      "2602865453":["Regenerate 0.8% of Mana per second if you've Hit an Enemy Recently"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Regenerate 0.8% of Mana per second if you've Hit an Enemy Recently"
+  },
+  "DelveWeaponMinionDamage1h1_":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":1,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (30-44)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Minions deal (30-44)% increased Damage"
+  },
+  "DelveWeaponMinionDamage1h2":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":25,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (45-59)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Minions deal (45-59)% increased Damage"
+  },
+  "DelveWeaponMinionDamage1h3___":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":50,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (60-74)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"Minions deal (60-74)% increased Damage"
+  },
+  "DelveWeaponMinionDamage1h4":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":75,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (75-80)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,500,0],
+    "1":"Minions deal (75-80)% increased Damage"
+  },
+  "DelveWeaponMinionDamage2h1":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":1,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (51-70)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Minions deal (51-70)% increased Damage"
+  },
+  "DelveWeaponMinionDamage2h2":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":25,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (71-90)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Minions deal (71-90)% increased Damage"
+  },
+  "DelveWeaponMinionDamage2h3_":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":50,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (91-110)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,1000,0],
+    "1":"Minions deal (91-110)% increased Damage"
+  },
+  "DelveWeaponMinionDamage2h4":{
+    "affix":"Subterranean",
+    "group":"MinionDamageOnWeapon",
+    "level":75,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (111-130)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,500,0],
+    "1":"Minions deal (111-130)% increased Damage"
+  },
+  "DelveWeaponSocketedAttacksDamageFinal1h1":{
+    "affix":"Subterranean",
+    "group":"SocketedAttacksDamageFinal",
+    "level":1,
+    "modTags":["skill","damage","attack","gem"],
+    "statOrder":[287],
+    "tags":["has_attack_mod"],
+    "tradeHashes":{
+      "1970781345":["Socketed Skills deal 40% more Attack Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightMultiplierKey":["attack_dagger","dagger","warstaff","staff","sceptre","wand_can_roll_caster_modifiers","default"],
+    "weightMultiplierVal":[100,50,100,50,50,50,100],
+    "weightVal":[0,0,2000,0],
+    "1":"Socketed Skills deal 40% more Attack Damage"
+  },
+  "DelveWeaponSocketedAttacksDamageFinal2h1_":{
+    "affix":"Subterranean",
+    "group":"SocketedAttacksDamageFinal",
+    "level":1,
+    "modTags":["skill","damage","attack","gem"],
+    "statOrder":[287],
+    "tags":["has_attack_mod"],
+    "tradeHashes":{
+      "1970781345":["Socketed Skills deal 20% more Attack Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightMultiplierKey":["attack_dagger","dagger","warstaff","staff","sceptre","wand_can_roll_caster_modifiers","default"],
+    "weightMultiplierVal":[100,50,100,50,50,50,100],
+    "weightVal":[0,0,2000,0],
+    "1":"Socketed Skills deal 20% more Attack Damage"
+  },
+  "DelveWeaponSocketedSpellsDamageFinal1h1_":{
+    "affix":"Subterranean",
+    "group":"SocketedSpellsDamageFinal",
+    "level":1,
+    "modTags":["skill","caster_damage","damage","caster","gem"],
+    "statOrder":[306],
+    "tradeHashes":{
+      "2964800094":["Socketed Skills deal 40% more Spell Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Socketed Skills deal 40% more Spell Damage"
+  },
+  "DelveWeaponSocketedSpellsDamageFinal2h1":{
+    "affix":"Subterranean",
+    "group":"SocketedSpellsDamageFinal",
+    "level":1,
+    "modTags":["skill","caster_damage","damage","caster","gem"],
+    "statOrder":[306],
+    "tradeHashes":{
+      "2964800094":["Socketed Skills deal 20% more Spell Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Socketed Skills deal 20% more Spell Damage"
+  },
+  "DelveWeaponVaalSoulCost1h1_":{
+    "affix":"of the Underground",
+    "group":"VaalSoulCost",
+    "level":1,
+    "modTags":["vaal"],
+    "statOrder":[9313],
+    "tradeHashes":{
+      "3533432197":["Non-Aura Vaal Skills require 20% reduced Souls Per Use"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","one_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Non-Aura Vaal Skills require 20% reduced Souls Per Use"
+  },
+  "DelveWeaponVaalSoulCost2h1":{
+    "affix":"of the Underground",
+    "group":"VaalSoulCost",
+    "level":1,
+    "modTags":["vaal"],
+    "statOrder":[9313],
+    "tradeHashes":{
+      "3533432197":["Non-Aura Vaal Skills require 40% reduced Souls Per Use"]
+    },
+    "type":"Suffix",
+    "weightKey":["abyss_jewel","jewel","two_hand_weapon","default"],
+    "weightVal":[0,0,2000,0],
+    "1":"Non-Aura Vaal Skills require 40% reduced Souls Per Use"
+  },
+  "DexterityIntelligenceJewel":{
+    "affix":"of Cunning",
+    "group":"DexterityIntelligenceForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[853],
+    "tradeHashes":{
+      "2300185227":["+(8-10) to Dexterity and Intelligence"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[450,250],
+    "1":"+(8-10) to Dexterity and Intelligence"
+  },
+  "DexterityJewel":{
+    "affix":"of Dexterity",
+    "group":"DexterityForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[849],
+    "tradeHashes":{
+      "3261801346":["+(12-16) to Dexterity"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[300,500],
+    "1":"+(12-16) to Dexterity"
+  },
+  "DualWieldingAttackSpeedJewel":{
+    "affix":"Harmonic",
+    "group":"AttackSpeedWhileDualWieldingForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1087],
+    "tradeHashes":{
+      "4249220643":["(4-6)% increased Attack Speed while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["shield_mod","two_handed_mod","default"],
+    "weightVal":[0,0,500],
+    "1":"(4-6)% increased Attack Speed while Dual Wielding"
+  },
+  "DualWieldingCastSpeedJewel":{
+    "affix":"Resonant",
+    "group":"CastSpeedWhileDualWieldingForJewel",
+    "level":1,
+    "modTags":["caster","speed"],
+    "statOrder":[1119],
+    "tradeHashes":{
+      "2382196858":["(3-5)% increased Cast Speed while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["shield_mod","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,0,500],
+    "1":"(3-5)% increased Cast Speed while Dual Wielding"
+  },
+  "DualWieldingCritChanceJewel":{
+    "affix":"Technical",
+    "group":"DualWieldingCritChanceForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1151],
+    "tradeHashes":{
+      "3702513529":["(14-18)% increased Attack Critical Strike Chance while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["shield_mod","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,250,0],
+    "1":"(14-18)% increased Attack Critical Strike Chance while Dual Wielding"
+  },
+  "DualWieldingCritMultiplierJewel":{
+    "affix":"Puncturing",
+    "group":"DualWieldingCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[3961],
+    "tradeHashes":{
+      "2546185479":["+(15-18)% to Critical Strike Multiplier while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["shield_mod","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,250,0],
+    "1":"+(15-18)% to Critical Strike Multiplier while Dual Wielding"
+  },
+  "DualWieldingMeleeDamageJewel":{
+    "affix":"Gladiator's",
+    "group":"IncreasedDualWieldlingDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[950],
+    "tradeHashes":{
+      "444174528":["(12-14)% increased Attack Damage while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["shield_mod","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,500,0],
+    "1":"(12-14)% increased Attack Damage while Dual Wielding"
+  },
+  "DualWieldingSpellBlockForJewel":{
+    "affix":"Dissipating",
+    "group":"DualWieldingSpellBlockForJewel",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[816],
+    "tradeHashes":{
+      "138741818":["+(2-3)% Chance to Block Spell Damage while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","shield_mod","default"],
+    "weightVal":[0,0,350],
+    "1":"+(2-3)% Chance to Block Spell Damage while Dual Wielding"
+  },
+  "DualWieldingSpellDamageJewel_":{
+    "affix":"Sorcerer's",
+    "group":"DualWieldingSpellDamageForJewel",
+    "level":1,
+    "modTags":["caster_damage","damage","caster"],
+    "statOrder":[901],
+    "tradeHashes":{
+      "1678690824":["(14-16)% increased Spell Damage while Dual Wielding"]
+    },
+    "type":"Prefix",
+    "weightKey":["shield_mod","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,0,500],
+    "1":"(14-16)% increased Spell Damage while Dual Wielding"
+  },
+  "ElementalCritChanceJewel":{
+    "affix":"of the Apocalypse",
+    "group":"ElementalCritChanceForJewel",
+    "level":1,
+    "modTags":["elemental","critical"],
+    "statOrder":[1155],
+    "tradeHashes":{
+      "439950087":["(10-14)% increased Critical Strike Chance with Elemental Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[100],
+    "1":"(10-14)% increased Critical Strike Chance with Elemental Skills"
+  },
+  "ElementalCritMultiplier":{
+    "affix":"of the Elements",
+    "group":"ElementalCritMultiplierForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","critical"],
+    "statOrder":[1181],
+    "tradeHashes":{
+      "1569407745":["+(12-15)% to Critical Strike Multiplier with Elemental Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[100],
+    "1":"+(12-15)% to Critical Strike Multiplier with Elemental Skills"
+  },
+  "EnduranceChargeDurationJewel":{
+    "affix":"of Endurance",
+    "group":"EnduranceChargeDurationForJewel",
+    "level":1,
+    "modTags":["endurance_charge"],
+    "statOrder":[1800],
+    "tradeHashes":{
+      "1170174456":["(10-14)% increased Endurance Charge Duration"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[0,0],
+    "1":"(10-14)% increased Endurance Charge Duration"
+  },
+  "EnergyShieldAndManaJewel":{
+    "affix":"Wise",
+    "group":"EnergyShieldAndManaForJewel",
+    "level":1,
+    "modTags":["resource","mana","defences","energy_shield"],
+    "statOrder":[1231,1253],
+    "tradeHashes":{
+      "2482852589":["(2-4)% increased maximum Energy Shield"],
+      "2748665614":["(4-6)% increased maximum Mana"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(2-4)% increased maximum Energy Shield",
+    "2":"(4-6)% increased maximum Mana"
+  },
+  "EnergyShieldDelayJewel":{
+    "affix":"Serene",
+    "group":"EnergyShieldDelayForJewel",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[1233],
+    "tradeHashes":{
+      "1782086450":["(4-6)% faster start of Energy Shield Recharge"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(4-6)% faster start of Energy Shield Recharge"
+  },
+  "EnergyShieldJewel":{
+    "affix":"Shimmering",
+    "group":"EnergyShieldForJewel",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[1231],
+    "tradeHashes":{
+      "2482852589":["(6-8)% increased maximum Energy Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(6-8)% increased maximum Energy Shield"
+  },
+  "EnergyShieldOnHitJewel":{
+    "affix":"of Focus",
+    "group":"EnergyShieldGainPerTargetForJewel",
+    "level":1,
+    "modTags":["defences","energy_shield","attack"],
+    "statOrder":[1421],
+    "tradeHashes":{
+      "211381198":["Gain (2-3) Energy Shield per Enemy Hit with Attacks"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"Gain (2-3) Energy Shield per Enemy Hit with Attacks"
+  },
+  "EnergyShieldRateJewel":{
+    "affix":"Fevered",
+    "group":"EnergyShieldRechargeRateForJewel",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[1236],
+    "tradeHashes":{
+      "2339757871":["(6-8)% increased Energy Shield Recharge Rate"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(6-8)% increased Energy Shield Recharge Rate"
+  },
+  "EvasionEnergyShieldJewel":{
+    "affix":"Rogue's",
+    "group":"EvasionEnergyShieldForJewel",
+    "level":1,
+    "modTags":["defences","evasion","energy_shield"],
+    "statOrder":[1219,1231],
+    "tradeHashes":{
+      "2106365538":["(6-12)% increased Evasion Rating"],
+      "2482852589":["(2-4)% increased maximum Energy Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(6-12)% increased Evasion Rating",
+    "2":"(2-4)% increased maximum Energy Shield"
+  },
+  "FasterAilmentDamageJewel":{
+    "affix":"Decrepifying",
+    "group":"FasterAilmentDamageForJewel",
+    "level":1,
+    "modTags":["ailment"],
+    "statOrder":[5856],
+    "tradeHashes":{
+      "538241406":["Damaging Ailments deal damage (4-6)% Faster"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"Damaging Ailments deal damage (4-6)% Faster"
+  },
+  "FireColdResistanceJewel":{
+    "affix":"of the Hearth",
+    "group":"FireColdResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","fire","cold","resistance"],
+    "statOrder":[2492],
+    "tradeHashes":{
+      "2915988346":["+(10-12)% to Fire and Cold Resistances"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[450,250],
+    "1":"+(10-12)% to Fire and Cold Resistances"
+  },
+  "FireCritChanceJewel":{
+    "affix":"Incinerating",
+    "group":"FireCritChanceForJewel",
+    "level":1,
+    "modTags":["elemental","fire","critical"],
+    "statOrder":[1152],
+    "tradeHashes":{
+      "1104796138":["(14-18)% increased Critical Strike Chance with Fire Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[200,250],
+    "1":"(14-18)% increased Critical Strike Chance with Fire Skills"
+  },
+  "FireCritMultiplier":{
+    "affix":"Infernal",
+    "group":"FireCritMultiplierForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire","critical"],
+    "statOrder":[1178],
+    "tradeHashes":{
+      "2307547323":["+(15-18)% to Critical Strike Multiplier with Fire Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[200,250],
+    "1":"+(15-18)% to Critical Strike Multiplier with Fire Skills"
+  },
+  "FireDamageJewel":{
+    "affix":"Flaming",
+    "group":"FireDamageForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[1029],
+    "tradeHashes":{
+      "3962278098":["(14-16)% increased Fire Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[400,500],
+    "1":"(14-16)% increased Fire Damage"
+  },
+  "FireGemCastSpeedJewel":{
+    "affix":"Pyromantic",
+    "group":"FireGemCastSpeedForJewel",
+    "level":1,
+    "modTags":["elemental","fire","caster","speed"],
+    "statOrder":[1037],
+    "tradeHashes":{
+      "1476643878":["(3-5)% increased Cast Speed with Fire Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(3-5)% increased Cast Speed with Fire Skills"
+  },
+  "FireLightningResistanceJewel":{
+    "affix":"of Insulation",
+    "group":"FireLightningResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","fire","lightning","resistance"],
+    "statOrder":[2493],
+    "tradeHashes":{
+      "3441501978":["+(10-12)% to Fire and Lightning Resistances"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[450,250],
+    "1":"+(10-12)% to Fire and Lightning Resistances"
+  },
+  "FireResistanceJewel":{
+    "affix":"of the Dragon",
+    "group":"FireResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","fire","resistance"],
+    "statOrder":[1298],
+    "tradeHashes":{
+      "3372524247":["+(12-15)% to Fire Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[300,500],
+    "1":"+(12-15)% to Fire Resistance"
+  },
+  "FlaskDurationJewel":{
+    "affix":"Prolonging",
+    "group":"BeltIncreasedFlaskDuration",
+    "level":1,
+    "modTags":["flask"],
+    "statOrder":[1862],
+    "tradeHashes":{
+      "3741323227":["(6-10)% increased Flask Effect Duration"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(6-10)% increased Flask Effect Duration"
+  },
+  "FreezeChanceAndDurationJewel":{
+    "affix":"of Freezing",
+    "group":"FreezeChanceAndDurationForJewel",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1532,1703],
+    "tradeHashes":{
+      "44571480":["(3-5)% chance to Freeze"],
+      "1073942215":["(12-16)% increased Freeze Duration on Enemies"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[250,350],
+    "1":"(12-16)% increased Freeze Duration on Enemies",
+    "2":"(3-5)% chance to Freeze"
+  },
+  "FreezeDurationJewel":{
+    "affix":"of the Glacier",
+    "group":"FreezeDurationForJewel",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[5473],
+    "tradeHashes":{
+      "1308198396":["(12-16)% increased Chill and Freeze Duration on Enemies"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(12-16)% increased Chill and Freeze Duration on Enemies"
+  },
+  "FrenzyChargeDurationJewel":{
+    "affix":"of Frenzy",
+    "group":"FrenzyChargeDurationForJewel",
+    "level":1,
+    "modTags":["frenzy_charge"],
+    "statOrder":[1802],
+    "tradeHashes":{
+      "3338298622":["(10-14)% increased Frenzy Charge Duration"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[0,0],
+    "1":"(10-14)% increased Frenzy Charge Duration"
+  },
+  "IgniteChanceAndDurationJewel":{
+    "affix":"of Burning",
+    "group":"IgniteChanceAndDurationForJewel",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1533,1700],
+    "tradeHashes":{
+      "1086147743":["(6-8)% increased Ignite Duration on Enemies"],
+      "1335054179":["(3-5)% chance to Ignite"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,350],
+    "1":"(6-8)% increased Ignite Duration on Enemies",
+    "2":"(3-5)% chance to Ignite"
+  },
+  "IgniteDurationJewel":{
+    "affix":"of Immolation",
+    "group":"BurnDurationForJewel",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1533],
+    "tradeHashes":{
+      "1086147743":["(3-5)% increased Ignite Duration on Enemies"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(3-5)% increased Ignite Duration on Enemies"
+  },
+  "IgniteDurationOnYouJewel":{
+    "affix":"of the Flameruler",
+    "group":"ReducedIgniteDurationOnSelf",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1549],
+    "tradeHashes":{
+      "986397080":["(30-35)% reduced Ignite Duration on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(30-35)% reduced Ignite Duration on you"
+  },
+  "ImpaleChanceForJewel_":{
+    "affix":"of Impaling",
+    "group":"ImpaleChanceForJewel",
+    "level":1,
+    "modTags":["physical","attack"],
+    "statOrder":[4638],
+    "tradeHashes":{
+      "3739863694":["(5-7)% chance to Impale Enemies on Hit with Attacks"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,350],
+    "1":"(5-7)% chance to Impale Enemies on Hit with Attacks"
+  },
+  "IncreasedAccuracyJewel":{
+    "affix":"of Accuracy",
+    "group":"IncreasedAccuracyForJewel",
+    "level":1,
+    "modTags":["attack"],
+    "statOrder":[1105],
+    "tradeHashes":{
+      "803737631":["+(20-40) to Accuracy Rating"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(20-40) to Accuracy Rating"
+  },
+  "IncreasedArmourJewel":{
+    "affix":"Armoured",
+    "group":"IncreasedArmourForJewel",
+    "level":1,
+    "modTags":["defences","armour"],
+    "statOrder":[1211],
+    "tradeHashes":{
+      "2866361420":["(14-18)% increased Armour"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[0,500],
+    "1":"(14-18)% increased Armour"
+  },
+  "IncreasedChargeDurationJewelCorrupted_":{
+    "affix":"",
+    "group":"ChargeDuration",
+    "level":1,
+    "modTags":["endurance_charge","frenzy_charge","power_charge"],
+    "statOrder":[2720],
+    "tradeHashes":{
+      "2839036860":["(3-7)% increased Endurance, Frenzy and Power Charge Duration"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(3-7)% increased Endurance, Frenzy and Power Charge Duration"
+  },
+  "IncreasedDefensesJewel":{
+    "affix":"Defensive",
+    "group":"IncreasedDefensesForJewel",
+    "level":1,
+    "modTags":["defences"],
+    "statOrder":[2527],
+    "tradeHashes":{
+      "1389153006":["(4-6)% increased Global Defences"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(4-6)% increased Global Defences"
+  },
+  "IncreasedEnergyShieldJewel_":{
+    "affix":"Glowing",
+    "group":"IncreasedEnergyShieldForJewel",
+    "level":1,
+    "modTags":["defences","energy_shield"],
+    "statOrder":[1228],
+    "tradeHashes":{
+      "3489782002":["+(8-12) to maximum Energy Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(8-12) to maximum Energy Shield"
+  },
+  "IncreasedEvasionJewel":{
+    "affix":"Evasive",
+    "group":"IncreasedEvasionForJewel",
+    "level":1,
+    "modTags":["defences","evasion"],
+    "statOrder":[1219],
+    "tradeHashes":{
+      "2106365538":["(14-18)% increased Evasion Rating"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[0,500],
+    "1":"(14-18)% increased Evasion Rating"
+  },
+  "IncreasedLifeAndManaJewel":{
+    "affix":"Determined",
+    "group":"LifeAndManaForJewel",
+    "level":1,
+    "modTags":["resource","life","mana"],
+    "statOrder":[1241,1252],
+    "tradeHashes":{
+      "1050105434":["+(4-6) to maximum Mana"],
+      "3299347043":["+(4-6) to maximum Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(4-6) to maximum Life",
+    "2":"+(4-6) to maximum Mana"
+  },
+  "IncreasedLifeJewel":{
+    "affix":"Healthy",
+    "group":"IncreasedLifeForJewel",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1241],
+    "tradeHashes":{
+      "3299347043":["+(8-12) to maximum Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(8-12) to maximum Life"
+  },
+  "IncreasedManaJewel":{
+    "affix":"Learned",
+    "group":"IncreasedManaForJewel",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1252],
+    "tradeHashes":{
+      "1050105434":["+(8-12) to maximum Mana"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(8-12) to maximum Mana"
+  },
+  "IncreasedManaRegenJewel":{
+    "affix":"Energetic",
+    "group":"IncreasedManaRegenForJewel",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1257],
+    "tradeHashes":{
+      "789117908":["(12-15)% increased Mana Regeneration Rate"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[250,500],
+    "1":"(12-15)% increased Mana Regeneration Rate"
+  },
+  "IntelligenceJewel":{
+    "affix":"of Intelligence",
+    "group":"IntelligenceForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[850],
+    "tradeHashes":{
+      "328541901":["+(12-16) to Intelligence"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[300,500],
+    "1":"+(12-16) to Intelligence"
+  },
+  "ItemRarityJewel":{
+    "affix":"of Raiding",
+    "group":"ItemRarityForJewel",
+    "level":1,
+    "modTags":["drop"],
+    "statOrder":[1269],
+    "tradeHashes":{
+      "3917489142":["+(4-6)% to Item Rarity"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(4-6)% to Item Rarity"
+  },
+  "JewelChaosNonAilmentDamageOverTimeMultiplier2":{
+    "affix":"of Atrophy",
+    "group":"ChaosDamageOverTimeMultiplier",
+    "level":1,
+    "modTags":["dot_multi","chaos_damage","damage","chaos"],
+    "statOrder":[931],
+    "tradeHashes":{
+      "4055307827":["+(6-8)% to Chaos Damage over Time Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[300,0],
+    "1":"+(6-8)% to Chaos Damage over Time Multiplier"
+  },
+  "JewelColdDamageOverTimeMultiplier1":{
+    "affix":"of Gelidity",
+    "group":"ColdDamageOverTimeMultiplier",
+    "level":1,
+    "modTags":["dot_multi","elemental_damage","damage","elemental","cold"],
+    "statOrder":[928],
+    "tradeHashes":{
+      "1950806024":["+(6-8)% to Cold Damage over Time Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[300,0],
+    "1":"+(6-8)% to Cold Damage over Time Multiplier"
+  },
+  "JewelFireDamageOverTimeMultiplier1":{
+    "affix":"of Zealousness",
+    "group":"FireDamageOverTimeMultiplier",
+    "level":1,
+    "modTags":["dot_multi","elemental_damage","damage","elemental","fire"],
+    "statOrder":[923],
+    "tradeHashes":{
+      "3382807662":["+(6-8)% to Fire Damage over Time Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[300],
+    "1":"+(6-8)% to Fire Damage over Time Multiplier"
+  },
+  "JewelGlobalDamageOverTimeMultiplier1":{
+    "affix":"of Acrimony",
+    "group":"GlobalDamageOverTimeMultiplier",
+    "level":1,
+    "modTags":["dot_multi","damage"],
+    "statOrder":[913],
+    "tradeHashes":{
+      "3988349707":["+(4-6)% to Damage over Time Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[300],
+    "1":"+(4-6)% to Damage over Time Multiplier"
+  },
+  "JewelPhysicalDamageOverTimeMultiplier1":{
+    "affix":"of Exsanguinating",
+    "group":"PhysicalDamageOverTimeMultiplier",
+    "level":1,
+    "modTags":["dot_multi","physical_damage","damage","physical"],
+    "statOrder":[919],
+    "tradeHashes":{
+      "1314617696":["+(6-8)% to Physical Damage over Time Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[300],
+    "1":"+(6-8)% to Physical Damage over Time Multiplier"
+  },
+  "KnockbackChanceJewel_":{
+    "affix":"of Fending",
+    "group":"KnockbackChanceForJewel",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1669],
+    "tradeHashes":{
+      "977908611":["(4-6)% chance to Knock Enemies Back on hit"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(4-6)% chance to Knock Enemies Back on hit"
+  },
+  "LifeAndEnergyShieldJewel":{
+    "affix":"Faithful",
+    "group":"LifeAndEnergyShieldForJewel",
+    "level":1,
+    "modTags":["resource","life","defences","energy_shield"],
+    "statOrder":[1231,1243],
+    "tradeHashes":{
+      "983749596":["(2-4)% increased maximum Life"],
+      "2482852589":["(2-4)% increased maximum Energy Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(2-4)% increased maximum Energy Shield",
+    "2":"(2-4)% increased maximum Life"
+  },
+  "LifeLeechPermyriadJewel":{
+    "affix":"Hungering",
+    "group":"LifeLeechPermyriadForJewel",
+    "level":1,
+    "modTags":["resource","life","physical","attack"],
+    "statOrder":[1323],
+    "tradeHashes":{
+      "3593843976":["(0.2-0.4)% of Physical Attack Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(0.2-0.4)% of Physical Attack Damage Leeched as Life"
+  },
+  "LifeLeechPermyriadSuffixJewel":{
+    "affix":"of Hungering",
+    "group":"LifeLeechPermyriadForJewel",
+    "level":1,
+    "modTags":["resource","life","physical","attack"],
+    "statOrder":[1323],
+    "tradeHashes":{
+      "3593843976":["(0.2-0.4)% of Physical Attack Damage Leeched as Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[0,500],
+    "1":"(0.2-0.4)% of Physical Attack Damage Leeched as Life"
+  },
+  "LifeLeechRatePerCorruptedItemJewelCorrupted":{
+    "affix":"",
+    "group":"LifeLeechRatePerCorruptedItem",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[2794],
+    "tradeHashes":{
+      "3815042054":["1% increased total Recovery per second from Life Leech for each Corrupted Item Equipped"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"1% increased total Recovery per second from Life Leech for each Corrupted Item Equipped"
+  },
+  "LifeOnHitJewel":{
+    "affix":"of Rejuvenation",
+    "group":"LifeGainPerTargetForJewel",
+    "level":1,
+    "modTags":["resource","life","attack"],
+    "statOrder":[1414],
+    "tradeHashes":{
+      "2797971005":["Gain (2-3) Life per Enemy Hit with Attacks"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[0,500],
+    "1":"Gain (2-3) Life per Enemy Hit with Attacks"
+  },
+  "LifeRecoupJewel":{
+    "affix":"of Infusion",
+    "group":"LifeRecoupForJewel",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[5834],
+    "tradeHashes":{
+      "1444556985":["(4-6)% of Damage taken Recouped as Life"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[250,500],
+    "1":"(4-6)% of Damage taken Recouped as Life"
+  },
+  "LightningCritChanceJewel":{
+    "affix":"Thundering",
+    "group":"LightningCritChanceForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","critical"],
+    "statOrder":[1153],
+    "tradeHashes":{
+      "1186596295":["(14-18)% increased Critical Strike Chance with Lightning Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[200,250],
+    "1":"(14-18)% increased Critical Strike Chance with Lightning Skills"
+  },
+  "LightningCritMultiplier":{
+    "affix":"Surging",
+    "group":"LightningCritMultiplierForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning","critical"],
+    "statOrder":[1179],
+    "tradeHashes":{
+      "2441475928":["+(15-18)% to Critical Strike Multiplier with Lightning Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[200,250],
+    "1":"+(15-18)% to Critical Strike Multiplier with Lightning Skills"
+  },
+  "LightningDamageJewel":{
+    "affix":"Humming",
+    "group":"LightningDamageForJewel",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[1049],
+    "tradeHashes":{
+      "2231156303":["(14-16)% increased Lightning Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[400,500],
+    "1":"(14-16)% increased Lightning Damage"
+  },
+  "LightningGemCastSpeedJewel_":{
+    "affix":"Electromantic",
+    "group":"LightningGemCastSpeedForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","caster","speed"],
+    "statOrder":[1056],
+    "tradeHashes":{
+      "1788635023":["(3-5)% increased Cast Speed with Lightning Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(3-5)% increased Cast Speed with Lightning Skills"
+  },
+  "LightningResistanceJewel":{
+    "affix":"of Grounding",
+    "group":"LightningResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","resistance"],
+    "statOrder":[1309],
+    "tradeHashes":{
+      "1671376347":["+(12-15)% to Lightning Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[300,500],
+    "1":"+(12-15)% to Lightning Resistance"
+  },
+  "MaceAttackSpeedJewel":{
+    "affix":"Beating",
+    "group":"MaceAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1096],
+    "tradeHashes":{
+      "2515515064":["(6-8)% increased Attack Speed with Maces or Sceptres"]
+    },
+    "type":"Prefix",
+    "weightKey":["mace","specific_weapon","not_str","default"],
+    "weightVal":[500,0,0,500],
+    "1":"(6-8)% increased Attack Speed with Maces or Sceptres"
+  },
+  "MaceDamageJewel":{
+    "affix":"Brutal",
+    "group":"IncreasedMaceDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[997],
+    "tradeHashes":{
+      "1181419800":["(14-16)% increased Damage with Maces or Sceptres"]
+    },
+    "type":"Prefix",
+    "weightKey":["mace","specific_weapon","not_str","default"],
+    "weightVal":[500,0,0,500],
+    "1":"(14-16)% increased Damage with Maces or Sceptres"
+  },
+  "ManaCostEfficiencyJewel":{
+    "affix":"of Efficiency",
+    "group":"ManaCostEfficiencyForJewel",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[4761],
+    "tradeHashes":{
+      "4101445926":["(10-15)% increased Mana Cost Efficiency"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[300,500],
+    "1":"(10-15)% increased Mana Cost Efficiency"
+  },
+  "ManaCostReductionJewel":{
+    "affix":"of Efficiency",
+    "group":"ManaCostReductionForJewel",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1557],
+    "tradeHashes":{
+      "474294393":["(3-5)% reduced Mana Cost of Skills"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(3-5)% reduced Mana Cost of Skills"
+  },
+  "ManaLeechPermyriadJewel":{
+    "affix":"Thirsting",
+    "group":"ManaLeechPermyriadForJewel",
+    "level":1,
+    "modTags":["resource","mana","physical","attack"],
+    "statOrder":[1373],
+    "tradeHashes":{
+      "3237948413":["(0.2-0.4)% of Physical Attack Damage Leeched as Mana"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(0.2-0.4)% of Physical Attack Damage Leeched as Mana"
+  },
+  "ManaLeechPermyriadSuffixJewel":{
+    "affix":"of Thirsting",
+    "group":"ManaLeechPermyriadForJewel",
+    "level":1,
+    "modTags":["resource","mana","physical","attack"],
+    "statOrder":[1373],
+    "tradeHashes":{
+      "3237948413":["(0.2-0.4)% of Physical Attack Damage Leeched as Mana"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[0,500],
+    "1":"(0.2-0.4)% of Physical Attack Damage Leeched as Mana"
+  },
+  "ManaLeechRatePerCorruptedItemJewelCorrupted":{
+    "affix":"",
+    "group":"ManaLeechRatePerCorrupteditem",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[2796],
+    "tradeHashes":{
+      "2679819855":["1% increased total Recovery per second from Mana Leech for each Corrupted Item Equipped"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"1% increased total Recovery per second from Mana Leech for each Corrupted Item Equipped"
+  },
+  "ManaOnHitJewel":{
+    "affix":"of Absorption",
+    "group":"ManaGainPerTargetForJewel",
+    "level":1,
+    "modTags":["resource","mana","attack"],
+    "statOrder":[1418],
+    "tradeHashes":{
+      "820939409":["Gain (1-2) Mana per Enemy Hit with Attacks"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[0,500],
+    "1":"Gain (1-2) Mana per Enemy Hit with Attacks"
+  },
+  "ManaReservationEfficiencyJewel":{
+    "affix":"Cerebral",
+    "group":"ManaReservationEfficiency",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1903],
+    "tradeHashes":{
+      "4237190083":["(2-3)% increased Mana Reservation Efficiency of Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(2-3)% increased Mana Reservation Efficiency of Skills"
+  },
+  "MaximumColdResistanceJewel":{
+    "affix":"of the Kraken",
+    "group":"MaximumColdResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","cold","resistance"],
+    "statOrder":[1302],
+    "tradeHashes":{
+      "3676141501":["+(1-2)% to maximum Cold Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[60,100],
+    "1":"+(1-2)% to maximum Cold Resistance"
+  },
+  "MaximumFireResistanceJewel":{
+    "affix":"of the Phoenix",
+    "group":"MaximumFireResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","fire","resistance"],
+    "statOrder":[1296],
+    "tradeHashes":{
+      "4095671657":["+(1-2)% to maximum Fire Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[60,100],
+    "1":"+(1-2)% to maximum Fire Resistance"
+  },
+  "MaximumLightningResistanceJewel":{
+    "affix":"of the Leviathan",
+    "group":"MaximumLightningResistanceForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","resistance"],
+    "statOrder":[1307],
+    "tradeHashes":{
+      "1011760251":["+(1-2)% to maximum Lightning Resistance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[60,100],
+    "1":"+(1-2)% to maximum Lightning Resistance"
+  },
+  "MeleeCritChanceJewel":{
+    "affix":"of Weight",
+    "group":"MeleeCritChanceForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1150],
+    "tradeHashes":{
+      "1199429645":["(10-14)% increased Melee Critical Strike Chance"]
+    },
+    "type":"Suffix",
+    "weightKey":["bow","wand","not_int","default"],
+    "weightVal":[0,0,250,0],
+    "1":"(10-14)% increased Melee Critical Strike Chance"
+  },
+  "MeleeCritMultiplier":{
+    "affix":"of Demolishing",
+    "group":"MeleeCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1173],
+    "tradeHashes":{
+      "4237442815":["+(12-15)% to Melee Critical Strike Multiplier"]
+    },
+    "type":"Suffix",
+    "weightKey":["bow","wand","not_int","default"],
+    "weightVal":[0,0,250,0],
+    "1":"+(12-15)% to Melee Critical Strike Multiplier"
+  },
+  "MeleeDamageJewel_":{
+    "affix":"of Combat",
+    "group":"MeleeDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[905],
+    "tradeHashes":{
+      "1002362373":["(10-12)% increased Melee Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["bow","wand","not_int","default"],
+    "weightVal":[0,0,500,0],
+    "1":"(10-12)% increased Melee Damage"
+  },
+  "MineCritChanceJewel":{
+    "affix":"Crippling",
+    "group":"MineCritChanceForJewel",
+    "level":1,
+    "modTags":["critical"],
+    "statOrder":[1146],
+    "tradeHashes":{
+      "214031493":["(12-16)% increased Critical Strike Chance with Mines"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(12-16)% increased Critical Strike Chance with Mines"
+  },
+  "MineCritMultiplier":{
+    "affix":"Incapacitating",
+    "group":"MineCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","critical"],
+    "statOrder":[1177],
+    "tradeHashes":{
+      "2529112796":["+(8-10)% to Critical Strike Multiplier with Mines"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Mines"
+  },
+  "MineDamageJewel":{
+    "affix":"Sabotage",
+    "group":"MineDamageForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[867],
+    "tradeHashes":{
+      "2137912951":["(14-16)% increased Mine Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[500,0],
+    "1":"(14-16)% increased Mine Damage"
+  },
+  "MineLaySpeedJewel":{
+    "affix":"Arming",
+    "group":"MineLaySpeedForJewel",
+    "level":1,
+    "modTags":["speed"],
+    "statOrder":[1602],
+    "tradeHashes":{
+      "1896971621":["(6-8)% increased Mine Throwing Speed"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,0],
+    "1":"(6-8)% increased Mine Throwing Speed"
+  },
+  "MinionAccuracyRatingJewel":{
+    "affix":"of Training",
+    "group":"MinionAccuracyRatingForJewel",
+    "level":1,
+    "modTags":["attack","minion"],
+    "statOrder":[9085],
+    "tradeHashes":{
+      "1718147982":["(22-26)% increased Minion Accuracy Rating"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,0],
+    "1":"(22-26)% increased Minion Accuracy Rating"
+  },
+  "MinionBlockJewel":{
+    "affix":"of the Wall",
+    "group":"MinionBlockForJewel",
+    "level":1,
+    "modTags":["block","minion"],
+    "statOrder":[2597],
+    "tradeHashes":{
+      "3374054207":["Minions have +(4-6)% Chance to Block Attack Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,0],
+    "1":"Minions have +(4-6)% Chance to Block Attack Damage"
+  },
+  "MinionDamageJewel":{
+    "affix":"Leadership",
+    "group":"MinionDamageForJewel",
+    "level":1,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (14-16)% increased Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"Minions deal (14-16)% increased Damage"
+  },
+  "MinionElementalResistancesJewel":{
+    "affix":"of Resilience",
+    "group":"MinionElementalResistancesForJewel",
+    "level":1,
+    "modTags":["elemental","resistance","minion"],
+    "statOrder":[2606],
+    "tradeHashes":{
+      "1423639565":["Minions have +(11-15)% to all Elemental Resistances"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,350],
+    "1":"Minions have +(11-15)% to all Elemental Resistances"
+  },
+  "MinionLifeJewel":{
+    "affix":"Master's",
+    "group":"MinionLifeForJewel",
+    "level":1,
+    "modTags":["resource","life","minion"],
+    "statOrder":[1440],
+    "tradeHashes":{
+      "770672621":["Minions have (8-12)% increased maximum Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,350],
+    "1":"Minions have (8-12)% increased maximum Life"
+  },
+  "OneHandCritMultiplierJewel_":{
+    "affix":"Piercing",
+    "group":"OneHandCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1172],
+    "tradeHashes":{
+      "670153687":["+(15-18)% to Critical Strike Multiplier with One Handed Melee Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["wand","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,250,0],
+    "1":"+(15-18)% to Critical Strike Multiplier with One Handed Melee Weapons"
+  },
+  "OneHandedCritChanceJewel":{
+    "affix":"Harming",
+    "group":"OneHandedCritChanceForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1149],
+    "tradeHashes":{
+      "2381842786":["(14-18)% increased Critical Strike Chance with One Handed Melee Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["wand","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,250,0],
+    "1":"(14-18)% increased Critical Strike Chance with One Handed Melee Weapons"
+  },
+  "OneHandedMeleeAttackSpeedJewel":{
+    "affix":"Bandit's",
+    "group":"OneHandedMeleeAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1091],
+    "tradeHashes":{
+      "1813451228":["(4-6)% increased Attack Speed with One Handed Melee Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","wand","not_int","default"],
+    "weightVal":[0,0,500,0],
+    "1":"(4-6)% increased Attack Speed with One Handed Melee Weapons"
+  },
+  "OneHandedMeleeDamageJewel":{
+    "affix":"Soldier's",
+    "group":"IncreasedOneHandedMeleeDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[3031],
+    "tradeHashes":{
+      "1010549321":["(12-14)% increased Damage with One Handed Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","wand","not_int","default"],
+    "weightVal":[0,0,500,0],
+    "1":"(12-14)% increased Damage with One Handed Weapons"
+  },
+  "PercentIncreasedAccuracyJewel":{
+    "affix":"of Precision",
+    "group":"IncreasedAccuracyPercentForJewel",
+    "level":1,
+    "modTags":["attack"],
+    "statOrder":[1106],
+    "tradeHashes":{
+      "624954515":["(10-14)% increased Global Accuracy Rating"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[0,500],
+    "1":"(10-14)% increased Global Accuracy Rating"
+  },
+  "PercentIncreasedLifeAndManaJewel":{
+    "affix":"Passionate",
+    "group":"PercentageLifeAndManaForJewel",
+    "level":1,
+    "modTags":["green_herring","resource","life","mana"],
+    "statOrder":[1243,1253],
+    "tradeHashes":{
+      "983749596":["(2-4)% increased maximum Life"],
+      "2748665614":["(4-6)% increased maximum Mana"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(2-4)% increased maximum Life",
+    "2":"(4-6)% increased maximum Mana"
+  },
+  "PercentIncreasedLifeJewel":{
+    "affix":"Vivid",
+    "group":"PercentIncreasedLifeForJewel",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1243],
+    "tradeHashes":{
+      "983749596":["(5-7)% increased maximum Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[350,500],
+    "1":"(5-7)% increased maximum Life"
+  },
+  "PercentIncreasedManaJewel":{
+    "affix":"Enlightened",
+    "group":"PercentIncreasedManaForJewel",
+    "level":1,
+    "modTags":["resource","mana"],
+    "statOrder":[1253],
+    "tradeHashes":{
+      "2748665614":["(8-10)% increased maximum Mana"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[500,250],
+    "1":"(8-10)% increased maximum Mana"
+  },
+  "PhysicalDamageJewel":{
+    "affix":"Sharpened",
+    "group":"PhysicalDamageForJewel",
+    "level":1,
+    "modTags":["physical_damage","damage","physical"],
+    "statOrder":[902],
+    "tradeHashes":{
+      "1310194496":["(14-16)% increased Global Physical Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[500],
+    "1":"(14-16)% increased Global Physical Damage"
+  },
+  "PhysicalDamageWhileHoldingAShield":{
+    "affix":"Flanking",
+    "group":"DamageWhileHoldingAShieldForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[877],
+    "tradeHashes":{
+      "1393393937":["(12-14)% increased Attack Damage while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["bow","wand","dual_wielding_mod","two_handed_mod","not_int","default"],
+    "weightVal":[0,0,0,0,500,0],
+    "1":"(12-14)% increased Attack Damage while holding a Shield"
+  },
+  "PoisonChanceAndDurationForJewel":{
+    "affix":"of Poisoning",
+    "group":"PoisonChanceAndDurationForJewel",
+    "level":1,
+    "modTags":["poison","chaos","ailment"],
+    "statOrder":[2865,2868],
+    "tradeHashes":{
+      "795138349":["(3-5)% chance to Poison on Hit"],
+      "2011656677":["(6-8)% increased Poison Duration"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[250,350],
+    "1":"(6-8)% increased Poison Duration",
+    "2":"(3-5)% chance to Poison on Hit"
+  },
+  "PoisonDamageForJewel":{
+    "affix":"of Venom",
+    "group":"PoisonDamageForJewel",
+    "level":1,
+    "modTags":["chaos_damage","poison","damage","chaos","ailment"],
+    "statOrder":[2877],
+    "tradeHashes":{
+      "1290399200":["(16-20)% increased Damage with Poison"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[250,500],
+    "1":"(16-20)% increased Damage with Poison"
+  },
+  "PoisonDurationOnYouJewel":{
+    "affix":"of Neutralisation",
+    "group":"ReducedPoisonDuration",
+    "level":1,
+    "modTags":["poison","chaos","ailment"],
+    "statOrder":[9824],
+    "tradeHashes":{
+      "3301100256":["(30-35)% reduced Poison Duration on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(30-35)% reduced Poison Duration on you"
+  },
+  "PowerChargeDurationJewel_":{
+    "affix":"of Power",
+    "group":"PowerChargeDurationForJewel",
+    "level":1,
+    "modTags":["power_charge"],
+    "statOrder":[1817],
+    "tradeHashes":{
+      "3872306017":["(10-14)% increased Power Charge Duration"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,0],
+    "1":"(10-14)% increased Power Charge Duration"
+  },
+  "ProjectileDamageJewel":{
+    "affix":"of Archery",
+    "group":"ProjectileDamageForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[1670],
+    "tradeHashes":{
+      "1839076647":["(10-12)% increased Projectile Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[400,500],
+    "1":"(10-12)% increased Projectile Damage"
+  },
+  "ProjectileSpeedJewel":{
+    "affix":"of Soaring",
+    "group":"IncreasedProjectileSpeedForJewel",
+    "level":1,
+    "modTags":["speed"],
+    "statOrder":[1470],
+    "tradeHashes":{
+      "3759663284":["(6-8)% increased Projectile Speed"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[300,500],
+    "1":"(6-8)% increased Projectile Speed"
+  },
+  "ReducedCharacterSizeJewelCorrupted":{
+    "affix":"",
+    "group":"ActorSize",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1731],
+    "tradeHashes":{
+      "1408638732":["1% reduced Character Size"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"1% reduced Character Size"
+  },
+  "ReducedChillDurationJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedChillDuration",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1546],
+    "tradeHashes":{
+      "1874553720":["(3-5)% reduced Chill Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(3-5)% reduced Chill Duration on you"
+  },
+  "ReducedFreezeDurationJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedFreezeDuration",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1548],
+    "tradeHashes":{
+      "2160282525":["(3-5)% reduced Freeze Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(3-5)% reduced Freeze Duration on you"
+  },
+  "ReducedIgniteDurationJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedBurnDuration",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1549],
+    "tradeHashes":{
+      "986397080":["(3-5)% reduced Ignite Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(3-5)% reduced Ignite Duration on you"
+  },
+  "ReducedShockDurationJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedShockDuration",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[1547],
+    "tradeHashes":{
+      "99927264":["(3-5)% reduced Shock Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(3-5)% reduced Shock Duration on you"
+  },
+  "ShieldAttackSpeedJewel":{
+    "affix":"Charging",
+    "group":"AttackSpeedWithAShieldForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1089],
+    "tradeHashes":{
+      "3805075944":["(4-6)% increased Attack Speed while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dual_wielding_mod","not_int","default"],
+    "weightVal":[0,0,500,400],
+    "1":"(4-6)% increased Attack Speed while holding a Shield"
+  },
+  "ShieldCastSpeedJewel":{
+    "affix":"Warding",
+    "group":"CastSpeedWithAShieldForJewel",
+    "level":1,
+    "modTags":["caster","speed"],
+    "statOrder":[1120],
+    "tradeHashes":{
+      "1612163368":["(3-5)% increased Cast Speed while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dual_wielding_mod","not_int","default"],
+    "weightVal":[0,0,0,500],
+    "1":"(3-5)% increased Cast Speed while holding a Shield"
+  },
+  "ShieldCritChanceJewel":{
+    "affix":"",
+    "group":"ShieldCritChanceForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1144],
+    "tradeHashes":{
+      "1215447494":["(10-14)% increased Critical Strike Chance while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(10-14)% increased Critical Strike Chance while holding a Shield"
+  },
+  "ShieldCritMultiplierJewel":{
+    "affix":"",
+    "group":"ShieldCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1175],
+    "tradeHashes":{
+      "3668589927":["+(6-8)% to Melee Critical Strike Multiplier while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(6-8)% to Melee Critical Strike Multiplier while holding a Shield"
+  },
+  "ShieldSpellBlockJewel":{
+    "affix":"Thwarting",
+    "group":"ShieldSpellBlockForJewel",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[812],
+    "tradeHashes":{
+      "938645499":["+(2-3)% Chance to Block Spell Damage while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dual_wielding_mod","default"],
+    "weightVal":[0,0,350],
+    "1":"+(2-3)% Chance to Block Spell Damage while holding a Shield"
+  },
+  "ShieldSpellDamageJewel":{
+    "affix":"Battlemage's",
+    "group":"ShieldSpellDamageForJewel",
+    "level":1,
+    "modTags":["caster_damage","damage","caster"],
+    "statOrder":[900],
+    "tradeHashes":{
+      "1766142294":["(14-16)% increased Spell Damage while holding a Shield"]
+    },
+    "type":"Prefix",
+    "weightKey":["two_handed_mod","dual_wielding_mod","bow","staff","not_int","default"],
+    "weightVal":[0,0,0,0,0,500],
+    "1":"(14-16)% increased Spell Damage while holding a Shield"
+  },
+  "ShockChanceAndDurationJewel":{
+    "affix":"of Shocking",
+    "group":"ShockChanceAndDurationForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[1531,1707],
+    "tradeHashes":{
+      "1538773178":["(3-5)% chance to Shock"],
+      "3668351662":["(12-16)% increased Shock Duration on Enemies"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[250,350],
+    "1":"(12-16)% increased Shock Duration on Enemies",
+    "2":"(3-5)% chance to Shock"
+  },
+  "ShockDurationJewel":{
+    "affix":"of the Storm",
+    "group":"ShockDurationForJewel",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[1531],
+    "tradeHashes":{
+      "3668351662":["(12-16)% increased Shock Duration on Enemies"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(12-16)% increased Shock Duration on Enemies"
+  },
+  "ShockEffectOnYouJewel":{
+    "affix":"of the Stormdweller",
+    "group":"ReducedShockEffectOnSelf",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[9865],
+    "tradeHashes":{
+      "3801067695":["(30-35)% reduced Effect of Shock on you"]
+    },
+    "type":"Suffix",
+    "weightKey":["default"],
+    "weightVal":[250],
+    "1":"(30-35)% reduced Effect of Shock on you"
+  },
+  "SilenceImmunityJewelCorrupted":{
+    "affix":"",
+    "group":"ImmuneToSilence",
+    "level":1,
+    "modTags":["caster","curse"],
+    "statOrder":[2788],
+    "tradeHashes":{
+      "1654414582":["You cannot be Cursed with Silence"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"You cannot be Cursed with Silence"
+  },
+  "SpellCritChanceJewel":{
+    "affix":"of Annihilation",
+    "group":"SpellCritChanceForJewel",
+    "level":1,
+    "modTags":["caster","critical"],
+    "statOrder":[1129],
+    "tradeHashes":{
+      "737908626":["(10-14)% increased Spell Critical Strike Chance"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,250],
+    "1":"(10-14)% increased Spell Critical Strike Chance"
+  },
+  "SpellCritMultiplier":{
+    "affix":"of Unmaking",
+    "group":"SpellCritMultiplierForJewel",
+    "level":1,
+    "modTags":["caster_damage","damage","caster","critical"],
+    "statOrder":[1163],
+    "tradeHashes":{
+      "274716455":["+(12-15)% to Critical Strike Multiplier for Spell Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,250],
+    "1":"+(12-15)% to Critical Strike Multiplier for Spell Damage"
+  },
+  "SpellDamageJewel":{
+    "affix":"of Mysticism",
+    "group":"SpellDamageForJewel",
+    "level":1,
+    "modTags":["caster_damage","damage","caster"],
+    "statOrder":[894],
+    "tradeHashes":{
+      "2974417149":["(10-12)% increased Spell Damage"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,500],
+    "1":"(10-12)% increased Spell Damage"
+  },
+  "SpellLifeLeechPermyriadJewel":{
+    "affix":"Transfusing",
+    "group":"SpellLifeLeechPermyriadForJewel",
+    "level":1,
+    "modTags":["resource","life","caster"],
+    "statOrder":[1337],
+    "tradeHashes":{
+      "213733864":["0.2% of Spell Damage Leeched as Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"0.2% of Spell Damage Leeched as Life"
+  },
+  "SpellManaLeechPermyriadJewel":{
+    "affix":"Siphoning",
+    "group":"SpellManaLeechPermyriadForJewel",
+    "level":1,
+    "modTags":["resource","mana","caster"],
+    "statOrder":[1378],
+    "tradeHashes":{
+      "998295788":["0.2% of Spell Damage Leeched as Mana"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"0.2% of Spell Damage Leeched as Mana"
+  },
+  "StaffAttackSpeedJewel":{
+    "affix":"Blunt",
+    "group":"StaffAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1093],
+    "tradeHashes":{
+      "1394963553":["(6-8)% increased Attack Speed with Staves"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","dual_wielding_mod","shield_mod","staff","specific_weapon","not_str","default"],
+    "weightVal":[0,0,0,500,0,0,500],
+    "1":"(6-8)% increased Attack Speed with Staves"
+  },
+  "StaffCastSpeedJewel":{
+    "affix":"Wright's",
+    "group":"CastSpeedWithAStaffForJewel",
+    "level":1,
+    "modTags":["caster","speed"],
+    "statOrder":[1121],
+    "tradeHashes":{
+      "2066542501":["(3-5)% increased Cast Speed while wielding a Staff"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","dual_wielding_mod","shield_mod","staff","specific_weapon","not_int","default"],
+    "weightVal":[0,0,0,500,0,0,500],
+    "1":"(3-5)% increased Cast Speed while wielding a Staff"
+  },
+  "StaffDamageJewel":{
+    "affix":"Judging",
+    "group":"IncreasedStaffDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[980],
+    "tradeHashes":{
+      "4087089130":["(14-16)% increased Damage with Staves"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","dual_wielding_mod","shield_mod","staff","specific_weapon","not_str","default"],
+    "weightVal":[0,0,0,500,0,0,500],
+    "1":"(14-16)% increased Damage with Staves"
+  },
+  "StaffSpellBlockJewel":{
+    "affix":"Halting",
+    "group":"StaffSpellBlockForJewel",
+    "level":1,
+    "modTags":["block"],
+    "statOrder":[822],
+    "tradeHashes":{
+      "2120297997":["+(2-3)% Chance to Block Spell Damage while wielding a Staff"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","staff","specific_weapon","shield_mod","dual_wielding_mod","not_dex","default"],
+    "weightVal":[0,350,0,0,0,350,0],
+    "1":"+(2-3)% Chance to Block Spell Damage while wielding a Staff"
+  },
+  "StaffSpellDamageJewel":{
+    "affix":"Wizard's",
+    "group":"StaffSpellDamageForJewel",
+    "level":1,
+    "modTags":["caster_damage","damage","caster"],
+    "statOrder":[898],
+    "tradeHashes":{
+      "3496944181":["(14-16)% increased Spell Damage while wielding a Staff"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","staff","specific_weapon","shield_mod","dual_wielding_mod","not_int","default"],
+    "weightVal":[0,500,0,0,0,0,500],
+    "1":"(14-16)% increased Spell Damage while wielding a Staff"
+  },
+  "StrengthDexterityJewel":{
+    "affix":"of Athletics",
+    "group":"StrengthDexterityForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[851],
+    "tradeHashes":{
+      "538848803":["+(8-10) to Strength and Dexterity"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_int","default"],
+    "weightVal":[450,250],
+    "1":"+(8-10) to Strength and Dexterity"
+  },
+  "StrengthIntelligenceJewel":{
+    "affix":"of Spirit",
+    "group":"StrengthIntelligenceForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[852],
+    "tradeHashes":{
+      "1535626285":["+(8-10) to Strength and Intelligence"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_dex","default"],
+    "weightVal":[450,250],
+    "1":"+(8-10) to Strength and Intelligence"
+  },
+  "StrengthJewel":{
+    "affix":"of Strength",
+    "group":"StrengthForJewel",
+    "level":1,
+    "modTags":["attribute"],
+    "statOrder":[848],
+    "tradeHashes":{
+      "4080418644":["+(12-16) to Strength"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[300,500],
+    "1":"+(12-16) to Strength"
+  },
+  "StunDurationJewel":{
+    "affix":"of Stunning",
+    "group":"StunDurationForJewel",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1537],
+    "tradeHashes":{
+      "2517001139":["(10-14)% increased Stun Duration on Enemies"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[200,400],
+    "1":"(10-14)% increased Stun Duration on Enemies"
+  },
+  "StunRecoveryJewel":{
+    "affix":"of Recovery",
+    "group":"StunRecoveryForJewel",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1576],
+    "tradeHashes":{
+      "2511217560":["(25-35)% increased Stun and Block Recovery"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[200,400],
+    "1":"(25-35)% increased Stun and Block Recovery"
+  },
+  "SwordAttackSpeedJewel":{
+    "affix":"Fencing",
+    "group":"SwordAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1098],
+    "tradeHashes":{
+      "3293699237":["(6-8)% increased Attack Speed with Swords"]
+    },
+    "type":"Prefix",
+    "weightKey":["sword","specific_weapon","not_int","default"],
+    "weightVal":[500,0,500,0],
+    "1":"(6-8)% increased Attack Speed with Swords"
+  },
+  "SwordDamageJewel":{
+    "affix":"Vicious",
+    "group":"IncreasedSwordDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[1011],
+    "tradeHashes":{
+      "83050999":["(14-16)% increased Damage with Swords"]
+    },
+    "type":"Prefix",
+    "weightKey":["sword","specific_weapon","not_int","default"],
+    "weightVal":[500,0,500,0],
+    "1":"(14-16)% increased Damage with Swords"
+  },
+  "TotemDamageJewel":{
+    "affix":"Shaman's",
+    "group":"TotemDamageForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[864],
+    "tradeHashes":{
+      "3851254963":["(12-16)% increased Totem Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,350],
+    "1":"(12-16)% increased Totem Damage"
+  },
+  "TotemElementalResistancesJewel":{
+    "affix":"of Runes",
+    "group":"TotemElementalResistancesForJewel",
+    "level":1,
+    "modTags":["elemental","resistance"],
+    "statOrder":[2481],
+    "tradeHashes":{
+      "1809006367":["Totems gain +(6-10)% to all Elemental Resistances"]
+    },
+    "type":"Suffix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,350],
+    "1":"Totems gain +(6-10)% to all Elemental Resistances"
+  },
+  "TotemLifeJewel":{
+    "affix":"Carved",
+    "group":"TotemLifeForJewel",
+    "level":1,
+    "modTags":["resource","life"],
+    "statOrder":[1448],
+    "tradeHashes":{
+      "686254215":["(8-12)% increased Totem Life"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,350],
+    "1":"(8-12)% increased Totem Life"
+  },
+  "TrapCritChanceJewel_":{
+    "affix":"Inescapable",
+    "group":"TrapCritChanceForJewel",
+    "level":1,
+    "modTags":["critical"],
+    "statOrder":[1145],
+    "tradeHashes":{
+      "1192661666":["(12-16)% increased Critical Strike Chance with Traps"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"(12-16)% increased Critical Strike Chance with Traps"
+  },
+  "TrapCritMultiplier":{
+    "affix":"Debilitating",
+    "group":"TrapCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","critical"],
+    "statOrder":[1176],
+    "tradeHashes":{
+      "1780168381":["+(8-10)% to Critical Strike Multiplier with Traps"]
+    },
+    "type":"Prefix",
+    "weightKey":["default"],
+    "weightVal":[0],
+    "1":"+(8-10)% to Critical Strike Multiplier with Traps"
+  },
+  "TrapDamageJewel":{
+    "affix":"Trapping",
+    "group":"TrapDamageForJewel",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[865],
+    "tradeHashes":{
+      "2941585404":["(14-16)% increased Trap Damage"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[500,0],
+    "1":"(14-16)% increased Trap Damage"
+  },
+  "TrapThrowSpeedJewel":{
+    "affix":"Honed",
+    "group":"TrapThrowSpeedForJewel",
+    "level":1,
+    "modTags":["speed"],
+    "statOrder":[1601],
+    "tradeHashes":{
+      "118398748":["(6-8)% increased Trap Throwing Speed"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_str","default"],
+    "weightVal":[250,0],
+    "1":"(6-8)% increased Trap Throwing Speed"
+  },
+  "TwoHandCritMultiplierJewel":{
+    "affix":"Rupturing",
+    "group":"TwoHandCritMultiplierForJewel",
+    "level":1,
+    "modTags":["damage","attack","critical"],
+    "statOrder":[1148],
+    "tradeHashes":{
+      "252507949":["+(15-18)% to Critical Strike Multiplier with Two Handed Melee Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["bow","one_handed_mod","shield_mod","dual_wielding_mod","not_int","default"],
+    "weightVal":[0,0,0,0,250,0],
+    "1":"+(15-18)% to Critical Strike Multiplier with Two Handed Melee Weapons"
+  },
+  "TwoHandedCritChanceJewel":{
+    "affix":"Sundering",
+    "group":"TwoHandedCritChanceForJewel",
+    "level":1,
+    "modTags":["attack","critical"],
+    "statOrder":[1147],
+    "tradeHashes":{
+      "764295120":["(14-18)% increased Critical Strike Chance with Two Handed Melee Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["bow","one_handed_mod","shield_mod","dual_wielding_mod","not_int","default"],
+    "weightVal":[0,0,0,0,250,0],
+    "1":"(14-18)% increased Critical Strike Chance with Two Handed Melee Weapons"
+  },
+  "TwoHandedMeleeAttackSpeedJewel":{
+    "affix":"Warrior's",
+    "group":"TwoHandedMeleeAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1090],
+    "tradeHashes":{
+      "1917910910":["(4-6)% increased Attack Speed with Two Handed Melee Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["one_handed_mod","dual_wielding_mod","shield_mod","bow","not_int","default"],
+    "weightVal":[0,0,0,0,500,0],
+    "1":"(4-6)% increased Attack Speed with Two Handed Melee Weapons"
+  },
+  "TwoHandedMeleeDamageJewel":{
+    "affix":"Champion's",
+    "group":"IncreasedTwoHandedMeleeDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[3032],
+    "tradeHashes":{
+      "1836374041":["(12-14)% increased Damage with Two Handed Weapons"]
+    },
+    "type":"Prefix",
+    "weightKey":["bow","wand","one_handed_mod","dual_wielding_mod","shield_mod","not_int","default"],
+    "weightVal":[0,0,0,0,0,500,0],
+    "1":"(12-14)% increased Damage with Two Handed Weapons"
+  },
+  "UnarmedAttackSpeedJewel":{
+    "affix":"Furious",
+    "group":"AttackSpeedWhileUnarmedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1101],
+    "tradeHashes":{
+      "1584440377":["(6-8)% increased Unarmed Attack Speed with Melee Skills"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,0],
+    "1":"(6-8)% increased Unarmed Attack Speed with Melee Skills"
+  },
+  "UnarmedMeleeDamageJewel":{
+    "affix":"Brawling",
+    "group":"IncreasedUnarmedDamageForJewel",
+    "level":1,
+    "modTags":["physical_damage","damage","physical","attack"],
+    "statOrder":[972],
+    "tradeHashes":{
+      "515842015":["(14-16)% increased Melee Physical Damage with Unarmed Attacks"]
+    },
+    "type":"Prefix",
+    "weightKey":["not_int","default"],
+    "weightVal":[0,0],
+    "1":"(14-16)% increased Melee Physical Damage with Unarmed Attacks"
+  },
+  "V2ArmourPenetrationJewelCorrupted":{
+    "affix":"",
+    "group":"ChanceToIgnoreEnemyArmour",
+    "level":1,
+    "modTags":["physical"],
+    "statOrder":[6935],
+    "tradeHashes":{
+      "2839577586":["Hits have (10-15)% chance to ignore Enemy Physical Damage Reduction"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Hits have (10-15)% chance to ignore Enemy Physical Damage Reduction"
+  },
+  "V2AvoidBleedJewelCorrupted__":{
+    "affix":"",
+    "group":"ChanceToAvoidBleeding",
+    "level":1,
+    "modTags":["bleed","physical","attack","ailment"],
+    "statOrder":[3912],
+    "tradeHashes":{
+      "1618589784":["(20-25)% chance to Avoid Bleeding"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-25)% chance to Avoid Bleeding"
+  },
+  "V2AvoidChillAndFreezeJewelCorrupted":{
+    "affix":"",
+    "group":"ChanceToAvoidFreezeAndChill",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1518,1519],
+    "tradeHashes":{
+      "1514829491":["(20-25)% chance to Avoid being Frozen"],
+      "3483999943":["(20-25)% chance to Avoid being Chilled"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-25)% chance to Avoid being Chilled",
+    "2":"(20-25)% chance to Avoid being Frozen"
+  },
+  "V2AvoidIgniteJewelCorrupted":{
+    "affix":"",
+    "group":"AvoidIgnite",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1520],
+    "tradeHashes":{
+      "1783006896":["(20-25)% chance to Avoid being Ignited"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-25)% chance to Avoid being Ignited"
+  },
+  "V2AvoidPoisonJewelCorrupted":{
+    "affix":"",
+    "group":"ChanceToAvoidPoison",
+    "level":1,
+    "modTags":["poison","chaos","ailment"],
+    "statOrder":[1523],
+    "tradeHashes":{
+      "4053951709":["(20-25)% chance to Avoid being Poisoned"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-25)% chance to Avoid being Poisoned"
+  },
+  "V2AvoidShockJewelCorrupted_":{
+    "affix":"",
+    "group":"AvoidShock",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[1522],
+    "tradeHashes":{
+      "1871765599":["(20-25)% chance to Avoid being Shocked"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-25)% chance to Avoid being Shocked"
+  },
+  "V2AvoidStunJewelCorrupted_":{
+    "affix":"",
+    "group":"AvoidStun",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1525],
+    "tradeHashes":{
+      "4262448838":["(20-25)% chance to Avoid being Stunned"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(20-25)% chance to Avoid being Stunned"
+  },
+  "V2BleedDurationOnYouJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedBleedDuration",
+    "level":1,
+    "modTags":["bleed","physical","ailment"],
+    "statOrder":[9815],
+    "tradeHashes":{
+      "1692879867":["(20-25)% reduced Bleed Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(20-25)% reduced Bleed Duration on you"
+  },
+  "V2ChillEffectOnYouJewelCorrupted":{
+    "affix":"",
+    "group":"ChillEffectivenessOnSelf",
+    "level":1,
+    "modTags":["elemental","cold","ailment"],
+    "statOrder":[1319],
+    "tradeHashes":{
+      "1478653032":["(20-25)% reduced Effect of Chill on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(20-25)% reduced Effect of Chill on you"
+  },
+  "V2ColdPenetrationJewelCorrupted":{
+    "affix":"",
+    "group":"ColdResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","cold"],
+    "statOrder":[2677],
+    "tradeHashes":{
+      "3417711605":["Damage Penetrates 1% Cold Resistance"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Damage Penetrates 1% Cold Resistance"
+  },
+  "V2CorruptedBloodImmunityCorrupted":{
+    "affix":"",
+    "group":"CorruptedBloodImmunity",
+    "level":33,
+    "modTags":["bleed","physical","ailment"],
+    "statOrder":[5167],
+    "tradeHashes":{
+      "1658498488":["Corrupted Blood cannot be inflicted on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Corrupted Blood cannot be inflicted on you"
+  },
+  "V2CurseEffectOnYouJewelCorrupted":{
+    "affix":"",
+    "group":"CurseEffectOnYouJewel",
+    "level":1,
+    "modTags":["curse"],
+    "statOrder":[1845],
+    "tradeHashes":{
+      "3407849389":["(20-25)% reduced Effect of Curses on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(20-25)% reduced Effect of Curses on you"
+  },
+  "V2ElementalPenetrationJewelCorrupted_":{
+    "affix":"",
+    "group":"ElementalPenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental"],
+    "statOrder":[2674],
+    "tradeHashes":{
+      "2101383955":["Damage Penetrates 1% Elemental Resistances"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Damage Penetrates 1% Elemental Resistances"
+  },
+  "V2FirePenetrationJewelCorrupted":{
+    "affix":"",
+    "group":"FireResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","fire"],
+    "statOrder":[2675],
+    "tradeHashes":{
+      "2653955271":["Damage Penetrates 1% Fire Resistance"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Damage Penetrates 1% Fire Resistance"
+  },
+  "V2HinderImmunityCorrupted":{
+    "affix":"",
+    "group":"YouCannotBeHindered",
+    "level":40,
+    "modTags":["blue_herring"],
+    "statOrder":[10522],
+    "tradeHashes":{
+      "721014846":["You cannot be Hindered"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"You cannot be Hindered"
+  },
+  "V2IgniteDurationOnYouJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedIgniteDurationOnSelf",
+    "level":1,
+    "modTags":["elemental","fire","ailment"],
+    "statOrder":[1549],
+    "tradeHashes":{
+      "986397080":["(20-25)% reduced Ignite Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(20-25)% reduced Ignite Duration on you"
+  },
+  "V2IncreasedAilmentEffectOnEnemiesCorrupted":{
+    "affix":"",
+    "group":"IncreasedAilmentEffectOnEnemies",
+    "level":1,
+    "modTags":["ailment"],
+    "statOrder":[9326],
+    "tradeHashes":{
+      "782230869":["(5-7)% increased Effect of Non-Damaging Ailments"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(5-7)% increased Effect of Non-Damaging Ailments"
+  },
+  "V2IncreasedAreaOfEffectCorrupted":{
+    "affix":"",
+    "group":"AreaOfEffect",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1554],
+    "tradeHashes":{
+      "280731498":["(4-5)% increased Area of Effect"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(4-5)% increased Area of Effect"
+  },
+  "V2IncreasedCriticalStrikeChanceCorrupted_":{
+    "affix":"",
+    "group":"CriticalStrikeChance",
+    "level":1,
+    "modTags":["critical"],
+    "statOrder":[1130],
+    "tradeHashes":{
+      "587431675":["(8-10)% increased Global Critical Strike Chance"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(8-10)% increased Global Critical Strike Chance"
+  },
+  "V2IncreasedDamageJewelCorrupted___":{
+    "affix":"",
+    "group":"IncreasedDamage",
+    "level":1,
+    "modTags":["damage"],
+    "statOrder":[862],
+    "tradeHashes":{
+      "2154246560":["(4-5)% increased Damage"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(4-5)% increased Damage"
+  },
+  "V2LightningPenetrationJewelCorrupted__":{
+    "affix":"",
+    "group":"LightningResistancePenetration",
+    "level":1,
+    "modTags":["elemental_damage","damage","elemental","lightning"],
+    "statOrder":[2678],
+    "tradeHashes":{
+      "818778753":["Damage Penetrates 1% Lightning Resistance"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Damage Penetrates 1% Lightning Resistance"
+  },
+  "V2MaimImmunityCorrupted":{
+    "affix":"",
+    "group":"AvoidMaimChance",
+    "level":40,
+    "modTags":[],
+    "statOrder":[4667],
+    "tradeHashes":{
+      "1126826428":["You cannot be Maimed"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"You cannot be Maimed"
+  },
+  "V2MinionDamageCorrupted":{
+    "affix":"",
+    "group":"MinionDamage",
+    "level":1,
+    "modTags":["damage","minion"],
+    "statOrder":[1647],
+    "tradeHashes":{
+      "1589917703":["Minions deal (4-5)% increased Damage"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"Minions deal (4-5)% increased Damage"
+  },
+  "V2PoisonDurationOnYouJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedPoisonDuration",
+    "level":1,
+    "modTags":["poison","chaos","ailment"],
+    "statOrder":[9824],
+    "tradeHashes":{
+      "3301100256":["(20-25)% reduced Poison Duration on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(20-25)% reduced Poison Duration on you"
+  },
+  "V2ReducedManaReservationCorrupted":{
+    "affix":"",
+    "group":"ReducedReservationForJewel",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1908],
+    "tradeHashes":{
+      "4202507508":["2% increased Reservation Efficiency of Skills"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"2% increased Reservation Efficiency of Skills"
+  },
+  "V2ReducedManaReservationCorruptedEfficiency__":{
+    "affix":"",
+    "group":"ReservationEfficiencyForJewel",
+    "level":1,
+    "modTags":[],
+    "statOrder":[1905],
+    "tradeHashes":{
+      "2587176568":["2% increased Reservation Efficiency of Skills"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"2% increased Reservation Efficiency of Skills"
+  },
+  "V2ShockEffectOnYouJewelCorrupted":{
+    "affix":"",
+    "group":"ReducedShockEffectOnSelf",
+    "level":1,
+    "modTags":["elemental","lightning","ailment"],
+    "statOrder":[9865],
+    "tradeHashes":{
+      "3801067695":["(20-25)% reduced Effect of Shock on you"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"(20-25)% reduced Effect of Shock on you"
+  },
+  "V2SilenceImmunityJewelCorrupted":{
+    "affix":"",
+    "group":"ImmuneToSilence",
+    "level":60,
+    "modTags":["caster","curse"],
+    "statOrder":[2788],
+    "tradeHashes":{
+      "1654414582":["You cannot be Cursed with Silence"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[1000,0],
+    "1":"You cannot be Cursed with Silence"
+  },
+  "VaalSkillDamageJewelCorrupted":{
+    "affix":"",
+    "group":"VaalSkillDamage",
+    "level":1,
+    "modTags":["damage","vaal"],
+    "statOrder":[2789],
+    "tradeHashes":{
+      "2257141320":["(5-10)% increased Damage with Vaal Skills"]
+    },
+    "type":"Corrupted",
+    "weightKey":["jewel","default"],
+    "weightVal":[0,0],
+    "1":"(5-10)% increased Damage with Vaal Skills"
+  },
+  "WandAttackSpeedJewel":{
+    "affix":"Jinxing",
+    "group":"WandAttackSpeedForJewel",
+    "level":1,
+    "modTags":["attack","speed"],
+    "statOrder":[1099],
+    "tradeHashes":{
+      "3720627346":["(6-8)% increased Attack Speed with Wands"]
+    },
+    "type":"Prefix",
+    "weightKey":["melee_mod","two_handed_mod","wand","specific_weapon","not_int","default"],
+    "weightVal":[0,0,500,0,0,500],
+    "1":"(6-8)% increased Attack Speed with Wands"
+  },
+  "WandDamageJewel":{
+    "affix":"Cruel",
+    "group":"IncreasedWandDamageForJewel",
+    "level":1,
+    "modTags":["damage","attack"],
+    "statOrder":[2637],
+    "tradeHashes":{
+      "379328644":["(14-16)% increased Damage with Wands"]
+    },
+    "type":"Prefix",
+    "weightKey":["melee_mod","two_handed_mod","wand","specific_weapon","not_int","default"],
+    "weightVal":[0,0,500,0,0,500],
+    "1":"(14-16)% increased Damage with Wands"
+  }
+}
