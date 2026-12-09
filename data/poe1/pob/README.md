@@ -18,8 +18,14 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - `db/schema.json` — schema version, source commit, counts and table map
 - `db/items.json` — base items, classes, tags, requirements
 - `db/uniques.json` — unique name, base, variants, raw definition
-- `db/mods.json` — every mod keyed with domain, affix type, level, tags, weights, trade hashes and stat text
+- `db/mods.json` — every mod keyed with domain, affix type, influence, generation, level, tags, weights, trade hashes, stat text and multi-roll flag
 - `db/clusters.json` — cluster sizes, notables and small-passive grants
+- `db/rarities.json` — normal/magic/rare/jewel/cluster/flask affix slots
+- `db/pools.json` — each base’s eligible prefix/suffix/implicit counts, influence counts, special generations and multi-roll count
+
+`eligibleMods(base, { rarity, ilvl, influences })` returns the exact prefix,
+suffix, implicit and special mod pools for that base. `poolSummary(base)` reads
+the precomputed matrix row.
 
 The updater inserts new data through these tables:
 

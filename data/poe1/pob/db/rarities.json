@@ -1,0 +1,26 @@
+{
+  "normal": {
+    "prefixes": 0,
+    "suffixes": 0
+  },
+  "magic": {
+    "prefixes": 1,
+    "suffixes": 1
+  },
+  "rare": {
+    "prefixes": 3,
+    "suffixes": 3
+  },
+  "jewel": {
+    "prefixes": 2,
+    "suffixes": 2
+  },
+  "clusterJewel": {
+    "prefixes": 2,
+    "suffixes": 2
+  },
+  "flask": {
+    "prefixes": 1,
+    "suffixes": 1
+  }
+}

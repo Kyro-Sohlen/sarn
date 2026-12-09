@@ -80,6 +80,18 @@ walkUnique(path.join(ROOT, 'Uniques'));
 uniques.sort((a, b) => a.name.localeCompare(b.name) || a.base.localeCompare(b.base));
 
 const mods = [];
+function influenceOf(type) {
+  const match = /(Elder|Shaper|Hunter|Redeemer|Crusader|Warlord|Exarch|Eater)/i.exec(String(type || ''));
+  return match ? match[1].toLowerCase() : null;
+}
+function generationOf(type, domain) {
+  const text = String(type || '');
+  if (influenceOf(text)) return 'influenced';
+  if (/^Prefix$|^Suffix$/i.test(text)) return 'explicit';
+  if (/Implicit|Corrupted/i.test(text)) return 'implicit';
+  if (/Enchant/i.test(text)) return 'enchant';
+  return domain;
+}
 for (const file of fs.readdirSync(ROOT).filter((name) => /^Mod.*\.json$/.test(name) && name !== 'ModCache.json')) {
   const base = file.replace(/\.json$/, '');
   const domain = DOMAINS[base] || 'unknown';
@@ -94,6 +106,8 @@ for (const file of fs.readdirSync(ROOT).filter((name) => /^Mod.*\.json$/.test(na
       key,
       domain,
       type: mod.type || null,
+      influence: influenceOf(mod.type),
+      generation: generationOf(mod.type, domain),
       affix: mod.affix || null,
       level: Number.isFinite(mod.level) ? mod.level : null,
       group: mod.group || null,
@@ -102,13 +116,70 @@ for (const file of fs.readdirSync(ROOT).filter((name) => /^Mod.*\.json$/.test(na
       weightVal: mod.weightVal || [],
       tradeHashes: mod.tradeHashes || {},
       texts,
-      statOrder: mod.statOrder || []
+      statOrder: mod.statOrder || [],
+      multiRoll: texts.length > 1 || (mod.statOrder || []).length > 1
     });
   }
 }
 
 const clusters = readJson(path.join(ROOT, 'ClusterJewels.json'));
 const categoryAudit = readJson(path.join(ROOT, 'mod-categories-audit.json'));
+
+const rarityRules = {
+  normal: { prefixes: 0, suffixes: 0 },
+  magic: { prefixes: 1, suffixes: 1 },
+  rare: { prefixes: 3, suffixes: 3 },
+  jewel: { prefixes: 2, suffixes: 2 },
+  clusterJewel: { prefixes: 2, suffixes: 2 },
+  flask: { prefixes: 1, suffixes: 1 }
+};
+
+function slotsFor(item) {
+  if (/cluster/i.test(item.subType || '')) {
+    return { normal: rarityRules.normal, magic: rarityRules.magic, rare: rarityRules.clusterJewel };
+  }
+  if (/jewel/i.test(item.class || '')) {
+    return { normal: rarityRules.normal, magic: rarityRules.magic, rare: rarityRules.jewel };
+  }
+  if (/flask/i.test(item.class || '')) {
+    return { normal: rarityRules.normal, magic: rarityRules.flask, rare: rarityRules.flask };
+  }
+  return { normal: rarityRules.normal, magic: rarityRules.magic, rare: rarityRules.rare };
+}
+
+function modWeightFor(mod, item) {
+  let weight = 0;
+  for (let index = 0; index < mod.weightKey.length; index += 1) {
+    if (item.tags && item.tags[mod.weightKey[index]]) weight += Number(mod.weightVal[index]) || 0;
+  }
+  return weight;
+}
+
+const pools = {};
+for (const item of items) {
+  const pool = {
+    slots: slotsFor(item),
+    prefix: 0,
+    suffix: 0,
+    implicit: 0,
+    influences: {},
+    special: {},
+    multiRoll: 0
+  };
+  for (const mod of mods) {
+    if (Number.isFinite(mod.level) && mod.level > 100) continue;
+    if (modWeightFor(mod, item) <= 0) continue;
+    if (mod.type === 'Prefix') pool.prefix += 1;
+    else if (mod.type === 'Suffix') pool.suffix += 1;
+    if (mod.generation === 'implicit') pool.implicit += 1;
+    if (mod.influence) pool.influences[mod.influence] = (pool.influences[mod.influence] || 0) + 1;
+    if (!['explicit', 'implicit'].includes(mod.generation)) {
+      pool.special[mod.generation] = (pool.special[mod.generation] || 0) + 1;
+    }
+    if (mod.multiRoll) pool.multiRoll += 1;
+  }
+  pools[item.name] = pool;
+}
 
 const schema = {
   schemaVersion: 1,
@@ -124,13 +195,16 @@ const schema = {
     items: items.length,
     uniques: uniques.length,
     mods: mods.length,
-    domains: new Set(mods.map((mod) => mod.domain)).size
+    domains: new Set(mods.map((mod) => mod.domain)).size,
+    basePools: Object.keys(pools).length
   },
   tables: {
     items: 'items.json',
     uniques: 'uniques.json',
     mods: 'mods.json',
-    clusters: 'clusters.json'
+    clusters: 'clusters.json',
+    rarities: 'rarities.json',
+    pools: 'pools.json'
   },
   modDomains: Object.values(DOMAINS)
 };
@@ -141,6 +215,8 @@ fs.writeFileSync(path.join(OUT, 'items.json'), JSON.stringify(items) + '\n');
 fs.writeFileSync(path.join(OUT, 'uniques.json'), JSON.stringify(uniques) + '\n');
 fs.writeFileSync(path.join(OUT, 'mods.json'), JSON.stringify(mods) + '\n');
 fs.writeFileSync(path.join(OUT, 'clusters.json'), JSON.stringify(clusters) + '\n');
+fs.writeFileSync(path.join(OUT, 'rarities.json'), JSON.stringify(rarityRules, null, 2) + '\n');
+fs.writeFileSync(path.join(OUT, 'pools.json'), JSON.stringify(pools) + '\n');
 
 console.log(JSON.stringify(schema.counts, null, 2));
 console.log('domains', schema.modDomains.join(', '));

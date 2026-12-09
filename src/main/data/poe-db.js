@@ -183,6 +183,71 @@ function clusterInfo(name) {
   return load().clusters[String(name || '')] || null;
 }
 
+function schemaInfo() {
+  return readJson(path.join(MATRIX_DIR, 'schema.json')) || null;
+}
+
+function rarityRules() {
+  return readJson(path.join(MATRIX_DIR, 'rarities.json')) || {
+    normal: { prefixes: 0, suffixes: 0 },
+    magic: { prefixes: 1, suffixes: 1 },
+    rare: { prefixes: 3, suffixes: 3 }
+  };
+}
+
+function poolSummary(baseName) {
+  const data = load();
+  if (!data.pools) data.pools = readJson(path.join(MATRIX_DIR, 'pools.json')) || {};
+  return data.pools[String(baseName || '')] || null;
+}
+
+function modWeightForBase(mod, base) {
+  if (!base || !Array.isArray(mod.weightKey) || !Array.isArray(mod.weightVal)) return 0;
+  let weight = 0;
+  for (let index = 0; index < mod.weightKey.length; index += 1) {
+    if (base.tags && base.tags[mod.weightKey[index]]) {
+      weight += Number(mod.weightVal[index]) || 0;
+    }
+  }
+  return weight;
+}
+
+/**
+ * Every mod this base can actually roll at the requested rarity/level, split by
+ * affix slot, implicit and special generations (influence, eldritch, etc.).
+ */
+function eligibleMods(baseName, { rarity = 'rare', ilvl = 100, influences = [] } = {}) {
+  const base = baseInfo(baseName);
+  if (!base) return { prefix: [], suffix: [], implicit: [], special: [] };
+  const wantedInfluences = new Set(influences.map((value) => String(value).toLowerCase()));
+  const result = { prefix: [], suffix: [], implicit: [], special: [] };
+  const allowAffixes = rarity === 'magic' || rarity === 'rare';
+
+  for (const mod of getMods()) {
+    if (Number.isFinite(mod.level) && mod.level > ilvl) continue;
+    if (modWeightForBase(mod, base) <= 0) continue;
+    if (mod.type === 'Prefix' || mod.type === 'Suffix') {
+      if (!allowAffixes) continue;
+      result[mod.type === 'Prefix' ? 'prefix' : 'suffix'].push(mod);
+      continue;
+    }
+    if (mod.generation === 'implicit') {
+      result.implicit.push(mod);
+      continue;
+    }
+    if (mod.influence) {
+      if (wantedInfluences.has(mod.influence)) result.special.push(mod);
+      continue;
+    }
+    if (mod.generation === 'influenced') {
+      if (wantedInfluences.size) result.special.push(mod);
+      continue;
+    }
+    result.special.push(mod);
+  }
+  return result;
+}
+
 function uniqueDefinitions(name) {
   return load().uniques.get(String(name || '')) || [];
 }
@@ -259,17 +324,6 @@ function classifyText(text) {
   return data.categories[normalizeModText(text)] || [];
 }
 
-function modWeightForBase(mod, base) {
-  if (!base || !Array.isArray(mod.weightKey) || !Array.isArray(mod.weightVal)) return 0;
-  let weight = 0;
-  for (let index = 0; index < mod.weightKey.length; index += 1) {
-    if (base.tags && base.tags[mod.weightKey[index]]) {
-      weight += Number(mod.weightVal[index]) || 0;
-    }
-  }
-  return weight;
-}
-
 /** Mods whose spawn tags and level allow them on this base. */
 function modPoolFor(baseName, { ilvl = 100 } = {}) {
   const base = baseInfo(baseName);
@@ -290,5 +344,9 @@ module.exports = {
   uniqueDefinitions,
   identifyUnique,
   classifyText,
+  schemaInfo,
+  rarityRules,
+  poolSummary,
+  eligibleMods,
   modPoolFor
 };
