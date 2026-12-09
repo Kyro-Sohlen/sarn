@@ -10,10 +10,12 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - Runtime SQLite matrix: **56,247 modifiers across 27 domains** (includes generated cluster templates)
 - Item bases: **1,108** (1,106 source bases + 2 explicitly flagged synthetic bases)
 - Unique items: **1,326** (one malformed source entry skipped)
-- Unique modifiers: **19,324** structured rows, including variant-specific links, conditions, min/max and parts
+- Unique modifiers: **18,761** structured rows, including variant-specific links, conditions, min/max and parts
 - Trade-stat links: **118,899** across explicit, implicit, fractured, crafted, scourge and enchant
 - Canonical trade-stat templates: **18,678**
 - Rarity rules: **35** category/rarity rows
+- Base spawn weights: **73,992** tag-weight rows
+- Exact base eligibility view: **2,069,616** base/mod rows
 - Base influences: Shaper, Elder, Crusader, Hunter, Redeemer, Warlord plus Cleansing and Tangle tags
 - Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes
 - Mod aliases: 7,199 unambiguous text → trade-stat mappings

@@ -21,8 +21,8 @@ const insertGame = db.prepare('INSERT OR IGNORE INTO games(id, name) VALUES (?, 
 const insertClass = db.prepare('INSERT OR IGNORE INTO item_classes(game_id, name) VALUES (?, ?)');
 const insertTag = db.prepare('INSERT OR IGNORE INTO tags(name) VALUES (?)');
 const insertBase = db.prepare(`
-  INSERT INTO item_bases(game_id, name, class_id, sub_type, drop_level, req_level, req_str, req_dex, req_int, socket_limit, properties_json, influence_tags_json, tags_json, is_synthetic)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO item_bases(game_id, name, class_id, sub_type, drop_level, req_level, req_str, req_dex, req_int, armour_min, armour_max, evasion_min, evasion_max, energy_shield_min, energy_shield_max, ward_min, ward_max, block_chance, movement_penalty, damage_min, damage_max, attack_speed, crit_chance, weapon_range, socket_limit, properties_json, influence_tags_json, tags_json, is_synthetic)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const insertBaseTag = db.prepare('INSERT OR IGNORE INTO item_base_tags(base_id, tag_id) VALUES (?, ?)');
 const insertRarity = db.prepare(`
@@ -38,6 +38,7 @@ const insertModifierText = db.prepare('INSERT INTO modifier_texts(modifier_id, t
 const insertTradeStat = db.prepare('INSERT OR IGNORE INTO modifier_trade_stats(modifier_id, stat_id, stat_text, stat_type) VALUES (?, ?, ?, ?)');
 const insertTradeStatText = db.prepare('INSERT OR IGNORE INTO trade_stat_texts(normalized, stat_type, stat_id, stat_text) VALUES (?, ?, ?, ?)');
 const insertPool = db.prepare('INSERT OR REPLACE INTO base_mod_pools(base_id, pool, domain_code, mod_count) VALUES (?, ?, ?, ?)');
+const insertWeightTag = db.prepare('INSERT OR REPLACE INTO modifier_weight_tags(modifier_id, tag, weight) VALUES (?, ?, ?)');
 const insertBaseInfluence = db.prepare('INSERT OR IGNORE INTO base_influences(base_id, influence, canonical, tag) VALUES (?, ?, ?, ?)');
 const insertUnique = db.prepare('INSERT OR IGNORE INTO unique_items(game_id, name, base_id) VALUES (?, ?, ?)');
 const insertVariant = db.prepare('INSERT INTO unique_variants(unique_id, label, definition) VALUES (?, ?, ?)');
@@ -178,9 +179,18 @@ for (const file of fs.readdirSync(path.join(ROOT, 'Bases')).filter((name) => nam
       tags.set(tag, db.prepare('SELECT id FROM tags WHERE name = ?').get(tag).id);
     }
     const req = info.req || {};
+    const armour = info.armour || {};
+    const weapon = info.weapon || {};
     insertBase.run(
       'poe1', name, classes.get(className), info.subType || null, info.dropLevel ?? null,
       req.level ?? 0, req.str ?? 0, req.dex ?? 0, req.int ?? 0,
+      armour.ArmourBaseMin ?? null, armour.ArmourBaseMax ?? null,
+      armour.EvasionBaseMin ?? null, armour.EvasionBaseMax ?? null,
+      armour.EnergyShieldBaseMin ?? null, armour.EnergyShieldBaseMax ?? null,
+      armour.WardBaseMin ?? null, armour.WardBaseMax ?? null,
+      armour.BlockChance ?? null, armour.MovementPenalty ?? null,
+      weapon.PhysicalMin ?? null, weapon.PhysicalMax ?? null,
+      weapon.AttackRateBase ?? null, weapon.CritChanceBase ?? null, weapon.Range ?? null,
       info.socketLimit ?? null,
       JSON.stringify(info), JSON.stringify(info.influenceTags || {}), JSON.stringify(info.tags || {}), 0
     );
@@ -242,6 +252,9 @@ for (const file of fs.readdirSync(ROOT).filter((name) => /^Mod.*\.json$/.test(na
     );
     const modifierId = db.prepare('SELECT id FROM modifiers WHERE game_id = ? AND key = ?').get('poe1', `${file.replace(/\.json$/, '')}:${key}`).id;
     for (const text of texts) insertModifierText.run(modifierId, text, normalizeStat(text), JSON.stringify(mod.statOrder || []));
+    for (let weightIndex = 0; weightIndex < (mod.weightKey || []).length; weightIndex += 1) {
+      insertWeightTag.run(modifierId, mod.weightKey[weightIndex], Number(mod.weightVal?.[weightIndex]) || 0);
+    }
     for (const [hash, list] of Object.entries(mod.tradeHashes || {})) {
       for (const trade of tradeByHash.get(hash) || []) {
         insertTradeStat.run(modifierId, trade.id, trade.text, trade.type);
@@ -295,7 +308,7 @@ function uniqueMods(definition) {
       implicitRemaining = Number(/^Implicits:\s*(\d+)/i.exec(line)[1]) || 0;
       continue;
     }
-    if (/^(Variant|League|Source|Requires|Level|Str|Dex|Int|Sockets|Has Alt|Quality|Item Level|Limited to|Place into|Right click|Can be exchanged|This item|Note|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item):?/i.test(line)) continue;
+    if (/^(Variant|Version|Selected Variant Group|League|Source|Requires|Level|Str|Dex|Int|Sockets|Has Alt|Quality|Item Level|Limited to|Place into|Right click|Can be exchanged|This item|Note|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item):?/i.test(line)) continue;
     if (/^(The |A |An |When |Where |From )/.test(line)) continue;
     if (conditionPattern.test(line)) {
       condition = line;
@@ -344,7 +357,9 @@ function ensureUniqueBase(baseName, file) {
   const tagId = db.prepare('SELECT id FROM tags WHERE name = ?').get(tagName).id;
   const tagsObject = { [tagName]: true, default: true };
   insertBase.run(
-    'poe1', baseName, classId, null, null, 0, 0, 0, 0, null,
+    'poe1', baseName, classId, null, null, 0, 0, 0, 0,
+    null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+    null,
     JSON.stringify({}), JSON.stringify({}), JSON.stringify(tagsObject), 1
   );
   const row = db.prepare('SELECT id, name FROM item_bases WHERE game_id = ? AND name = ? AND sub_type IS NULL').get('poe1', baseName);
@@ -383,8 +398,8 @@ function walkUnique(dir) {
       const variants = lines.filter((line) => /^Variant:/i.test(line)).map((line) => line.replace(/^Variant:\s*/i, ''));
       const variantIds = new Map();
       for (const [index, label] of variants.entries()) {
-        insertVariant.run(unique.id, label, definition);
-        variantIds.set(index + 1, db.prepare('SELECT id FROM unique_variants WHERE unique_id = ? AND label = ?').get(unique.id, label).id);
+        const inserted = insertVariant.run(unique.id, label, definition);
+        variantIds.set(index + 1, Number(inserted.lastInsertRowid));
       }
       for (const mod of uniqueMods(definition)) {
         const tags = mod.variantTag

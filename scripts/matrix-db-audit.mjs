@@ -31,6 +31,18 @@ const syntheticBases = count('SELECT COUNT(*) n FROM item_bases WHERE is_synthet
 if (noText) problems.push(`${noText} modifiers without text`);
 if (basesWithoutPools) problems.push(`${basesWithoutPools} bases without pool rows`);
 
+const critical = {
+  uniqueMissingBase: count('SELECT COUNT(*) n FROM unique_items WHERE base_id IS NULL'),
+  baseMissingRequirement: count('SELECT COUNT(*) n FROM item_bases WHERE req_level IS NULL'),
+  duplicateUniqueBase: count('SELECT COUNT(*) n FROM (SELECT name, base_id, COUNT(*) c FROM unique_items GROUP BY name, base_id HAVING c > 1)'),
+  variantWithoutMods: count('SELECT COUNT(*) n FROM unique_variants v LEFT JOIN unique_mods m ON m.variant_id=v.id WHERE m.variant_id IS NULL'),
+  variableWithoutRange: count('SELECT COUNT(*) n FROM unique_mods WHERE variable=1 AND (min_value IS NULL OR max_value IS NULL)'),
+  fixedWithRange: count("SELECT COUNT(*) n FROM unique_mods WHERE variable=0 AND (text LIKE '%(%-%)%' OR text LIKE '%–%')")
+};
+for (const [name, value] of Object.entries(critical)) {
+  if (value) problems.push(`${name}: ${value}`);
+}
+
 const structured = {
   variable: count('SELECT COUNT(*) n FROM unique_mods WHERE variable = 1'),
   conditioned: count('SELECT COUNT(*) n FROM unique_mods WHERE condition IS NOT NULL'),

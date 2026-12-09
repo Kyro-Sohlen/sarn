@@ -33,7 +33,8 @@ report.uniqueGaps = {
   noSignatures: one('SELECT COUNT(*) n FROM unique_items u LEFT JOIN unique_signatures s ON s.unique_id=u.id WHERE s.unique_id IS NULL').n,
   duplicateNameBase: one('SELECT COUNT(*) n FROM (SELECT name, base_id, COUNT(*) c FROM unique_items GROUP BY name, base_id HAVING c > 1)').n,
   namesWithMultipleBases: one('SELECT COUNT(*) n FROM (SELECT name, COUNT(DISTINCT base_id) c FROM unique_items GROUP BY name HAVING c > 1)').n,
-  variants: one('SELECT COUNT(*) n FROM unique_variants').n
+  variants: one('SELECT COUNT(*) n FROM unique_variants').n,
+  variantsWithoutMods: one('SELECT COUNT(*) n FROM unique_variants v LEFT JOIN unique_mods m ON m.variant_id=v.id WHERE m.variant_id IS NULL').n
 };
 
 report.uniqueModGaps = {

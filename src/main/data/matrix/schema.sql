@@ -36,6 +36,21 @@ CREATE TABLE IF NOT EXISTS item_bases (
   req_str INTEGER,
   req_dex INTEGER,
   req_int INTEGER,
+  armour_min REAL,
+  armour_max REAL,
+  evasion_min REAL,
+  evasion_max REAL,
+  energy_shield_min REAL,
+  energy_shield_max REAL,
+  ward_min REAL,
+  ward_max REAL,
+  block_chance REAL,
+  movement_penalty REAL,
+  damage_min REAL,
+  damage_max REAL,
+  attack_speed REAL,
+  crit_chance REAL,
+  weapon_range REAL,
   socket_limit INTEGER,
   properties_json TEXT NOT NULL DEFAULT '{}',
   influence_tags_json TEXT NOT NULL DEFAULT '{}',
@@ -129,6 +144,27 @@ CREATE TABLE IF NOT EXISTS base_mod_pools (
   mod_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (base_id, pool, domain_code)
 );
+
+CREATE TABLE IF NOT EXISTS modifier_weight_tags (
+  modifier_id INTEGER NOT NULL REFERENCES modifiers(id) ON DELETE CASCADE,
+  tag TEXT NOT NULL,
+  weight INTEGER NOT NULL,
+  PRIMARY KEY (modifier_id, tag)
+);
+CREATE INDEX IF NOT EXISTS idx_modifier_weight_tags_tag ON modifier_weight_tags(tag);
+
+-- Exact per-base eligibility, derived from spawn tags and weights.
+CREATE VIEW IF NOT EXISTS base_eligible_mods AS
+SELECT b.id AS base_id, m.id AS modifier_id, d.code AS domain_code, SUM(w.weight) AS weight
+FROM item_bases b
+JOIN item_base_tags bt ON bt.base_id = b.id
+JOIN tags t ON t.id = bt.tag_id
+JOIN modifier_weight_tags w ON w.tag = t.name
+JOIN modifiers m ON m.id = w.modifier_id
+JOIN modifier_domains d ON d.id = m.domain_id
+WHERE m.level IS NULL OR m.level <= 100
+GROUP BY b.id, m.id, d.code
+HAVING SUM(w.weight) > 0;
 
 CREATE TABLE IF NOT EXISTS base_influences (
   base_id INTEGER NOT NULL REFERENCES item_bases(id) ON DELETE CASCADE,

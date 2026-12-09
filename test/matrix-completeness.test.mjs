@@ -40,3 +40,15 @@ test('no duplicate unique name/base rows', () => {
     0
   );
 });
+
+test('every unique variant has its own modifier rows', () => {
+  assert.equal(
+    count('SELECT COUNT(*) n FROM unique_variants v LEFT JOIN unique_mods m ON m.variant_id=v.id WHERE m.variant_id IS NULL'),
+    0
+  );
+});
+
+test('exact base eligibility view is populated', () => {
+  assert.ok(count('SELECT COUNT(*) n FROM base_eligible_mods') > 0);
+  assert.equal(count('SELECT COUNT(*) n FROM modifier_weight_tags'), 73992);
+});

@@ -33,6 +33,8 @@ Schema: `src/main/data/matrix/schema.sql`.
 | `modifier_trade_stats` | `(modifier_id, stat_id)` | GGG trade stat mapping (hash + canonical text backfill) |
 | `trade_stat_texts` | `(normalized, stat_type, stat_id)` | Canonical text → trade stat, first official ID wins |
 | `base_mod_pools` | `(base_id, pool, domain_code)` | Per-base eligible counts |
+| `modifier_weight_tags` | `(modifier_id, tag)` | Spawn tag weights used for exact pool eligibility |
+| `base_eligible_mods` (view) | `(base_id, modifier_id)` | Exact per-base eligibility derived from tags/weights |
 | `base_influences` | `(base_id, influence)` | Raw and canonical influence tags |
 | `unique_items` | `(game_id, name, base_id)` | Unique identity |
 | `unique_variants` | `unique_id` | Replica/Foulborn/variant definitions |
@@ -182,6 +184,13 @@ stat filters.
 Pure Talent and Replica Pure Talent are both fixed and conditional. Their
 condition lines attach to the seven effects in the parser, so no condition line
 becomes a fake filter.
+
+## Base stats
+
+`item_bases` stores queryable armour/evasion/energy-shield/ward ranges, block
+chance, movement penalty, weapon damage/attack speed/crit/range, requirements,
+socket limit, tags and the full raw `properties_json`. Spawn eligibility is exact
+through `modifier_weight_tags` and the `base_eligible_mods` view.
 
 ## Source limitations
 

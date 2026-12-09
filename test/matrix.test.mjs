@@ -152,4 +152,7 @@ test('base and rarity matrix rows are available', () => {
 
   const synthetic = engine.base('Mycelium Core');
   assert.equal(synthetic?.class_name, 'Jewel');
+  const astral = engine.base('Astral Plate');
+  assert.equal(astral?.armour_min, 711);
+  assert.equal(astral?.armour_max, 782);
 });
