@@ -108,6 +108,16 @@ CREATE TABLE IF NOT EXISTS modifier_trade_stats (
   PRIMARY KEY (modifier_id, stat_id)
 );
 
+CREATE TABLE IF NOT EXISTS trade_stat_texts (
+  id INTEGER PRIMARY KEY,
+  normalized TEXT NOT NULL,
+  stat_type TEXT NOT NULL,
+  stat_id TEXT NOT NULL,
+  stat_text TEXT NOT NULL,
+  UNIQUE (normalized, stat_type, stat_id)
+);
+CREATE INDEX IF NOT EXISTS idx_trade_stat_texts_lookup ON trade_stat_texts(normalized, stat_type);
+
 CREATE TABLE IF NOT EXISTS base_mod_pools (
   base_id INTEGER NOT NULL REFERENCES item_bases(id) ON DELETE CASCADE,
   pool TEXT NOT NULL,

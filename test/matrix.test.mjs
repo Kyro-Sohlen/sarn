@@ -84,7 +84,7 @@ test('explicit unique stat does not inherit the crafted trade-stat variant', () 
   const suppress = engine.classify('+15% chance to Suppress Spell Damage', { type: 'explicit' });
   assert.equal(suppress.domain, 'explicit_suffix');
   assert.equal(suppress.tradeStat?.stat_type, 'explicit');
-  assert.equal(suppress.tradeStat?.stat_id, 'explicit.stat_492027537');
+  assert.equal(suppress.tradeStat?.stat_id, 'explicit.stat_3680664274');
 
   const dexterity = engine.classify('+58 to Dexterity', { type: 'explicit' });
   assert.equal(dexterity.tradeStat?.stat_type, 'explicit');

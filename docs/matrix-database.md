@@ -31,6 +31,7 @@ Schema: `src/main/data/matrix/schema.sql`.
 | `modifiers` | `(game_id, key, domain_id)` | One modifier source entry |
 | `modifier_texts` | `(modifier_id, normalized)` | Every printable template, indexed |
 | `modifier_trade_stats` | `(modifier_id, stat_id)` | GGG trade stat mapping |
+| `trade_stat_texts` | `(normalized, stat_type, stat_id)` | Canonical text → trade stat, first official ID wins |
 | `base_mod_pools` | `(base_id, pool, domain_code)` | Per-base eligible counts |
 | `base_influences` | `(base_id, influence)` | Which influences a base can carry |
 | `unique_items` | `(game_id, name, base_id)` | Unique identity |
@@ -111,6 +112,11 @@ discarded.
    - choose a candidate using the parsed type and item variant;
    - attach domain, origin, confidence, multi-roll and the preferred trade stat
      ID.
+
+   Trade IDs are canonicalized through `trade_stat_texts` by
+   `(normalized text, stat type)`, using the first official table entry. This
+   avoids legacy duplicate IDs such as the old Chance to Dodge stat sharing the
+   display text of Spell Suppression.
 4. **Score unique candidates** sharing the same base:
    - each candidate has a set of normalized signatures;
    - score = precision against all present stats + capped recall;

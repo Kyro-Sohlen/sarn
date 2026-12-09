@@ -36,6 +36,7 @@ const insertModifier = db.prepare(`
 `);
 const insertModifierText = db.prepare('INSERT INTO modifier_texts(modifier_id, text, normalized, stat_order_json) VALUES (?, ?, ?, ?)');
 const insertTradeStat = db.prepare('INSERT OR IGNORE INTO modifier_trade_stats(modifier_id, stat_id, stat_text, stat_type) VALUES (?, ?, ?, ?)');
+const insertTradeStatText = db.prepare('INSERT OR IGNORE INTO trade_stat_texts(normalized, stat_type, stat_id, stat_text) VALUES (?, ?, ?, ?)');
 const insertPool = db.prepare('INSERT OR REPLACE INTO base_mod_pools(base_id, pool, domain_code, mod_count) VALUES (?, ?, ?, ?)');
 const insertBaseInfluence = db.prepare('INSERT OR IGNORE INTO base_influences(base_id, influence, tag) VALUES (?, ?, ?)');
 const insertUnique = db.prepare('INSERT OR IGNORE INTO unique_items(game_id, name, base_id) VALUES (?, ?, ?)');
@@ -179,6 +180,7 @@ try {
       if (!match) continue;
       if (!tradeByHash.has(match[1])) tradeByHash.set(match[1], []);
       tradeByHash.get(match[1]).push(entry);
+      insertTradeStatText.run(normalizeStat(entry.text), entry.type, entry.id, entry.text);
     }
   }
 } catch {

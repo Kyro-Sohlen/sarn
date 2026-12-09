@@ -90,15 +90,18 @@ function chooseDomain(candidates, context = {}) {
   )[0];
 }
 
+function expectedTradeType(domain) {
+  if (domain === 'crafted') return 'crafted';
+  if (domain === 'fractured') return 'fractured';
+  if (domain.includes('implicit')) return 'implicit';
+  if (domain === 'enchant') return 'enchant';
+  if (domain === 'scourge') return 'scourge';
+  return 'explicit';
+}
+
 function pickTradeStat(stats, domain) {
   if (!stats || !stats.length) return null;
-  const wanted = domain === 'crafted'
-    ? 'crafted'
-    : domain === 'fractured'
-      ? 'fractured'
-      : domain.includes('implicit')
-        ? 'implicit'
-        : 'explicit';
+  const wanted = expectedTradeType(domain);
   return stats.find((stat) => stat.stat_type === wanted) || stats[0];
 }
 
@@ -239,7 +242,15 @@ class MatrixEngine {
     }));
     const chosenBase = chooseDomain(candidates, context);
     const chosen = refineCandidate(chosenBase, candidates, context);
-    const tradeStat = pickTradeStat(chosen.statIds, chosen.code);
+    const wantedType = expectedTradeType(chosen.code);
+    const canonical = this.db
+      .prepare(
+        `SELECT stat_id, stat_text, stat_type FROM trade_stat_texts
+         WHERE normalized = ? AND stat_type = ?
+         ORDER BY id LIMIT 1`
+      )
+      .get(normalized, wantedType);
+    const tradeStat = canonical || pickTradeStat(chosen.statIds, chosen.code);
     return {
       normalized,
       modifierId: chosen.modifierId,
