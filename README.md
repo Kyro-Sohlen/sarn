@@ -75,9 +75,9 @@ whether a newer version exists, downloads it in the background, and offers
 - **Overlay troubleshooting:** Path of Exile must run in **Windowed** or **Windowed Fullscreen**.
   An exclusive-fullscreen game can cover Sarn's windows and flash the displays black when focus
   changes; Sarn cannot draw over that mode.
-- **Two-handle affix ranges** for normal/magic/rare items: the handles start one step
-  outside the item's tier and can travel 30% of the tier farther out. Uniques get the
-  same control but bounded to their exact affix min/max.
+- **Affix filters** use numeric **min** and **MAX** boxes (Awakened-style). Min is
+  prefilled with a relaxed floor, MAX is empty by default and means unlimited, so
+  better/higher-tier items are never hidden by a default ceiling.
 - **Open in browser** lands on the exact search on the official trade site.
 - Item and currency icons are **downloaded once** into `%APPDATA%\Sarn\cache\icons` and
   served locally, so the UI does not depend on the CDN (refreshed monthly).

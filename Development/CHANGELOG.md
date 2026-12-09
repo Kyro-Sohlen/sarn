@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.69.0 — 2026-12-09 — Awakened-style affix boxes
+
+- Reverted the two-handle range experiment. Affix rows now use **min** and **MAX**
+  numeric boxes; MAX is empty by default = unlimited. Better/higher-tier items are no
+  longer hidden by a default ceiling.
+- Min stays prefilled with the relaxed floor (tier floor / roll margin). Tier badges
+  (T1/T2/…) remain.
+- Removed the range-ladder plans: the available PoE 1 tier data is from 2022 and does
+  not match the current league, so a full ladder would show wrong maxima.
+
 ## 0.68.0 — 2026-12-09 — two-handle ranges, faster hotkey path
 
 - Affix filters now use a **two-handle min/max slider** instead of a minimum slider

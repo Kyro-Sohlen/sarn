@@ -194,58 +194,23 @@ function filtersHtml(result, ctx = {}) {
 
     // Presence filters (mercenary skills/supports, "Cannot be Frozen") have no
     // value to set — showing min/max boxes full of zeros is noise.
-    const hasValue = Number.isFinite(minValue) || Boolean(filter.bounds);
-    const value = Number.isFinite(minValue) ? minValue : 0;
-    const dual = enabled && filter.doubleRange && filter.range;
-    const dualMin = dual
-      ? Math.max(filter.range.min, Math.min(filter.range.max, Number.isFinite(minValue) ? minValue : filter.range.min))
-      : null;
-    const dualMax = dual
-      ? Math.max(dualMin, Math.min(filter.range.max, Number.isFinite(maxValue) ? maxValue : filter.range.max))
-      : null;
-    const dualSpan = dual ? Math.max(1, filter.range.max - filter.range.min) : 1;
-    const pct = (value) => ((value - (dual ? filter.range.min : 0)) / dualSpan) * 100;
-    const tierLo = dual ? Math.max(0, Math.min(100, pct(filter.range.tierMin))) : 0;
-    const tierHi = dual ? Math.max(0, Math.min(100, pct(filter.range.tierMax))) : 100;
+    const hasValue = Number.isFinite(minValue) || Number.isFinite(maxValue) || Boolean(filter.bounds);
+    const value = Number.isFinite(minValue) ? minValue : '';
 
-    // The fields accept any value; the slider only spans the affix band. Mark a
-    // typed value that sits outside the band so "worse than my roll" is visible.
+    // Typed values may sit outside the affix band; highlight rather than block.
     const outsideBand =
-      !dual &&
       Boolean(filter.bounds) &&
       Number.isFinite(minValue) &&
       (minValue < filter.bounds.min || minValue > filter.bounds.max);
 
-    const slider = !dual && enabled && hasValue && Boolean(filter.bounds)
-      ? `<input class="stat-range" type="range" min="${filter.bounds.min}" max="${filter.bounds.max}" step="1"
-           value="${value}" data-range="${esc(filter.id)}" title="Minimum accepted value" />`
-      : '';
-
-    const numberInput = !dual && enabled && hasValue
+    const numberInput = enabled && hasValue
       ? `<span class="stat-range-fields">
-           <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" min="0" step="1" value="${value}"
+           <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" step="1" value="${value}"
              data-min="${esc(filter.id)}" placeholder="min"
              title="${outsideBand ? 'Outside this affix tier — the search still uses this value' : 'Minimum accepted value'}" />
-           <input class="stat-number" type="number" min="0" step="1" value="${Number.isFinite(maxValue) ? maxValue : ''}"
-             data-max="${esc(filter.id)}" placeholder="max" title="Maximum accepted value (leave empty for none)" />
+           <input class="stat-number" type="number" step="1" value="${Number.isFinite(maxValue) ? maxValue : ''}"
+             data-max="${esc(filter.id)}" placeholder="MAX" title="Maximum accepted value (leave empty for unlimited)" />
          </span>`
-      : '';
-
-    const dualControl = dual
-      ? `<div class="stat-dual-wrap">
-           <div class="stat-dual" data-dual="${esc(filter.id)}"
-             style="--lo:${pct(dualMin)}%;--hi:${pct(dualMax)}%;--tier-lo:${tierLo}%;--tier-hi:${tierHi}%">
-             <div class="stat-dual-rail"><span class="stat-dual-tier"></span><span class="stat-dual-fill"></span></div>
-             <input class="stat-dual-input stat-dual-min" type="range" min="${filter.range.min}" max="${filter.range.max}" step="1"
-               value="${dualMin}" data-range-min="${esc(filter.id)}" aria-label="Minimum ${esc(filter.display)}" />
-             <input class="stat-dual-input stat-dual-max" type="range" min="${filter.range.min}" max="${filter.range.max}" step="1"
-               value="${dualMax}" data-range-max="${esc(filter.id)}" aria-label="Maximum ${esc(filter.display)}" />
-           </div>
-           <div class="stat-dual-values">
-             <span data-dual-min="${esc(filter.id)}">${dualMin}</span><span class="stat-dual-sep">–</span><span data-dual-max="${esc(filter.id)}">${dualMax}</span>
-             ${filter.range.exact ? '<span class="stat-tier">fixed</span>' : ''}
-           </div>
-         </div>`
       : '';
 
     const badges = [
@@ -269,7 +234,7 @@ function filtersHtml(result, ctx = {}) {
         </button>
         <div class="stat-body">
           <div class="stat-label">${esc(filter.display || filter.mod)} ${badges}</div>
-          <div class="stat-controls">${dualControl}${slider}${numberInput}${spinner}</div>
+          <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;
   };
@@ -522,52 +487,6 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="corrupted"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleCorrupted && ctx.toggleCorrupted());
-  });
-
-  panel.querySelectorAll('[data-dual]').forEach((container) => {
-    const id = container.dataset.dual;
-    const minInput = container.querySelector('[data-range-min]');
-    const maxInput = container.querySelector('[data-range-max]');
-    const minLabel = panel.querySelector(`[data-dual-min="${CSS.escape(id)}"]`);
-    const maxLabel = panel.querySelector(`[data-dual-max="${CSS.escape(id)}"]`);
-    if (!minInput || !maxInput) return;
-    const sync = () => {
-      let lo = Number(minInput.value);
-      let hi = Number(maxInput.value);
-      if (lo > hi) lo = hi;
-      if (hi < lo) hi = lo;
-      const span = Math.max(1, Number(minInput.max) - Number(minInput.min));
-      const pct = (value) => ((value - Number(minInput.min)) / span) * 100;
-      container.style.setProperty('--lo', `${pct(lo)}%`);
-      container.style.setProperty('--hi', `${pct(hi)}%`);
-      if (minLabel) minLabel.textContent = String(lo);
-      if (maxLabel) maxLabel.textContent = String(hi);
-    };
-    minInput.addEventListener('input', () => {
-      if (Number(minInput.value) > Number(maxInput.value)) minInput.value = maxInput.value;
-      sync();
-    });
-    minInput.addEventListener('change', () => {
-      if (ctx.setMin) ctx.setMin(id, Number(minInput.value));
-    });
-    maxInput.addEventListener('input', () => {
-      if (Number(maxInput.value) < Number(minInput.value)) maxInput.value = minInput.value;
-      sync();
-    });
-    maxInput.addEventListener('change', () => {
-      if (ctx.setMax) ctx.setMax(id, Number(maxInput.value));
-    });
-    sync();
-  });
-
-  panel.querySelectorAll('[data-range]').forEach((input) => {
-    const number = panel.querySelector(`[data-min="${CSS.escape(input.dataset.range)}"]`);
-    input.addEventListener('input', () => {
-      if (number) number.value = input.value;
-    });
-    input.addEventListener('change', () => {
-      if (ctx.setMin) ctx.setMin(input.dataset.range, Number(input.value));
-    });
   });
 
   panel.querySelectorAll('[data-max]').forEach((input) => {
