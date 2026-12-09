@@ -2111,6 +2111,21 @@ async function priceCheck({
   for (const filter of filters) {
     if (!firstUnique) filter.enabled = filter.enabled && appliedIds.has(filter.id);
     if (usedMins.has(filter.id)) filter.min = usedMins.get(filter.id);
+
+    // Trade filters for affixes and defences are whole numbers. Averaging a
+    // two-placeholder stat produced values like 5.5, which the trade site does
+    // not use. Weapon speed/DPS keep their legitimate decimals.
+    if (!/^weapon\./.test(filter.id)) {
+      if (Number.isFinite(filter.min)) filter.min = Math.floor(filter.min);
+      if (Number.isFinite(filter.max)) filter.max = Math.floor(filter.max);
+      if (filter.bounds) {
+        filter.bounds = {
+          roll: Number.isFinite(filter.bounds.roll) ? Math.floor(filter.bounds.roll) : filter.bounds.roll,
+          min: Math.floor(filter.bounds.min),
+          max: Math.floor(filter.bounds.max)
+        };
+      }
+    }
   }
 
   const limit = clampListingLimit(listingLimit);

@@ -281,6 +281,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       ? `<span class="roll-dual-wrap" data-roll-dual-single="${parts.length <= 1 ? '1' : '0'}">
            <span class="roll-dual-rail" data-roll-rail="${esc(filter.id)}">
              <span class="roll-dual-fill" style="left:${handlePct(uniqueValues[0])}%;right:${100 - handlePct(uniqueValues[1])}%"></span>
+             ${Number.isFinite(filter.bounds.roll) ? `<span class="roll-dual-tick" style="left:${handlePct(filter.bounds.roll)}%" title="Item roll: ${filter.bounds.roll}"></span>` : ''}
              <button class="roll-dual-handle" data-roll-handle="${esc(filter.id)}" data-roll-handle-index="0"
                style="left:${handlePct(uniqueValues[0])}%" aria-label="Low roll"></button>
              <button class="roll-dual-handle" data-roll-handle="${esc(filter.id)}" data-roll-handle-index="1"

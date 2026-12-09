@@ -701,6 +701,18 @@
   background: var(--brass);
 }
 
+.roll-dual-tick {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(240, 235, 220, 0.9);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 3;
+}
+
 .roll-dual-handle {
   position: absolute;
   top: 5px;
