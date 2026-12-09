@@ -5,6 +5,7 @@ const { app, ipcMain, BrowserWindow } = require('electron');
 let updater = null;
 let registered = false;
 let autoCheckTimer = null;
+let installWanted = false;
 
 let state = {
   status: app.isPackaged ? 'idle' : 'dev',
@@ -45,6 +46,8 @@ async function checkForUpdates(manual = false) {
     return state;
   }
   if (state.status === 'checking' || state.status === 'downloading') return state;
+  // A click on Update means "do the whole thing": download and install.
+  if (manual) installWanted = true;
 
   setState({ status: 'checking', message: 'Checking for updates…', percent: 0 });
   try {
@@ -106,6 +109,7 @@ function initUpdater() {
     });
   });
   updater.on('update-not-available', () => {
+    installWanted = false;
     setState({
       status: 'current',
       availableVersion: null,
@@ -128,8 +132,20 @@ function initUpdater() {
       message: `Update ${info.version} is ready — restart Sarn to install it.`,
       checkedAt: new Date().toISOString()
     });
+    if (installWanted) {
+      installWanted = false;
+      setState({
+        status: 'downloaded',
+        availableVersion: info.version,
+        percent: 100,
+        message: `Installing ${info.version}… Sarn will restart.`,
+        checkedAt: new Date().toISOString()
+      });
+      setTimeout(() => installUpdate(), 1200);
+    }
   });
   updater.on('error', (error) => {
+    installWanted = false;
     setState({ status: 'error', message: `Update error: ${error.message}` });
   });
 
