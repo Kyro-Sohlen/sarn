@@ -229,6 +229,19 @@ function resolveMod(mod, index, prefer = null, options = {}) {
     };
   }
 
+  // Socketed support gems print "... Concentrated Effect Support". The trade
+  // site exposes several variants; the searchable one is usually the
+  // explicit.effect_* stat with the full printed text.
+  if (/^Socketed Gems are Supported by Level/i.test(String(mod.text || '').trim())) {
+    const supportKey = normalizeText(mod.text);
+    const supportCandidates = index.get(supportKey) || [];
+    const support =
+      supportCandidates.find((entry) => /^explicit\.effect_/.test(entry.id)) ||
+      supportCandidates.find((entry) => /^explicit\.indexable_support_/.test(entry.id)) ||
+      supportCandidates.find((entry) => entry.type === 'explicit');
+    if (support) return finish({ ...support, confidence: 'exact' });
+  }
+
   for (const key of signVariants(mod.text)) {
     const candidates = index.get(key) || [];
     if (!candidates.length) continue;

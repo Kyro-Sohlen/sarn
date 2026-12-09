@@ -176,11 +176,11 @@ try {
   const cache = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA || '', 'Sarn', 'Cache', 'trade-stats-poe1.json'), 'utf8'));
   for (const group of cache.groups || []) {
     for (const entry of group.entries || []) {
+      insertTradeStatText.run(normalizeStat(entry.text), entry.type, entry.id, entry.text);
       const match = /stat_(\d+)$/.exec(entry.id);
       if (!match) continue;
       if (!tradeByHash.has(match[1])) tradeByHash.set(match[1], []);
       tradeByHash.get(match[1]).push(entry);
-      insertTradeStatText.run(normalizeStat(entry.text), entry.type, entry.id, entry.text);
     }
   }
 } catch {

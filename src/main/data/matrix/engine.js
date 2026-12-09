@@ -240,16 +240,17 @@ class MatrixEngine {
         .prepare('SELECT stat_id, stat_text, stat_type FROM modifier_trade_stats WHERE modifier_id = ?')
         .all(row.modifier_id)
     }));
-    const chosenBase = chooseDomain(candidates, context);
-    const chosen = refineCandidate(chosenBase, candidates, context);
+    const chosenBase = chooseDomain(candidates, { ...context, text });
+    const chosen = refineCandidate(chosenBase, candidates, { ...context, text });
     const wantedType = expectedTradeType(chosen.code);
+    const canonicalText = normalized;
     const canonical = this.db
       .prepare(
         `SELECT stat_id, stat_text, stat_type FROM trade_stat_texts
          WHERE normalized = ? AND stat_type = ?
          ORDER BY id LIMIT 1`
       )
-      .get(normalized, wantedType);
+      .get(canonicalText, wantedType);
     const tradeStat = canonical || pickTradeStat(chosen.statIds, chosen.code);
     return {
       normalized,

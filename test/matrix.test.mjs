@@ -80,6 +80,15 @@ test('unknown stat is preserved and classified as unknown', () => {
   assert.equal(result.stats[0].classification.domain, 'unknown_unclassified');
 });
 
+test('socketed support uses the searchable effect stat', () => {
+  const support = engine.classify(
+    'Socketed Gems are Supported by Level 20 Concentrated Effect Support',
+    { type: 'explicit' }
+  );
+  assert.equal(support.domain, 'socketed_gem_or_rune');
+  assert.equal(support.tradeStat?.stat_id, 'explicit.effect_3293595800');
+});
+
 test('explicit unique stat does not inherit the crafted trade-stat variant', () => {
   const suppress = engine.classify('+15% chance to Suppress Spell Damage', { type: 'explicit' });
   assert.equal(suppress.domain, 'explicit_suffix');
