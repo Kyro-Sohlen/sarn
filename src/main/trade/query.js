@@ -37,14 +37,25 @@ function buildQuery(
     mapBonuses = true
   } = {}
 ) {
-  const stats = filters.map((filter) => {
-    const entry = { id: filter.id, disabled: false, hide: false };
+  const heist = {};
+  for (const filter of filters) {
+    if (!/^heist_/.test(filter.id)) continue;
     const value = {};
     if (Number.isFinite(filter.min)) value.min = filter.min;
     if (Number.isFinite(filter.max)) value.max = filter.max;
-    if (Object.keys(value).length) entry.value = value;
-    return entry;
-  });
+    if (Object.keys(value).length) heist[filter.id] = value;
+  }
+
+  const stats = filters
+    .filter((filter) => !/^heist_/.test(filter.id))
+    .map((filter) => {
+      const entry = { id: filter.id, disabled: false, hide: false };
+      const value = {};
+      if (Number.isFinite(filter.min)) value.min = filter.min;
+      if (Number.isFinite(filter.max)) value.max = filter.max;
+      if (Object.keys(value).length) entry.value = value;
+      return entry;
+    });
 
   const query = {
     status: { option: STATUS },
@@ -129,6 +140,11 @@ function buildQuery(
   if (Object.keys(misc).length) {
     query.filters = query.filters || {};
     query.filters.misc_filters = { filters: misc };
+  }
+
+  if (Object.keys(heist).length) {
+    query.filters = query.filters || {};
+    query.filters.heist_filters = { filters: heist };
   }
 
   // Corruption is deliberately NOT filtered: it would hide most of the market.

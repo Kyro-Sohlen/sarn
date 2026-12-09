@@ -348,11 +348,16 @@ function summaryHtml(result, compact = false, ctx = {}) {
   const title = named ? item.name || item.baseType : item.baseType;
   const kind = named ? item.baseType : item.itemClass;
   const subtitle = [kind, ...flags].filter(Boolean).join(' · ');
+  const dust = result.dust;
+  const dustLine = dust
+    ? `<div class="dust-line" title="Kingsmarch disenchant value. Formula: 5 × floor(25 × per-item value × clamp(ilvl−64,1,20) × quality/influence factor).">Dust ≈ <strong>${Number(dust.value).toLocaleString('en-US')}</strong>${dust.assumedIlvl ? ' (ilvl 84 assumed)' : ` (ilvl ${dust.ilvl})`}${dust.quality ? ` · ${dust.quality}% quality` : ''}</div>`
+    : '';
 
   return `
     <section class="card">
       <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
       <div class="muted small">${esc(subtitle)}</div>
+      ${dustLine}
       ${Number.isFinite(result.total) && !result.filters.length ? `<p class="found-line">${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now</p>` : ''}
     </section>`;
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.66.0 — 2026-12-09 — blueprint filters and unique dust
+
+- Blueprints parse `Wings Revealed`, `Escape Routes Revealed` and `Reward Rooms Revealed`
+  and expose them as trade `heist_filters` sliders (set the slider to the max for a fully
+  revealed blueprint).
+- Blueprint job requirements (`Demolition`, `Trap Disarmament`, `Agility`, …) are listed as
+  optional filters; tick one to require that job level.
+- Unique cards show the **Kingsmarch disenchant (Thaumaturgic Dust)** estimate, using the
+  PoEDB value table and the exact formula. When the tooltip has no item level, ilvl 84 is
+  assumed and labelled.
+- Added `scripts/fetch-dust.mjs` and `data/poe1-dust.json` (1522 uniques).
+
 ## 0.65.0 — 2026-12-09 — deliberate Alt+S timing, cleaner unique OCR
 
 - `Alt+S` now waits for Alt/Ctrl/Shift release, then **1 second** before opening the

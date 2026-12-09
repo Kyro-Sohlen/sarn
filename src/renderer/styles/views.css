@@ -196,6 +196,18 @@
 .rarity-magic { color: #93a8e0; }
 .rarity-normal { color: #c9ccd1; }
 
+.dust-line {
+  margin-top: 6px;
+  color: #d7b06b;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.dust-line strong {
+  color: #f0cf8f;
+  font-weight: 600;
+}
+
 .listing-list {
   display: flex;
   flex-direction: column;

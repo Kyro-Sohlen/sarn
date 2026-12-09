@@ -406,7 +406,6 @@ function buildItemText(
   let misses = 0;
   for (let index = choice.index + 1; index < lines.length && index <= choice.index + 18; index += 1) {
     const line = lines[index];
-    if (process.env.DEBUG_OCR) console.log('[ocr]', JSON.stringify(line), isModLine(line), isNoise(line), META.test(line));
     if (/^requires\b/i.test(line)) continue;
     if (isModLine(line)) {
       const cleaned = tidyMod(line);

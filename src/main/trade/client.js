@@ -13,6 +13,7 @@
 
 const { request, cooldownFor, HttpError } = require('./http');
 const { parseItem, isMercenaryWarrant, shouldPriceAsCurrency } = require('./item-parser');
+const { uniqueDust } = require('./dust');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
@@ -45,6 +46,72 @@ function unsupportedKind(item) {
   if (item.rarity === 'currency') return 'currency';
   if (item.rarity === 'divination card') return 'divination card';
   return null;
+}
+
+/** Heist blueprint reveal filters, mapped to the trade site's heist_filters. */
+function blueprintGroups(item) {
+  const blueprint = item.blueprint;
+  if (!blueprint) return [];
+  const defs = [
+    ['heist_wings', 'Wings Revealed', blueprint.wings, true],
+    ['heist_escape_routes', 'Escape Routes Revealed', blueprint.escapeRoutes, true],
+    ['heist_reward_rooms', 'Reward Rooms Revealed', blueprint.rewardRooms, true]
+  ];
+  const groups = [];
+  for (const [id, text, value, enabledByDefault] of defs) {
+    if (!value || !Number.isFinite(value.revealed) || !Number.isFinite(value.max)) continue;
+    groups.push({
+      id,
+      key: id,
+      text,
+      display: `${text} (${value.revealed}/${value.max})`,
+      tier: null,
+      pseudo: false,
+      mercenary: null,
+      linkGroup: null,
+      mods: [],
+      roll: value.revealed,
+      min: value.revealed,
+      max: null,
+      bounds: { roll: value.revealed, min: 0, max: value.max },
+      heist: true,
+      enabledByDefault
+    });
+  }
+
+  const jobs = [
+    ['lockpicking', 'heist_lockpicking', 'Lockpicking'],
+    ['brute_force', 'heist_brute_force', 'Brute Force'],
+    ['perception', 'heist_perception', 'Perception'],
+    ['demolition', 'heist_demolition', 'Demolition'],
+    ['counter_thaumaturgy', 'heist_counter_thaumaturgy', 'Counter-Thaumaturgy'],
+    ['trap_disarmament', 'heist_trap_disarmament', 'Trap Disarmament'],
+    ['agility', 'heist_agility', 'Agility'],
+    ['deception', 'heist_deception', 'Deception'],
+    ['engineering', 'heist_engineering', 'Engineering']
+  ];
+  for (const [key, id, text] of jobs) {
+    const level = Number(blueprint.jobs && blueprint.jobs[key]);
+    if (!Number.isFinite(level) || level <= 0) continue;
+    groups.push({
+      id,
+      key: id,
+      text,
+      display: `${text} (Level ${level})`,
+      tier: null,
+      pseudo: false,
+      mercenary: null,
+      linkGroup: null,
+      mods: [],
+      roll: level,
+      min: level,
+      max: null,
+      bounds: { roll: level, min: 0, max: 5 },
+      heist: true,
+      enabledByDefault: false
+    });
+  }
+  return groups;
 }
 
 /**
@@ -1041,6 +1108,7 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
+  const dust = item.rarity === 'unique' ? uniqueDust(item) : null;
   // Mercenary Warrants print "Item Class: Map Fragments", but they are searched as
   // items (skill/support filters), not bulk currency. Check this before the fragment
   // routing below, which would otherwise swallow every warrant.
@@ -1108,6 +1176,8 @@ async function priceCheck({
   }
 
   const grouped = groupFilters(resolutions, stats);
+  const heistGroups = blueprintGroups(item);
+  grouped.push(...heistGroups);
 
   // undefined = first look at this item, so tick the valuable rows; an explicit
   // array (even empty) is the user's own choice. Only rares get defaults: a
@@ -1148,15 +1218,28 @@ async function priceCheck({
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
-  const specs = attempt.mods.map((group) => {
-    const min = groupMin(group, item, mins, attempt.margin, attempt.rangeMin);
-    const max = Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null;
-    // Timeless jewels are identified by their seed; a range would mix outcomes.
-    if (/^explicit\.pseudo_timeless_jewel_/.test(group.id)) {
-      return { id: group.id, min: group.roll, max: group.roll };
-    }
-    return { id: group.id, min, max };
-  });
+  const specs = [
+    ...heistGroups
+      .filter((group) =>
+        enabledIds === undefined
+          ? group.enabledByDefault !== false
+          : enabledIds.includes(group.id)
+      )
+      .map((group) => ({
+        id: group.id,
+        min: Number.isFinite(mins[group.id]) ? Math.round(mins[group.id]) : group.roll,
+        max: null
+      })),
+    ...attempt.mods.map((group) => {
+      const min = groupMin(group, item, mins, attempt.margin, attempt.rangeMin);
+      const max = Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null;
+      // Timeless jewels are identified by their seed; a range would mix outcomes.
+      if (/^explicit\.pseudo_timeless_jewel_/.test(group.id)) {
+        return { id: group.id, min: group.roll, max: group.roll };
+      }
+      return { id: group.id, min, max };
+    })
+  ];
 
   // Built before the search so a rate-limited check still shows the item and its
   // stats instead of a bare error card.
@@ -1180,12 +1263,20 @@ async function priceCheck({
       display: group.display,
       tier: group.tier,
       pseudo: group.pseudo,
-      implicit: group.mods.every((mod) => mod.type === 'implicit'),
-      fractured: group.mods.every((mod) => mod.type === 'fractured'),
+      implicit: group.heist ? false : group.mods.every((mod) => mod.type === 'implicit'),
+      fractured: group.heist ? false : group.mods.every((mod) => mod.type === 'fractured'),
       mercenary: group.mercenary || null,
       linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
-      enabled: defaultIds.includes(group.id),
-      min: groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
+      enabled: group.heist
+        ? enabledIds === undefined
+          ? group.enabledByDefault !== false
+          : enabledIds.includes(group.id)
+        : defaultIds.includes(group.id),
+      min: group.heist
+        ? Number.isFinite(mins[group.id])
+          ? Math.round(mins[group.id])
+          : group.roll
+        : groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
       max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
       bounds
     };
@@ -1199,6 +1290,7 @@ async function priceCheck({
     item,
     league,
     isWarrant,
+    dust,
     filters
   };
 
@@ -1337,6 +1429,7 @@ async function priceCheck({
     ok: true,
     item,
     league,
+    dust,
     category,
     isWarrant,
     reducedFrom: appliedSpecs.length < specs.length ? specs.length : null,

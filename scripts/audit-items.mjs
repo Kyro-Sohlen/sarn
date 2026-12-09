@@ -160,6 +160,7 @@ const fixtures = [
   ['wombgift-provisioning.txt', (item) => item.itemClass === 'Wombgifts' && item.hiveblood === 1239],
   ['valdo-death-vault.txt', (item) => item.mapArea === 'Maze' && /Foil Veil of the Night/.test(item.reward || '')],
   ['simplex-amulet.txt', (item) => item.rarity === 'normal' && item.baseType === 'Simplex Amulet'],
+  ['blueprint-tunnels.txt', (item) => item.blueprint?.wings?.revealed === 1 && item.blueprint?.jobs?.demolition === 4],
   ['map-abandoned-solace.txt', (item) => item.mapTier === 16 && item.mapBonus?.map_iir === 26],
   ['map-steel-trek.txt', (item) => item.mapTier === 16 && /Originator/i.test(item.mods.map((mod) => mod.text).join(' '))],
   ['map-ominous-trek.txt', (item) => item.mapTier === 16 && item.mods.some((mod) => /Critical Strike Multiplier/.test(mod.text))]

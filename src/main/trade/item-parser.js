@@ -153,7 +153,8 @@ function parseItem(raw) {
     mirrored: false,
     sockets: [],
     mods: [],
-    flags: []
+    flags: [],
+    blueprint: null
   };
 
   const sections = [];
@@ -252,6 +253,32 @@ function parseItem(raw) {
       item.mercenaryLevel = Number(trimmed.replace(/^Mercenary Level:\s*/i, '')) || null;
     }
     if (/^Build:/i.test(trimmed)) item.mercenaryBuild = trimmed.replace(/^Build:\s*/i, '').trim();
+    if (!item.blueprint && /blueprint/i.test(item.itemClass || '')) {
+      item.blueprint = { jobs: {} };
+    }
+    if (/^Blueprints?$/i.test(trimmed)) {
+      item.blueprint = item.blueprint || { jobs: {} };
+    }
+    const reveal = /^(Wings Revealed|Escape Routes Revealed|Reward Rooms Revealed):\s*(\d+)\s*\/\s*(\d+)/i.exec(
+      trimmed
+    );
+    if (reveal) {
+      item.blueprint = item.blueprint || { jobs: {} };
+      const key = {
+        'wings revealed': 'wings',
+        'escape routes revealed': 'escapeRoutes',
+        'reward rooms revealed': 'rewardRooms'
+      }[reveal[1].toLowerCase()];
+      if (key) item.blueprint[key] = { revealed: Number(reveal[2]), max: Number(reveal[3]) };
+    }
+    const job = /^Requires\s+(Lockpicking|Brute Force|Perception|Demolition|Counter-Thaumaturgy|Trap Disarmament|Agility|Deception|Engineering)(?:\s*\(Level\s*(\d+))?/i.exec(
+      trimmed
+    );
+    if (job) {
+      item.blueprint = item.blueprint || { jobs: {} };
+      const key = job[1].toLowerCase().replace(/[^a-z]+/g, '_');
+      item.blueprint.jobs[key] = Number(job[2]) || 0;
+    }
     if (/^Quality:/i.test(trimmed)) {
       const match = trimmed.match(/([+-]?\d+)%/);
       if (match) item.quality = Number(match[1]);
