@@ -28,6 +28,18 @@ function render() {
     return;
   }
 
+  const zoneName = (state.zone && state.zone.name) || '';
+  if (/Hideout$/i.test(zoneName)) {
+    listEl.innerHTML = '<li class="tasks-empty">Home sweet home.</li>';
+    fit();
+    return;
+  }
+  if (/(?:^|\s)Map$/i.test(zoneName) || /Maven's Invitation/i.test(zoneName)) {
+    listEl.innerHTML = '<li class="tasks-empty">You are mapping.</li>';
+    fit();
+    return;
+  }
+
   const guide = Array.isArray(state.guide) ? state.guide : [];
   const nextGuide = !guide.length && state.nextZone && Array.isArray(state.nextZone.guide)
     ? state.nextZone.guide.slice(0, 1)

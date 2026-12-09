@@ -91,7 +91,7 @@ function areaCard(tracker) {
       <div class="guide-section-label">In this area</div>
       <ul class="guide-list">${here.map((objective) => objectiveLine(objective)).join('')}</ul>`;
   } else if (hideout) {
-    body = `<p class="guide-hint">Stash, vendors, and portals. The next campaign step is below when one is known.</p>`;
+    body = `<p class="guide-hint">Home sweet home. Stash, vendors and portals are all here.</p>`;
   } else if (map) {
     body = `<p class="guide-hint">You are mapping. Campaign guidance is hidden here.</p>`;
   } else {
