@@ -191,6 +191,7 @@ function parseItem(raw) {
     socketGroups: [],
     links: 0,
     mods: [],
+    influences: [],
     flags: [],
     blueprint: null,
     defences: null,
@@ -343,6 +344,12 @@ function parseItem(raw) {
 
   for (const line of lines) {
     const trimmed = line.trim();
+    const influence = /^(Shaper|Elder|Crusader|Hunter|Redeemer|Warlord|Searing Exarch|Eater of Worlds) Item$/i.exec(trimmed);
+    if (influence) {
+      const name = influence[1].toLowerCase().replace(/\s+/g, '_');
+      if (!item.influences.includes(name)) item.influences.push(name);
+      continue;
+    }
     if (/^Item Level:/i.test(trimmed)) item.itemLevel = Number(trimmed.replace(/^Item Level:\s*/i, '')) || null;
     // Maps print their tier inside the type line: "Ceremonial Map (Tier 11)".
     const mapTier = /\(Tier (\d+)\)/i.exec(trimmed);
@@ -448,6 +455,7 @@ function parseItem(raw) {
     for (const line of sections[index]) {
       const trimmed = line.trim();
       if (!trimmed || isMetadata(trimmed)) continue;
+      if (/^(Shaper|Elder|Crusader|Hunter|Redeemer|Warlord|Searing Exarch|Eater of Worlds) Item$/i.test(trimmed)) continue;
       if (/^(Place into|Right click|Can be exchanged|This item|Grand Spectrum)/i.test(trimmed)) continue;
 
       if (ADVANCED_HEADER.test(trimmed)) {

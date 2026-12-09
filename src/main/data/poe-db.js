@@ -14,16 +14,15 @@ const path = require('node:path');
 const DATA_DIR = path.join(__dirname, '..', '..', '..', 'data', 'poe1', 'pob');
 const BASE_DIR = path.join(DATA_DIR, 'Bases');
 const UNIQUE_DIR = path.join(DATA_DIR, 'Uniques');
-const MOD_FILES = [
-  'ModItem.json',
-  'ModItemExclusive.json',
-  'ModExplicit.json',
-  'ModImplicit.json',
-  'ModJewel.json',
-  'ModJewelCluster.json',
-  'ModFoulborn.json'
-];
-
+function listModFiles() {
+  try {
+    return fs
+      .readdirSync(DATA_DIR)
+      .filter((name) => /^Mod.*\.json$/.test(name) && name !== 'ModCache.json');
+  } catch {
+    return [];
+  }
+}
 let cache = null;
 
 function readJson(file) {
@@ -103,7 +102,7 @@ function loadUniques() {
 
 function loadMods() {
   const mods = [];
-  for (const file of MOD_FILES) {
+  for (const file of listModFiles()) {
     const data = readJson(path.join(DATA_DIR, file));
     if (!data || typeof data !== 'object') continue;
     for (const [key, mod] of Object.entries(data)) {

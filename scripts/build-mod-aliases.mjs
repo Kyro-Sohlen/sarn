@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const DATA = path.resolve('data/poe1/pob');
 const TRADE = path.join(process.env.APPDATA || '', 'Sarn', 'Cache', 'trade-stats-poe1.json');
-const MOD_FILES = fs.readdirSync(DATA).filter((name) => /^Mod.*\.json$/.test(name));
+const MOD_FILES = fs.readdirSync(DATA).filter((name) => /^Mod.*\.json$/.test(name) && name !== 'ModCache.json');
 
 function normalize(text) {
   return String(text || '')

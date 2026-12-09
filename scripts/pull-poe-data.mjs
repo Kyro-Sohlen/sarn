@@ -30,8 +30,25 @@ const files = [
   `${ROOT}/ModExplicit.json`,
   `${ROOT}/ModImplicit.json`,
   `${ROOT}/ModJewel.json`,
+  `${ROOT}/ModJewelAbyss.json`,
+  `${ROOT}/ModJewelCharm.json`,
   `${ROOT}/ModJewelCluster.json`,
-  `${ROOT}/ModFoulborn.json`
+  `${ROOT}/ModFoulborn.json`,
+  `${ROOT}/ModFoulbornMap.json`,
+  `${ROOT}/ModCorrupted.json`,
+  `${ROOT}/ModDelve.json`,
+  `${ROOT}/ModEldritch.json`,
+  `${ROOT}/ModFlask.json`,
+  `${ROOT}/ModGraft.json`,
+  `${ROOT}/ModMap.json`,
+  `${ROOT}/ModMaster.json`,
+  `${ROOT}/ModMercenary.json`,
+  `${ROOT}/ModNecropolis.json`,
+  `${ROOT}/ModScalability.json`,
+  `${ROOT}/ModScourge.json`,
+  `${ROOT}/ModSynthesis.json`,
+  `${ROOT}/ModTincture.json`,
+  `${ROOT}/ModVeiled.json`
 ];
 
 fs.mkdirSync(OUT, { recursive: true });

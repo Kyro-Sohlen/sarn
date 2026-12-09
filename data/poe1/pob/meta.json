@@ -1,7 +1,7 @@
 {
   "source": "repoe-fork/pob-data",
   "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
-  "downloaded": "2026-12-09T19:36:02.402Z",
+  "downloaded": "2026-12-09T20:35:03.207Z",
   "files": [
     {
       "file": "Bases\\amulet.json",
@@ -92,6 +92,106 @@
       "bytes": 26404
     },
     {
+      "file": "ClusterJewels.json",
+      "bytes": 35928
+    },
+    {
+      "file": "ModCorrupted.json",
+      "bytes": 153379
+    },
+    {
+      "file": "ModDelve.json",
+      "bytes": 128426
+    },
+    {
+      "file": "ModEldritch.json",
+      "bytes": 2091446
+    },
+    {
+      "file": "ModExplicit.json",
+      "bytes": 2098801
+    },
+    {
+      "file": "ModFlask.json",
+      "bytes": 118512
+    },
+    {
+      "file": "ModFoulborn.json",
+      "bytes": 149564
+    },
+    {
+      "file": "ModFoulbornMap.json",
+      "bytes": 25854
+    },
+    {
+      "file": "ModGraft.json",
+      "bytes": 218949
+    },
+    {
+      "file": "ModImplicit.json",
+      "bytes": 3158284
+    },
+    {
+      "file": "ModItem.json",
+      "bytes": 4357783
+    },
+    {
+      "file": "ModItemExclusive.json",
+      "bytes": 3468224
+    },
+    {
+      "file": "ModJewel.json",
+      "bytes": 191169
+    },
+    {
+      "file": "ModJewelAbyss.json",
+      "bytes": 381705
+    },
+    {
+      "file": "ModJewelCharm.json",
+      "bytes": 115707
+    },
+    {
+      "file": "ModJewelCluster.json",
+      "bytes": 347673
+    },
+    {
+      "file": "ModMap.json",
+      "bytes": 12614
+    },
+    {
+      "file": "ModMaster.json",
+      "bytes": 301327
+    },
+    {
+      "file": "ModMercenary.json",
+      "bytes": 12731
+    },
+    {
+      "file": "ModNecropolis.json",
+      "bytes": 23255
+    },
+    {
+      "file": "ModScalability.json",
+      "bytes": 1386729
+    },
+    {
+      "file": "ModScourge.json",
+      "bytes": 549116
+    },
+    {
+      "file": "ModSynthesis.json",
+      "bytes": 525007
+    },
+    {
+      "file": "ModTincture.json",
+      "bytes": 29414
+    },
+    {
+      "file": "ModVeiled.json",
+      "bytes": 172565
+    },
+    {
       "file": "Uniques\\amulet.json",
       "bytes": 60589
     },
@@ -156,6 +256,18 @@
       "bytes": 44996
     },
     {
+      "file": "Uniques\\Special\\BoundByDestiny.json",
+      "bytes": 18477
+    },
+    {
+      "file": "Uniques\\Special\\race.json",
+      "bytes": 3188
+    },
+    {
+      "file": "Uniques\\Special\\WatchersEye.json",
+      "bytes": 47001
+    },
+    {
       "file": "Uniques\\staff.json",
       "bytes": 29339
     },
@@ -170,51 +282,8 @@
     {
       "file": "Uniques\\wand.json",
       "bytes": 18000
-    },
-    {
-      "file": "Uniques\\Special\\WatchersEye.json",
-      "bytes": 47001
-    },
-    {
-      "file": "Uniques\\Special\\BoundByDestiny.json",
-      "bytes": 18477
-    },
-    {
-      "file": "Uniques\\Special\\race.json",
-      "bytes": 3188
-    },
-    {
-      "file": "ClusterJewels.json",
-      "bytes": 35928
-    },
-    {
-      "file": "ModItem.json",
-      "bytes": 4357783
-    },
-    {
-      "file": "ModItemExclusive.json",
-      "bytes": 3468224
-    },
-    {
-      "file": "ModExplicit.json",
-      "bytes": 2098801
-    },
-    {
-      "file": "ModImplicit.json",
-      "bytes": 3158284
-    },
-    {
-      "file": "ModJewel.json",
-      "bytes": 191169
-    },
-    {
-      "file": "ModJewelCluster.json",
-      "bytes": 347673
-    },
-    {
-      "file": "ModFoulborn.json",
-      "bytes": 149564
     }
   ],
-  "commitDate": "2026-12-09T12:11:14Z"
+  "commitDate": "2026-12-09T12:11:14Z",
+  "modDomains": 24
 }
