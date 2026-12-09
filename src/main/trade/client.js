@@ -1844,18 +1844,33 @@ async function priceCheck({
     : item.mods
         .filter((mod) => !mod.unscalable)
         .map((mod) => {
-          if (mod.statId) {
-            const stat = stats.byId.get(mod.statId);
+          // Normal stat searches use the explicit version of a fractured/crafted
+          // affix. The fractured/crafted ids belong to base search only.
+          const effective =
+            exactBase === true
+              ? mod
+              : mod.type === 'fractured' || mod.type === 'crafted'
+                ? { ...mod, type: 'explicit', label: null, sourceType: 'fractured' }
+                : mod;
+          const localSpeedOnArmour =
+            /gloves|boots|helmet|body|armour|quiver/i.test(item.itemClass || '') &&
+            /Attack Speed|Cast Speed/i.test(effective.text);
+          const preferLocal = isEquipment(item.itemClass) && !localSpeedOnArmour;
+
+          if (effective.statId) {
+            const stat = stats.byId.get(effective.statId);
             return {
-              mod,
-              stat: stat ? { id: stat.id, text: stat.text, type: mod.type, confidence: 'exact' } : null
+              mod: effective,
+              stat: stat
+                ? { id: stat.id, text: stat.text, type: effective.type, confidence: 'exact' }
+                : null
             };
           }
           return {
-            mod,
-            stat: /^Socketed Gems are Supported by/i.test(mod.text)
+            mod: effective,
+            stat: /^Socketed Gems are Supported by/i.test(effective.text)
               ? null
-              : resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
+              : resolveMod(effective, stats.index, effective.type, { preferLocal })
           };
         })
         // Local defence rolls are already baked into the armour/evasion/ES property
@@ -1894,7 +1909,15 @@ async function priceCheck({
       ? item.rarity === 'unique'
         ? defaultEnabledIds(grouped, item, 6)
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
-          ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
+          ? (() => {
+              const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4);
+              // Fractured affixes are normal explicit stats in the default
+              // search. Keep them selected even when they are not in the top N.
+              const fractured = grouped
+                .filter((group) => group.mods.some((mod) => mod.sourceType === 'fractured'))
+                .map((group) => group.id);
+              return [...new Set([...ids, ...fractured])];
+            })()
           : []
       : enabledIds;
   // Support gems follow their skill in the clipboard when it prints links, but the
