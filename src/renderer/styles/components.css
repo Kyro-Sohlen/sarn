@@ -81,6 +81,12 @@
   color: var(--text);
 }
 
+.btn-ghost.is-on {
+  color: var(--brass-bright);
+  border-color: rgba(201, 169, 106, 0.45);
+  background: rgba(201, 169, 106, 0.12);
+}
+
 .btn-primary {
   border-color: var(--brass-line);
   background: linear-gradient(180deg, rgba(201, 169, 106, 0.22), rgba(201, 169, 106, 0.12));

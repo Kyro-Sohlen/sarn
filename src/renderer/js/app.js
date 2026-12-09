@@ -57,6 +57,15 @@ function renderChrome() {
   document.getElementById('game-label').textContent =
     settings.gameProfile === 'poe1' ? 'Path of Exile 1' : 'Path of Exile 2';
   document.getElementById('view-title').textContent = TITLES[ctx.view] || 'Sarn';
+  const pinned = Boolean(settings.companion && settings.companion.tasksPinned);
+  const pinButton = document.getElementById('btn-pin');
+  if (pinButton) {
+    pinButton.classList.toggle('is-on', pinned);
+    pinButton.setAttribute('aria-pressed', String(pinned));
+    pinButton.title = pinned
+      ? 'Unpin the mini task panel'
+      : 'Pin the mini task panel — stays visible when the companion is closed';
+  }
   document.getElementById('status-version').textContent = `v${ctx.state.version}`;
 
   const statusbar = document.getElementById('statusbar');
@@ -400,6 +409,17 @@ function bindChrome() {
 
   document.getElementById('btn-hide').addEventListener('click', () => window.sarn.hideWindow());
   document.getElementById('btn-refresh').addEventListener('click', () => refresh());
+
+  const pinButton = document.getElementById('btn-pin');
+  pinButton?.addEventListener('click', async () => {
+    await togglePinned();
+    const pinned = Boolean(ctx.state.settings.companion && ctx.state.settings.companion.tasksPinned);
+    pinButton.classList.toggle('is-on', pinned);
+    pinButton.setAttribute('aria-pressed', String(pinned));
+    pinButton.title = pinned
+      ? 'Unpin the mini task panel'
+      : 'Pin the mini task panel — stays visible when the companion is closed';
+  });
 
   // Escape is the panic hatch: whatever state you are in, hand the mouse back.
   document.addEventListener('keydown', (event) => {
