@@ -949,6 +949,7 @@ const STAT_WEIGHTS = {
     { match: /Adds # to # .*Damage/i, weight: 0.7 }
   ],
   armour: [
+    { match: /Supported by Level|Socketed Gems are Supported/i, weight: 1 },
     { match: /maximum Life/i, weight: 1 },
     { match: /total Elemental Resistance/i, weight: 1 },
     { match: /to Level of all .*Gems/i, weight: 1 },
@@ -987,6 +988,7 @@ const STAT_WEIGHTS = {
   ],
   jewellery: [
     { match: /Damage over Time Multiplier/i, weight: 0.9 },
+    { match: /Supported by Level|Socketed Gems are Supported/i, weight: 1 },
     { match: /to Level of all .*Gems/i, weight: 1 },
     { match: /Reservation Efficiency/i, weight: 0.95 },
     { match: /Attribute Requirements/i, weight: 0.9 },
@@ -1795,6 +1797,7 @@ async function priceCheck({
     const variantSensitive =
       /^Replica\s/i.test(item.name) ||
       /^Watcher'?s Eye$/i.test(item.name) ||
+      /foulborn|vestigial|relic/i.test(item.variant || '') ||
       /^(?:Vestigial|Foulborn)\s/i.test(item.baseType || '') ||
       item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
     if (!variantSensitive) {
@@ -1922,9 +1925,7 @@ async function priceCheck({
           }
           return {
             mod: effective,
-            stat: /^Socketed Gems are Supported by/i.test(effective.text)
-              ? null
-              : resolveMod(effective, stats.index, effective.type, { preferLocal })
+            stat: resolveMod(effective, stats.index, effective.type, { preferLocal })
           };
         })
         // Local defence rolls are already baked into the armour/evasion/ES property

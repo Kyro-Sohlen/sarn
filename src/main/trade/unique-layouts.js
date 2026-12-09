@@ -200,7 +200,7 @@ function applyLayout(item, layout, ocrMods) {
         value: Number.isFinite(values[index]) ? values[index] : part.value
       })),
       bounds: entry.bounds,
-      statId: entry.support ? null : entry.statId,
+      statId: entry.statId,
       tier: null,
       unscalable: false
     };
