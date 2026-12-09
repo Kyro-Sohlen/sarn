@@ -1826,6 +1826,19 @@ async function priceCheck({
       first.label = null;
     }
   }
+  if (item.rarity === 'unique' && !item.variant) {
+    if (/^Vestigial\s/i.test(item.baseType || '')) item.variant = 'vestigial';
+    else if (/^Foulborn\s/i.test(item.baseType || '')) item.variant = 'foulborn';
+  }
+  for (const mod of item.mods || []) {
+    const domains = poeDb.classifyText(mod.text);
+    if (domains.length) mod.domains = domains;
+    if (item.variant && domains.includes(item.variant)) {
+      mod.label = item.variant;
+    } else if ((!mod.label || mod.label === 'explicit') && domains.length === 1 && domains[0] !== 'explicit') {
+      mod.label = domains[0];
+    }
+  }
   const dust = item.rarity === 'unique' ? uniqueDust(item) : null;
   const dustUnknown = item.rarity === 'unique' && !Number.isFinite(item.itemLevel);
   // Mercenary Warrants print "Item Class: Map Fragments", but they are searched as

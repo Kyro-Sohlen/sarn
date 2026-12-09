@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-09T20:45:01.887Z",
+  "files": 24,
+  "texts": 60463,
+  "uniqueTexts": 7525,
+  "crossDomainTexts": 6923,
+  "categories": {
+    "abyss": 335,
+    "cluster": 386,
+    "corrupted": 251,
+    "explicit": 5864,
+    "jewel": 335,
+    "crafted": 229,
+    "eldritch": 665,
+    "implicit": 4106,
+    "necropolis": 51,
+    "foulborn": 348,
+    "graft": 175,
+    "synthesis": 514,
+    "veiled": 276,
+    "scourge": 418,
+    "delve": 202,
+    "charm": 151,
+    "mercenary": 32,
+    "tincture": 19,
+    "flask": 89,
+    "map": 1,
+    "scalable": 1
+  }
+}

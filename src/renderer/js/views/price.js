@@ -454,6 +454,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
 
   const flags = [
     item.itemLevel ? `ilvl ${item.itemLevel}` : '',
+    item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
     item.links >= 5 ? `${item.links}L` : '',

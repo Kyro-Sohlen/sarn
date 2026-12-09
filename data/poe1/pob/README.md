@@ -7,6 +7,7 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - Downloaded: 2026-12-09
 - Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes, 59,764 mods across 24 domains
 - Mod aliases: 7,199 unambiguous text → trade-stat mappings
+- Mod categories: 7,525 normalized templates classified by domain
 - Mod audit: 30,153 trade-hash matches, 4,919 text matches, 20,998 legacy/untradeable, 727 ambiguous omitted
 - Influence domains covered: Shaper, Elder, Crusader, Hunter, Redeemer, Warlord, Searing Exarch, Eater of Worlds
 - Mod pools include spawn tags, level requirements, affix type and trade hashes.

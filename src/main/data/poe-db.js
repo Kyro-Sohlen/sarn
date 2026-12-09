@@ -25,6 +25,15 @@ function listModFiles() {
 }
 let cache = null;
 
+function normalizeModText(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\d+(?:\.\d+)?/g, '#')
+    .replace(/[-+]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -142,6 +151,18 @@ function uniqueDefinitions(name) {
   return load().uniques.get(String(name || '')) || [];
 }
 
+function classifyText(text) {
+  const data = load();
+  if (!data.categories) {
+    try {
+      data.categories = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'mod-categories.json'), 'utf8'));
+    } catch {
+      data.categories = {};
+    }
+  }
+  return data.categories[normalizeModText(text)] || [];
+}
+
 function modWeightForBase(mod, base) {
   if (!base || !Array.isArray(mod.weightKey) || !Array.isArray(mod.weightVal)) return 0;
   let weight = 0;
@@ -171,5 +192,6 @@ module.exports = {
   baseInfo,
   clusterInfo,
   uniqueDefinitions,
+  classifyText,
   modPoolFor
 };
