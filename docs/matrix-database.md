@@ -1,0 +1,155 @@
+# Sarn Item & Modifier Matrix Database
+
+This document is the contract for the local PoE database and the recognition
+engine. It exists so data updates are inserted into defined tables instead of
+becoming another pile of downloaded JSON.
+
+## Goals
+
+- Recognize an item from **parsed stats**, not only its copied name/header.
+- Classify every stat into its exact domain and slot role.
+- Preserve 100% of parsed lines during enrichment.
+- No network request is required to identify the item or build filters.
+- Keep PoE 1 and PoE 2 data separated by `game_id`.
+- Keep unknown data visible as `unknown_unclassified` instead of dropping it.
+
+## Storage
+
+Canonical database: `data/poe1/db/sarn-poe1.sqlite`.
+
+Schema: `src/main/data/matrix/schema.sql`.
+
+| Table | Key | Purpose |
+| --- | --- | --- |
+| `games` | `id` | `poe1`, later `poe2` |
+| `item_classes` | `(game_id, name)` | Armour, weapon, jewel, map, etc. |
+| `tags` | `name` | Spawn tags such as `body_armour`, `jewel` |
+| `item_bases` | `(game_id, name, sub_type)` | Base stats, class, requirements, properties |
+| `item_base_tags` | `(base_id, tag_id)` | Many-to-many base/tag relation |
+| `rarity_slot_rules` | `(game_id, category, rarity)` | Prefix/suffix/implicit/special slots |
+| `modifier_domains` | `code` | Canonical domain taxonomy |
+| `modifiers` | `(game_id, key, domain_id)` | One modifier source entry |
+| `modifier_texts` | `(modifier_id, normalized)` | Every printable template, indexed |
+| `modifier_trade_stats` | `(modifier_id, stat_id)` | GGG trade stat mapping |
+| `base_mod_pools` | `(base_id, pool, domain_code)` | Per-base eligible counts |
+| `base_influences` | `(base_id, influence)` | Which influences a base can carry |
+| `unique_items` | `(game_id, name, base_id)` | Unique identity |
+| `unique_variants` | `unique_id` | Replica/Foulborn/variant definitions |
+| `unique_mods` | `unique_id` | Parsed unique modifier lines |
+| `unique_signatures` | `(unique_id, normalized)` | Stat-set matching signatures |
+| `cluster_rules` | `(game_id, base_name)` | Cluster size, notable and grant counts |
+| `classification_aliases` | `(normalized, modifier_id)` | Manual/offline fallback aliases |
+
+`base_mod_pools` stores counts per pool/domain, not a row for every base×mod.
+Eligibility is a tag join (`weightKey`/`weightVal`) performed by the engine, so
+the database stays small and updates do not explode into millions of duplicate
+rows.
+
+## Modifier domains
+
+`modifier_domains` contains:
+
+- `explicit_prefix`, `explicit_suffix`, `unique_explicit`
+- `base_implicit`, `synthesised_implicit`, `corrupted_implicit`
+- `fractured`, `crafted`, `veiled`, `enchant`
+- `foulborn`, `scourge`, `delve_implicit`
+- `eldritch_searing`, `eldritch_eater`
+- `influence_shaper`, `influence_elder`, `influence_crusader`,
+  `influence_redeemer`, `influence_hunter`, `influence_warlord`
+- `cluster_enchant`, `cluster_notable`
+- `socketed_gem_or_rune`
+- `scalability`, `map` (metadata domains)
+- `unknown_unclassified`
+
+`modifiers.origin` records the source domain file (`ModFoulborn`, `ModExplicit`,
+`ModImplicit`, …) separately from the semantic domain. A Foulborn support gem
+line therefore has domain `socketed_gem_or_rune` and origin `ModFoulborn`.
+
+## Multi-roll modifiers
+
+`modifiers.multi_roll` is set when a source entry has more than one stat text or
+stat order entry. `modifier_texts` keeps every template. Extra-roll mechanics
+that are not ordinary affixes (cluster passive counts, notable counts, small
+passive grants, synthesised implicits, double corruption) live in
+`cluster_rules` or in the corresponding special domain; they are never folded
+into an explicit prefix/suffix.
+
+## Ingestion
+
+Run:
+
+```bash
+npm run data:update
+```
+
+Pipeline:
+
+1. `scripts/pull-poe-data.mjs` discovers every `Bases/`, `Uniques/`,
+   `ClusterJewels.json` and `Mod*.json` file from the pinned PoB data repository.
+2. `scripts/build-poe-matrix.mjs` builds the JSON mirror and summary pools.
+3. `scripts/build-matrix-db.mjs` creates the SQLite matrix.
+4. `scripts/build-mod-aliases.mjs` and `scripts/build-mod-categories.mjs`
+   rebuild offline classification fallbacks.
+5. `scripts/poe-mod-taxonomy.mjs` writes domain counts.
+6. Audits validate counts, foreign keys, missing text/pools and unknown domains.
+
+New files are inserted by domain and `game_id`; an unknown domain becomes
+`unknown_unclassified` and appears in the audit instead of being silently
+discarded.
+
+## Recognition algorithm
+
+`src/main/data/matrix/engine.js` — `MatrixEngine.recognize(item)`:
+
+1. **Snapshot** all parsed mods. Enrichment creates copies; text, values,
+   bounds, labels and order are never changed in the input item.
+2. **Resolve base** from `baseType`, stripping variant prefixes such as
+   `Vestigial`/`Foulborn`.
+3. **Classify every stat**:
+   - normalize numbers/ranges to `#`;
+   - look up `modifier_texts.normalized`;
+   - choose a candidate using the parsed type and item variant;
+   - attach domain, origin, confidence, multi-roll and the preferred trade stat
+     ID.
+4. **Score unique candidates** sharing the same base:
+   - each candidate has a set of normalized signatures;
+   - score = precision against all present stats + capped recall;
+   - a small name prior is used only as a tiebreaker;
+   - require at least two hits and ≥45% precision;
+   - if the item is a special variant (`foulborn`, `vestigial`, `replica`),
+     do not override it with a candidate from the normal unique pool.
+5. **Return** base info, pools, rarity rules, candidate list, selected unique and
+   per-stat classifications.
+
+Every unresolved line stays in `stats` with domain `unknown_unclassified`.
+
+## Ambiguous base example
+
+`Harlequin Mask` is shared by Farrul's Bite, Mind of the Council and The
+Unblinking Eye. The engine does not trust a header. It compares all present
+stats against `unique_signatures`; the highest precision wins. A wrong name in
+the test is intentionally ignored.
+
+## Downstream integration
+
+`priceCheck` calls `engine.recognize(item)` before any trade request. It:
+
+- corrects the unique name only when the stat score is confident;
+- attaches `mod.matrix = { domain, origin, multiRoll, tradeStatId }`;
+- keeps every parsed line and value intact;
+- uses the classified trade stat when one exists;
+- streams the recognized item to the popup before the trade search starts.
+
+## Tests
+
+`npm run test:matrix` covers:
+
+- shared-base unique disambiguation with a deliberately wrong name;
+- Foulborn support classification and exact trade stat;
+- cluster enchant vs notable separation;
+- unknown stats preserved;
+- base/rarity/pool matrix access;
+- no mutation of parsed mods.
+
+`npm run data:update` ends with `matrix-db-audit.mjs`, which must report
+`problems 0` before a release.

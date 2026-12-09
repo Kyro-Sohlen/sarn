@@ -26,6 +26,7 @@ const { pseudoFor, withValue } = require('./pseudo');
 const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor } = require('./items-data');
 const { ninjaPrice } = require('./ninja');
 const { getCachedUniqueLayout, applyLayout } = require('./unique-layouts');
+const { getEngine: getMatrixEngine, normalizeStat } = require('../data/matrix/engine');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -1788,11 +1789,28 @@ async function priceCheck({
     item.tradeBase = baseInfo.name;
     item.baseClass = baseInfo.type || null;
   }
+
+  // Local SQLite matrix: base, unique candidates and exact stat domains, before
+  // any trade request. Recognition only attaches metadata; parsed mods stay.
+  let matrixRecognition = null;
+  try {
+    matrixRecognition = getMatrixEngine().recognize(item);
+    if (matrixRecognition.selectedUnique && !item.variant) {
+      item.identifiedByStats = matrixRecognition.selectedUnique.name;
+      item.name = matrixRecognition.selectedUnique.name;
+    }
+    item.matrixBase = matrixRecognition.base
+      ? { name: matrixRecognition.base.name, class: matrixRecognition.base.class }
+      : null;
+  } catch {
+    matrixRecognition = null;
+  }
   if (
     item.rarity === 'unique' &&
     !item.unidentified &&
     !item.variant &&
-    !/^Replica\s/i.test(item.name || '')
+    !/^Replica\s/i.test(item.name || '') &&
+    !matrixRecognition?.selectedUnique
   ) {
     const identified = poeDb.identifyUnique(item);
     if (identified && identified.score >= 0.5) {
@@ -1846,6 +1864,29 @@ async function priceCheck({
   for (const mod of item.mods || []) {
     const domains = poeDb.classifyText(mod.text);
     if (domains.length) mod.domains = domains;
+    const matrixStat = matrixRecognition
+      ? matrixRecognition.stats.find((stat) => normalizeStat(stat.text) === normalizeStat(mod.text))
+      : null;
+    if (matrixStat?.classification) {
+      const classification = matrixStat.classification;
+      mod.matrix = {
+        domain: classification.domain,
+        origin: classification.origin,
+        confidence: classification.confidence,
+        multiRoll: classification.multiRoll,
+        tradeStatId: classification.tradeStat?.stat_id || null
+      };
+      mod.domains = [...new Set([...(mod.domains || []), classification.domain, classification.origin].filter(Boolean))];
+      if (!mod.statId && classification.tradeStat?.stat_id) mod.statId = classification.tradeStat.stat_id;
+      if (classification.domain === 'socketed_gem_or_rune') mod.label = 'support';
+      else if (
+        (!mod.label || mod.label === 'explicit') &&
+        classification.domain !== 'unknown_unclassified' &&
+        !classification.domain.startsWith('explicit')
+      ) {
+        mod.label = classification.domain;
+      }
+    }
     if (item.variant && domains.includes(item.variant)) {
       mod.label = item.variant;
     } else if ((!mod.label || mod.label === 'explicit') && domains.length === 1 && domains[0] !== 'explicit') {

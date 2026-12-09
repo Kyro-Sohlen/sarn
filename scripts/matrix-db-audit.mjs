@@ -1,0 +1,42 @@
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+const DB = path.resolve('data/poe1/db/sarn-poe1.sqlite');
+const db = new DatabaseSync(DB, { readOnly: true });
+const problems = [];
+const count = (sql) => db.prepare(sql).get().n;
+const meta = Object.fromEntries(db.prepare('SELECT key, value FROM dataset_meta').all().map((row) => [row.key, row.value]));
+
+const tables = {
+  item_bases: count('SELECT COUNT(*) n FROM item_bases'),
+  modifiers: count('SELECT COUNT(*) n FROM modifiers'),
+  modifier_texts: count('SELECT COUNT(*) n FROM modifier_texts'),
+  unique_items: count('SELECT COUNT(*) n FROM unique_items'),
+  unique_mods: count('SELECT COUNT(*) n FROM unique_mods'),
+  base_mod_pools: count('SELECT COUNT(*) n FROM base_mod_pools'),
+  base_influences: count('SELECT COUNT(*) n FROM base_influences')
+};
+
+if (Number(meta.count_items) !== tables.item_bases) problems.push('item count meta mismatch');
+if (Number(meta.count_mods) !== tables.modifiers) problems.push('mod count meta mismatch');
+for (const check of db.prepare('PRAGMA foreign_key_check').all()) problems.push(`foreign key: ${JSON.stringify(check)}`);
+
+const unknown = count("SELECT COUNT(*) n FROM modifiers m JOIN modifier_domains d ON d.id=m.domain_id WHERE d.code='unknown_unclassified'");
+const noText = count('SELECT COUNT(*) n FROM modifiers m LEFT JOIN modifier_texts t ON t.modifier_id=m.id WHERE t.id IS NULL');
+const basesWithoutPools = count('SELECT COUNT(*) n FROM item_bases b LEFT JOIN base_mod_pools p ON p.base_id=b.id WHERE p.base_id IS NULL');
+const uniquesWithoutStats = count('SELECT COUNT(*) n FROM unique_items u LEFT JOIN unique_signatures s ON s.unique_id=u.id WHERE s.unique_id IS NULL');
+if (noText) problems.push(`${noText} modifiers without text`);
+if (basesWithoutPools) problems.push(`${basesWithoutPools} bases without pool rows`);
+
+const domains = db.prepare('SELECT d.code, COUNT(*) n FROM modifiers m JOIN modifier_domains d ON d.id=m.domain_id GROUP BY d.code ORDER BY n DESC').all();
+console.log(`database ${DB}`);
+console.log(`source ${meta.source_repository}@${meta.source_commit}`);
+for (const [table, value] of Object.entries(tables)) console.log(`${table} ${value}`);
+console.log(`unknown_unclassified ${unknown}`);
+console.log('domains');
+for (const row of domains) console.log(`  ${row.code} ${row.n}`);
+console.log(`problems ${problems.length}`);
+for (const problem of problems.slice(0, 20)) console.log(' !', problem);
+
+db.close();
+process.exitCode = problems.length ? 1 : 0;

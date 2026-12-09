@@ -6,14 +6,21 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - Commit date: 2026-12-09
 - Downloaded: 2026-12-09
 - Raw records: 59,764 across 24 mod files
-- Canonical matrix: **56,070 actual mod entries** (the rest are non-mod map/scalability metadata)
+- JSON matrix: **56,070 actual mod entries** (the rest are non-mod map/scalability metadata)
+- Runtime SQLite matrix: **56,247 modifiers across 27 domains** (includes generated cluster templates)
 - Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes
 - Mod aliases: 7,199 unambiguous text → trade-stat mappings
 - Mod categories: 7,525 normalized templates classified by domain
 - Mod audit: 30,153 trade-hash matches, 4,919 text matches, 20,998 legacy/untradeable, 727 ambiguous omitted
 - Influence domains covered: Shaper, Elder, Crusader, Hunter, Redeemer, Warlord, Searing Exarch, Eater of Worlds
 
-## Canonical matrix
+## Runtime matrix
+
+`data/poe1/db/sarn-poe1.sqlite` is the canonical relational database used by
+`src/main/data/matrix/engine.js`. Tables and the recognition algorithm are
+documented in `docs/matrix-database.md`.
+
+## JSON mirror
 
 - `db/schema.json` — schema version, source commit, counts and table map
 - `db/items.json` — base items, classes, tags, requirements
@@ -33,9 +40,11 @@ The updater inserts new data through these tables:
 node scripts/update-poe-data.mjs
 ```
 
-That runs: download → rebuild matrix → rebuild aliases → rebuild categories → taxonomy → audits.
+That runs: download → rebuild JSON mirror → rebuild SQLite matrix → aliases → categories → taxonomy → audits.
 
-`src/main/data/poe-db.js` loads the canonical matrix and falls back to the raw files.
+`src/main/data/poe-db.js` loads the JSON mirror for bulk item/mod pools.
+`src/main/data/matrix/engine.js` loads the SQLite matrix for immediate
+classification and unique disambiguation.
 - Mod pools include spawn tags, level requirements, affix type and trade hashes.
 
 Layout:

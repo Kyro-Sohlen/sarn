@@ -22,7 +22,10 @@
     "ocr:test": "node scripts/ocr-test.mjs",
     "dust:test": "node scripts/dust-test.mjs",
     "cluster:test": "node scripts/cluster-test.mjs",
-    "warrant:test": "node scripts/warrant-test.mjs"
+    "warrant:test": "node scripts/warrant-test.mjs",
+    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs",
+    "data:matrix": "node scripts/build-matrix-db.mjs",
+    "data:update": "node scripts/update-poe-data.mjs"
   },
   "build": {
     "appId": "net.sarn.overlay",
@@ -50,7 +53,8 @@
     "asarUnpack": [
       "**/*.node",
       "src/main/ocr/**",
-      "src/main/assets/**"
+      "src/main/assets/**",
+      "data/poe1/db/**"
     ],
     "win": {
       "icon": "build/icon.ico",
