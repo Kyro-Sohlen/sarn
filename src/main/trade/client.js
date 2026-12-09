@@ -935,6 +935,12 @@ const STAT_WEIGHTS = {
   armour: [
     { match: /maximum Life/i, weight: 1 },
     { match: /total Elemental Resistance/i, weight: 1 },
+    { match: /to Level of all .*Gems/i, weight: 1 },
+    { match: /Reservation Efficiency/i, weight: 0.9 },
+    { match: /Mana Cost Efficiency/i, weight: 0.85 },
+    { match: /Shrine/i, weight: 0.8 },
+    { match: /Item Rarity/i, weight: 0.75 },
+    { match: /Attribute Requirements|Strength Requirement/i, weight: 0.7 },
     { match: /to .*Resistance/i, weight: 0.75 },
     { match: /Spell Suppression/i, weight: 0.9 },
     { match: /increased Armour|increased Evasion|maximum Energy Shield|increased Energy Shield/i, weight: 0.85 },
@@ -1035,7 +1041,7 @@ function defaultEnabledIds(grouped, item = {}, limit = 4) {
   const archetype = archetypeFor(item);
   const scored = grouped
     // Viscera are nothing but an implicit roll, so the implicit is the stat to price.
-    .filter((group) => archetype === 'viscera' || !group.mods.every((mod) => mod.type === 'implicit'))
+    .filter((group) => archetype === 'viscera' || item.rarity === 'unique' || !group.mods.every((mod) => mod.type === 'implicit'))
     // Map mods can be numberless (chilled ground, charge stealing) and still change
     // what the map is; keep them as presence filters.
     .filter((group) => archetype === 'map' || group.roll > 0 || group.bounds)
@@ -1736,9 +1742,14 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
-  const baseInfo = poeDb.baseInfo(item.baseType);
+  // GGG does not have a trade base called "Vestigial Astral Plate"; the type is
+  // Astral Plate and the variant is a modifier flag. Keep the display name but
+  // query the real base.
+  const variantBase = /^(?:Vestigial|Foulborn)\s+(.+)$/i.exec(String(item.baseType || '').trim());
+  const lookupBase = variantBase ? variantBase[1] : item.baseType;
+  const baseInfo = poeDb.baseInfo(lookupBase);
   if (baseInfo) {
-    item.baseType = baseInfo.name;
+    item.tradeBase = baseInfo.name;
     item.baseClass = baseInfo.type || null;
   }
   // Authoritative unique layout: names/bases are fixed, but OCR cannot tell an
@@ -1751,6 +1762,7 @@ async function priceCheck({
     const variantSensitive =
       /^Replica\s/i.test(item.name) ||
       /^Watcher'?s Eye$/i.test(item.name) ||
+      /^(?:Vestigial|Foulborn)\s/i.test(item.baseType || '') ||
       item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
     if (!variantSensitive) {
       const layout = await getUniqueLayout(item, { league, cacheDir });
