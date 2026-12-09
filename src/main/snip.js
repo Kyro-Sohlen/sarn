@@ -89,10 +89,10 @@ async function waitForSnip(beforeHash, timeoutMs = 25000) {
  */
 async function captureSnip() {
   const before = await imageSignature();
-  // Alt is still held when the Alt+S hotkey fires; give the player a moment to
-  // release it and stop PoE's advanced tooltip before the snipping overlay opens.
-  await waitForModifiersReleased();
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  // Do NOT wait for Alt to be released here. Windows' snipping overlay freezes
+  // the desktop when it launches; releasing Alt first collapses the advanced
+  // tooltip, which is exactly where Item Level and the roll ranges live. Launch
+  // while Alt is still held so the frozen frame includes them.
   await launchSnippingTool();
   const image = await waitForSnip(before.hash);
   // Let the clipboard image settle before OCR.
