@@ -8,6 +8,7 @@
  */
 function normalizeStat(text) {
   return String(text || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .toLowerCase()
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/\((?:[-+]?\d+(?:\.\d+)?\s*[-\u2013]\s*)?[-+]?\d+(?:\.\d+)?\)/g, '#')

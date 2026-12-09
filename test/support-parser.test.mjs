@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { parseItem } = require('../src/main/trade/item-parser.js');
+
+test('unlabelled socketed support survives advanced item parsing', () => {
+  const text = [
+    'Item Class: Helmets',
+    'Rarity: Unique',
+    'Rime Gaze',
+    'Mind Cage',
+    '--------',
+    'Quality: +12%',
+    'Energy Shield: 138',
+    '--------',
+    'Requirements:',
+    'Level: 65',
+    'Int: 138',
+    '--------',
+    'Item Level: 76',
+    '--------',
+    'Socketed Gems are Supported by Level 20 Concentrated Effect Support',
+    '{ Unique Modifier }',
+    '+50% to Cold Damage over Time Multiplier',
+    '{ Unique Modifier }',
+    '50% increased Energy Shield',
+    '{ Unique Modifier }',
+    '50% reduced Energy Shield Recharge Rate',
+    '{ Unique Modifier }',
+    '+37(25-75) to maximum Mana'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.ok, true);
+  const support = parsed.item.mods.find((mod) => /Socketed Gems/.test(mod.text));
+  assert.ok(support, 'support line must not be dropped');
+  assert.equal(support.type, 'support');
+  assert.deepEqual(support.values, [20]);
+  assert.equal(parsed.item.mods.length, 5);
+});
+
+test('zero-width space and Unscalable Value do not hide a socketed support', () => {
+  const text = [
+    'Item Class: Helmets',
+    'Rarity: Unique',
+    'Rime Gaze',
+    'Mind Cage',
+    '--------',
+    'Item Level: 76',
+    '--------',
+    '{ Unique Modifier }',
+    'Socketed Gems are Supported by Level 20 \u200bConcentrated Effect Support \u2014 Unscalable Value',
+    '{ Unique Modifier }',
+    '50% increased Energy Shield'
+  ].join('\n');
+  const parsed = parseItem(text);
+  const support = parsed.item.mods.find((mod) => /Socketed Gems/.test(mod.text));
+  assert.ok(support);
+  assert.equal(support.unscalable, false);
+  assert.equal(support.type, 'support');
+  assert.deepEqual(support.values, [20]);
+  assert.equal(support.text, 'Socketed Gems are Supported by Level 20 Concentrated Effect Support');
+});

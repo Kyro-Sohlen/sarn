@@ -60,8 +60,14 @@ function buildQuery(
     .map((filter) => {
       const entry = { id: filter.id, disabled: false, hide: false };
       const value = {};
-      if (Number.isFinite(filter.min)) value.min = filter.min;
-      if (Number.isFinite(filter.max)) value.max = filter.max;
+      if (filter.negated) {
+        // "50% reduced X" is the same stat as "increased X" with value -50.
+        if (Number.isFinite(filter.max)) value.min = -filter.max;
+        if (Number.isFinite(filter.min)) value.max = -filter.min;
+      } else {
+        if (Number.isFinite(filter.min)) value.min = filter.min;
+        if (Number.isFinite(filter.max)) value.max = filter.max;
+      }
       if (Object.keys(value).length) entry.value = value;
       return entry;
     });

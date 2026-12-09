@@ -48,6 +48,7 @@ const TYPE_PREFERENCE = {
 /** "#" for anything numeric (signs kept), lowercase, single spaces. */
 function normalizeText(text) {
   return String(text || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .toLowerCase()
     .replace(/\d+(?:\.\d+)?/g, '#')
     // "-5% ... Resistance" and "+#% ... Resistance" are the same stat: the sign is

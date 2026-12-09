@@ -457,13 +457,16 @@ function parseItem(raw) {
       if (!trimmed || isMetadata(trimmed)) continue;
       if (/^(Shaper|Elder|Crusader|Hunter|Redeemer|Warlord|Searing Exarch|Eater of Worlds) Item$/i.test(trimmed)) continue;
       if (/^(Place into|Right click|Can be exchanged|This item|Grand Spectrum)/i.test(trimmed)) continue;
+      const socketedSupport = /^Socketed Gems are Supported by Level \d+/i.test(trimmed);
 
       if (ADVANCED_HEADER.test(trimmed)) {
         currentHeader = { ...parseAdvancedHeader(trimmed), group: affixGroup++ };
         continue;
       }
 
-      if (advanced && !currentHeader) continue;
+      // Socketed support lines are printed without an advanced header even in
+      // advanced item text. Keep them; they are real trade stats.
+      if (advanced && !currentHeader && !socketedSupport) continue;
       if (/^\(.*\)$/.test(trimmed)) continue;
       // Flavour text is quoted; never treat it as a numberless mod.
       if (/^["']/.test(trimmed)) continue;
@@ -485,10 +488,16 @@ function parseItem(raw) {
       if (!withoutSuffix) continue;
 
       // "Enemies ... are Intimidated — Unscalable Value" cannot be filtered.
+      // Socketed supports also print that suffix but do have a real level filter.
+      const hasUnscalableSuffix = /—\s*Unscalable Value\s*$/i.test(withoutSuffix);
       const unscalable =
-        /—\s*Unscalable Value\s*$/i.test(withoutSuffix) ||
+        (!socketedSupport && hasUnscalableSuffix) ||
         /random Passive Skills|when Anointed/i.test(withoutSuffix);
-      const cleaned = unscalable ? withoutSuffix.replace(/—\s*Unscalable Value\s*$/i, '').trim() : withoutSuffix;
+      const cleanedBase =
+        hasUnscalableSuffix || socketedSupport
+          ? withoutSuffix.replace(/—\s*Unscalable Value\s*$/i, '').trim()
+          : withoutSuffix;
+      const cleaned = cleanedBase.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
 
       const { text, bounds } = splitRange(cleaned);
       const sectionType = firstModLine ? 'implicit' : null;
@@ -496,7 +505,7 @@ function parseItem(raw) {
       item.mods.push({
         text,
         display: cleaned,
-        type: sectionType || (currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit'),
+        type: sectionType || (socketedSupport ? 'support' : currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit'),
         values: unscalable ? [] : extractValues(text),
         bounds,
         unscalable,

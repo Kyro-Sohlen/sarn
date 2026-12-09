@@ -1201,6 +1201,12 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
     group.implicitOnly = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'implicit');
     const labels = [...new Set(group.mods.map((mod) => mod.label).filter(Boolean))];
     group.label = labels.length === 1 ? labels[0] : null;
+    // Trade stats use the "increased" form even for "reduced" modifiers. The
+    // query needs a negative value range; the UI keeps the printed text.
+    group.negated =
+      group.mods.length > 0 &&
+      group.mods.every((mod) => /\breduced\b/i.test(mod.text)) &&
+      /\bincreased\b/i.test(group.text || '');
     group.roll = Math.round(group.rolls.reduce((sum, value) => sum + value, 0));
     group.bounds =
       group.bands.length && group.bands.length === group.mods.length
@@ -2105,7 +2111,7 @@ async function priceCheck({
       if (/^explicit\.pseudo_timeless_jewel_/.test(group.id)) {
         return { id: group.id, min: group.roll, max: group.roll };
       }
-      return { id: group.id, min, max };
+      return { id: group.id, min, max, negated: Boolean(group.negated) };
     })
   ];
 
@@ -2135,6 +2141,7 @@ async function priceCheck({
         parts: group.parts,
         tier: group.tier,
         label: group.label || null,
+        negated: Boolean(group.negated),
         pseudo: group.pseudo,
         pseudoCount: group.pseudo ? group.mods.length : 0,
         implicit: group.heist ? false : group.mods.every((mod) => mod.type === 'implicit'),
