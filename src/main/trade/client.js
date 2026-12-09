@@ -1859,7 +1859,7 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'unique'
+      ? item.rarity === 'unique' && fromOcr
         ? grouped.map((group) => group.id)
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
