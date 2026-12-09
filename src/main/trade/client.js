@@ -1776,12 +1776,18 @@ async function priceCheck({
   // mod is the base implicit. Unique item rolls are unique modifiers, not base
   // implicits; use their explicit stat ids. The copied-text path gets this from
   // the "{ Unique Modifier … }" headers and is untouched.
-  if (item.rarity === 'unique') {
-    for (const mod of item.mods) {
-      if (mod.type === 'implicit') {
-        mod.type = 'explicit';
-        mod.label = null;
-      }
+  if (
+    fromOcr &&
+    item.rarity === 'unique' &&
+    !/^(?:Vestigial|Foulborn)\s/i.test(item.baseType || '')
+  ) {
+    // Clipboard/advanced text labels unique implicits correctly. OCR text has no
+    // headers and its first unique line is often an explicit roll, so only that
+    // ambiguous first line is promoted. Variant implicits are real implicits.
+    const first = item.mods.find((mod) => mod.type === 'implicit');
+    if (first) {
+      first.type = 'explicit';
+      first.label = null;
     }
   }
   const dust = item.rarity === 'unique' ? uniqueDust(item) : null;
@@ -1867,7 +1873,10 @@ async function priceCheck({
           const localSpeedOnArmour =
             /gloves|boots|helmet|body|armour|quiver/i.test(item.itemClass || '') &&
             /Attack Speed|Cast Speed/i.test(effective.text);
-          const preferLocal = isEquipment(item.itemClass) && !localSpeedOnArmour;
+          const preferLocal =
+            isEquipment(item.itemClass) &&
+            effective.type === 'explicit' &&
+            !localSpeedOnArmour;
 
           if (effective.statId) {
             const stat = stats.byId.get(effective.statId);
@@ -1936,16 +1945,10 @@ async function priceCheck({
   // order is not guaranteed; never drop a support from the query because its skill
   // is unticked — the user's ticks are the truth.
   const active = grouped.filter((group) => defaultIds.includes(group.id));
-  // A first OCR read of a unique has no roll ranges yet. Searching with every
-  // detected roll at its own value can exclude the entire market; start from the
-  // name/base market, show all rows checked, and use the range floors on the next
-  // explicit Search.
-  const firstUnique = item.rarity === 'unique' && enabledIds === undefined;
-  const searchActive = firstUnique ? [] : active;
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
-  const steps = widenSteps(item, searchActive);
+  const steps = widenSteps(item, active);
   const level = Math.max(0, Math.min(steps.length - 1, Number(widenLevel) || 0));
   const attempt = steps[level];
   const canWiden = level < steps.length - 1;
@@ -2176,7 +2179,7 @@ async function priceCheck({
   // The first unique OCR pass deliberately searches name/base only; keep those
   // rows ticked so the player can apply the discovered ranges on the next Search.
   for (const filter of filters) {
-    if (!firstUnique) filter.enabled = filter.enabled && appliedIds.has(filter.id);
+    filter.enabled = filter.enabled && appliedIds.has(filter.id);
     if (usedMins.has(filter.id)) filter.min = usedMins.get(filter.id);
 
     // Trade filters for affixes and defences are whole numbers. Averaging a
