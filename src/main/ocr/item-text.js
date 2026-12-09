@@ -439,9 +439,15 @@ function buildItemText(
   // them a body armour has no Armour/Evasion/ES filter and a weapon has no DPS
   // filter. Keep only lines from the tooltip itself, before the separator.
   const properties = [];
+  const levelLine = lines
+    .map((line) => /item\s*level\s*[:;]?\s*(\d+)/i.exec(line))
+    .find(Boolean);
+  // Item Level is easy for OCR to miss with a colon or place outside the first
+  // twenty lines. Scan the whole capture explicitly; dust depends on it.
+  if (levelLine) properties.push(`Item Level: ${levelLine[1]}`);
   for (let index = choice.index + 1; index < lines.length && index <= choice.index + 20; index += 1) {
     const line = lines[index];
-    if (/^requires\b/i.test(line)) continue;
+    if (/^requires\b/i.test(line) || /item\s*level/i.test(line)) continue;
     if (PROPERTY_LINE.test(line) && !isModLine(line)) {
       properties.push(line.replace(/^([A-Za-z ]+);\s*/, '$1: '));
     }
