@@ -652,3 +652,119 @@ button.hero-status {
   border-color: var(--brass-line);
   background: var(--brass-soft);
 }
+
+/* ---------- area guide ---------- */
+
+.guide-area-card {
+  padding: 13px 14px 14px;
+}
+
+.guide-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.guide-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.guide-area {
+  margin: 2px 0 3px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.guide-character {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.guide-section-label {
+  margin: 13px 0 5px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guide-objective {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.guide-dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.guide-objective-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.guide-objective-text {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.guide-objective-meta {
+  color: var(--faint);
+  font-size: 10.5px;
+  font-family: var(--mono);
+}
+
+.guide-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.guide-next {
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stroke);
+}
+
+.guide-next-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.guide-footnote {
+  margin: 10px 0 0;
+  color: var(--faint);
+  font-size: 10.5px;
+}
+
+.guide-checklist-card {
+  border-color: rgba(201, 169, 106, 0.24);
+}

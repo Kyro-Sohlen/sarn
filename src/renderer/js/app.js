@@ -472,7 +472,7 @@ window.sarn.onCampaign((next) => {
   // Do not rebuild the view under the user's fingers while they are naming a character.
   const focused = document.activeElement;
   if (ctx.campaignNew && focused && focused.id === 'campaign-new-name') return;
-  if (ctx.view === 'campaign') renderActive();
+  if (ctx.view === 'feed' || ctx.view === 'campaign') renderActive();
 });
 
 boot().catch((error) => {
