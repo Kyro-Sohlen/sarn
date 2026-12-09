@@ -1224,9 +1224,11 @@ function uniqueDefaultMin(roll, bounds) {
   if (!bounds || !Number.isFinite(bounds.min) || !Number.isFinite(bounds.max) || bounds.max <= bounds.min) {
     return Math.max(1, Math.floor(roll));
   }
-  // Awakened starts variable unique rolls just below the item's value (about
-  // 3%) so the item itself and close copies remain in the market.
-  return Math.max(1, Math.floor(roll * 0.97));
+  // A unique roll is inside its fixed range; PoE 1 has no Vaal-style roll
+  // outside that range. Start near the item value but never below the modifier
+  // minimum or above its maximum.
+  const candidate = Math.max(1, Math.floor(roll * 0.97));
+  return Math.min(bounds.max, Math.max(bounds.min, candidate));
 }
 
 function groupMin(group, item, mins, margin, rangeMin) {
@@ -2450,5 +2452,6 @@ module.exports = {
   groupFilters,
   mercenaryMods,
   defaultEnabledIds,
-  archetypeFor
+  archetypeFor,
+  uniqueDefaultMin
 };
