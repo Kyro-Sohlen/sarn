@@ -1155,7 +1155,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
   const groups = new Map();
   let explicitIndex = 0;
 
-  for (const { mod, stat } of resolutions) {
+  for (const { mod, stat, presence } of resolutions) {
     if (!stat) continue;
 
     const pseudoRule = usePseudoGrouping ? pseudoFor(stat.text) : null;
@@ -1193,6 +1193,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
     if (mod.bounds) group.bands.push({ min: mod.bounds.min * factor, max: mod.bounds.max * factor });
     if (Array.isArray(mod.parts) && mod.parts.length) group.parts.push(...mod.parts);
     group.mods.push(mod);
+    if (presence) group.presence = true;
   }
 
   const list = [...groups.values()];
@@ -2049,6 +2050,23 @@ async function priceCheck({
     }
   }
 
+  if (item.rarity === 'unique' && item.name === 'Pure Talent') {
+    const combined = stats.byId.get('explicit.stat_769192511');
+    if (combined) {
+      resolutions.push({
+        mod: {
+          text: 'Pure Talent — class starting-location bonuses',
+          display: 'Pure Talent — class starting-location bonuses',
+          type: 'explicit',
+          values: [],
+          bounds: null
+        },
+        stat: { id: combined.id, text: combined.text, type: 'explicit', confidence: 'exact' },
+        presence: true
+      });
+    }
+  }
+
   const grouped = groupFilters(resolutions, stats, { pseudo: item.rarity !== 'unique' });
   const heistGroups = blueprintGroups(item);
   grouped.push(...heistGroups);
@@ -2156,6 +2174,7 @@ async function priceCheck({
         tier: group.tier,
         label: group.label || null,
         negated: Boolean(group.negated),
+        presence: Boolean(group.presence),
         pseudo: group.pseudo,
         pseudoCount: group.pseudo ? group.mods.length : 0,
         implicit: group.heist ? false : group.mods.every((mod) => mod.type === 'implicit'),

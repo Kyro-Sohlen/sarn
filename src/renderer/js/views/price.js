@@ -231,7 +231,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
 
     // Presence filters (mercenary skills/supports, "Cannot be Frozen") have no
     // value to set — showing min/max boxes full of zeros is noise.
-    const hasValue = Number.isFinite(minValue) || Number.isFinite(maxValue) || Boolean(filter.bounds);
+    const hasValue =
+      !filter.presence &&
+      (Number.isFinite(minValue) || Number.isFinite(maxValue) || Boolean(filter.bounds));
     const value = Number.isFinite(minValue) ? minValue : '';
 
     // Typed values may sit outside the affix band; highlight rather than block.
