@@ -840,14 +840,30 @@ class CampaignTracker {
       }
     }
 
-    // Guidance follows zone order, not quest completion. This is deliberately
-    // independent of `next` (which is a stale tracked objective when a side quest
-    // was skipped two areas ago).
+    // Guidance follows zone order, not quest completion. Anchor it to the
+    // furthest area this character has actually visited, so returning to town
+    // does not rewind "next" to an area already cleared.
     let nextZone = null;
-    if (zoneEntry || position) {
-      const anchorAct = zoneEntry ? zoneEntry.actIndex : position.actIndex;
-      const anchorZone = zoneEntry ? zoneEntry.zoneIndex : position.zoneIndex;
-      const current = anchorAct * 1000 + anchorZone;
+    let furthest = zoneEntry || null;
+    if (active && active.currentZone) {
+      const actId = zoneEntry ? zoneEntry.actId : active.currentActId;
+      for (const visit of active.visits || []) {
+        const candidates = this.index.byName.get(normalizeZone(visit.zone)) || [];
+        const entry =
+          (actId ? candidates.find((candidate) => candidate.actId === actId) : null) ||
+          candidates.find((candidate) => candidate.actIndex === (position ? position.actIndex : -1)) ||
+          null;
+        if (!entry) continue;
+        if (
+          !furthest ||
+          entry.actIndex * 1000 + entry.zoneIndex > furthest.actIndex * 1000 + furthest.zoneIndex
+        ) {
+          furthest = entry;
+        }
+      }
+    }
+    if (furthest) {
+      const current = furthest.actIndex * 1000 + furthest.zoneIndex;
       const ordered = [];
       for (const act of this.index.acts) {
         for (const zone of this.index.zonesByAct.get(act.id) || []) ordered.push(zone);
