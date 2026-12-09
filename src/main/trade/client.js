@@ -82,6 +82,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
       id,
       text,
       display: `${text} ${format(value)}`,
+      roll: value,
       enabled,
       min,
       max: Number.isFinite(maxs[id]) ? maxs[id] : null,
@@ -571,8 +572,48 @@ function augmentUniqueBounds(filters, entries) {
   }
 }
 
-async function getLeagues() {
-  if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
+const PROPERTY_FILTER_NAMES = {
+  'armour.ar': /^Armour$/i,
+  'armour.ev': /^Evasion Rating$/i,
+  'armour.es': /^Energy Shield$/i,
+  'armour.ward': /^Ward$/i,
+  'armour.block': /^(Chance to Block|Block)$/i
+};
+
+function itemPropertyNumber(item, pattern) {
+  const property = (item.properties || []).find((entry) => pattern.test(String(entry.name || '').trim()));
+  const raw = property && property.values && property.values[0] ? property.values[0][0] : null;
+  const match = /([\d,]+(?:\.\d+)?)/.exec(String(raw || ''));
+  return match ? Number(match[1].replace(/,/g, '')) : null;
+}
+
+function augmentUniquePropertyBounds(filters, entries, mins = {}) {
+  const collected = new Map();
+  for (const entry of entries) {
+    const item = entry.item || {};
+    for (const [id, pattern] of Object.entries(PROPERTY_FILTER_NAMES)) {
+      const value = itemPropertyNumber(item, pattern);
+      if (!Number.isFinite(value)) continue;
+      if (!collected.has(id)) collected.set(id, []);
+      collected.get(id).push(value);
+    }
+  }
+
+  for (const filter of filters) {
+    if (!filter.property) continue;
+    const values = collected.get(filter.id);
+    if (!values || values.length < 2) continue;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    if (!(max > min) || !Number.isFinite(filter.roll)) continue;
+    if (filter.roll < min || filter.roll > max) continue;
+    filter.bounds = { roll: filter.roll, min, max };
+    // The slider starts on the item's own roll. Keep a user-typed minimum.
+    if (!Number.isFinite(mins[filter.id])) filter.min = filter.roll;
+  }
+}
+
+async function getLeagues() {  if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
   const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
 
   // The endpoint lists every platform realm (pc, xbox, sony), so the same league
@@ -1008,17 +1049,17 @@ function mercenaryMods(item, stats) {
  * Collapse resolved mods into filter rows. Aggregatable stats become one pseudo
  * filter (sum of every matching roll); everything else stays explicit.
  */
-function groupFilters(resolutions, stats) {
+function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } = {}) {
   const groups = new Map();
   let explicitIndex = 0;
 
   for (const { mod, stat } of resolutions) {
     if (!stat) continue;
 
-    const pseudo = pseudoFor(stat.text);
-    const pseudoId = pseudo && stats.byId.has(pseudo.id) ? pseudo.id : null;
+    const pseudoRule = usePseudoGrouping ? pseudoFor(stat.text) : null;
+    const pseudoId = pseudoRule && stats.byId.has(pseudoRule.id) ? pseudoRule.id : null;
     const usePseudo = Boolean(pseudoId);
-    const factor = usePseudo ? pseudo.factor : 1;
+    const factor = usePseudo ? pseudoRule.factor : 1;
     const id = usePseudo ? pseudoId : `${stat.id}#${explicitIndex++}`;
 
     let group = groups.get(id);
@@ -1707,7 +1748,7 @@ async function priceCheck({
     }
   }
 
-  const grouped = groupFilters(resolutions, stats);
+  const grouped = groupFilters(resolutions, stats, { pseudo: item.rarity !== 'unique' });
   const heistGroups = blueprintGroups(item);
   grouped.push(...heistGroups);
 
@@ -1723,9 +1764,11 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'rare' || viscera || grownBase || rolledMap
-        ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
-        : []
+      ? item.rarity === 'unique' && fromOcr
+        ? grouped.map((group) => group.id)
+        : item.rarity === 'rare' || viscera || grownBase || rolledMap
+          ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
+          : []
       : enabledIds;
   // Support gems follow their skill in the clipboard when it prints links, but the
   // order is not guaranteed; never drop a support from the query because its skill
@@ -2026,6 +2069,7 @@ async function priceCheck({
   const presentation = listingPresentation(listings, item);
   if (String(item.rarity || '').toLowerCase() === 'unique') {
     augmentUniqueBounds(filters, fetched.entries);
+    augmentUniquePropertyBounds(filters, fetched.entries, mins);
   }
   const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
   return {

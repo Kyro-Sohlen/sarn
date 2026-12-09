@@ -235,7 +235,6 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     const uniqueSlider =
       result.item &&
       result.item.rarity === 'unique' &&
-      !filter.property &&
       !filter.pseudo &&
       filter.bounds &&
       Number.isFinite(filter.bounds.min) &&
@@ -251,7 +250,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     const numberInput = enabled && hasValue
       ? uniqueSlider
         ? `<span class="stat-range-fields roll-range-fields">
-             <input class="roll-slider" type="range" step="${sliderStep}"
+             <input class="stat-range" type="range" step="${sliderStep}"
                min="${filter.bounds.min}" max="${filter.bounds.max}" value="${sliderValue}"
                data-roll-slider="${esc(filter.id)}"
                title="Minimum roll — from ${filter.bounds.min} to ${filter.bounds.max}" />
