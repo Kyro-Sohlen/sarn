@@ -646,9 +646,17 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wan
 
     const modRange = modRanges.get(filter.id);
     if (modRange && Number.isFinite(filter.roll)) {
-      // The displayed property is the unique's flat defence roll plus the base
-      // item's own defence. Shift the mod's real 30–60 band by that base value.
-      const offset = filter.roll - modRange.actual;
+      // Some tooltips show the base defence and print the unique's flat defence
+      // as a separate mod (e.g. base ES 20 + "55 to maximum Energy Shield").
+      // When subtracting the mod gives a negative base, the printed number is
+      // the base, so the total is base + mod.
+      let offset = filter.roll - modRange.actual;
+      if (offset < 0) {
+        const base = filter.roll;
+        filter.roll = Math.round(base + modRange.actual);
+        filter.display = `${filter.text} ${filter.roll}`;
+        offset = base;
+      }
       const min = Math.round(modRange.min + offset);
       const max = Math.round(modRange.max + offset);
       if (max > min) {

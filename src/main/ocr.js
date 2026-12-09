@@ -261,48 +261,48 @@ async function readImageItemText(file) {
 }
 
 async function readScreenItemText() {
-  const catalog = await loadCatalog();
   const { parseItem } = require('./trade/item-parser');
+  const attempts = [
+    { crop: 'wide', scale: 1.5, name: 'ocr-wide.png' },
+    { crop: 'focus', scale: 2, name: 'ocr-focus.png' },
+    { crop: 'full', scale: 1, name: 'ocr-full.png' }
+  ];
 
-  const attempt = async (options) => {
-    const file = await captureScreen(options);
-    try {
-      const text = await buildFromFile(file, catalog);
-      const parsed = parseItem(text);
-      const score = parsed.ok
-        ? parsed.item.mods.length + (parsed.item.name ? 3 : 0) + (parsed.item.rarity === 'unique' ? 2 : 0)
-        : 0;
-      return { text, score };
-    } finally {
+  // Grab all frames before loading the catalog. The Alt tooltip can disappear
+  // within a frame or two of the hotkey, so capture first and OCR after.
+  const files = [];
+  try {
+    for (const options of attempts) {
+      files.push({ options, file: await captureScreen(options) });
+    }
+    const catalog = await loadCatalog();
+
+    let best = null;
+    let error = null;
+    for (const { file } of files) {
+      try {
+        const text = await buildFromFile(file, catalog);
+        const parsed = parseItem(text);
+        const score = parsed.ok
+          ? parsed.item.mods.length + (parsed.item.name ? 3 : 0) + (parsed.item.rarity === 'unique' ? 2 : 0)
+          : 0;
+        if (!best || score > best.score) best = { text, score };
+      } catch (caught) {
+        if (!error) error = caught;
+      }
+    }
+
+    if (!best) throw error || new Error('No item tooltip found on screen.');
+    return best.text;
+  } finally {
+    for (const { file } of files) {
       try {
         fs.unlinkSync(file);
       } catch {
         /* the screenshot is disposable */
       }
     }
-  };
-
-  let best = null;
-  let error = null;
-  const attempts = [
-    { crop: 'focus', scale: 2, name: 'ocr-focus.png' },
-    { crop: 'wide', scale: 1.5, name: 'ocr-wide.png' },
-    { crop: 'full', scale: 1, name: 'ocr-full.png' }
-  ];
-
-  for (const options of attempts) {
-    try {
-      const result = await attempt(options);
-      if (!best || result.score > best.score) best = result;
-      // Do not stop on the first partial read. A tooltip that OCR only half-reads
-      // must not win just because it got a name plus three mods.
-    } catch (caught) {
-      if (!error) error = caught;
-    }
   }
-
-  if (!best) throw error || new Error('No item tooltip found on screen.');
-  return best.text;
 }
 
 module.exports = {

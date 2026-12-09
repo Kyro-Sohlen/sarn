@@ -612,10 +612,17 @@ async function openSnipCheck() {
   let itemText = null;
   let errorText = null;
   try {
-    itemText = await snip.readSnipItemText();
-  } catch (error) {
-    errorText = `Screen selection could not be read: ${error.message}`;
-    writeHotkeyDebug({ event: 'snip-error', error: error.message });
+    // Capture immediately, before opening any overlay: the game drops the
+    // advanced Alt tooltip as soon as it loses focus, and Windows' snipper
+    // freezes the screen after that point.
+    itemText = await require('./ocr').readScreenItemText();
+  } catch (screenError) {
+    try {
+      itemText = await snip.readSnipItemText();
+    } catch (error) {
+      errorText = `Screen item could not be read: ${error.message}`;
+      writeHotkeyDebug({ event: 'snip-error', error: error.message });
+    }
   }
   await focusGame(settingsStore.get().gameProfile).catch(() => {});
   await openPriceCheck({ itemText: itemText || '', errorText, fromScreen: true });
