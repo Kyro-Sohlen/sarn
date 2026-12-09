@@ -6,6 +6,9 @@ const META =
 const UI_NOISE =
   /(price check|stat filters|listings|buyable now|open in browser|covens|unknown reason|not priced|mercenary|build:|ilvl|days? ago|^in$|^q$|^e$|^r$|^t$)/i;
 
+const PROPERTY_LINE =
+  /^(quality|armour|evasion rating|energy shield|ward|physical damage|elemental damage|chaos damage|critical strike chance|attacks per second|weapon range|item level|sockets)\s*:/i;
+
 const STAT_WORDS =
   /(life|mana|damage|resistance|resistances|attack|attacks|speed|critical|armour|evasion|energy shield|attribute|strength|dexterity|intelligence|stun|block|leech|regenerat|skill|skills|projectile|spell|minion|totem|curse|aura|charge|flask|ailment|poison|bleed|ignite|freeze|shock|accuracy|recovery|rarity|quantity|gems?|maximum|all elemental)/i;
 
@@ -129,6 +132,8 @@ const CLASS_SUFFIXES = [
   [/\b(gloves?)$/i, 'Gloves'],
   [/\b(boots?)$/i, 'Boots'],
   [/\b(shields?|bucklers?)$/i, 'Shields'],
+  [/\b(garb|robe|vest|coat|jacket|tunic|regalia|brigandine|cuirass|ringmail|chainmail|lamellar|armour|plate|scale|mail)$/i, 'Body Armours'],
+  [/\b(circlet|helmet|mask|hood|cap|burgonet|sallet|great helm)$/i, 'Helmets'],
   [/\b(rings?)$/i, 'Rings'],
   [/\b(amulets?)$/i, 'Amulets'],
   [/\b(belts?)$/i, 'Belts'],
@@ -167,15 +172,18 @@ function isNoise(line) {
 function isModLine(line) {
   if (!line || line.length > 120) return false;
   if (!/[A-Za-z]/.test(line)) return false;
-  if (STAT_WORDS.test(line) && /[A-Za-z]{4,}/.test(line)) {
-    if (/^[+-]?\d/.test(line) || /%/.test(line)) return true;
-    if (
-      /\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot|apply|linked|targets|non-unique|utility)\b/i.test(
-        line
-      )
-    ) {
-      return true;
-    }
+  // Property / metadata lines are handled separately.
+  if (META.test(line) || PROPERTY_LINE.test(line)) return false;
+
+  // OCR frequently truncates a word ("DAMAG", "PAMAGE") or misses a letter, so a
+  // roll-looking line or a mod verb is enough. The user can untick noise later.
+  if (/^[+-]?\d/.test(line) || /%/.test(line)) return true;
+  if (
+    /\b(adds|increased|reduced|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot|apply|linked|targets|non-unique|utility|attacks fire|area of effect)\b/i.test(
+      line
+    )
+  ) {
+    return true;
   }
   return false;
 }
@@ -414,7 +422,11 @@ function buildItemText(
       continue;
     }
     if (!mods.length) continue;
-    if (UI_NOISE.test(line) || META.test(line)) break;
+    // Tooltips are not a strict property-then-mods block after OCR: a missed colon
+    // can make a property look like a mod and vice versa. Skip metadata instead of
+    // ending the list, or one interleaved property line drops every later affix.
+    if (PROPERTY_LINE.test(line) || META.test(line)) continue;
+    if (UI_NOISE.test(line)) break;
     misses += 1;
     if (misses >= 2) break;
   }
@@ -422,7 +434,20 @@ function buildItemText(
   const header = [`Item Class: ${itemClass}`, `Rarity: ${rarity[0].toUpperCase()}${rarity.slice(1)}`];
   if (rarity !== 'normal') header.push(displayName);
   header.push(base);
-  return [...header, '--------', ...mods].join('\n');
+
+  // OCR used to throw away the property lines along with other metadata. Without
+  // them a body armour has no Armour/Evasion/ES filter and a weapon has no DPS
+  // filter. Keep only lines from the tooltip itself, before the separator.
+  const properties = [];
+  for (let index = choice.index + 1; index < lines.length && index <= choice.index + 20; index += 1) {
+    const line = lines[index];
+    if (/^requires\b/i.test(line)) continue;
+    if (PROPERTY_LINE.test(line) && !isModLine(line)) {
+      properties.push(line.replace(/^([A-Za-z ]+);\s*/, '$1: '));
+    }
+  }
+
+  return [...header, '--------', ...properties, '--------', ...mods].join('\n');
 }
 
 module.exports = { buildItemText, clean, norm, classForBase };

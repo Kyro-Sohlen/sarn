@@ -61,15 +61,15 @@ async function captureScreen({ crop = 'focus', scale = 2, name = 'ocr-screen.png
       // Wide tooltips (uniques) extend far left of the cursor. Keep the full width
       // and a tall band above the cursor.
       cropWidth = size.width;
-      cropHeight = Math.min(1300, size.height);
+      cropHeight = Math.min(1100, size.height);
       x = 0;
-      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.78)));
+      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.75)));
       scale = Math.min(scale, 1.5);
     } else {
-      cropWidth = Math.min(1500, size.width);
-      cropHeight = Math.min(1300, size.height);
+      cropWidth = Math.min(1300, size.width);
+      cropHeight = Math.min(1000, size.height);
       x = Math.max(0, Math.min(size.width - cropWidth, Math.round(cursorX - cropWidth / 2)));
-      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.72)));
+      y = Math.max(0, Math.min(size.height - cropHeight, Math.round(cursorY - cropHeight * 0.7)));
     }
     image = image.crop({ x, y, width: cropWidth, height: cropHeight });
     if (scale > 1) {

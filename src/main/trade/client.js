@@ -1723,10 +1723,9 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? fromOcr
-        ? // OCR can insert noise and can still miss a line. Show every recognised
-          // stat and let the player untick what does not belong, instead of
-          // silently deciding which OCR lines are trustworthy.
+      ? item.rarity === 'unique' && fromOcr
+        ? // OCR unique: show every detected roll so the player can choose the
+          // affordable ones. A name-only unique search would otherwise hide them.
           grouped.map((group) => group.id)
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
@@ -1926,8 +1925,7 @@ async function priceCheck({
     (search.total || 0) === 0 &&
     item.rarity === 'unique' &&
     !item.unidentified &&
-    item.baseType &&
-    fallbackBudget()
+    item.baseType
   ) {
     try {
       const withoutBase = await runSearch(item, appliedSpecs, league, category, {
