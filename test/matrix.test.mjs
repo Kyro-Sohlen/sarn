@@ -80,6 +80,17 @@ test('unknown stat is preserved and classified as unknown', () => {
   assert.equal(result.stats[0].classification.domain, 'unknown_unclassified');
 });
 
+test('explicit unique stat does not inherit the crafted trade-stat variant', () => {
+  const suppress = engine.classify('+15% chance to Suppress Spell Damage', { type: 'explicit' });
+  assert.equal(suppress.domain, 'explicit_suffix');
+  assert.equal(suppress.tradeStat?.stat_type, 'explicit');
+  assert.equal(suppress.tradeStat?.stat_id, 'explicit.stat_492027537');
+
+  const dexterity = engine.classify('+58 to Dexterity', { type: 'explicit' });
+  assert.equal(dexterity.tradeStat?.stat_type, 'explicit');
+  assert.equal(dexterity.tradeStat?.stat_id, 'explicit.stat_3261801346');
+});
+
 test('base and rarity matrix rows are available', () => {
   const base = engine.base('Vestigial Astral Plate');
   assert.equal(base?.name, 'Astral Plate');

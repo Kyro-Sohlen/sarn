@@ -1877,7 +1877,22 @@ async function priceCheck({
         tradeStatId: classification.tradeStat?.stat_id || null
       };
       mod.domains = [...new Set([...(mod.domains || []), classification.domain, classification.origin].filter(Boolean))];
-      if (!mod.statId && classification.tradeStat?.stat_id) mod.statId = classification.tradeStat.stat_id;
+      const expectedTradeType = classification.domain === 'crafted'
+        ? 'crafted'
+        : classification.domain === 'fractured'
+          ? 'fractured'
+          : classification.domain.includes('implicit')
+            ? 'implicit'
+            : classification.domain === 'enchant'
+              ? 'enchant'
+              : 'explicit';
+      if (
+        !mod.statId &&
+        classification.tradeStat?.stat_id &&
+        classification.tradeStat.stat_type === expectedTradeType
+      ) {
+        mod.statId = classification.tradeStat.stat_id;
+      }
       if (classification.domain === 'socketed_gem_or_rune') mod.label = 'support';
       else if (
         (!mod.label || mod.label === 'explicit') &&

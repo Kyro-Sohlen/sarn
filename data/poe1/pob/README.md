@@ -8,6 +8,7 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - Raw records: 59,764 across 24 mod files
 - JSON matrix: **56,070 actual mod entries** (the rest are non-mod map/scalability metadata)
 - Runtime SQLite matrix: **56,247 modifiers across 27 domains** (includes generated cluster templates)
+- Trade-stat links: **105,512** across explicit, implicit, fractured, crafted, scourge and enchant
 - Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes
 - Mod aliases: 7,199 unambiguous text → trade-stat mappings
 - Mod categories: 7,525 normalized templates classified by domain

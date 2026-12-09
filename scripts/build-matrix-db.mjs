@@ -176,7 +176,9 @@ try {
   for (const group of cache.groups || []) {
     for (const entry of group.entries || []) {
       const match = /stat_(\d+)$/.exec(entry.id);
-      if (match) tradeByHash.set(match[1], entry);
+      if (!match) continue;
+      if (!tradeByHash.has(match[1])) tradeByHash.set(match[1], []);
+      tradeByHash.get(match[1]).push(entry);
     }
   }
 } catch {
@@ -208,8 +210,9 @@ for (const file of fs.readdirSync(ROOT).filter((name) => /^Mod.*\.json$/.test(na
     const modifierId = db.prepare('SELECT id FROM modifiers WHERE game_id = ? AND key = ?').get('poe1', `${file.replace(/\.json$/, '')}:${key}`).id;
     for (const text of texts) insertModifierText.run(modifierId, text, normalizeStat(text), JSON.stringify(mod.statOrder || []));
     for (const [hash, list] of Object.entries(mod.tradeHashes || {})) {
-      const trade = tradeByHash.get(hash);
-      if (trade) insertTradeStat.run(modifierId, trade.id, trade.text, trade.type);
+      for (const trade of tradeByHash.get(hash) || []) {
+        insertTradeStat.run(modifierId, trade.id, trade.text, trade.type);
+      }
     }
     modCount += 1;
 

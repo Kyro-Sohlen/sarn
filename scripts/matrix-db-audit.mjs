@@ -11,6 +11,7 @@ const tables = {
   item_bases: count('SELECT COUNT(*) n FROM item_bases'),
   modifiers: count('SELECT COUNT(*) n FROM modifiers'),
   modifier_texts: count('SELECT COUNT(*) n FROM modifier_texts'),
+  modifier_trade_stats: count('SELECT COUNT(*) n FROM modifier_trade_stats'),
   unique_items: count('SELECT COUNT(*) n FROM unique_items'),
   unique_mods: count('SELECT COUNT(*) n FROM unique_mods'),
   base_mod_pools: count('SELECT COUNT(*) n FROM base_mod_pools'),
