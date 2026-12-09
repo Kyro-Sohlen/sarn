@@ -265,6 +265,22 @@
   text-transform: uppercase;
 }
 
+.unmatched-block {
+  margin-top: 8px;
+}
+
+.unmatched-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 .commerce-row {
   display: flex;
   align-items: baseline;

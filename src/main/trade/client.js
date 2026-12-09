@@ -1723,13 +1723,9 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'unique' && fromOcr
-        ? // OCR unique: show every detected roll so the player can choose the
-          // affordable ones. A name-only unique search would otherwise hide them.
-          grouped.map((group) => group.id)
-        : item.rarity === 'rare' || viscera || grownBase || rolledMap
-          ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
-          : []
+      ? item.rarity === 'rare' || viscera || grownBase || rolledMap
+        ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
+        : []
       : enabledIds;
   // Support gems follow their skill in the clipboard when it prints links, but the
   // order is not guaranteed; never drop a support from the query because its skill

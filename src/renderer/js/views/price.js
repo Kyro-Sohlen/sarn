@@ -236,6 +236,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       result.item &&
       result.item.rarity === 'unique' &&
       !filter.property &&
+      !filter.pseudo &&
       filter.bounds &&
       Number.isFinite(filter.bounds.min) &&
       Number.isFinite(filter.bounds.max) &&
@@ -337,6 +338,16 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>
       <div class="stat-list">${rows}</div>
+      ${
+        Array.isArray(result.unmatched) && result.unmatched.length
+          ? `<div class="unmatched-block">
+               <div class="stat-section-label">Read but not filterable</div>
+               <ul class="unmatched-list">
+                 ${result.unmatched.map((text) => `<li>${esc(text)}</li>`).join('')}
+               </ul>
+             </div>`
+          : ''
+      }
       ${commerceHtml(result)}
       ${searchButton}
     </section>`;
