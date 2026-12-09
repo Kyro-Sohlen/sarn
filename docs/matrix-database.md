@@ -196,6 +196,9 @@ through `modifier_weight_tags` and the `base_eligible_mods` view.
 
 - PoB’s current export does not include base drop levels. `drop_level` stays NULL
   rather than being guessed.
+- Some legacy, scalability and combined unique modifiers have no 1:1 trade stat.
+  Unmapped rows stay in `modifiers` and are counted in the audit; trade IDs are
+  never fabricated.
 - Two legacy bases not present in the export are inserted as synthetic rows and
   flagged `is_synthetic=1`: Maelström Staff and Mycelium Core.
 - The source contains one malformed unique entry (`Item Class: Jewels`); it is

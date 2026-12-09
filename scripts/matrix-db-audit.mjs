@@ -15,6 +15,7 @@ const tables = {
   trade_stat_texts: count('SELECT COUNT(*) n FROM trade_stat_texts'),
   unique_items: count('SELECT COUNT(*) n FROM unique_items'),
   unique_mods: count('SELECT COUNT(*) n FROM unique_mods'),
+  classification_aliases: count('SELECT COUNT(*) n FROM classification_aliases'),
   base_mod_pools: count('SELECT COUNT(*) n FROM base_mod_pools'),
   base_influences: count('SELECT COUNT(*) n FROM base_influences')
 };

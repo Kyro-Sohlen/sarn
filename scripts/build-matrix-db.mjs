@@ -44,6 +44,7 @@ const insertUnique = db.prepare('INSERT OR IGNORE INTO unique_items(game_id, nam
 const insertVariant = db.prepare('INSERT INTO unique_variants(unique_id, label, definition) VALUES (?, ?, ?)');
 const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_id, text, normalized, implicit, multi_roll, condition, min_value, max_value, parts_json, variant_tag, variable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const insertSignature = db.prepare('INSERT OR REPLACE INTO unique_signatures(unique_id, normalized, weight) VALUES (?, ?, ?)');
+const insertAlias = db.prepare('INSERT OR IGNORE INTO classification_aliases(normalized, modifier_id, stat_id, confidence) VALUES (?, ?, ?, ?)');
 const insertCluster = db.prepare('INSERT OR REPLACE INTO cluster_rules(game_id, base_name, size, min_passives, max_passives, notables_json, small_passives_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
 
 insertGame.run('poe1', 'Path of Exile 1');
@@ -468,6 +469,38 @@ db.exec(`
    )
   WHERE d.code NOT IN ('scalability', 'map')
 `);
+
+// Populate the offline alias table from the canonical alias map when available.
+try {
+  const aliases = readJson(path.join(ROOT, 'mod-aliases.json'));
+  const domainForType = {
+    explicit: ['explicit_prefix', 'explicit_suffix', 'unique_explicit'],
+    implicit: ['base_implicit', 'corrupted_implicit', 'synthesised_implicit'],
+    fractured: ['fractured'],
+    crafted: ['crafted'],
+    enchant: ['enchant']
+  };
+  const lookup = db.prepare(`
+    SELECT m.id FROM modifier_texts mt
+    JOIN modifiers m ON m.id = mt.modifier_id
+    JOIN modifier_domains d ON d.id = m.domain_id
+    WHERE mt.normalized = ? AND d.code = ?
+    ORDER BY m.id LIMIT 1
+  `);
+  for (const [key, alias] of Object.entries(aliases)) {
+    const [normalized, type] = key.split('|');
+    const domains = domainForType[type] || ['explicit_prefix', 'explicit_suffix', 'unique_explicit'];
+    for (const domain of domains) {
+      const hit = lookup.get(normalized, domain);
+      if (hit) {
+        insertAlias.run(normalized, hit.id, alias.id, 'local');
+        break;
+      }
+    }
+  }
+} catch {
+  /* alias file is optional for raw builds */
+}
 
 const actualItemCount = db.prepare('SELECT COUNT(*) AS count FROM item_bases').get().count;
 const actualModCount = db.prepare('SELECT COUNT(*) AS count FROM modifiers').get().count;
