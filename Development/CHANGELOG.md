@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.65.0 — 2026-12-09 — deliberate Alt+S timing, cleaner unique OCR
+
+- `Alt+S` now waits for Alt/Ctrl/Shift release, then **1 second** before opening the
+  snipping overlay; after selection it waits **0.7 seconds** before OCR. No more instant
+  race between the hotkey, the overlay and the clipboard.
+- Removed the automatic OCR fallback — if the selected image cannot be read, Sarn says so
+  instead of pricing a guessed screen region.
+- Selected images are upscaled 3× instead of 2×.
+- Numberless unique modifiers are parsed: the Ceinture of Benevolence line
+  “Non-Unique Utility Flasks you Use apply to Linked Targets” now appears as a filter.
+- Unique names use the trade index's canonical casing (Ceinture of Benevolence).
+- **Colour-aware rarity**: OCR line boxes sample the item-name colour (white/blue/yellow/
+  orange). Unique-orange can recover a missed/mangled name when the base has exactly one
+  unique; magic/rare colours correct ambiguous cases.
+
 ## 0.64.1 — 2026-12-09 — lens returns after closing the panel
 
 - Fixed the “clicked S once, then it never came back” state: closing the companion

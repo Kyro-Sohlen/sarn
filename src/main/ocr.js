@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, desktopCapturer, screen } = require('electron');
+const { app, desktopCapturer, nativeImage, screen } = require('electron');
 const { execFile } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -84,7 +84,7 @@ async function captureScreen({ crop = 'focus', scale = 2, name = 'ocr-screen.png
   return file;
 }
 
-async function ocrImage(file) {
+async function ocrImageDetailed(file) {
   const stdout = await runPowerShell(['-Path', path.resolve(file)]);
   let payload;
   try {
@@ -100,9 +100,131 @@ async function ocrImage(file) {
       `OCR returned an unreadable response (${error.message}): ${JSON.stringify(stdout.slice(0, 160))}`
     );
   }
-  const lines = Array.isArray(payload.lines) ? payload.lines.map((line) => String(line).trim()).filter(Boolean) : [];
+  const lines = Array.isArray(payload.lines)
+    ? payload.lines
+        .map((line) => {
+          if (typeof line === 'string') return { text: line.trim(), x: 0, y: 0, w: 0, h: 0 };
+          return {
+            text: String(line.text || '').trim(),
+            x: Number(line.x) || 0,
+            y: Number(line.y) || 0,
+            w: Number(line.w) || 0,
+            h: Number(line.h) || 0
+          };
+        })
+        .filter((line) => line.text)
+    : [];
   if (!lines.length) throw new Error('No text recognised on screen.');
   return lines;
+}
+
+async function ocrImage(file) {
+  const lines = await ocrImageDetailed(file);
+  return lines.map((line) => line.text);
+}
+
+const COLOR_GROUPS = new Set(['armour', 'weapon', 'accessory', 'flask', 'jewel']);
+
+/** Classify the item-name colour: white/blue/yellow/orange. */
+function classifyColor(file, box) {
+  if (!box || !box.w || !box.h) return null;
+  const image = nativeImage.createFromPath(file);
+  if (!image || image.isEmpty()) return null;
+  const size = image.getSize();
+  const bitmap = image.toBitmap ? image.toBitmap() : image.getBitmap();
+  const left = Math.max(0, Math.min(size.width - 1, Math.round(box.x)));
+  const top = Math.max(0, Math.min(size.height - 1, Math.round(box.y)));
+  const right = Math.min(size.width, Math.round(box.x + box.w));
+  const bottom = Math.min(size.height, Math.round(box.y + box.h));
+
+  const counts = { unique: 0, rare: 0, magic: 0, normal: 0 };
+  for (let y = top; y < bottom; y += 2) {
+    for (let x = left; x < right; x += 2) {
+      const offset = (y * size.width + x) * 4;
+      const blue = bitmap[offset];
+      const green = bitmap[offset + 1];
+      const red = bitmap[offset + 2];
+      const alpha = bitmap[offset + 3];
+      if (alpha < 100) continue;
+      const max = Math.max(red, green, blue);
+      const min = Math.min(red, green, blue);
+      const value = max / 255;
+      if (value < 0.28) continue;
+      const delta = max - min;
+      const saturation = max ? delta / max : 0;
+      if (saturation < 0.18) {
+        if (value > 0.55) counts.normal += 1;
+        continue;
+      }
+      let hue;
+      if (max === red) hue = 60 * (((green - blue) / delta) % 6);
+      else if (max === green) hue = 60 * ((blue - red) / delta + 2);
+      else hue = 60 * ((red - green) / delta + 4);
+      if (hue < 0) hue += 360;
+      const weight = saturation * value;
+      if (hue >= 15 && hue < 47) counts.unique += weight;
+      else if (hue >= 47 && hue < 72) counts.rare += weight;
+      else if (hue >= 185 && hue < 265) counts.magic += weight;
+    }
+  }
+
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const [kind, score] = entries[0];
+  const total = entries.reduce((sum, [, value]) => sum + value, 0);
+  if (!score || total < 8) return null;
+  if (score / Math.max(1, total) < 0.35) return null;
+  return kind;
+}
+
+async function buildFromFile(file, catalog) {
+  const detailed = await ocrImageDetailed(file);
+  const lines = detailed.map((line) => line.text);
+  const options = {
+    bases: catalog ? catalog.bases : new Set(),
+    uniques: catalog ? catalog.uniques : new Set(),
+    uniquesByBase: catalog ? catalog.uniquesByBase : new Map(),
+    meta: catalog ? catalog.meta : new Map()
+  };
+  const info = {};
+  let text = buildItemText(lines, { ...options, info });
+
+  let forcedRarity = '';
+  let forcedName = '';
+  if (COLOR_GROUPS.has(info.group)) {
+    const baseBox = detailed[info.baseIndex];
+    const nameBox = info.nameIndex >= 0 ? detailed[info.nameIndex] : null;
+    const aboveBox = baseBox
+      ? {
+          x: Math.max(0, baseBox.x - 30),
+          y: Math.max(0, baseBox.y - 70),
+          w: baseBox.w + 60,
+          h: 65
+        }
+      : null;
+    const color = classifyColor(file, nameBox) || classifyColor(file, aboveBox);
+    if (color === 'unique') {
+      const candidates = (info.uniquesByBase || new Map()).get(String(info.base).toLowerCase()) || [];
+      if (info.rarity === 'unique' || info.name || candidates.length === 1) {
+        forcedRarity = 'unique';
+        // If OCR missed/mangled the gold name and this base has exactly one unique,
+        // the colour is enough to recover it.
+        if (candidates.length === 1 && info.rarity !== 'unique') {
+          forcedName = candidates[0];
+        } else if (!info.name && candidates.length === 1) {
+          forcedName = candidates[0];
+        }
+      }
+    } else if (color === 'magic' && info.rarity !== 'unique') {
+      forcedRarity = 'magic';
+    } else if (color === 'rare' && info.rarity === 'normal') {
+      forcedRarity = 'rare';
+    }
+  }
+
+  if (forcedRarity || forcedName) {
+    text = buildItemText(lines, { ...options, forcedRarity, forcedName, info });
+  }
+  return text;
 }
 
 async function loadCatalog() {
@@ -116,12 +238,7 @@ async function loadCatalog() {
 
 async function readImageItemText(file) {
   const catalog = await loadCatalog();
-  const lines = await ocrImage(path.resolve(file));
-  return buildItemText(lines, {
-    bases: catalog ? catalog.bases : new Set(),
-    uniques: catalog ? catalog.uniques : new Set(),
-    meta: catalog ? catalog.meta : new Map()
-  });
+  return buildFromFile(path.resolve(file), catalog);
 }
 
 async function readScreenItemText() {
@@ -131,12 +248,7 @@ async function readScreenItemText() {
   const attempt = async (options) => {
     const file = await captureScreen(options);
     try {
-      const lines = await ocrImage(file);
-      const text = buildItemText(lines, {
-        bases: catalog ? catalog.bases : new Set(),
-        uniques: catalog ? catalog.uniques : new Set(),
-        meta: catalog ? catalog.meta : new Map()
-      });
+      const text = await buildFromFile(file, catalog);
       const parsed = parseItem(text);
       const score = parsed.ok
         ? parsed.item.mods.length + (parsed.item.name ? 3 : 0) + (parsed.item.rarity === 'unique' ? 2 : 0)
@@ -174,4 +286,11 @@ async function readScreenItemText() {
   return best.text;
 }
 
-module.exports = { captureScreen, ocrImage, buildItemText, readImageItemText, readScreenItemText };
+module.exports = {
+  captureScreen,
+  ocrImage,
+  ocrImageDetailed,
+  buildItemText,
+  readImageItemText,
+  readScreenItemText
+};

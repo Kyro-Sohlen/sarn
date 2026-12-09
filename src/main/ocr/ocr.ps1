@@ -25,5 +25,22 @@ $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
 if (-not $engine) { throw 'No OCR engine for the user profile languages.' }
 $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
 
-$lines = @($result.Lines | ForEach-Object { ($_.Text -replace '[\x00-\x1F]', ' ').Trim() } | Where-Object { $_ })
-@{ lines = $lines } | ConvertTo-Json -Compress
+$lines = @()
+foreach ($line in $result.Lines) {
+    $text = ($line.Text -replace '[\x00-\x1F]', ' ').Trim()
+    if (-not $text) { continue }
+    $words = @($line.Words)
+    if (-not $words.Count) { continue }
+    $minX = ($words | ForEach-Object { $_.BoundingRect.X } | Measure-Object -Minimum).Minimum
+    $minY = ($words | ForEach-Object { $_.BoundingRect.Y } | Measure-Object -Minimum).Minimum
+    $maxX = ($words | ForEach-Object { $_.BoundingRect.X + $_.BoundingRect.Width } | Measure-Object -Maximum).Maximum
+    $maxY = ($words | ForEach-Object { $_.BoundingRect.Y + $_.BoundingRect.Height } | Measure-Object -Maximum).Maximum
+    $lines += [pscustomobject]@{
+        text = $text
+        x = [int][math]::Floor($minX)
+        y = [int][math]::Floor($minY)
+        w = [int][math]::Ceiling($maxX - $minX)
+        h = [int][math]::Ceiling($maxY - $minY)
+    }
+}
+@{ lines = $lines } | ConvertTo-Json -Depth 4 -Compress

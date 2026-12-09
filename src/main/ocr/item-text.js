@@ -170,7 +170,7 @@ function isModLine(line) {
   if (STAT_WORDS.test(line) && /[A-Za-z]{4,}/.test(line)) {
     if (/^[+-]?\d/.test(line) || /%/.test(line)) return true;
     if (
-      /\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot)\b/i.test(
+      /\b(increased|reduced|adds|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot|apply|linked|targets|non-unique|utility)\b/i.test(
         line
       )
     ) {
@@ -227,7 +227,18 @@ function sentenceCase(value) {
  * actual mod lines around it (so stash labels and UI panels are rejected), then
  * rebuild the item text the normal parser understands.
  */
-function buildItemText(rawLines, { bases = new Set(), uniques = new Set(), meta = new Map() } = {}) {
+function buildItemText(
+  rawLines,
+  {
+    bases = new Set(),
+    uniques = new Set(),
+    uniquesByBase = new Map(),
+    meta = new Map(),
+    forcedName = '',
+    forcedRarity = '',
+    info = null
+  } = {}
+) {
   const lines = rawLines.map(clean).filter(Boolean);
   if (!lines.length) throw new Error('No text recognised on screen.');
 
@@ -343,11 +354,20 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set(), meta 
   const { base } = choice;
   let name = choice.name ? (choice.embedded ? titleCaseName(choice.name) : titleCase(choice.name)) : '';
   if (name && norm(name) === norm(base)) name = '';
+  if (forcedName) name = forcedName;
   const uniqueNames = new Set([...uniques].map((value) => String(value).toLowerCase()));
+  const uniqueByLower = new Map([...uniques].map((value) => [String(value).toLowerCase(), String(value)]));
   const strippedUnique = name.replace(/^(Foulborn|Vestigial)\s+/i, '');
   const knownUnique =
     name &&
     (uniqueNames.has(name.toLowerCase()) || uniqueNames.has(strippedUnique.toLowerCase()));
+  // Use the trade index's canonical casing for the name (Ceinture of Benevolence,
+  // not the OCR title-case "Of").
+  const canonicalUnique =
+    uniqueByLower.get(name.toLowerCase()) || uniqueByLower.get(strippedUnique.toLowerCase());
+  if (knownUnique && canonicalUnique && !/^(Foulborn|Vestigial)\s+/i.test(name)) {
+    name = canonicalUnique;
+  }
   let rarity;
   if (explicitRarity) rarity = explicitRarity;
   else if (choice.group === 'currency') rarity = 'currency';
@@ -355,6 +375,7 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set(), meta 
   else if (choice.group === 'gem') rarity = 'gem';
   else if (choice.embedded) rarity = knownUnique ? 'unique' : 'magic';
   else rarity = knownUnique ? 'unique' : name ? 'rare' : 'normal';
+  if (forcedRarity) rarity = forcedRarity;
   const itemClass =
     explicitClass ||
     classForBase(base) ||
@@ -365,10 +386,27 @@ function buildItemText(rawLines, { bases = new Set(), uniques = new Set(), meta 
       ? base
       : name || base;
 
+  if (info) {
+    info.name = name;
+    info.base = base;
+    info.group = choice.group;
+    info.rarity = rarity;
+    info.baseIndex = choice.index;
+    info.nameIndex = choice.embedded
+      ? choice.index
+      : choice.name && !forcedName
+        ? choice.index - 1
+        : forcedName
+          ? choice.index - 1
+          : -1;
+    info.uniquesByBase = uniquesByBase;
+  }
+
   const mods = [];
   let misses = 0;
   for (let index = choice.index + 1; index < lines.length && index <= choice.index + 18; index += 1) {
     const line = lines[index];
+    if (process.env.DEBUG_OCR) console.log('[ocr]', JSON.stringify(line), isModLine(line), isNoise(line), META.test(line));
     if (/^requires\b/i.test(line)) continue;
     if (isModLine(line)) {
       const cleaned = tidyMod(line);

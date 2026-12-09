@@ -63,6 +63,7 @@ async function loadItems({ cacheDir, force = false } = {}) {
 function build(groups, fetchedAt) {
   const bases = new Set();
   const uniques = new Set();
+  const uniquesByBase = new Map();
   const meta = new Map();
   for (const group of groups) {
     for (const entry of group.entries || []) {
@@ -73,10 +74,17 @@ function build(groups, fetchedAt) {
           meta.set(type.toLowerCase(), { group: group.id, label: group.label || group.id });
         }
       }
-      if (entry.flags && entry.flags.unique && entry.name) uniques.add(entry.name);
+      if (entry.flags && entry.flags.unique && entry.name) {
+        uniques.add(entry.name);
+        if (type) {
+          const key = type.toLowerCase();
+          if (!uniquesByBase.has(key)) uniquesByBase.set(key, []);
+          if (!uniquesByBase.get(key).includes(entry.name)) uniquesByBase.get(key).push(entry.name);
+        }
+      }
     }
   }
-  return { bases, uniques, meta, fetchedAt };
+  return { bases, uniques, uniquesByBase, meta, fetchedAt };
 }
 
 /**

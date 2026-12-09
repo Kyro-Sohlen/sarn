@@ -19,6 +19,12 @@ const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|p
 const RANGE = /^(.*?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)(.*)$/;
 const ADVANCED_HEADER = /^\{.*\}$/;
 
+// Numberless modifiers are legitimate ("Cannot be Frozen", the Ceinture of
+// Benevolence flask line). Flavour text is excluded by requiring modifier-ish
+// words rather than a digit.
+const NUMBERLESS_MOD =
+  /\b(cannot|can not|immune|ignores?|apply|applies|linked|non-unique|utility|you use|reach|always|never|grants?|counts as|treated as|instead|no |all |enemies|enemy|skills?|attacks?|spells?|projectiles?|movement|aura|curse|charges?|flasks?|totems?|minions?|trigger|maximum|minimum)\b/i;
+
 const METADATA = [
   /^Item Class:/i,
   /^Rarity:/i,
@@ -301,10 +307,12 @@ function parseItem(raw) {
 
   for (let index = modStart; index < sections.length; index += 1) {
     let currentHeader = null;
+    const sectionHasNumber = sections[index].some((line) => /\d/.test(line));
 
     for (const line of sections[index]) {
       const trimmed = line.trim();
       if (!trimmed || isMetadata(trimmed)) continue;
+      if (/^(Place into|Right click|Can be exchanged|This item|Grand Spectrum)/i.test(trimmed)) continue;
 
       if (ADVANCED_HEADER.test(trimmed)) {
         currentHeader = parseAdvancedHeader(trimmed);
@@ -313,11 +321,20 @@ function parseItem(raw) {
 
       if (advanced && !currentHeader) continue;
       if (/^\(.*\)$/.test(trimmed)) continue;
+      // Flavour text is quoted; never treat it as a numberless mod.
+      if (/^["']/.test(trimmed)) continue;
 
       // Without advanced descriptions there is no reliable way to tell a mod
       // from a description line ("Right click to drink…", flavour text). Mods
-      // carry a number or a leading sign; sentences do not.
-      if (!advanced && !/\d/.test(trimmed) && !/^[+-]/.test(trimmed)) continue;
+      // carry a number/leading sign, or match a known numberless-mod pattern.
+      if (
+        !advanced &&
+        !/\d/.test(trimmed) &&
+        !/^[+-]/.test(trimmed) &&
+        (!sectionHasNumber || !NUMBERLESS_MOD.test(trimmed))
+      ) {
+        continue;
+      }
 
       const suffixMatch = trimmed.match(MOD_SUFFIX);
       const withoutSuffix = suffixMatch ? trimmed.replace(MOD_SUFFIX, '').trim() : trimmed;

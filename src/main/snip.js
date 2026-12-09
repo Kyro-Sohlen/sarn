@@ -37,6 +37,36 @@ async function imageSignature() {
   return { hash: crypto.createHash('sha1').update(png).digest('hex'), image };
 }
 
+function waitForModifiersReleased(timeoutMs = 2500) {
+  const script = `
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class SarnKeys {
+  [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
+}
+"@
+$deadline = [DateTime]::UtcNow.AddMilliseconds(${Number(timeoutMs)})
+while ([DateTime]::UtcNow -lt $deadline) {
+  $held = $false
+  foreach ($key in @(0x12, 0x10, 0x11)) {
+    if (([SarnKeys]::GetAsyncKeyState($key) -band 0x8000) -ne 0) { $held = $true }
+  }
+  if (-not $held) { 'ok'; exit 0 }
+  Start-Sleep -Milliseconds 40
+}
+'ok'
+`;
+  return new Promise((resolve) => {
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
+      { windowsHide: true, timeout: timeoutMs + 2000 },
+      () => resolve()
+    );
+  });
+}
+
 function launchSnippingTool() {
   return new Promise((resolve) => {
     execFile('explorer.exe', ['ms-screenclip:'], { windowsHide: true }, () => resolve());
@@ -59,12 +89,18 @@ async function waitForSnip(beforeHash, timeoutMs = 25000) {
  */
 async function captureSnip() {
   const before = await imageSignature();
+  // Alt is still held when the Alt+S hotkey fires; give the player a moment to
+  // release it and stop PoE's advanced tooltip before the snipping overlay opens.
+  await waitForModifiersReleased();
+  await new Promise((resolve) => setTimeout(resolve, 1000));
   await launchSnippingTool();
   const image = await waitForSnip(before.hash);
+  // Let the clipboard image settle before OCR.
+  await new Promise((resolve) => setTimeout(resolve, 700));
   const size = image.getSize();
   const larger = image.resize({
-    width: Math.round(size.width * 2),
-    height: Math.round(size.height * 2),
+    width: Math.round(size.width * 3),
+    height: Math.round(size.height * 3),
     quality: 'best'
   });
   const file = path.join(app.getPath('userData'), 'ocr-snip.png');
