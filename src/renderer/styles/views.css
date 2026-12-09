@@ -667,6 +667,69 @@
   outline: none;
 }
 
+.roll-dual-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.roll-dual-rail {
+  position: relative;
+  height: 22px;
+  margin: 0 6px;
+  cursor: pointer;
+}
+
+.roll-dual-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.roll-dual-fill {
+  position: absolute;
+  top: 9px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brass);
+}
+
+.roll-dual-handle {
+  position: absolute;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  background: var(--brass-bright);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  cursor: grab;
+}
+
+.roll-dual-handle:active {
+  cursor: grabbing;
+}
+
+.stat-body.is-multipart {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.stat-body.is-multipart .stat-controls {
+  width: 100%;
+}
+
 .roll-sep {
   color: var(--faint);
 }

@@ -249,43 +249,59 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       ? Math.max(0, Math.min(100, ((sliderValue - filter.bounds.min) / (filter.bounds.max - filter.bounds.min)) * 100))
       : 0;
     const sliderDecimals = sliderStep < 1 ? 1 : 0;
-    const dualMin = uniqueSlider
-      ? Math.min(filter.bounds.max, Math.max(filter.bounds.min, Number(minValue) || filter.bounds.min))
-      : 0;
-    const dualMax = uniqueSlider
-      ? Math.min(
-          filter.bounds.max,
-          Math.max(dualMin, Number.isFinite(maxValue) ? Number(maxValue) : filter.bounds.max)
-        )
-      : 0;
-    const dualPct = (number) =>
-      Math.max(0, Math.min(100, ((number - filter.bounds.min) / (filter.bounds.max - filter.bounds.min)) * 100));
+    const parts = Array.isArray(filter.parts) ? filter.parts : [];
+    const partValues =
+      ctx.parts && Array.isArray(ctx.parts[filter.id])
+        ? ctx.parts[filter.id]
+        : parts.map((part) => (Number.isFinite(part.value) ? part.value : part.min));
+    const uniqueParts =
+      parts.length > 1
+        ? [parts[0], parts[parts.length - 1]]
+        : [
+            { min: filter.bounds?.min ?? 0, max: filter.bounds?.max ?? 0 },
+            { min: filter.bounds?.min ?? 0, max: filter.bounds?.max ?? 0 }
+          ];
+    const uniqueValues =
+      parts.length > 1
+        ? [partValues[0], partValues[partValues.length - 1]]
+        : [
+            Number.isFinite(minValue) ? minValue : uniqueParts[0].min,
+            Number.isFinite(maxValue) ? maxValue : uniqueParts[1].max
+          ];
+    const overallMin = uniqueParts[0].min;
+    const overallMax = uniqueParts[1].max;
+    const handlePct = (value) =>
+      overallMax > overallMin
+        ? Math.max(0, Math.min(100, ((value - overallMin) / (overallMax - overallMin)) * 100))
+        : 0;
+    const dualHandleInput = uniqueSlider
+      ? `<span class="roll-dual-wrap" data-roll-dual-single="${parts.length <= 1 ? '1' : '0'}">
+           <span class="roll-dual-rail" data-roll-rail="${esc(filter.id)}">
+             <span class="roll-dual-fill" style="left:${handlePct(uniqueValues[0])}%;right:${100 - handlePct(uniqueValues[1])}%"></span>
+             <button class="roll-dual-handle" data-roll-handle="${esc(filter.id)}" data-roll-handle-index="0"
+               style="left:${handlePct(uniqueValues[0])}%" aria-label="Low roll"></button>
+             <button class="roll-dual-handle" data-roll-handle="${esc(filter.id)}" data-roll-handle-index="1"
+               style="left:${handlePct(uniqueValues[1])}%" aria-label="High roll"></button>
+           </span>
+           <span class="roll-readout">
+             <input class="stat-number roll-number" type="number" step="${sliderStep}"
+               min="${uniqueParts[0].min}" max="${uniqueParts[0].max}"
+               value="${Number(uniqueValues[0]).toFixed(sliderDecimals)}"
+               data-roll-dual-value="${esc(filter.id)}" data-roll-dual-index="0" title="Low roll (${uniqueParts[0].min}–${uniqueParts[0].max})" />
+             <span class="roll-sep">–</span>
+             <input class="stat-number roll-number" type="number" step="${sliderStep}"
+               min="${uniqueParts[1].min}" max="${uniqueParts[1].max}"
+               value="${Number(uniqueValues[1]).toFixed(sliderDecimals)}"
+               data-roll-dual-value="${esc(filter.id)}" data-roll-dual-index="1" title="High roll (${uniqueParts[1].min}–${uniqueParts[1].max})" />
+             <span class="roll-range">low ${uniqueParts[0].min}–${uniqueParts[0].max} · high ${uniqueParts[1].min}–${uniqueParts[1].max}</span>
+           </span>
+         </span>`
+      : '';
+
 
     const numberInput = enabled && hasValue
       ? uniqueSlider
-        ? `<span class="stat-range-fields roll-range-fields">
-             <span class="stat-dual-wrap" style="--lo:${dualPct(dualMin)}%;--hi:${dualPct(dualMax)}%">
-               <span class="stat-dual-rail"><span class="stat-dual-range"></span></span>
-               <input class="stat-dual-input stat-dual-min" type="range" step="${sliderStep}"
-                 min="${filter.bounds.min}" max="${filter.bounds.max}" value="${dualMin}"
-                 data-dual-min="${esc(filter.id)}" aria-label="Minimum ${esc(filter.display)}" />
-               <input class="stat-dual-input stat-dual-max" type="range" step="${sliderStep}"
-                 min="${filter.bounds.min}" max="${filter.bounds.max}" value="${dualMax}"
-                 data-dual-max="${esc(filter.id)}" aria-label="Maximum ${esc(filter.display)}" />
-             </span>
-             <span class="roll-readout">
-               <input class="stat-number roll-number" type="number" step="${sliderStep}"
-                 min="${filter.bounds.min}" max="${filter.bounds.max}"
-                 value="${Number(dualMin).toFixed(sliderDecimals)}"
-                 data-dual-number-min="${esc(filter.id)}" title="Minimum accepted roll" />
-               <span class="roll-sep">–</span>
-               <input class="stat-number roll-number" type="number" step="${sliderStep}"
-                 min="${filter.bounds.min}" max="${filter.bounds.max}"
-                 value="${Number(dualMax).toFixed(sliderDecimals)}"
-                 data-dual-number-max="${esc(filter.id)}" title="Maximum accepted roll" />
-               <span class="roll-range" title="Item average roll ${filter.bounds.roll ?? '—'}">avg ${filter.bounds.roll ?? '—'} · ${filter.bounds.min}–${filter.bounds.max}</span>
-             </span>
-           </span>`
+        ? dualHandleInput
         : `<span class="stat-range-fields">
              <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" step="${filter.step || 1}" value="${value}"
                data-min="${esc(filter.id)}" placeholder="min"
@@ -321,7 +337,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display)}">
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
-        <div class="stat-body">
+        <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
           <div class="stat-label"><span class="stat-name">${esc(filter.display || filter.mod)}</span> ${badges}</div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
@@ -626,6 +642,143 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="corrupted"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleCorrupted && ctx.toggleCorrupted());
+  });
+
+  panel.querySelectorAll('[data-roll-part]').forEach((input) => {
+    const id = input.dataset.rollPart;
+    const index = Number(input.dataset.rollPartIndex);
+    const all = [...panel.querySelectorAll(`[data-roll-part="${id}"]`)];
+    const number = panel.querySelector(`[data-roll-part-number="${id}"][data-roll-part-index="${index}"]`);
+    const values = all.map((slider) => Number(slider.value));
+    const apply = () => {
+      const sum = values.reduce((total, value) => total + value, 0);
+      const average = Math.round((sum / values.length) * 100) / 100;
+      if (!ctx.parts) ctx.parts = {};
+      ctx.parts[id] = [...values];
+      if (ctx.setMinLive) ctx.setMinLive(id, average);
+      return average;
+    };
+    input.addEventListener('input', () => {
+      values[index] = Number(input.value);
+      if (number) number.value = input.value;
+      apply();
+    });
+    input.addEventListener('change', () => {
+      const average = apply();
+      if (ctx.setMin) ctx.setMin(id, average);
+    });
+    number?.addEventListener('change', () => {
+      values[index] = Number(number.value);
+      input.value = number.value;
+      const average = apply();
+      if (ctx.setMin) ctx.setMin(id, average);
+    });
+  });
+
+  panel.querySelectorAll('[data-roll-handle]').forEach((handle) => {
+    const id = handle.dataset.rollHandle;
+    const index = Number(handle.dataset.rollHandleIndex);
+    const wrap = handle.closest('.roll-dual-wrap');
+    const rail = wrap?.querySelector('.roll-dual-rail');
+    const fill = wrap?.querySelector('.roll-dual-fill');
+    const inputs = [...(wrap?.querySelectorAll('[data-roll-dual-value]') || [])];
+    const lowInput = inputs[0];
+    const highInput = inputs[1];
+    if (!rail || !lowInput || !highInput) return;
+    const lowMin = Number(lowInput.min);
+    const lowMax = Number(lowInput.max);
+    const highMin = Number(highInput.min);
+    const highMax = Number(highInput.max);
+    const overallMin = Math.min(lowMin, highMin);
+    const overallMax = Math.max(lowMax, highMax);
+    const single = wrap.dataset.rollDualSingle === '1';
+    let dragging = false;
+
+    const paint = (low, high) => {
+      const left = ((low - overallMin) / (overallMax - overallMin)) * 100;
+      const right = ((high - overallMin) / (overallMax - overallMin)) * 100;
+      wrap.querySelectorAll('[data-roll-handle-index]').forEach((button) => {
+        button.style.left = `${button.dataset.rollHandleIndex === '0' ? left : right}%`;
+      });
+      if (fill) {
+        fill.style.left = `${left}%`;
+        fill.style.right = `${100 - right}%`;
+      }
+      lowInput.value = String(low);
+      highInput.value = String(high);
+    };
+
+    const apply = (commit = false) => {
+      const low = Math.max(lowMin, Math.min(lowMax, Number(lowInput.value)));
+      const high = Math.max(highMin, Math.min(highMax, Number(highInput.value)));
+      const safeLow = Math.min(low, high);
+      const safeHigh = Math.max(low, high);
+      paint(safeLow, safeHigh);
+      if (single) {
+        if (ctx.setMinLive) ctx.setMinLive(id, safeLow);
+        if (ctx.setMaxLive) ctx.setMaxLive(id, safeHigh);
+        if (commit && ctx.setMin && ctx.setMax) {
+          ctx.setMin(id, safeLow);
+          ctx.setMax(id, safeHigh);
+        }
+      } else {
+        const adjacent = [safeLow, safeHigh];
+        const average = Math.round((adjacent[0] + adjacent[1]) / 2 * 100) / 100;
+        ctx.parts = ctx.parts || {};
+        ctx.parts[id] = adjacent;
+        if (ctx.setMinLive) ctx.setMinLive(id, average);
+        if (commit && ctx.setMin) ctx.setMin(id, average);
+      }
+    };
+
+    const onPointerMove = (event) => {
+      if (!dragging) return;
+      const rect = rail.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const value = overallMin + ratio * (overallMax - overallMin);
+      if (index === 0) {
+        lowInput.value = String(Math.max(lowMin, Math.min(lowMax, value)));
+        if (Number(lowInput.value) > Number(highInput.value)) highInput.value = lowInput.value;
+      } else {
+        highInput.value = String(Math.max(highMin, Math.min(highMax, value)));
+        if (Number(highInput.value) < Number(lowInput.value)) lowInput.value = highInput.value;
+      }
+      apply(false);
+    };
+
+    const stop = () => {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        handle.releasePointerCapture(handle.__pointerId);
+      } catch {
+        /* released */
+      }
+      apply(true);
+    };
+
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      dragging = true;
+      handle.__pointerId = event.pointerId;
+      try {
+        handle.setPointerCapture(event.pointerId);
+      } catch {
+        /* pointer capture is a nicety */
+      }
+    });
+    handle.addEventListener('pointermove', onPointerMove);
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+
+    inputs.forEach((input, inputIndex) => {
+      input.addEventListener('change', () => {
+        if (inputIndex === 0) lowInput.value = input.value;
+        else highInput.value = input.value;
+        apply(true);
+      });
+    });
   });
 
   panel.querySelectorAll('.stat-dual-wrap').forEach((wrap) => {

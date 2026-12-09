@@ -280,12 +280,22 @@ async function runCheck() {
         // Carry the band floors into the next explicit search, so the visible
         // sliders and the query agree.
         const nextMins = { ...ctx.mins };
+        const nextParts = { ...ctx.parts };
         for (const filter of result.filters) {
+          if (filter.parts && filter.parts.length > 1) {
+            const values = filter.parts.map((part) =>
+              Number.isFinite(part.value) ? part.value : part.min
+            );
+            nextParts[filter.id] = values;
+            nextMins[filter.id] = Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 100) / 100;
+            continue;
+          }
           if (filter.bounds && Number.isFinite(filter.min) && !Number.isFinite(ctx.mins[filter.id])) {
             nextMins[filter.id] = filter.min;
           }
         }
         ctx.mins = nextMins;
+        ctx.parts = nextParts;
       }
     }
 

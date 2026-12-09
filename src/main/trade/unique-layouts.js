@@ -85,6 +85,7 @@ function layoutFromListing(raw, item) {
       let min = 0;
       let max = 0;
       let count = 0;
+      const parts = [];
       for (const part of mod.mods || []) {
         for (const magnitude of part.magnitudes || []) {
           const lo = Number(magnitude.min);
@@ -93,15 +94,21 @@ function layoutFromListing(raw, item) {
           min += lo;
           max += hi;
           count += 1;
+          parts.push({ min: lo, max: hi });
         }
       }
+      const descriptionValues = numbersOf(description);
+      parts.forEach((part, index) => {
+        if (Number.isFinite(descriptionValues[index])) part.value = descriptionValues[index];
+      });
       mods.push({
         statId,
         domain,
         support,
         description,
         template: templateOf(description),
-        values: numbersOf(description),
+        values: descriptionValues,
+        parts,
         bounds:
           count && max > min
             ? { min: min / count, max: max / count }
@@ -113,6 +120,7 @@ function layoutFromListing(raw, item) {
   }
   if (!mods.length) return null;
   return {
+    schema: 2,
     name: item.name || '',
     base: item.tradeBase || item.baseType || '',
     variant: item.variant || null,
@@ -143,7 +151,7 @@ async function fetchLayout(item, { league, cacheDir, force = false } = {}) {
   const data = store(cacheDir);
   const key = layoutKey(item, league);
   const cached = data.layouts[key];
-  if (!force && cached && Date.now() - Number(cached.at || 0) < TTL_MS) return cached;
+  if (!force && cached && cached.schema === 2 && Date.now() - Number(cached.at || 0) < TTL_MS) return cached;
 
   const body = {
     query: {
@@ -186,6 +194,11 @@ function applyLayout(item, layout, ocrMods) {
       type: entry.support ? 'support' : entry.domain,
       label: entry.support ? null : entry.domain,
       values,
+      parts: (entry.parts || []).map((part, index) => ({
+        min: part.min,
+        max: part.max,
+        value: Number.isFinite(values[index]) ? values[index] : part.value
+      })),
       bounds: entry.bounds,
       statId: entry.support ? null : entry.statId,
       tier: null,

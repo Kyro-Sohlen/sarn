@@ -1081,6 +1081,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
         linkGroup: mod.linkGroup === undefined ? null : mod.linkGroup,
         rolls: [],
         bands: [],
+        parts: [],
         mods: []
       };
       groups.set(id, group);
@@ -1094,6 +1095,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
     // A multi-element resistance counts once per element in the total.
     group.rolls.push(roll * factor);
     if (mod.bounds) group.bands.push({ min: mod.bounds.min * factor, max: mod.bounds.max * factor });
+    if (Array.isArray(mod.parts) && mod.parts.length) group.parts.push(...mod.parts);
     group.mods.push(mod);
   }
 
@@ -1888,6 +1890,7 @@ async function priceCheck({
         text: group.text,
         display: group.display,
         roll,
+        parts: group.parts,
         tier: group.tier,
         label: group.label || null,
         pseudo: group.pseudo,
