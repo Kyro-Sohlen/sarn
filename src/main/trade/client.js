@@ -1990,7 +1990,13 @@ async function priceCheck({
 
   // A Mercenary Warrant has no affixes at all: its skills and support gems are the
   // only meaningful lines, so skip the affix pipeline entirely for it.
-  const resolutions = isWarrant
+  const fixedConditionalUnique =
+    item.rarity === 'unique' &&
+    item.mods.length > 0 &&
+    item.mods.some((mod) => mod.condition) &&
+    item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1));
+  if (fixedConditionalUnique) item.fixedMods = true;
+  const resolutions = isWarrant || fixedConditionalUnique
     ? []
     : item.mods
         .filter((mod) => !mod.unscalable)
@@ -2050,7 +2056,7 @@ async function priceCheck({
     }
   }
 
-  if (item.rarity === 'unique' && item.name === 'Pure Talent') {
+  if (item.rarity === 'unique' && item.name === 'Pure Talent' && !fixedConditionalUnique) {
     const combined = stats.byId.get('explicit.stat_769192511');
     if (combined) {
       resolutions.push({

@@ -197,9 +197,11 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           ]
             .filter(Boolean)
             .join(', ') || 'by category and tier'}`
-        : result.item && result.item.rarity === 'unique'
-          ? 'Unique — compared by name and base type.'
-          : 'No stat filters for this item.';
+        : result.item && result.item.fixedMods
+          ? 'Fixed unique — base modifiers are identical on every copy. Corruption can still add an implicit.'
+          : result.item && result.item.rarity === 'unique'
+            ? 'Unique — compared by name and base type.'
+            : 'No stat filters for this item.';
 
     return `<section class="card">
       ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
