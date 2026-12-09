@@ -146,5 +146,10 @@ test('base and rarity matrix rows are available', () => {
   assert.ok(base.tags.body_armour);
   const rules = engine.rarityRules();
   assert.ok(rules.some((rule) => rule.rarity === 'rare' && rule.prefix_slots === 3));
+  const jewelRules = engine.rarityRules('jewel');
+  assert.ok(jewelRules.some((rule) => rule.rarity === 'rare' && rule.prefix_slots === 2));
   assert.ok(engine.pools(base.id).some((pool) => pool.pool === 'prefix'));
+
+  const synthetic = engine.base('Mycelium Core');
+  assert.equal(synthetic?.class_name, 'Jewel');
 });

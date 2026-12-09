@@ -25,8 +25,9 @@ for (const check of db.prepare('PRAGMA foreign_key_check').all()) problems.push(
 
 const unknown = count("SELECT COUNT(*) n FROM modifiers m JOIN modifier_domains d ON d.id=m.domain_id WHERE d.code='unknown_unclassified'");
 const noText = count('SELECT COUNT(*) n FROM modifiers m LEFT JOIN modifier_texts t ON t.modifier_id=m.id WHERE t.id IS NULL');
-const basesWithoutPools = count('SELECT COUNT(*) n FROM item_bases b LEFT JOIN base_mod_pools p ON p.base_id=b.id WHERE p.base_id IS NULL');
+const basesWithoutPools = count('SELECT COUNT(*) n FROM item_bases b LEFT JOIN base_mod_pools p ON p.base_id=b.id WHERE b.is_synthetic = 0 AND p.base_id IS NULL');
 const uniquesWithoutStats = count('SELECT COUNT(*) n FROM unique_items u LEFT JOIN unique_signatures s ON s.unique_id=u.id WHERE s.unique_id IS NULL');
+const syntheticBases = count('SELECT COUNT(*) n FROM item_bases WHERE is_synthetic = 1');
 if (noText) problems.push(`${noText} modifiers without text`);
 if (basesWithoutPools) problems.push(`${basesWithoutPools} bases without pool rows`);
 
@@ -44,6 +45,7 @@ console.log(`source ${meta.source_repository}@${meta.source_commit}`);
 for (const [table, value] of Object.entries(tables)) console.log(`${table} ${value}`);
 console.log(`unknown_unclassified ${unknown}`);
 console.log(`unique_mods structured variable ${structured.variable}, conditioned ${structured.conditioned}, fixed unique defs ${structured.fixedUniques}`);
+console.log(`synthetic bases ${syntheticBases}; uniques without signatures ${uniquesWithoutStats} (expected for no-mod uniques)`);
 console.log('domains');
 for (const row of domains) console.log(`  ${row.code} ${row.n}`);
 console.log(`problems ${problems.length}`);

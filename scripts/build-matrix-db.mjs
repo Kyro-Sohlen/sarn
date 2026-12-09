@@ -21,8 +21,8 @@ const insertGame = db.prepare('INSERT OR IGNORE INTO games(id, name) VALUES (?, 
 const insertClass = db.prepare('INSERT OR IGNORE INTO item_classes(game_id, name) VALUES (?, ?)');
 const insertTag = db.prepare('INSERT OR IGNORE INTO tags(name) VALUES (?)');
 const insertBase = db.prepare(`
-  INSERT INTO item_bases(game_id, name, class_id, sub_type, drop_level, req_level, req_str, req_dex, req_int, socket_limit, properties_json, influence_tags_json, tags_json)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO item_bases(game_id, name, class_id, sub_type, drop_level, req_level, req_str, req_dex, req_int, socket_limit, properties_json, influence_tags_json, tags_json, is_synthetic)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const insertBaseTag = db.prepare('INSERT OR IGNORE INTO item_base_tags(base_id, tag_id) VALUES (?, ?)');
 const insertRarity = db.prepare(`
@@ -38,15 +38,15 @@ const insertModifierText = db.prepare('INSERT INTO modifier_texts(modifier_id, t
 const insertTradeStat = db.prepare('INSERT OR IGNORE INTO modifier_trade_stats(modifier_id, stat_id, stat_text, stat_type) VALUES (?, ?, ?, ?)');
 const insertTradeStatText = db.prepare('INSERT OR IGNORE INTO trade_stat_texts(normalized, stat_type, stat_id, stat_text) VALUES (?, ?, ?, ?)');
 const insertPool = db.prepare('INSERT OR REPLACE INTO base_mod_pools(base_id, pool, domain_code, mod_count) VALUES (?, ?, ?, ?)');
-const insertBaseInfluence = db.prepare('INSERT OR IGNORE INTO base_influences(base_id, influence, tag) VALUES (?, ?, ?)');
+const insertBaseInfluence = db.prepare('INSERT OR IGNORE INTO base_influences(base_id, influence, canonical, tag) VALUES (?, ?, ?, ?)');
 const insertUnique = db.prepare('INSERT OR IGNORE INTO unique_items(game_id, name, base_id) VALUES (?, ?, ?)');
 const insertVariant = db.prepare('INSERT INTO unique_variants(unique_id, label, definition) VALUES (?, ?, ?)');
-const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_id, text, normalized, implicit, multi_roll, condition, min_value, max_value, variable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_id, text, normalized, implicit, multi_roll, condition, min_value, max_value, parts_json, variant_tag, variable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const insertSignature = db.prepare('INSERT OR REPLACE INTO unique_signatures(unique_id, normalized, weight) VALUES (?, ?, ?)');
 const insertCluster = db.prepare('INSERT OR REPLACE INTO cluster_rules(game_id, base_name, size, min_passives, max_passives, notables_json, small_passives_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
 
 insertGame.run('poe1', 'Path of Exile 1');
-insertMeta.run('schema_version', '2');
+insertMeta.run('schema_version', '3');
 insertMeta.run('source_repository', META.source || 'repoe-fork/pob-data');
 insertMeta.run('source_commit', META.commit || '');
 insertMeta.run('source_commit_date', META.commitDate || '');
@@ -83,18 +83,39 @@ const DOMAINS = [
 ];
 for (const [code, label, kind] of DOMAINS) insertDomain.run(code, label, kind);
 
-for (const category of [
-  ['normal', 0, 0, 0],
-  ['magic', 1, 1, 0],
-  ['rare', 3, 3, 0],
-  ['jewel-magic', 1, 1, 0],
-  ['jewel-rare', 2, 2, 0],
-  ['cluster-magic', 1, 1, 0],
-  ['cluster-rare', 2, 2, 0],
-  ['flask-magic', 1, 1, 0]
-]) {
-  const [rarity, prefix, suffix, implicit] = category;
-  insertRarity.run('poe1', 'general', rarity, prefix, suffix, implicit, 1, 1, 1, 1, 1, 1, 1, 1);
+function rarityRuleSet(category) {
+  const jewelLike = category === 'jewel' || category === 'cluster';
+  const flask = category === 'flask';
+  const rows = [];
+  const add = (rarity, prefix, suffix) => {
+    const rare = rarity === 'rare' || rarity === 'unique';
+    rows.push([
+      rarity, prefix, suffix,
+      1, // implicit
+      rare && rarity !== 'unique' ? 1 : 0, // crafted
+      rare && rarity !== 'unique' ? 1 : 0, // veiled
+      rare && rarity !== 'unique' ? 1 : 0, // fractured
+      rare && rarity !== 'unique' ? 1 : 0, // synthesised
+      1, // enchant
+      1, // corrupted
+      1, // scourge
+      category === 'weapon' || category === 'armour' || category === 'jewellery' ? 1 : 0 // eldritch
+    ]);
+  };
+  add('normal', 0, 0);
+  add('magic', 1, 1);
+  if (!flask) add('rare', jewelLike ? 2 : 3, jewelLike ? 2 : 3);
+  add('unique', 0, 0);
+  return rows;
+}
+
+for (const category of ['general', 'weapon', 'armour', 'jewellery', 'jewel', 'cluster', 'flask', 'map', 'other']) {
+  for (const [rarity, prefix, suffix, implicit, crafted, veiled, fractured, synthesised, enchant, corrupted, scourge, eldritch] of rarityRuleSet(category)) {
+    insertRarity.run(
+      'poe1', category, rarity, prefix, suffix, implicit, crafted, veiled,
+      fractured, synthesised, enchant, corrupted, scourge, eldritch
+    );
+  }
 }
 
 const domainsByFile = {
@@ -159,14 +180,24 @@ for (const file of fs.readdirSync(path.join(ROOT, 'Bases')).filter((name) => nam
     const req = info.req || {};
     insertBase.run(
       'poe1', name, classes.get(className), info.subType || null, info.dropLevel ?? null,
-      req.level ?? null, req.str ?? null, req.dex ?? null, req.int ?? null,
+      req.level ?? 0, req.str ?? 0, req.dex ?? 0, req.int ?? 0,
       info.socketLimit ?? null,
-      JSON.stringify(info), JSON.stringify(info.influenceTags || {}), JSON.stringify(info.tags || {})
+      JSON.stringify(info), JSON.stringify(info.influenceTags || {}), JSON.stringify(info.tags || {}), 0
     );
     const baseId = db.prepare('SELECT id FROM item_bases WHERE game_id = ? AND name = ? AND sub_type IS ?').get('poe1', name, info.subType || null).id;
     for (const tag of Object.keys(info.tags || {})) insertBaseTag.run(baseId, tags.get(tag));
     for (const [influence, tag] of Object.entries(info.influenceTags || {})) {
-      insertBaseInfluence.run(baseId, influence, tag);
+      const canonical = {
+        adjudicator: 'warlord',
+        basilisk: 'hunter',
+        eyrie: 'redeemer',
+        shaper: 'shaper',
+        elder: 'elder',
+        crusader: 'crusader',
+        cleansing: 'cleansing',
+        tangle: 'tangle'
+      }[influence] || influence;
+      insertBaseInfluence.run(baseId, influence, canonical, tag);
     }
   }
 }
@@ -270,7 +301,11 @@ function uniqueMods(definition) {
       condition = line;
       continue;
     }
-    const range = /\((\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)\)/.exec(line);
+    const rangePattern = /\(\s*([-+]?\d+(?:\.\d+)?)\s*[-\u2013]\s*([-+]?\d+(?:\.\d+)?)\s*\)/g;
+    const ranges = [];
+    for (const match of line.matchAll(rangePattern)) {
+      ranges.push({ min: Number(match[1]), max: Number(match[2]) });
+    }
     const effect = line.replace(/^[A-Z][a-z]+:\s+/, '');
     const normalized = normalizeStat(effect);
     if (!normalized) continue;
@@ -279,14 +314,43 @@ function uniqueMods(definition) {
       normalized,
       implicit: implicitRemaining > 0,
       condition,
-      min: range ? Number(range[1]) : null,
-      max: range ? Number(range[2]) : null,
-      variable: Boolean(range),
+      min: ranges.length ? ranges[0].min : null,
+      max: ranges.length ? ranges[0].max : null,
+      parts: ranges,
+      variable: ranges.length > 0,
       variantTag: variantTag ? variantTag[1] : null
     });
     if (implicitRemaining > 0) implicitRemaining -= 1;
   }
   return out;
+}
+
+const syntheticClassByFile = {
+  helmet: 'Helmet', boots: 'Boots', gloves: 'Gloves', body: 'Body Armour',
+  shield: 'Shield', quiver: 'Quiver', ring: 'Ring', amulet: 'Amulet',
+  belt: 'Belt', staff: 'Staff', wand: 'Wand', bow: 'Bow', jewel: 'Jewel',
+  flask: 'Flask', sword: 'One Handed Sword', axe: 'One Handed Axe',
+  mace: 'One Handed Mace', claw: 'Claw', dagger: 'Dagger', sceptre: 'Sceptre'
+};
+
+function ensureUniqueBase(baseName, file) {
+  if (baseByName.has(baseName)) return baseByName.get(baseName);
+  const stem = path.basename(file, '.json');
+  const className = syntheticClassByFile[stem] || 'Other';
+  insertClass.run('poe1', className);
+  const classId = db.prepare('SELECT id FROM item_classes WHERE game_id = ? AND name = ?').get('poe1', className).id;
+  const tagName = className.toLowerCase().replace(/\s+/g, '_');
+  insertTag.run(tagName);
+  const tagId = db.prepare('SELECT id FROM tags WHERE name = ?').get(tagName).id;
+  const tagsObject = { [tagName]: true, default: true };
+  insertBase.run(
+    'poe1', baseName, classId, null, null, 0, 0, 0, 0, null,
+    JSON.stringify({}), JSON.stringify({}), JSON.stringify(tagsObject), 1
+  );
+  const row = db.prepare('SELECT id, name FROM item_bases WHERE game_id = ? AND name = ? AND sub_type IS NULL').get('poe1', baseName);
+  insertBaseTag.run(row.id, tagId);
+  baseByName.set(baseName, row);
+  return row;
 }
 
 function walkUnique(dir) {
@@ -303,23 +367,41 @@ function walkUnique(dir) {
       if (typeof definition !== 'string') continue;
       const lines = definition.split(/\r?\n/);
       const name = String(lines[0] || '').trim();
-      const baseName = String(lines[1] || '').trim();
-      if (!name) continue;
-      const base = baseByName.get(baseName);
-      const baseId = base ? base.id : null;
+      let baseName = String(lines[1] || '').replace(/^(?:\{[^}]*\})+/, '').trim();
+      if (!name || /^Item Class:/i.test(name) || /^Rarity:/i.test(baseName)) continue;
+      if (!baseByName.has(baseName)) {
+        const discovered = lines
+          .slice(1, 8)
+          .map((line) => line.replace(/^(?:\{[^}]*\})+/, '').trim())
+          .find((line) => baseByName.has(line));
+        if (discovered) baseName = discovered;
+      }
+      const base = ensureUniqueBase(baseName, file);
+      const baseId = base.id;
       insertUnique.run('poe1', name, baseId);
       const unique = db.prepare('SELECT id FROM unique_items WHERE game_id = ? AND name = ? AND base_id IS ?').get('poe1', name, baseId);
       const variants = lines.filter((line) => /^Variant:/i.test(line)).map((line) => line.replace(/^Variant:\s*/i, ''));
-      let variantId = null;
-      for (const label of variants) {
+      const variantIds = new Map();
+      for (const [index, label] of variants.entries()) {
         insertVariant.run(unique.id, label, definition);
-        variantId = db.prepare('SELECT id FROM unique_variants WHERE unique_id = ? AND label = ?').get(unique.id, label).id;
+        variantIds.set(index + 1, db.prepare('SELECT id FROM unique_variants WHERE unique_id = ? AND label = ?').get(unique.id, label).id);
       }
       for (const mod of uniqueMods(definition)) {
-        insertUniqueMod.run(
-          unique.id, variantId, mod.text, mod.normalized, mod.implicit ? 1 : 0,
-          0, mod.condition || null, mod.min, mod.max, mod.variable ? 1 : 0
-        );
+        const tags = mod.variantTag
+          ? mod.variantTag.split(',').map((value) => Number(value.trim())).filter(Number.isFinite)
+          : [];
+        const variantTargets = tags.length
+          ? tags.map((tag) => variantIds.get(tag)).filter(Boolean)
+          : variants.length
+            ? [...variantIds.values()]
+            : [null];
+        for (const variantId of variantTargets) {
+          insertUniqueMod.run(
+            unique.id, variantId, mod.text, mod.normalized, mod.implicit ? 1 : 0,
+            0, mod.condition || null, mod.min, mod.max,
+            JSON.stringify(mod.parts || []), mod.variantTag || null, mod.variable ? 1 : 0
+          );
+        }
         insertSignature.run(unique.id, mod.normalized);
       }
     }
@@ -347,11 +429,42 @@ for (const [baseName, info] of Object.entries(clusters.jewels || {})) {
   }
 }
 
-insertMeta.run('count_items', String(baseRows.length));
+// Backfill trade stat mapping by canonical normalized text. Hash mappings only
+// cover PoB entries that retained tradeHashes; text mapping covers the rest.
+db.exec(`
+  INSERT OR IGNORE INTO modifier_trade_stats(modifier_id, stat_id, stat_text, stat_type)
+  SELECT mt.modifier_id, ts.stat_id, ts.stat_text, ts.stat_type
+  FROM modifier_texts mt
+  JOIN modifiers m ON m.id = mt.modifier_id
+  JOIN modifier_domains d ON d.id = m.domain_id
+  JOIN trade_stat_texts ts
+    ON ts.normalized = mt.normalized
+   AND ts.stat_type = CASE
+        WHEN d.code = 'crafted' THEN 'crafted'
+        WHEN d.code = 'fractured' THEN 'fractured'
+        WHEN d.code = 'enchant' THEN 'enchant'
+        WHEN d.code = 'scourge' THEN 'scourge'
+        WHEN d.code LIKE '%implicit%' THEN 'implicit'
+        ELSE 'explicit'
+      END
+   AND ts.id = (
+     SELECT MIN(t2.id) FROM trade_stat_texts t2
+     WHERE t2.normalized = ts.normalized AND t2.stat_type = ts.stat_type
+   )
+  WHERE d.code NOT IN ('scalability', 'map')
+`);
+
+const actualItemCount = db.prepare('SELECT COUNT(*) AS count FROM item_bases').get().count;
 const actualModCount = db.prepare('SELECT COUNT(*) AS count FROM modifiers').get().count;
+insertMeta.run('count_items', String(actualItemCount));
 insertMeta.run('count_mods', String(actualModCount));
 insertMeta.run('count_domains', String(DOMAINS.length));
+insertMeta.run('source_missing_fields', 'drop_level');
+insertMeta.run(
+  'synthetic_bases',
+  JSON.stringify(db.prepare('SELECT name FROM item_bases WHERE is_synthetic = 1 ORDER BY name').all().map((row) => row.name))
+);
 db.exec('COMMIT');
 db.exec('ANALYZE');
 db.close();
-console.log(JSON.stringify({ db: DB_FILE, items: baseRows.length, mods: actualModCount, domains: DOMAINS.length }, null, 2));
+console.log(JSON.stringify({ db: DB_FILE, items: actualItemCount, mods: actualModCount, domains: DOMAINS.length }, null, 2));

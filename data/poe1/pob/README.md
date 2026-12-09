@@ -8,8 +8,13 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - Raw records: 59,764 across 24 mod files
 - JSON matrix: **56,070 actual mod entries** (the rest are non-mod map/scalability metadata)
 - Runtime SQLite matrix: **56,247 modifiers across 27 domains** (includes generated cluster templates)
-- Trade-stat links: **105,512** across explicit, implicit, fractured, crafted, scourge and enchant
-- Canonical trade-stat templates: **18,678**; duplicate text IDs resolve to the first official stat
+- Item bases: **1,108** (1,106 source bases + 2 explicitly flagged synthetic bases)
+- Unique items: **1,326** (one malformed source entry skipped)
+- Unique modifiers: **19,324** structured rows, including variant-specific links, conditions, min/max and parts
+- Trade-stat links: **118,899** across explicit, implicit, fractured, crafted, scourge and enchant
+- Canonical trade-stat templates: **18,678**
+- Rarity rules: **35** category/rarity rows
+- Base influences: Shaper, Elder, Crusader, Hunter, Redeemer, Warlord plus Cleansing and Tangle tags
 - Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes
 - Mod aliases: 7,199 unambiguous text → trade-stat mappings
 - Mod categories: 7,525 normalized templates classified by domain
@@ -21,6 +26,12 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 `data/poe1/db/sarn-poe1.sqlite` is the canonical relational database used by
 `src/main/data/matrix/engine.js`. Tables and the recognition algorithm are
 documented in `docs/matrix-database.md`.
+
+Every item base is tagged; every unique has a base. Two legacy bases absent from
+the current PoB export (`Maelström Staff`, `Mycelium Core`) are synthetic rows
+flagged with `is_synthetic=1`. PoB’s export does not contain drop levels, so
+`drop_level` is intentionally NULL rather than guessed; required levels are
+present (0 means no requirement).
 
 ## JSON mirror
 

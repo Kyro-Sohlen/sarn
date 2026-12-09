@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { DatabaseSync } = require('node:sqlite');
+const db = new DatabaseSync(new URL('../data/poe1/db/sarn-poe1.sqlite', import.meta.url), { readOnly: true });
+const count = (sql) => db.prepare(sql).get().n;
+
+test.after(() => db.close());
+
+test('every unique has a base and every base has requirements', () => {
+  assert.equal(count('SELECT COUNT(*) n FROM unique_items WHERE base_id IS NULL'), 0);
+  assert.equal(count('SELECT COUNT(*) n FROM item_bases WHERE req_level IS NULL'), 0);
+});
+
+test('every real base has a modifier pool', () => {
+  assert.equal(
+    count('SELECT COUNT(*) n FROM item_bases b LEFT JOIN base_mod_pools p ON p.base_id=b.id WHERE b.is_synthetic=0 AND p.base_id IS NULL'),
+    0
+  );
+});
+
+test('structured unique ranges are parsed', () => {
+  assert.equal(
+    count("SELECT COUNT(*) n FROM unique_mods WHERE variable=0 AND (text LIKE '%(%-%)%' OR text LIKE '%–%')"),
+    0
+  );
+  assert.equal(count('SELECT COUNT(*) n FROM unique_mods WHERE variable=1 AND (min_value IS NULL OR max_value IS NULL)'), 0);
+});
+
+test('synthetic bases are explicit, not silent', () => {
+  const bases = db.prepare('SELECT name FROM item_bases WHERE is_synthetic=1 ORDER BY name').all().map((row) => row.name);
+  assert.deepEqual(bases, ['Maelström Staff', 'Mycelium Core']);
+});
+
+test('no duplicate unique name/base rows', () => {
+  assert.equal(
+    count('SELECT COUNT(*) n FROM (SELECT name, base_id, COUNT(*) c FROM unique_items GROUP BY name, base_id HAVING c > 1)'),
+    0
+  );
+});

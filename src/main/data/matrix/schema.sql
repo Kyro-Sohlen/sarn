@@ -1,6 +1,6 @@
 PRAGMA foreign_keys = ON;
 
--- schema_version is stored in dataset_meta (currently 2: unique_mods has
+-- schema_version is stored in dataset_meta (currently 3: unique_mods has
 -- condition/min/max/variable columns).
 
 CREATE TABLE IF NOT EXISTS dataset_meta (
@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS item_bases (
   properties_json TEXT NOT NULL DEFAULT '{}',
   influence_tags_json TEXT NOT NULL DEFAULT '{}',
   tags_json TEXT NOT NULL DEFAULT '{}',
+  is_synthetic INTEGER NOT NULL DEFAULT 0,
   UNIQUE (game_id, name, sub_type)
 );
 
@@ -132,6 +133,7 @@ CREATE TABLE IF NOT EXISTS base_mod_pools (
 CREATE TABLE IF NOT EXISTS base_influences (
   base_id INTEGER NOT NULL REFERENCES item_bases(id) ON DELETE CASCADE,
   influence TEXT NOT NULL,
+  canonical TEXT,
   tag TEXT,
   PRIMARY KEY (base_id, influence)
 );
@@ -162,6 +164,8 @@ CREATE TABLE IF NOT EXISTS unique_mods (
   condition TEXT,
   min_value REAL,
   max_value REAL,
+  parts_json TEXT NOT NULL DEFAULT '[]',
+  variant_tag TEXT,
   variable INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_unique_mods_normalized ON unique_mods(normalized);

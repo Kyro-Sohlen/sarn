@@ -24,19 +24,19 @@ Schema: `src/main/data/matrix/schema.sql`.
 | `games` | `id` | `poe1`, later `poe2` |
 | `item_classes` | `(game_id, name)` | Armour, weapon, jewel, map, etc. |
 | `tags` | `name` | Spawn tags such as `body_armour`, `jewel` |
-| `item_bases` | `(game_id, name, sub_type)` | Base stats, class, requirements, properties |
+| `item_bases` | `(game_id, name, sub_type)` | Base stats, class, requirements, properties; `is_synthetic` marks legacy bases absent from PoB |
 | `item_base_tags` | `(base_id, tag_id)` | Many-to-many base/tag relation |
-| `rarity_slot_rules` | `(game_id, category, rarity)` | Prefix/suffix/implicit/special slots |
+| `rarity_slot_rules` | `(game_id, category, rarity)` | Normal/magic/rare/unique slots per item category |
 | `modifier_domains` | `code` | Canonical domain taxonomy |
 | `modifiers` | `(game_id, key, domain_id)` | One modifier source entry |
 | `modifier_texts` | `(modifier_id, normalized)` | Every printable template, indexed |
-| `modifier_trade_stats` | `(modifier_id, stat_id)` | GGG trade stat mapping |
+| `modifier_trade_stats` | `(modifier_id, stat_id)` | GGG trade stat mapping (hash + canonical text backfill) |
 | `trade_stat_texts` | `(normalized, stat_type, stat_id)` | Canonical text → trade stat, first official ID wins |
 | `base_mod_pools` | `(base_id, pool, domain_code)` | Per-base eligible counts |
-| `base_influences` | `(base_id, influence)` | Which influences a base can carry |
+| `base_influences` | `(base_id, influence)` | Raw and canonical influence tags |
 | `unique_items` | `(game_id, name, base_id)` | Unique identity |
 | `unique_variants` | `unique_id` | Replica/Foulborn/variant definitions |
-| `unique_mods` | `unique_id` | Parsed unique modifier lines, including condition, min/max and fixed/variable flag |
+| `unique_mods` | `unique_id` | Variant-linked unique modifiers with condition, range parts and fixed/variable flag |
 | `unique_signatures` | `(unique_id, normalized)` | Stat-set matching signatures |
 | `cluster_rules` | `(game_id, base_name)` | Cluster size, notable and grant counts |
 | `classification_aliases` | `(normalized, modifier_id)` | Manual/offline fallback aliases |
@@ -182,6 +182,17 @@ stat filters.
 Pure Talent and Replica Pure Talent are both fixed and conditional. Their
 condition lines attach to the seven effects in the parser, so no condition line
 becomes a fake filter.
+
+## Source limitations
+
+- PoB’s current export does not include base drop levels. `drop_level` stays NULL
+  rather than being guessed.
+- Two legacy bases not present in the export are inserted as synthetic rows and
+  flagged `is_synthetic=1`: Maelström Staff and Mycelium Core.
+- The source contains one malformed unique entry (`Item Class: Jewels`); it is
+  skipped during ingestion.
+- PoE 2 data is not ingested yet. The schema is game-scoped; PoE 2 will use a
+  separate `sarn-poe2.sqlite` with the same tables.
 
 ## Tests
 
