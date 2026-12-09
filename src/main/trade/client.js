@@ -2010,6 +2010,9 @@ async function priceCheck({
             effective.type === 'explicit' &&
             !localSpeedOnArmour;
 
+          if (effective.condition) {
+            return { mod: effective, stat: null };
+          }
           if (effective.statId) {
             const stat = stats.byId.get(effective.statId);
             return {
@@ -2021,7 +2024,12 @@ async function priceCheck({
           }
           return {
             mod: effective,
-            stat: resolveMod(effective, stats.index, effective.type, { preferLocal })
+            // Pure Talent and similar uniques print one combined trade stat
+            // ("While your Passive Skill Tree connects…") with no individual
+            // effect filters. Keep every effect line visible as read-only.
+            stat: effective.condition
+              ? null
+              : resolveMod(effective, stats.index, effective.type, { preferLocal })
           };
         })
         // Local defence rolls are already baked into the armour/evasion/ES property

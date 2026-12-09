@@ -205,6 +205,14 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
       <div class="card-head"><span class="eyebrow">Filters</span></div>
       <p class="muted small" style="margin:0">${description}</p>
+      ${
+        Array.isArray(result.unmatched) && result.unmatched.length
+          ? `<div class="unmatched-block">
+               <div class="stat-section-label">Read but not filterable</div>
+               <ul class="unmatched-list">${result.unmatched.map((text) => `<li>${esc(text)}</li>`).join('')}</ul>
+             </div>`
+          : ''
+      }
       ${commerceHtml(result)}
       ${searchButton}
     </section>`;

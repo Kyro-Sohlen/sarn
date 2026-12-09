@@ -447,6 +447,7 @@ function parseItem(raw) {
   // unique mods into implicit stats the trade site does not have.
   let firstModLine = !advanced;
   let affixGroup = 0;
+  let pendingCondition = null;
 
   for (let index = modStart; index < sections.length; index += 1) {
     let currentHeader = null;
@@ -461,6 +462,14 @@ function parseItem(raw) {
 
       if (ADVANCED_HEADER.test(trimmed)) {
         currentHeader = { ...parseAdvancedHeader(trimmed), group: affixGroup++ };
+        pendingCondition = null;
+        continue;
+      }
+
+      // Conditional unique modifiers print a condition line followed by the
+      // actual stat (Pure Talent). The condition is context, not a filter.
+      if (/^While your Passive Skill Tree connects to the .+ starting location, you gain:$/i.test(trimmed)) {
+        pendingCondition = trimmed;
         continue;
       }
 
@@ -505,6 +514,7 @@ function parseItem(raw) {
       item.mods.push({
         text,
         display: cleaned,
+        condition: pendingCondition,
         type: sectionType || (socketedSupport ? 'support' : currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit'),
         values: unscalable ? [] : extractValues(text),
         bounds,
