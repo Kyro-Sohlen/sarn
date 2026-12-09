@@ -203,6 +203,18 @@ function resolveMod(mod, index, prefer = null, options = {}) {
   const preferred = TYPE_PREFERENCE[prefer || mod.type] || TYPE_PREFERENCE.explicit;
   const finish = (hit) => (local ? preferLocalVariant(hit, index) : hit);
 
+  // The game prints some integer mods as words. The trade site indexes the
+  // numeric template, so "an additional Target" is "# additional Targets" (1).
+  if (/^Projectiles Pierce an additional Target$/i.test(String(mod.text || '').trim())) {
+    if (!Array.isArray(mod.values) || !mod.values.length) mod.values = [1];
+    return {
+      id: 'explicit.stat_2067062068',
+      text: 'Projectiles Pierce # additional Targets',
+      type: 'explicit',
+      confidence: 'exact'
+    };
+  }
+
   for (const key of signVariants(mod.text)) {
     const candidates = index.get(key) || [];
     if (!candidates.length) continue;
