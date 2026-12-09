@@ -1905,6 +1905,7 @@ async function priceCheck({
       else if (
         (!mod.label || mod.label === 'explicit') &&
         classification.domain !== 'unknown_unclassified' &&
+        classification.domain !== 'unique_explicit' &&
         !classification.domain.startsWith('explicit')
       ) {
         mod.label = classification.domain;
@@ -1912,7 +1913,12 @@ async function priceCheck({
     }
     if (item.variant && domains.includes(item.variant)) {
       mod.label = item.variant;
-    } else if ((!mod.label || mod.label === 'explicit') && domains.length === 1 && domains[0] !== 'explicit') {
+    } else if (
+      (!mod.label || mod.label === 'explicit') &&
+      domains.length === 1 &&
+      domains[0] !== 'explicit' &&
+      domains[0] !== 'unique_explicit'
+    ) {
       mod.label = domains[0];
     }
   }
