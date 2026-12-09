@@ -36,6 +36,31 @@ function objectiveLine(objective, { showZone = false } = {}) {
     </li>`;
 }
 
+function guideStep(step) {
+  const meta = [step.direction, step.rewardText].filter(Boolean).join(' · ');
+  return `
+    <li class="guide-objective">
+      <span class="guide-dot" aria-hidden="true"></span>
+      <div class="guide-objective-body">
+        <span class="guide-objective-text">${esc(step.title || 'Continue through the area')}</span>
+        ${meta ? `<span class="guide-objective-meta">${esc(meta)}</span>` : ''}
+        ${step.bossTip ? `<span class="guide-objective-meta">${esc(step.bossTip)}</span>` : ''}
+      </div>
+    </li>`;
+}
+
+function nextAreaBlock(nextZone) {
+  if (!nextZone) return '';
+  const first = Array.isArray(nextZone.guide) ? nextZone.guide[0] : null;
+  const label = nextZone.actName ? `${nextZone.actName} · ${nextZone.name}` : nextZone.name;
+  return `
+    <div class="guide-next">
+      <span class="guide-next-label">Next area</span>
+      <div class="guide-next-area">${esc(label)}</div>
+      ${first ? `<p class="guide-hint">${esc(first.title || '')}${first.direction ? ` — ${esc(first.direction)}` : ''}</p>` : ''}
+    </div>`;
+}
+
 function areaCard(tracker) {
   const active = tracker.character;
   const zone = tracker.zone;
@@ -43,26 +68,34 @@ function areaCard(tracker) {
   const unknown = Boolean(zone && zone.known === false);
   const hideout = /Hideout$/i.test(areaName);
   const map = /(?:^|\s)Map$/i.test(areaName) || /Maven's Invitation/i.test(areaName);
+  const inCampaign = !hideout && !map && !unknown;
   const actName = hideout
     ? 'Hideout'
     : map
       ? 'Atlas'
       : (zone && zone.actName) || (unknown ? 'Area' : 'Campaign');
   const here = Array.isArray(tracker.here) ? tracker.here : [];
-  const next = tracker.next;
+  const guide = inCampaign && Array.isArray(tracker.guide) ? tracker.guide : [];
+  const nextZone = inCampaign ? tracker.nextZone : null;
   const charLine = active
     ? [active.name, active.level ? `Level ${active.level}` : null, active.className].filter(Boolean).join(' · ')
     : 'Waiting for your character…';
 
   let body;
-  if (here.length) {
+  if (guide.length) {
     body = `
-      <div class="guide-section-label">Here</div>
+      <div class="guide-section-label">In this area</div>
+      <ul class="guide-list">${guide.map(guideStep).join('')}</ul>`;
+  } else if (here.length) {
+    body = `
+      <div class="guide-section-label">In this area</div>
       <ul class="guide-list">${here.map((objective) => objectiveLine(objective)).join('')}</ul>`;
-  } else if (next) {
-    body = `<p class="guide-hint">No tracked objective in this area. Continue toward the next one.</p>`;
+  } else if (hideout) {
+    body = `<p class="guide-hint">Stash, vendors, and portals. The next campaign step is below when one is known.</p>`;
+  } else if (map) {
+    body = `<p class="guide-hint">You are mapping. Campaign guidance is hidden here.</p>`;
   } else {
-    body = `<p class="guide-hint">No campaign objective is tracked here. Continue to the next area.</p>`;
+    body = `<p class="guide-hint">Follow the exits and pick up the waypoint. No detailed guide is stored for this area yet.</p>`;
   }
 
   return `
@@ -76,14 +109,7 @@ function areaCard(tracker) {
         ${unknown ? `<span class="chip">${hideout ? 'hideout' : map ? 'atlas' : 'area'}</span>` : ''}
       </div>
       ${body}
-      ${
-        next
-          ? `<div class="guide-next">
-               <span class="guide-next-label">Next</span>
-               ${objectiveLine(next, { showZone: true })}
-             </div>`
-          : ''
-      }
+      ${nextAreaBlock(nextZone)}
     </section>`;
 }
 

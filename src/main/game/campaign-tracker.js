@@ -141,6 +141,7 @@ function buildZoneIndex(campaign) {
         actName: act.name,
         actIndex,
         zoneIndex,
+        guide: Array.isArray(zone.guide) ? zone.guide : [],
         objectives: (zone.objectives || []).map((objective) => ({
           ...objective,
           actId: act.id,
@@ -839,6 +840,30 @@ class CampaignTracker {
       }
     }
 
+    // Guidance follows zone order, not quest completion. This is deliberately
+    // independent of `next` (which is a stale tracked objective when a side quest
+    // was skipped two areas ago).
+    let nextZone = null;
+    if (zoneEntry || position) {
+      const anchorAct = zoneEntry ? zoneEntry.actIndex : position.actIndex;
+      const anchorZone = zoneEntry ? zoneEntry.zoneIndex : position.zoneIndex;
+      const current = anchorAct * 1000 + anchorZone;
+      const ordered = [];
+      for (const act of this.index.acts) {
+        for (const zone of this.index.zonesByAct.get(act.id) || []) ordered.push(zone);
+      }
+      for (const zone of ordered) {
+        if (zone.actIndex * 1000 + zone.zoneIndex <= current) continue;
+        nextZone = {
+          name: zone.name,
+          actName: zone.actName,
+          actId: zone.actId,
+          guide: zone.guide
+        };
+        break;
+      }
+    }
+
     const acts = this.index.acts.map((act) => ({
       id: act.id,
       name: act.name,
@@ -887,9 +912,11 @@ class CampaignTracker {
             }
           : null,
       here,
+      guide: zoneEntry ? zoneEntry.guide : [],
       forgotten: missed,
       earlierUndone,
       next,
+      nextZone,
       acts,
       reason: !active ? 'no-character' : !zoneEntry ? (active.currentZone ? 'unknown-zone' : 'no-zone') : null
     };

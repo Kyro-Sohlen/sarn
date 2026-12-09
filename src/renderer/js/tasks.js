@@ -28,26 +28,25 @@ function render() {
     return;
   }
 
-  const here = (state.here || []).filter((objective) => !objective.done);
-  // No local task means the task is the onward step, not "nothing to do".
-  const forward = !here.length ? state.next : null;
-  const items = here.length ? here : forward ? [forward] : [];
+  const guide = Array.isArray(state.guide) ? state.guide : [];
+  const nextGuide = !guide.length && state.nextZone && Array.isArray(state.nextZone.guide)
+    ? state.nextZone.guide.slice(0, 1)
+    : [];
+  const steps = guide.length ? guide : nextGuide;
 
-  listEl.innerHTML = items.length
-    ? items
-        .map((objective) => {
-          const bits = [];
-          if (forward) bits.push('next');
-          if (!forward && objective.lab) bits.push(`${objective.lab} lab`);
-          if (!forward && objective.optional) bits.push('optional');
-          if (!forward && objective.auto) bits.push('auto');
+  listEl.innerHTML = steps.length
+    ? steps
+        .map((step) => {
+          const meta = [step.direction, step.rewardText].filter(Boolean).join(' · ');
           return `<li class="tasks-item">
-            <button class="tasks-check" data-task-id="${esc(objective.id)}" title="Mark done" aria-label="Mark done"></button>
-            <span>${esc(objective.text)}${bits.length ? `<span class="tasks-meta">${esc(bits.join(' · '))}</span>` : ''}</span>
+            <span class="tasks-dot" aria-hidden="true"></span>
+            <span>${esc(step.title)}
+              ${meta ? `<span class="tasks-meta">${esc(meta)}</span>` : ''}
+            </span>
           </li>`;
         })
         .join('')
-    : '<li class="tasks-empty">Campaign complete.</li>';
+    : `<li class="tasks-empty">${esc(state.nextZone ? `Next: ${state.nextZone.name}` : 'Campaign complete.')}</li>`;
 
   fit();
 }

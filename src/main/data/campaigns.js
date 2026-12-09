@@ -20,6 +20,62 @@ const GAME_FILES = {
   poe2: 'poe2-campaign.json'
 };
 
+const GUIDE_FILES = {
+  poe1: 'poe1-act-steps.json'
+};
+
+function normalizeZone(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/\((?:town|return)\)/gi, ' ')
+    .replace(/^return to\s+/, '')
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function readGuide(file) {
+  for (const dir of searchDirs()) {
+    const filePath = path.join(dir, file);
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      return Array.isArray(data) ? data : Array.isArray(data.steps) ? data.steps : [];
+    } catch {
+      /* ignore an unreadable guide; campaign data still works */
+    }
+  }
+  return [];
+}
+
+/**
+ * Attach concise per-area steps. These are guidance, not tracked progress: a zone
+ * always shows what to do there, independent of which quest objective was ticked.
+ */
+function attachGuides(campaign, game) {
+  const file = GUIDE_FILES[game];
+  if (!file) return campaign;
+  const steps = readGuide(file);
+  if (!steps.length) return campaign;
+
+  const byZone = new Map();
+  for (const entry of steps) {
+    if (!entry || !entry.zone || !Array.isArray(entry.steps)) continue;
+    const key = `${entry.act}|${normalizeZone(entry.zone)}`;
+    if (!byZone.has(key)) byZone.set(key, []);
+    byZone.get(key).push(...entry.steps);
+  }
+
+  for (const [index, act] of (campaign.acts || []).entries()) {
+    const actNumber = Number(String(act.id || '').replace(/^act/i, '')) || index + 1;
+    for (const zone of act.zones || []) {
+      const guide = byZone.get(`${actNumber}|${normalizeZone(zone.name)}`);
+      if (guide && guide.length) zone.guide = guide;
+    }
+  }
+  return campaign;
+}
+
 function searchDirs() {
   return [
     path.join(app.getPath('userData'), 'data'),
@@ -45,7 +101,8 @@ function load(game) {
     const filePath = path.join(dir, file);
     if (!fs.existsSync(filePath)) continue;
     try {
-      return { ok: true, game, path: filePath, data: readCandidate(filePath) };
+      const data = attachGuides(readCandidate(filePath), game);
+      return { ok: true, game, path: filePath, data };
     } catch (error) {
       // A broken override must not hide the bundled copy.
       lastError = { path: filePath, message: error.message };

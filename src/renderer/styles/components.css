@@ -765,6 +765,13 @@ button.hero-status {
   text-transform: uppercase;
 }
 
+.guide-next-area {
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
 .guide-footnote {
   margin: 10px 0 0;
   color: var(--faint);

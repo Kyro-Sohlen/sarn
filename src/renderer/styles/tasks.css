@@ -133,3 +133,12 @@ body {
   border-color: var(--brass);
   background: var(--brass-soft);
 }
+
+.tasks-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--brass);
+}
