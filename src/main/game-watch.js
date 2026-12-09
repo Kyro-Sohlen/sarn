@@ -34,39 +34,52 @@ function startGameWatch(onChange) {
   let stopped = false;
   let last = '';
   let child = null;
+  let lines = null;
+  let restartTimer = null;
 
-  try {
-    child = spawn(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SCRIPT],
-      { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }
-    );
-  } catch {
-    onChange({ running: false, focused: false });
-    return () => {};
-  }
+  const launch = () => {
+    if (stopped) return;
+    last = '';
+    try {
+      child = spawn(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SCRIPT],
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }
+      );
+    } catch {
+      onChange({ running: false, focused: false });
+      return;
+    }
 
-  const lines = readline.createInterface({ input: child.stdout });
-  lines.on('line', (line) => {
-    const match = /^([01])\|([01])$/.exec(line.trim());
-    if (!match) return;
-    const state = { running: match[1] === '1', focused: match[2] === '1' };
-    const key = `${Number(state.running)}${Number(state.focused)}`;
-    if (key === last) return;
-    last = key;
-    onChange(state);
-  });
+    lines = readline.createInterface({ input: child.stdout });
+    lines.on('line', (line) => {
+      const match = /^([01])\|([01])$/.exec(line.trim());
+      if (!match) return;
+      const state = { running: match[1] === '1', focused: match[2] === '1' };
+      const key = `${Number(state.running)}${Number(state.focused)}`;
+      if (key === last) return;
+      last = key;
+      onChange(state);
+    });
 
-  child.on('error', () => {
-    if (!stopped) onChange({ running: false, focused: false });
-  });
-  child.on('exit', () => {
-    if (!stopped) onChange({ running: false, focused: false });
-  });
+    child.on('error', () => {
+      if (!stopped) onChange({ running: false, focused: false });
+    });
+    child.on('exit', () => {
+      if (stopped) return;
+      // The helper should not take the overlay down with it; restart after a beat.
+      lines?.close();
+      onChange({ running: false, focused: false });
+      restartTimer = setTimeout(launch, 1500);
+    });
+  };
+
+  launch();
 
   return () => {
     stopped = true;
-    lines.close();
+    if (restartTimer) clearTimeout(restartTimer);
+    lines?.close();
     if (child && !child.killed) child.kill();
   };
 }

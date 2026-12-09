@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.64.1 — 2026-12-09 — lens returns after closing the panel
+
+- Fixed the “clicked S once, then it never came back” state: closing the companion
+  explicitly (X, Hide overlay, hotkey) now restores game focus, which brings the lens
+  back. Click-away still respects another app’s focus instead of stealing it.
+- The foreground watcher now restarts itself if its PowerShell helper exits, instead of
+  leaving `focused=false` forever.
+- Added `game-focus` entries to `hotkey-debug.log` for future diagnosis.
+
 ## 0.64.0 — 2026-12-09 — lens follows game focus
 
 - The lens now tracks the **foreground window**, not just the game process. Alt-tabbing

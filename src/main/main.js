@@ -233,10 +233,20 @@ function revealLens() {
   if (!iconWindow.isVisible()) iconWindow.showInactive();
 }
 
-function hideCompanion() {
+function hideCompanion({ refocusGame = true } = {}) {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   companionWindow.hide();
   revealLens();
+  // Closing the panel while the game is behind it should hand focus back, so the
+  // lens returns. Click-away passes refocusGame:false so clicking Discord/browser
+  // doesn't yank the game forward.
+  if (refocusGame && !SMOKE && gameRunning && !gameFocused) {
+    focusGame().then((result) => {
+      if (!result.ok) return;
+      gameFocused = true;
+      revealLens();
+    });
+  }
   // Pinned mode: closing the full panel hands over to the mini task panel.
   if (tasksPinned) showTasks();
   broadcast();
@@ -636,7 +646,7 @@ async function start() {
     if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
       const { closeOnClickAway } = settingsStore.get().companion || {};
       if (closeOnClickAway !== false && !insideWindow(companionWindow) && !insideWindow(iconWindow, 2)) {
-        hideCompanion();
+        hideCompanion({ refocusGame: false });
       }
     }
   });
@@ -728,6 +738,11 @@ async function start() {
     stopGameWatch = startGameWatch((status) => {
       gameRunning = status.running;
       gameFocused = status.focused;
+      writeHotkeyDebug({
+        event: 'game-focus',
+        running: gameRunning,
+        focused: gameFocused
+      });
       updateTray(status, { onOpen: showCompanion, onExit: () => app.quit() });
 
       if (gameFocused) {
