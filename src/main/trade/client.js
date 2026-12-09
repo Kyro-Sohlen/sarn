@@ -1659,6 +1659,18 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
+  // OCR tooltips have no advanced headers, so the parser guesses that the first
+  // mod is the base implicit. Unique item rolls are unique modifiers, not base
+  // implicits; use their explicit stat ids. The copied-text path gets this from
+  // the "{ Unique Modifier … }" headers and is untouched.
+  if (fromOcr && item.rarity === 'unique') {
+    for (const mod of item.mods) {
+      if (mod.type === 'implicit') {
+        mod.type = 'explicit';
+        mod.label = null;
+      }
+    }
+  }
   const dust = item.rarity === 'unique' ? uniqueDust(item) : null;
   // Mercenary Warrants print "Item Class: Map Fragments", but they are searched as
   // items (skill/support filters), not bulk currency. Check this before the fragment
