@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "game": "poe1",
+  "builtAt": "2026-12-09T20:53:04.081Z",
+  "source": {
+    "repository": "repoe-fork/pob-data",
+    "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
+    "commitDate": "2026-12-09T12:11:14Z",
+    "dataVersion": "current"
+  },
+  "counts": {
+    "items": 1106,
+    "uniques": 1327,
+    "mods": 56070,
+    "domains": 24
+  },
+  "tables": {
+    "items": "items.json",
+    "uniques": "uniques.json",
+    "mods": "mods.json",
+    "clusters": "clusters.json"
+  },
+  "modDomains": [
+    "item",
+    "item-exclusive",
+    "explicit",
+    "implicit",
+    "eldritch",
+    "scourge",
+    "synthesis",
+    "delve",
+    "veiled",
+    "master",
+    "corrupted",
+    "flask",
+    "map",
+    "foulborn-map",
+    "foulborn",
+    "graft",
+    "mercenary",
+    "necropolis",
+    "tincture",
+    "jewel",
+    "abyss-jewel",
+    "charm-jewel",
+    "cluster-jewel",
+    "scalability"
+  ]
+}

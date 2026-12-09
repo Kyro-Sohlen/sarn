@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DATA_DIR = path.join(__dirname, '..', '..', '..', 'data', 'poe1', 'pob');
+const MATRIX_DIR = path.join(DATA_DIR, 'db');
 const BASE_DIR = path.join(DATA_DIR, 'Bases');
 const UNIQUE_DIR = path.join(DATA_DIR, 'Uniques');
 function listModFiles() {
@@ -57,6 +58,22 @@ function listJson(dir) {
 }
 
 function loadBases() {
+  const matrix = readJson(path.join(MATRIX_DIR, 'items.json'));
+  if (Array.isArray(matrix)) {
+    return new Map(
+      matrix.map((item) => [
+        item.name.toLowerCase(),
+        {
+          name: item.name,
+          type: item.class || null,
+          subType: item.subType || null,
+          tags: item.tags || {},
+          req: item.requirements || [],
+          implicitModTypes: item.implicitModTypes || []
+        }
+      ])
+    );
+  }
   const bases = new Map();
   let files = [];
   try {
@@ -83,12 +100,29 @@ function loadBases() {
 }
 
 function loadClusters() {
+  const matrix = readJson(path.join(MATRIX_DIR, 'clusters.json'));
+  if (matrix && matrix.jewels) return matrix.jewels;
   const data = readJson(path.join(DATA_DIR, 'ClusterJewels.json'));
   return data && data.jewels ? data.jewels : {};
 }
 
 function loadUniques() {
   const uniques = new Map();
+  const matrix = readJson(path.join(MATRIX_DIR, 'uniques.json'));
+  if (Array.isArray(matrix)) {
+    for (const entry of matrix) {
+      if (!entry || !entry.name) continue;
+      if (!uniques.has(entry.name)) uniques.set(entry.name, []);
+      uniques.get(entry.name).push({
+        name: entry.name,
+        base: entry.base || '',
+        file: entry.file || '',
+        variants: entry.variants || [],
+        definition: entry.definition || ''
+      });
+    }
+    return uniques;
+  }
   for (const file of listJson(UNIQUE_DIR)) {
     const list = readJson(file);
     if (!Array.isArray(list)) continue;
@@ -110,6 +144,8 @@ function loadUniques() {
 }
 
 function loadMods() {
+  const matrix = readJson(path.join(MATRIX_DIR, 'mods.json'));
+  if (Array.isArray(matrix)) return matrix;
   const mods = [];
   for (const file of listModFiles()) {
     const data = readJson(path.join(DATA_DIR, file));

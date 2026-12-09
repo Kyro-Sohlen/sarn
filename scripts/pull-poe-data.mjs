@@ -5,51 +5,21 @@ const REPO = 'repoe-fork/pob-data';
 const ROOT = 'pob-data/poe1';
 const OUT = path.resolve('data/poe1/pob');
 
-const BASE_FILES = [
-  'amulet', 'axe', 'belt', 'body', 'boots', 'bow', 'claw', 'dagger', 'fishing',
-  'flask', 'gloves', 'graft', 'helmet', 'jewel', 'mace', 'quiver', 'ring',
-  'shield', 'staff', 'sword', 'tincture', 'wand'
-];
-
-const UNIQUE_FILES = [
-  'amulet', 'axe', 'belt', 'body', 'boots', 'bow', 'claw', 'dagger', 'flask',
-  'gloves', 'helmet', 'jewel', 'mace', 'quiver', 'ring', 'shield', 'staff',
-  'sword', 'tincture', 'wand'
-];
-
-const files = [
-  ...BASE_FILES.map((name) => `${ROOT}/Bases/${name}.json`),
-  ...UNIQUE_FILES.map((name) => `${ROOT}/Uniques/${name}.json`),
-  `${ROOT}/Uniques/Special/WatchersEye.json`,
-  `${ROOT}/Uniques/Special/BoundByDestiny.json`,
-  `${ROOT}/Uniques/Special/race.json`,
-  `${ROOT}/ClusterJewels.json`,
-  `${ROOT}/ClusterJewelNotables.json`,
-  `${ROOT}/ModItem.json`,
-  `${ROOT}/ModItemExclusive.json`,
-  `${ROOT}/ModExplicit.json`,
-  `${ROOT}/ModImplicit.json`,
-  `${ROOT}/ModJewel.json`,
-  `${ROOT}/ModJewelAbyss.json`,
-  `${ROOT}/ModJewelCharm.json`,
-  `${ROOT}/ModJewelCluster.json`,
-  `${ROOT}/ModFoulborn.json`,
-  `${ROOT}/ModFoulbornMap.json`,
-  `${ROOT}/ModCorrupted.json`,
-  `${ROOT}/ModDelve.json`,
-  `${ROOT}/ModEldritch.json`,
-  `${ROOT}/ModFlask.json`,
-  `${ROOT}/ModGraft.json`,
-  `${ROOT}/ModMap.json`,
-  `${ROOT}/ModMaster.json`,
-  `${ROOT}/ModMercenary.json`,
-  `${ROOT}/ModNecropolis.json`,
-  `${ROOT}/ModScalability.json`,
-  `${ROOT}/ModScourge.json`,
-  `${ROOT}/ModSynthesis.json`,
-  `${ROOT}/ModTincture.json`,
-  `${ROOT}/ModVeiled.json`
-];
+const treeResponse = await fetch(`https://api.github.com/repos/${REPO}/git/trees/master?recursive=1`, {
+  headers: { 'User-Agent': 'Sarn' }
+});
+const tree = await treeResponse.json();
+const wanted = (tree.tree || []).filter((entry) => {
+  if (!entry.path.startsWith(`${ROOT}/`) || !entry.path.endsWith('.json')) return false;
+  const relative = entry.path.slice(ROOT.length + 1);
+  if (relative.includes('/')) {
+    return relative.startsWith('Bases/') || relative.startsWith('Uniques/');
+  }
+  return (
+    relative === 'ClusterJewels.json' ||
+    (/^Mod.*\.json$/.test(relative) && relative !== 'ModCache.json')
+  );
+});
 
 fs.mkdirSync(OUT, { recursive: true });
 const meta = { source: REPO, commit: null, downloaded: new Date().toISOString(), files: [] };
@@ -60,16 +30,14 @@ const commit = await fetch(`https://api.github.com/repos/${REPO}/commits?per_pag
 meta.commit = commit?.[0]?.sha || null;
 meta.commitDate = commit?.[0]?.commit?.committer?.date || null;
 
-for (const file of files) {
-  const local = path.join(OUT, file.slice(ROOT.length + 1));
-  if (local.endsWith('ClusterJewelNotables.json')) {
-    // Not in every PoB export; skip cleanly if absent.
-  }
+for (const entry of wanted) {
+  const local = path.join(OUT, entry.path.slice(ROOT.length + 1));
   fs.mkdirSync(path.dirname(local), { recursive: true });
-  const url = `https://raw.githubusercontent.com/${REPO}/master/${file}`;
-  const response = await fetch(url, { headers: { 'User-Agent': 'Sarn' } });
+  const response = await fetch(`https://raw.githubusercontent.com/${REPO}/master/${entry.path}`, {
+    headers: { 'User-Agent': 'Sarn' }
+  });
   if (!response.ok) {
-    console.log('skip', file, response.status);
+    console.log('skip', entry.path, response.status);
     continue;
   }
   const buffer = Buffer.from(await response.arrayBuffer());

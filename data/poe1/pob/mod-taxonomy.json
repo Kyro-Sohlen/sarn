@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T20:34:53.455Z",
+  "generatedAt": "2026-12-09T20:53:14.617Z",
   "files": {
     "ModCorrupted.json": 372,
     "ModDelve.json": 275,
@@ -33,7 +33,7 @@
     "DelveImplicit": 18,
     "Exarch": 4014,
     "Eater": 4140,
-    "Unknown": 32715,
+    "Unknown": 29021,
     "4Elder": 6,
     "4Shaper": 6,
     "6Hunter": 6,
@@ -117,7 +117,7 @@
     "support_gem": 3
   },
   "influenceTags": {
-    "none": 51502,
+    "none": 47808,
     "exarch": 4014,
     "eater": 4140,
     "elder": 18,
@@ -127,5 +127,5 @@
     "crusader": 18,
     "warlord": 18
   },
-  "total": 59764
+  "total": 56070
 }

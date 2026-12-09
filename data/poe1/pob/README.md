@@ -5,11 +5,31 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - Commit: `ca762e000a8c41af4d2ad887411641dee8b6192d`
 - Commit date: 2026-12-09
 - Downloaded: 2026-12-09
-- Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes, 59,764 mods across 24 domains
+- Raw records: 59,764 across 24 mod files
+- Canonical matrix: **56,070 actual mod entries** (the rest are non-mod map/scalability metadata)
+- Contents: 1,106 base items, 1,327 unique definitions, 3 cluster sizes
 - Mod aliases: 7,199 unambiguous text → trade-stat mappings
 - Mod categories: 7,525 normalized templates classified by domain
 - Mod audit: 30,153 trade-hash matches, 4,919 text matches, 20,998 legacy/untradeable, 727 ambiguous omitted
 - Influence domains covered: Shaper, Elder, Crusader, Hunter, Redeemer, Warlord, Searing Exarch, Eater of Worlds
+
+## Canonical matrix
+
+- `db/schema.json` — schema version, source commit, counts and table map
+- `db/items.json` — base items, classes, tags, requirements
+- `db/uniques.json` — unique name, base, variants, raw definition
+- `db/mods.json` — every mod keyed with domain, affix type, level, tags, weights, trade hashes and stat text
+- `db/clusters.json` — cluster sizes, notables and small-passive grants
+
+The updater inserts new data through these tables:
+
+```bash
+node scripts/update-poe-data.mjs
+```
+
+That runs: download → rebuild matrix → rebuild aliases → rebuild categories → taxonomy → audits.
+
+`src/main/data/poe-db.js` loads the canonical matrix and falls back to the raw files.
 - Mod pools include spawn tags, level requirements, affix type and trade hashes.
 
 Layout:

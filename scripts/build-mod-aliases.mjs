@@ -76,12 +76,12 @@ const report = {
 for (const file of MOD_FILES) {
   const data = JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
   for (const [key, mod] of Object.entries(data)) {
-    report.mods += 1;
     const texts = Object.entries(mod)
       .filter(([field]) => /^\d+$/.test(field))
       .map(([, value]) => String(value))
       .filter(Boolean);
     if (!texts.length) continue;
+    report.mods += 1;    if (!texts.length) continue;
 
     let hit = null;
     let hashes = Object.keys(mod.tradeHashes || {});

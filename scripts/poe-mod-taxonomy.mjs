@@ -21,6 +21,8 @@ for (const file of files) {
   const data = JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
   report.files[file] = Object.keys(data).length;
   for (const mod of Object.values(data)) {
+    if (!mod || typeof mod !== 'object') continue;
+    if (!Object.keys(mod).some((field) => /^\d+$/.test(field))) continue;
     report.total += 1;
     const type = String(mod.type || 'Unknown');
     report.types[type] = (report.types[type] || 0) + 1;
