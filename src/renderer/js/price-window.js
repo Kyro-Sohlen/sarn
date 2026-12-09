@@ -275,6 +275,17 @@ async function runCheck() {
     if (result.ok) ctx.listingLimit = result.listingLimit || ctx.listingLimit || 20;
     if (result.ok && Array.isArray(result.filters)) {
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
+      if (result.item && result.item.rarity === 'unique') {
+        // Carry the band floors into the next explicit search, so the visible
+        // sliders and the query agree.
+        const nextMins = { ...ctx.mins };
+        for (const filter of result.filters) {
+          if (filter.bounds && Number.isFinite(filter.min) && !Number.isFinite(ctx.mins[filter.id])) {
+            nextMins[filter.id] = filter.min;
+          }
+        }
+        ctx.mins = nextMins;
+      }
     }
 
     if (result.ok) toast(`${result.total} buyable now`, 'good');

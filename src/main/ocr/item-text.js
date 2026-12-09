@@ -179,7 +179,7 @@ function isModLine(line) {
   // roll-looking line or a mod verb is enough. The user can untick noise later.
   if (/^[+-]?\d/.test(line) || /%/.test(line)) return true;
   if (
-    /\b(adds|increased|reduced|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot|apply|linked|targets|non-unique|utility|attacks fire|area of effect)\b/i.test(
+    /\b(adds|increased|reduced|gain|regenerate|leech|chance to|per enemy|with attacks|to maximum|to all|stun|duration|used when|charges reach|recharge|grants|immunity|cannot|apply|linked|targets|non-unique|utility|attacks fire|area of effect|socketed gems are supported|supported by level|gems are supported)\b/i.test(
       line
     )
   ) {

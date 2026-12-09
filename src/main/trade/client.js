@@ -510,7 +510,7 @@ async function resolveBaseIcon(item, { league, cacheDir } = {}) {
  * fetched listings carry each mod's exact magnitude range, so use those to turn
  * unique stat rows into real sliders.
  */
-function augmentUniqueBounds(filters, entries) {
+function augmentUniqueBounds(filters, entries, mins = {}) {
   if (!entries?.length) return;
   const ranges = new Map();
 
@@ -569,6 +569,7 @@ function augmentUniqueBounds(filters, entries) {
       min: range.min,
       max: range.max
     };
+    if (!Number.isFinite(mins[filter.id])) filter.min = range.min;
   }
 }
 
@@ -608,8 +609,9 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}) {
     if (!(max > min) || !Number.isFinite(filter.roll)) continue;
     if (filter.roll < min || filter.roll > max) continue;
     filter.bounds = { roll: filter.roll, min, max };
-    // The slider starts on the item's own roll. Keep a user-typed minimum.
-    if (!Number.isFinite(mins[filter.id])) filter.min = filter.roll;
+    // The slider starts at the bottom of the observed band; the item's roll stays
+    // in `bounds.roll` and in the row label.
+    if (!Number.isFinite(mins[filter.id])) filter.min = min;
   }
 }
 
@@ -1729,7 +1731,9 @@ async function priceCheck({
         .filter((mod) => !mod.unscalable)
         .map((mod) => ({
           mod,
-          stat: resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
+          stat: /^Socketed Gems are Supported by/i.test(mod.text)
+            ? null
+            : resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
         }))
         // Local defence rolls are already baked into the armour/evasion/ES property
         // values. Listing them again would double-count them and lets a low local
@@ -1774,10 +1778,16 @@ async function priceCheck({
   // order is not guaranteed; never drop a support from the query because its skill
   // is unticked — the user's ticks are the truth.
   const active = grouped.filter((group) => defaultIds.includes(group.id));
+  // A first OCR read of a unique has no roll ranges yet. Searching with every
+  // detected roll at its own value can exclude the entire market; start from the
+  // name/base market, show all rows checked, and use the range floors on the next
+  // explicit Search.
+  const firstOcrUnique = fromOcr && item.rarity === 'unique' && enabledIds === undefined;
+  const searchActive = firstOcrUnique ? [] : active;
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
-  const steps = widenSteps(item, active);
+  const steps = widenSteps(item, searchActive);
   const level = Math.max(0, Math.min(steps.length - 1, Number(widenLevel) || 0));
   const attempt = steps[level];
   const canWiden = level < steps.length - 1;
@@ -2002,8 +2012,10 @@ async function priceCheck({
   const url = tradeUrl(league, search.id);
 
   // Only the filters that actually ran stay ticked, and explicit values win.
+  // The first unique OCR pass deliberately searches name/base only; keep those
+  // rows ticked so the player can apply the discovered ranges on the next Search.
   for (const filter of filters) {
-    filter.enabled = filter.enabled && appliedIds.has(filter.id);
+    if (!firstOcrUnique) filter.enabled = filter.enabled && appliedIds.has(filter.id);
     if (usedMins.has(filter.id)) filter.min = usedMins.get(filter.id);
   }
 
@@ -2068,7 +2080,7 @@ async function priceCheck({
 
   const presentation = listingPresentation(listings, item);
   if (String(item.rarity || '').toLowerCase() === 'unique') {
-    augmentUniqueBounds(filters, fetched.entries);
+    augmentUniqueBounds(filters, fetched.entries, mins);
     augmentUniquePropertyBounds(filters, fetched.entries, mins);
   }
   const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));

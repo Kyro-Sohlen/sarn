@@ -245,6 +245,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     const sliderValue = uniqueSlider
       ? Math.min(filter.bounds.max, Math.max(filter.bounds.min, Number(value) || filter.bounds.min))
       : value;
+    const sliderFill = uniqueSlider
+      ? Math.max(0, Math.min(100, ((sliderValue - filter.bounds.min) / (filter.bounds.max - filter.bounds.min)) * 100))
+      : 0;
     const sliderDecimals = sliderStep < 1 ? 1 : 0;
 
     const numberInput = enabled && hasValue
@@ -252,10 +255,14 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         ? `<span class="stat-range-fields roll-range-fields">
              <input class="stat-range" type="range" step="${sliderStep}"
                min="${filter.bounds.min}" max="${filter.bounds.max}" value="${sliderValue}"
+               style="--fill:${sliderFill}%"
                data-roll-slider="${esc(filter.id)}"
                title="Minimum roll — from ${filter.bounds.min} to ${filter.bounds.max}" />
              <span class="roll-readout">
-               <strong data-roll-value="${esc(filter.id)}">${Number(sliderValue).toFixed(sliderDecimals)}</strong>
+               <input class="stat-number roll-number" type="number" step="${sliderStep}"
+                 min="${filter.bounds.min}" max="${filter.bounds.max}"
+                 value="${Number(sliderValue).toFixed(sliderDecimals)}"
+                 data-roll-number="${esc(filter.id)}" title="Minimum accepted roll" />
                <span class="roll-range">${filter.bounds.min}–${filter.bounds.max}</span>
              </span>
            </span>`
@@ -603,15 +610,31 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-roll-slider]').forEach((input) => {
     const id = input.dataset.rollSlider;
-    const readout = panel.querySelector(`[data-roll-value="${id}"]`);
+    const number = panel.querySelector(`[data-roll-number="${id}"]`);
     const decimals = Number(input.step) < 1 ? 1 : 0;
     input.addEventListener('input', () => {
       const value = Number(input.value);
-      if (readout) readout.textContent = value.toFixed(decimals);
+      if (number) number.value = value.toFixed(decimals);
       if (ctx.setMinLive) ctx.setMinLive(id, value);
     });
     input.addEventListener('change', () => {
       if (ctx.setMin) ctx.setMin(id, Number(input.value));
+    });
+  });
+
+  panel.querySelectorAll('[data-roll-number]').forEach((input) => {
+    const id = input.dataset.rollNumber;
+    const slider = panel.querySelector(`[data-roll-slider="${id}"]`);
+    input.addEventListener('change', () => {
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) return;
+      if (slider) {
+        slider.value = String(value);
+        const min = Number(slider.min);
+        const max = Number(slider.max);
+        if (max > min) slider.style.setProperty('--fill', `${Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100))}%`);
+      }
+      if (ctx.setMin) ctx.setMin(id, value);
     });
   });
 
