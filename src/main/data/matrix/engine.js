@@ -137,6 +137,7 @@ class MatrixEngine {
   constructor(dbFile = DEFAULT_DB) {
     this.dbFile = dbFile;
     this.db = new DatabaseSync(dbFile, { readOnly: true });
+    this.db.exec('PRAGMA mmap_size = 268435456; PRAGMA cache_size = -32768; PRAGMA temp_store = MEMORY;');
     this.cache = new Map();
   }
 
@@ -159,7 +160,7 @@ class MatrixEngine {
       .prepare(
         `SELECT b.*, c.name AS class_name
          FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
-         WHERE b.game_id = 'poe1' AND lower(b.name) = lower(?)
+         WHERE b.game_id = 'poe1' AND b.name = ? COLLATE NOCASE
          ORDER BY b.id LIMIT 1`
       )
       .get(cleaned);
@@ -260,13 +261,25 @@ class MatrixEngine {
   uniqueCandidates(item, statTexts) {
     const base = this.base(item.baseType);
     const uniqueStats = new Set(statTexts.map(normalizeStat).filter(Boolean));
-    const rows = this.db
-      .prepare(
-        `SELECT u.id, u.name, b.name AS base_name, b.id AS base_id
-         FROM unique_items u LEFT JOIN item_bases b ON b.id = u.base_id
-         WHERE (? IS NOT NULL AND lower(b.name) = lower(?)) OR lower(u.name) = lower(?)`
-      )
-      .all(base ? base.name : null, base ? base.name : '', item.name || '');
+    const byId = base
+      ? this.db
+          .prepare(
+            `SELECT u.id, u.name, b.name AS base_name
+             FROM unique_items u LEFT JOIN item_bases b ON b.id = u.base_id
+             WHERE u.base_id = ?`
+          )
+          .all(base.id)
+      : [];
+    const byNameMatches = item.name
+      ? this.db
+          .prepare(
+            `SELECT u.id, u.name, b.name AS base_name
+             FROM unique_items u LEFT JOIN item_bases b ON b.id = u.base_id
+             WHERE u.name = ? COLLATE NOCASE`
+          )
+          .all(item.name)
+      : [];
+    const rows = [...byId, ...byNameMatches];
     const byName = new Map();
     for (const row of rows) {
       if (!byName.has(row.id)) {

@@ -179,3 +179,5 @@ CREATE TABLE IF NOT EXISTS classification_aliases (
 CREATE INDEX IF NOT EXISTS idx_modifiers_domain ON modifiers(domain_id);
 CREATE INDEX IF NOT EXISTS idx_base_pools_base ON base_mod_pools(base_id);
 CREATE INDEX IF NOT EXISTS idx_unique_items_base ON unique_items(base_id);
+CREATE INDEX IF NOT EXISTS idx_item_bases_name_nocase ON item_bases(name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_unique_items_name_nocase ON unique_items(name COLLATE NOCASE);

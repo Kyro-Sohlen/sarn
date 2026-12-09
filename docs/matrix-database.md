@@ -140,6 +140,26 @@ the test is intentionally ignored.
 - uses the classified trade stat when one exists;
 - streams the recognized item to the popup before the trade search starts.
 
+## Indexing and performance
+
+Hot-path indexes:
+
+- `idx_modifier_texts_normalized` — exact stat-template classification
+- `idx_item_bases_name_nocase` — base lookup
+- `idx_unique_items_base` — shared-base unique candidate lookup
+- `idx_unique_items_name_nocase` — name fallback
+- `idx_unique_mods_normalized`, `unique_signatures` primary key — signature scoring
+- `modifier_trade_stats` primary key — trade stat lookup per modifier
+- `base_mod_pools` primary key — per-base pool summary
+
+The engine opens the database read-only with `mmap_size=256MB`,
+`cache_size=32MB` and memory temp storage. Measured locally:
+
+- open: ~2 ms
+- full Harlequin recognition (base + 4 stats + 3 unique candidates): ~12 ms
+
+The trade search is a separate network step and does not gate recognition.
+
 ## Tests
 
 `npm run test:matrix` covers:
