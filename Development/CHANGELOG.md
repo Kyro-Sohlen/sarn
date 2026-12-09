@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.68.0 — 2026-12-09 — two-handle ranges, faster hotkey path
+
+- Affix filters now use a **two-handle min/max slider** instead of a minimum slider
+  plus typing boxes. The default starts one step outside the rolled tier; the handles
+  can extend 30% of the tier span farther out on each side.
+- Uniques use the same control with **exact** affix bounds, recovered from the fetched
+  listings (or the printed advanced range). No ±30% extension for uniques.
+- The first check used to pay for focusing the game through a fresh PowerShell process
+  (~250–300 ms), parsing the 2 MB stat list and the item catalog. Focus is now a warm,
+  persistent helper, it is skipped when the game is already foreground, and stats/items
+  are preloaded at startup.
+- Range defaults are part of the first query, not just a UI afterthought.
+
 ## 0.67.1 — 2026-12-09 — exact cluster passive counts
 
 - Large clusters now pin the **exact** passive count: 8 is `8..8`, 9 is `9..9`, 10 is

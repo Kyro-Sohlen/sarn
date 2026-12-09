@@ -12,7 +12,9 @@ const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen
 const fs = require('node:fs');
 const path = require('node:path');
 const snip = require('./snip');
-const { focusGame } = require('./focus');
+const { focusGame, warmFocus, stopFocus } = require('./focus');
+const { loadStats } = require('./trade/stats');
+const { loadItems } = require('./trade/items-data');
 const { initUpdater } = require('./updater');
 const { startGameWatch } = require('./game-watch');
 const { createTray, updateTray, destroyTray } = require('./tray');
@@ -386,8 +388,14 @@ async function openPriceCheck(options = {}) {
   const ownWindow =
     focused && [iconWindow, companionWindow, tasksWindow, priceWindow].includes(focused);
   if (!fromScreen && !itemText && settings.trade && settings.trade.autoCopy && !SMOKE) {
-    const restored = await focusGame(settings.gameProfile);
-    writeHotkeyDebug({ event: 'focus-game', restored: restored.ok, title: restored.title || null });
+    // On the normal Alt+D path the game is already foreground; calling the Win32
+    // focus helper anyway costs ~100ms. Only focus when the watcher says the game
+    // is not focused (or a Sarn window is active, e.g. after Alt+S).
+    const restored =
+      gameFocused && !ownWindow
+        ? { ok: true, skipped: true }
+        : await focusGame(settings.gameProfile);
+    writeHotkeyDebug({ event: 'focus-game', restored: restored.ok, skipped: Boolean(restored.skipped) });
 
     if (ownWindow) {
       // A Sarn window was focused; blur it before sending Ctrl+C.
@@ -397,10 +405,22 @@ async function openPriceCheck(options = {}) {
 
     const started = Date.now();
     // Never leave the popup stuck on "copying": a hung hook becomes a failure.
-    const captured = await Promise.race([
+    let captured = await Promise.race([
       copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
       new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
     ]);
+    // If we skipped focusing because the watcher said "focused" but the copy
+    // still missed, take the focus once and retry before giving up.
+    if (!captured.ok && restored.skipped) {
+      const retryFocus = await focusGame(settings.gameProfile);
+      if (retryFocus.ok) {
+        captured = await Promise.race([
+          copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
+          new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 3000))
+        ]);
+      }
+      writeHotkeyDebug({ event: 'focus-retry', restored: retryFocus.ok, copyOk: captured.ok });
+    }
     if (captured.ok) itemText = captured.text;
     else {
       copyFailed = true;
@@ -612,6 +632,14 @@ async function start() {
   registerIconProtocol();
   Menu.setApplicationMenu(null);
   initUpdater();
+  warmFocus();
+
+  // Parse the 2 MB stat index and item catalog once, off the hotkey path. The
+  // first Alt+D used to pay this cost while the player was waiting.
+  const warmCache = path.join(app.getPath('userData'), 'cache');
+  Promise.all([loadStats({ cacheDir: warmCache }), loadItems({ cacheDir: warmCache })]).catch(() => {
+    /* warm-up is best effort; the real request retries */
+  });
 
   // A GGG rate-limit block is per IP and outlives the process; remember it.
   tradeHttp.configure({ stateFile: path.join(app.getPath('userData'), 'rate-limit.json') });
@@ -1127,6 +1155,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
     stopInput();
+    stopFocus();
     if (stopGameWatch) stopGameWatch();
     destroyTray();
   });

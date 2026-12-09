@@ -251,6 +251,20 @@ async function runCheck() {
     ctx.dirty = false;
     if (result.ok && Array.isArray(result.filters)) {
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
+      // Keep the two-handled ranges as explicit values for the next search. This
+      // is what makes the unique ranges recovered from listings active after the
+      // first check (the backend cannot know them before the fetch).
+      ctx.mins = { ...ctx.mins };
+      ctx.maxs = { ...ctx.maxs };
+      for (const filter of result.filters) {
+        if (!filter.doubleRange) continue;
+        if (!Number.isFinite(ctx.mins[filter.id]) && Number.isFinite(filter.min)) {
+          ctx.mins[filter.id] = filter.min;
+        }
+        if (!Number.isFinite(ctx.maxs[filter.id]) && Number.isFinite(filter.max)) {
+          ctx.maxs[filter.id] = filter.max;
+        }
+      }
     }
 
     if (result.ok) toast(`${result.total} buyable now`, 'good');

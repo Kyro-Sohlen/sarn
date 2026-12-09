@@ -248,8 +248,57 @@ function compareMods(listingItem, userModsByText) {
   return rows;
 }
 
-function mapListing(entry, userModsByText) {
-  const listing = entry.listing || {};
+/**
+ * Unique tooltips do not print tier ranges, but trade listings carry the exact
+ * affix magnitude range. After the first search, attach those bounds to the
+ * filters so the UI can show an exact two-handle range (no ±30% extension).
+ */
+function augmentUniqueRanges(filters, entries) {
+  const ranges = new Map();
+  const groups = ['implicitMods', 'explicitMods', 'craftedMods', 'fracturedMods', 'enchantMods'];
+  for (const entry of entries || []) {
+    const item = entry.item || {};
+    for (const group of groups) {
+      for (const mod of item[group] || []) {
+        const hash = String(mod.hash || '').replace(/^stat\./, '');
+        if (!hash) continue;
+        const parts = [mod, ...(Array.isArray(mod.mods) ? mod.mods : [])];
+        for (const part of parts) {
+          for (const magnitude of part.magnitudes || []) {
+            const rawMin = Number(magnitude.min);
+            const rawMax = Number(magnitude.max);
+            if (!Number.isFinite(rawMin) || !Number.isFinite(rawMax)) continue;
+            const min = Math.min(rawMin, rawMax);
+            const max = Math.max(rawMin, rawMax);
+            const current = ranges.get(hash);
+            ranges.set(hash, {
+              min: current ? Math.min(current.min, min) : min,
+              max: current ? Math.max(current.max, max) : max
+            });
+          }
+        }
+      }
+    }
+  }
+  for (const filter of filters) {
+    const range = ranges.get(filter.id);
+    if (!range || filter.range) continue;
+    const min = Math.round(range.min);
+    const max = Math.round(range.max);
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min === max) continue;
+    filter.doubleRange = true;
+    filter.bounds = { roll: filter.min, min, max };
+    filter.range = { min, max, tierMin: min, tierMax: max, exact: true };
+    // First fetch: start with the whole exact band. Later searches must keep the
+    // player's chosen handles.
+    if (!Number.isFinite(filter.max)) {
+      filter.min = min;
+      filter.max = max;
+    }
+  }
+}
+
+function mapListing(entry, userModsByText) {  const listing = entry.listing || {};
   const item = entry.item || {};
   if (!listing.price) return null;
 
@@ -595,8 +644,44 @@ function groupFilters(resolutions, stats) {
  * Pseudo totals use a 15% margin (their market is broad); ranged explicit mods
  * start on the item's own roll inside the affix band.
  */
-function groupMin(group, item, mins, margin, rangeMin) {
-  const override = mins && mins[group.id];
+/**
+ * Two-handled range for non-unique affixes. The handles start one "few digits"
+ * outside the rolled tier and may travel 30% of that tier farther out on each
+ * side, so a player can include the neighbouring tiers without typing values.
+ * Uniques keep the old single-minimum behaviour (their name/base is the filter).
+ */
+function statRange(group, item) {
+  if (!group.bounds || group.heist || group.cluster) return null;
+  const tierMin = Math.round(group.bounds.min);
+  const tierMax = Math.round(group.bounds.max);
+  if (!Number.isFinite(tierMin) || !Number.isFinite(tierMax)) return null;
+  if (item.rarity === 'unique') {
+    // A unique's affix band is fixed; do not let the handles leave it.
+    return {
+      min: tierMin,
+      max: tierMax,
+      floor: tierMin,
+      ceil: tierMax,
+      tierMin,
+      tierMax,
+      exact: true
+    };
+  }
+  const span = Math.max(1, Math.abs(tierMax - tierMin));
+  const pad = Math.max(1, Math.round(span * 0.1));
+  const domainPad = Math.max(pad, Math.round(span * 0.3));
+  return {
+    min: tierMin - pad,
+    max: tierMax + pad,
+    floor: tierMin - domainPad,
+    ceil: tierMax + domainPad,
+    tierMin,
+    tierMax,
+    exact: false
+  };
+}
+
+function groupMin(group, item, mins, margin, rangeMin) {  const override = mins && mins[group.id];
   if (Number.isFinite(override)) return Math.round(override);
 
   // Numberless mods (e.g. "Increases and Reductions to your Evasion Rating …")
@@ -1248,8 +1333,17 @@ async function priceCheck({
         max: null
       })),
     ...attempt.mods.map((group) => {
-      const min = groupMin(group, item, mins, attempt.margin, attempt.rangeMin);
-      const max = Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null;
+      const range = attempt.rangeMin ? null : statRange(group, item);
+      const min = Number.isFinite(mins[group.id])
+        ? Math.round(mins[group.id])
+        : range
+          ? range.min
+          : groupMin(group, item, mins, attempt.margin, attempt.rangeMin);
+      const max = Number.isFinite(maxs[group.id])
+        ? Math.round(maxs[group.id])
+        : range
+          ? range.max
+          : null;
       // Timeless jewels are identified by their seed; a range would mix outcomes.
       if (/^explicit\.pseudo_timeless_jewel_/.test(group.id)) {
         return { id: group.id, min: group.roll, max: group.roll };
@@ -1262,6 +1356,7 @@ async function priceCheck({
   // stats instead of a bare error card.
   const filters = grouped.map((group) => {
     const roll = group.roll;
+    const range = statRange(group, item);
     // OCR text has no affix ranges, so the UI would show a bare number box. Give
     // OCR-derived filters a visual band around the printed roll; the typed minimum
     // still controls the search.
@@ -1293,8 +1388,26 @@ async function priceCheck({
         ? Number.isFinite(mins[group.id])
           ? Math.round(mins[group.id])
           : group.roll
-        : groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
-      max: Number.isFinite(maxs[group.id]) ? Math.round(maxs[group.id]) : null,
+        : Number.isFinite(mins[group.id])
+          ? Math.round(mins[group.id])
+          : range
+            ? range.min
+            : groupMin(group, item, mins, attempt.margin, attempt.rangeMin),
+      max: Number.isFinite(maxs[group.id])
+        ? Math.round(maxs[group.id])
+        : range
+          ? range.max
+          : null,
+      doubleRange: Boolean(range),
+      range: range
+        ? {
+            min: range.floor,
+            max: range.ceil,
+            tierMin: range.tierMin,
+            tierMax: range.tierMax,
+            exact: Boolean(range.exact)
+          }
+        : null,
       bounds
     };
   });
@@ -1490,6 +1603,7 @@ async function priceCheck({
   }
 
   const userModsByText = modsByText(item.mods.map((mod) => ({ text: mod.text })));
+  if (item.rarity === 'unique') augmentUniqueRanges(filters, fetched.result || []);
   const listings = (fetched.result || [])
     .map((entry) => mapListing(entry, userModsByText))
     .filter(Boolean);
