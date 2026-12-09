@@ -590,12 +590,51 @@ function itemPropertyNumber(item, pattern) {
   return match ? Number(match[1].replace(/,/g, '')) : null;
 }
 
-function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}) {
+function itemQuality(item) {
+  const property = (item.properties || []).find((entry) => /^Quality$/i.test(String(entry.name || '').trim()));
+  const raw = property && property.values && property.values[0] ? property.values[0][0] : null;
+  const match = /(\d+)\s*%/.exec(String(raw || ''));
+  return match ? Number(match[1]) : 0;
+}
+
+const PROPERTY_MOD_PATTERNS = {
+  'armour.ar': /to Armour$/i,
+  'armour.ev': /to Evasion Rating$/i,
+  'armour.es': /to maximum Energy Shield$/i,
+  'armour.ward': /to Ward$/i,
+  'armour.block': /Chance to Block$/i
+};
+
+function propertyRangesFromMods(item) {
+  const ranges = new Map();
+  for (const mod of item.mods || []) {
+    if (!mod.bounds || !Number.isFinite(mod.bounds.min) || !Number.isFinite(mod.bounds.max)) continue;
+    const text = String(mod.text || '');
+    for (const [id, pattern] of Object.entries(PROPERTY_MOD_PATTERNS)) {
+      if (!pattern.test(text) || !/\+/.test(text)) continue;
+      const actual = Array.isArray(mod.values) && mod.values.length
+        ? mod.values.reduce((sum, value) => sum + Number(value || 0), 0) / mod.values.length
+        : (mod.bounds.min + mod.bounds.max) / 2;
+      const entry = ranges.get(id) || { min: 0, max: 0, actual: 0 };
+      entry.min += mod.bounds.min;
+      entry.max += mod.bounds.max;
+      entry.actual += actual;
+      ranges.set(id, entry);
+    }
+  }
+  return ranges;
+}
+
+function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wantedQuality = 0, item = null) {
+  const modRanges = propertyRangesFromMods(item || {});
   const collected = new Map();
   for (const entry of entries) {
-    const item = entry.item || {};
+    const listing = entry.item || {};
+    // Quality scales the displayed defence total. Comparing quality-20 listings
+    // against a quality-0 item produced sliders like 38–72 for a 30–60 roll.
+    if (itemQuality(listing) !== wantedQuality) continue;
     for (const [id, pattern] of Object.entries(PROPERTY_FILTER_NAMES)) {
-      const value = itemPropertyNumber(item, pattern);
+      const value = itemPropertyNumber(listing, pattern);
       if (!Number.isFinite(value)) continue;
       if (!collected.has(id)) collected.set(id, []);
       collected.get(id).push(value);
@@ -604,6 +643,22 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}) {
 
   for (const filter of filters) {
     if (!filter.property) continue;
+
+    const modRange = modRanges.get(filter.id);
+    if (modRange && Number.isFinite(filter.roll)) {
+      // The displayed property is the unique's flat defence roll plus the base
+      // item's own defence. Shift the mod's real 30–60 band by that base value.
+      const offset = filter.roll - modRange.actual;
+      const min = Math.round(modRange.min + offset);
+      const max = Math.round(modRange.max + offset);
+      if (max > min) {
+        filter.bounds = { roll: filter.roll, min, max };
+        if (!Number.isFinite(mins[filter.id])) filter.min = min;
+        if (!Number.isFinite(maxs[filter.id])) filter.max = max;
+        continue;
+      }
+    }
+
     const values = collected.get(filter.id);
     if (!values || values.length < 2) continue;
     const min = Math.min(...values);
@@ -611,8 +666,6 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}) {
     if (!(max > min) || !Number.isFinite(filter.roll)) continue;
     if (filter.roll < min || filter.roll > max) continue;
     filter.bounds = { roll: filter.roll, min, max };
-    // The slider starts at the bottom of the observed band; the item's roll stays
-    // in `bounds.roll` and in the row label.
     if (!Number.isFinite(mins[filter.id])) filter.min = min;
     if (!Number.isFinite(maxs[filter.id])) filter.max = max;
   }
@@ -2120,7 +2173,7 @@ async function priceCheck({
   const presentation = listingPresentation(listings, item);
   if (String(item.rarity || '').toLowerCase() === 'unique') {
     augmentUniqueBounds(filters, fetched.entries, mins, maxs);
-    augmentUniquePropertyBounds(filters, fetched.entries, mins, maxs);
+    augmentUniquePropertyBounds(filters, fetched.entries, mins, maxs, Number(item.quality) || 0, item);
   }
   const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
   return {

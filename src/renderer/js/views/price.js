@@ -293,7 +293,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
                min="${uniqueParts[1].min}" max="${uniqueParts[1].max}"
                value="${Number(uniqueValues[1]).toFixed(sliderDecimals)}"
                data-roll-dual-value="${esc(filter.id)}" data-roll-dual-index="1" title="High roll (${uniqueParts[1].min}–${uniqueParts[1].max})" />
-             <span class="roll-range">low ${uniqueParts[0].min}–${uniqueParts[0].max} · high ${uniqueParts[1].min}–${uniqueParts[1].max}</span>
+             <span class="roll-range">${parts.length > 1 ? `low ${uniqueParts[0].min}–${uniqueParts[0].max} · high ${uniqueParts[1].min}–${uniqueParts[1].max}` : `range ${uniqueParts[0].min}–${uniqueParts[1].max}`}</span>
            </span>
          </span>`
       : '';
