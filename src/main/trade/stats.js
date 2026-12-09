@@ -18,6 +18,20 @@ const { request } = require('./http');
 const STATS_URL = 'https://www.pathofexile.com/api/trade/data/stats';
 const CACHE_FILE = 'trade-stats-poe1.json';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+let aliasesCache = null;
+
+/** Offline aliases generated from PoB mods + the trade stat table. */
+function loadAliases() {
+  if (aliasesCache) return aliasesCache;
+  aliasesCache = {};
+  try {
+    const file = path.join(__dirname, '..', '..', '..', 'data', 'poe1', 'pob', 'mod-aliases.json');
+    aliasesCache = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    /* alias cache is optional */
+  }
+  return aliasesCache;
+}
 
 /** Types that can appear on an item, in preference order per mod kind. */
 const TYPE_PREFERENCE = {
@@ -223,6 +237,17 @@ function resolveMod(mod, index, prefer = null, options = {}) {
       if (hit) return finish({ ...hit, confidence: 'exact' });
     }
     return finish({ ...candidates[0], confidence: 'exact' });
+  }
+
+  // Offline alias pass: PoB mod text -> trade stat id, built from tradeHashes
+  // and the cached trade stat table. This catches worded/legacy variants without
+  // any additional GGG request.
+  const aliases = loadAliases();
+  for (const key of signVariants(mod.text)) {
+    for (const type of preferred) {
+      const alias = aliases[`${key}|${type}`];
+      if (alias) return { ...alias, confidence: 'local' };
+    }
   }
 
   // Fuzzy matching needs a number to anchor on, otherwise flavour text and

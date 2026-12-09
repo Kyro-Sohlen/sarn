@@ -296,7 +296,9 @@ if (!Array.isArray(shaped.stats) || shaped.stats.length !== 1) {
 {
   const seed = parseItem(readFileSync(new URL('../test/fixtures/putrid-seed.txt', import.meta.url), 'utf8')).item;
   const seedFilters = groupFilters(
-    seed.mods.map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
+    seed.mods
+      .filter((mod) => !mod.unscalable)
+      .map((mod) => ({ mod, stat: resolveMod(mod, statData.index, mod.type, {}) })),
     statData
   );
   if (seedFilters.length) {

@@ -477,7 +477,9 @@ function parseItem(raw) {
       if (!withoutSuffix) continue;
 
       // "Enemies ... are Intimidated — Unscalable Value" cannot be filtered.
-      const unscalable = /—\s*Unscalable Value\s*$/i.test(withoutSuffix);
+      const unscalable =
+        /—\s*Unscalable Value\s*$/i.test(withoutSuffix) ||
+        /random Passive Skills|when Anointed/i.test(withoutSuffix);
       const cleaned = unscalable ? withoutSuffix.replace(/—\s*Unscalable Value\s*$/i, '').trim() : withoutSuffix;
 
       const { text, bounds } = splitRange(cleaned);
