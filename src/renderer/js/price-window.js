@@ -34,6 +34,7 @@ const ctx = {
   setMin,
   setMinLive,
   setMax,
+  setMaxLive,
   switchToBase,
   switchToStats,
   toggleCorrupted
@@ -352,6 +353,14 @@ function setMax(id, value) {
   else delete next[id];
   ctx.maxs = next;
   markDirty();
+}
+
+function setMaxLive(id, value) {
+  const next = { ...ctx.maxs };
+  if (Number.isFinite(value)) next[id] = Math.round(value * 100) / 100;
+  else delete next[id];
+  ctx.maxs = next;
+  ctx.dirty = true;
 }
 
 /**

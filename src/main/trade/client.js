@@ -24,6 +24,7 @@ const { categoryFor, isEquipment } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
 const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor } = require('./items-data');
 const { ninjaPrice } = require('./ninja');
+const { getUniqueLayout, applyLayout } = require('./unique-layouts');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -476,7 +477,7 @@ async function resolveBaseIcon(item, { league, cacheDir } = {}) {
     };
     const { json: search } = await request(
       `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
-      { method: 'POST', body: JSON.stringify(body), policy: SEARCH_POLICY }
+      { method: 'POST', body, policy: SEARCH_POLICY }
     );
     const ids = (search.result || []).slice(0, 10);
     if (!ids.length) return null;
@@ -510,7 +511,7 @@ async function resolveBaseIcon(item, { league, cacheDir } = {}) {
  * fetched listings carry each mod's exact magnitude range, so use those to turn
  * unique stat rows into real sliders.
  */
-function augmentUniqueBounds(filters, entries, mins = {}) {
+function augmentUniqueBounds(filters, entries, mins = {}, maxs = {}) {
   if (!entries?.length) return;
   const ranges = new Map();
 
@@ -565,11 +566,12 @@ function augmentUniqueBounds(filters, entries, mins = {}) {
       continue;
     }
     filter.bounds = {
-      roll: Number.isFinite(filter.min) ? filter.min : range.min,
+      roll: Number.isFinite(filter.roll) ? filter.roll : range.min,
       min: range.min,
       max: range.max
     };
     if (!Number.isFinite(mins[filter.id])) filter.min = range.min;
+    if (!Number.isFinite(maxs[filter.id])) filter.max = range.max;
   }
 }
 
@@ -588,7 +590,7 @@ function itemPropertyNumber(item, pattern) {
   return match ? Number(match[1].replace(/,/g, '')) : null;
 }
 
-function augmentUniquePropertyBounds(filters, entries, mins = {}) {
+function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}) {
   const collected = new Map();
   for (const entry of entries) {
     const item = entry.item || {};
@@ -612,10 +614,12 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}) {
     // The slider starts at the bottom of the observed band; the item's roll stays
     // in `bounds.roll` and in the row label.
     if (!Number.isFinite(mins[filter.id])) filter.min = min;
+    if (!Number.isFinite(maxs[filter.id])) filter.max = max;
   }
 }
 
-async function getLeagues() {  if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
+async function getLeagues() {
+  if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
   const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
 
   // The endpoint lists every platform realm (pc, xbox, sony), so the same league
@@ -1659,6 +1663,16 @@ async function priceCheck({
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
+  // Authoritative unique layout: names/bases are fixed, but OCR cannot tell an
+  // implicit from a gem-support line. The cached layout supplies the real stat ids
+  // and domains; OCR only supplies rolls.
+  if (item.rarity === 'unique' && item.name && !item.unidentified) {
+    const layout = await getUniqueLayout(item, { league, cacheDir });
+    if (layout) {
+      const originalMods = item.mods;
+      applyLayout(item, layout, originalMods);
+    }
+  }
   // OCR tooltips have no advanced headers, so the parser guesses that the first
   // mod is the base implicit. Unique item rolls are unique modifiers, not base
   // implicits; use their explicit stat ids. The copied-text path gets this from
@@ -1741,12 +1755,21 @@ async function priceCheck({
     ? []
     : item.mods
         .filter((mod) => !mod.unscalable)
-        .map((mod) => ({
-          mod,
-          stat: /^Socketed Gems are Supported by/i.test(mod.text)
-            ? null
-            : resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
-        }))
+        .map((mod) => {
+          if (mod.statId) {
+            const stat = stats.byId.get(mod.statId);
+            return {
+              mod,
+              stat: stat ? { id: stat.id, text: stat.text, type: mod.type, confidence: 'exact' } : null
+            };
+          }
+          return {
+            mod,
+            stat: /^Socketed Gems are Supported by/i.test(mod.text)
+              ? null
+              : resolveMod(mod, stats.index, mod.type, { preferLocal: isEquipment(item.itemClass) })
+          };
+        })
         // Local defence rolls are already baked into the armour/evasion/ES property
         // values. Listing them again would double-count them and lets a low local
         // percentage distort a high absolute defence roll.
@@ -1864,6 +1887,7 @@ async function priceCheck({
         id: group.id,
         text: group.text,
         display: group.display,
+        roll,
         tier: group.tier,
         label: group.label || null,
         pseudo: group.pseudo,
@@ -2092,8 +2116,8 @@ async function priceCheck({
 
   const presentation = listingPresentation(listings, item);
   if (String(item.rarity || '').toLowerCase() === 'unique') {
-    augmentUniqueBounds(filters, fetched.entries, mins);
-    augmentUniquePropertyBounds(filters, fetched.entries, mins);
+    augmentUniqueBounds(filters, fetched.entries, mins, maxs);
+    augmentUniquePropertyBounds(filters, fetched.entries, mins, maxs);
   }
   const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
   return {
