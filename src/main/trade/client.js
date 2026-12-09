@@ -571,7 +571,9 @@ function augmentUniqueBounds(filters, entries, mins = {}, maxs = {}) {
       min: range.min,
       max: range.max
     };
-    if (!Number.isFinite(mins[filter.id])) filter.min = range.min;
+    if (!Number.isFinite(mins[filter.id])) {
+      filter.min = uniqueDefaultMin(filter.roll, range);
+    }
     if (!Number.isFinite(maxs[filter.id])) filter.max = range.max;
   }
 }
@@ -662,8 +664,15 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wan
       const max = Math.round(modRange.max + offset);
       if (max > min) {
         filter.bounds = { roll: filter.roll, min, max };
-        if (!Number.isFinite(mins[filter.id])) filter.min = min;
-        if (!Number.isFinite(maxs[filter.id])) filter.max = max;
+        if (!Number.isFinite(mins[filter.id])) {
+          filter.min =
+            item && item.rarity === 'unique'
+              ? uniqueDefaultMin(filter.roll, { min, max })
+              : min;
+        }
+        if (!Number.isFinite(maxs[filter.id])) {
+          filter.max = item && item.rarity === 'unique' ? null : max;
+        }
         continue;
       }
     }
@@ -675,8 +684,15 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wan
     if (!(max > min) || !Number.isFinite(filter.roll)) continue;
     if (filter.roll < min || filter.roll > max) continue;
     filter.bounds = { roll: filter.roll, min, max };
-    if (!Number.isFinite(mins[filter.id])) filter.min = min;
-    if (!Number.isFinite(maxs[filter.id])) filter.max = max;
+    if (!Number.isFinite(mins[filter.id])) {
+      filter.min =
+        item && item.rarity === 'unique'
+          ? uniqueDefaultMin(filter.roll, { min, max })
+          : min;
+    }
+    if (!Number.isFinite(maxs[filter.id])) {
+      filter.max = item && item.rarity === 'unique' ? null : max;
+    }
   }
 }
 
@@ -1200,12 +1216,30 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
  * Pseudo totals use a 15% margin (their market is broad); ranged explicit mods
  * start on the item's own roll inside the affix band.
  */
-function groupMin(group, item, mins, margin, rangeMin) {  const override = mins && mins[group.id];
+function uniqueDefaultMin(roll, bounds) {
+  if (!Number.isFinite(roll)) return null;
+  if (!bounds || !Number.isFinite(bounds.min) || !Number.isFinite(bounds.max) || bounds.max <= bounds.min) {
+    return Math.max(1, Math.floor(roll));
+  }
+  // Awakened starts variable unique rolls just below the item's value (about
+  // 3%) so the item itself and close copies remain in the market.
+  return Math.max(1, Math.floor(roll * 0.97));
+}
+
+function groupMin(group, item, mins, margin, rangeMin) {
+  const override = mins && mins[group.id];
   if (Number.isFinite(override)) return Math.round(override);
 
   // Numberless mods (e.g. "Increases and Reductions to your Evasion Rating …")
   // are presence filters: no threshold at all.
   if (!group.roll && !group.bounds) return null;
+
+  // Unique rolls are fixed per item. Start at the item's own value, not the
+  // tier's floor; the widen step can deliberately fall back to the band.
+  if (item.rarity === 'unique') {
+    if (rangeMin && group.bounds) return Math.floor(group.bounds.min);
+    return uniqueDefaultMin(group.roll, group.bounds);
+  }
 
   // "This affix band and better": the lowest roll of the tier the item rolled.
   // Anything worse than the tier's floor is excluded, anything at or above it
@@ -1214,7 +1248,6 @@ function groupMin(group, item, mins, margin, rangeMin) {  const override = mins 
   if (rangeMin) return null;
 
   if (group.pseudo) return Math.max(1, Math.round(group.roll * 0.85));
-  if (item.rarity === 'unique') return Math.max(1, Math.round(group.roll));
   return Math.max(1, Math.floor(group.roll * margin));
 }
 
