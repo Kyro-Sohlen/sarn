@@ -934,9 +934,11 @@ const STAT_WEIGHTS = {
   armour: [
     { match: /maximum Life/i, weight: 1 },
     { match: /total Elemental Resistance/i, weight: 1 },
+    { match: /to .*Resistance/i, weight: 0.75 },
     { match: /Spell Suppression/i, weight: 0.9 },
     { match: /increased Armour|increased Evasion|maximum Energy Shield|increased Energy Shield/i, weight: 0.85 },
     { match: /Movement Speed/i, weight: 0.85 },
+    { match: /Adds # to # .*Damage/i, weight: 0.6 },
     { match: /Chaos Resistance/i, weight: 0.7 },
     { match: /to (Strength|Dexterity|Intelligence)/i, weight: 0.5 },
     { match: /Regeneration|Block/i, weight: 0.4 }
@@ -962,7 +964,14 @@ const STAT_WEIGHTS = {
   ],
   jewellery: [
     { match: /Damage over Time Multiplier/i, weight: 0.9 },
-    { match: /to Level of all .*Skill Gems/i, weight: 1 },
+    { match: /to Level of all .*Gems/i, weight: 1 },
+    { match: /Reservation Efficiency/i, weight: 0.95 },
+    { match: /Attribute Requirements/i, weight: 0.9 },
+    { match: /to all Elemental Resistances/i, weight: 0.9 },
+    { match: /Mana Cost Efficiency/i, weight: 0.9 },
+    { match: /Minion/i, weight: 0.8 },
+    { match: /Physical Damage taken/i, weight: 0.75 },
+    { match: /increased Area of Effect/i, weight: 0.7 },
     { match: /increased Damage over Time/i, weight: 0.7 },
     { match: /maximum Life/i, weight: 1 },
     { match: /total Elemental Resistance/i, weight: 1 },
@@ -1730,10 +1739,16 @@ async function priceCheck({
   // implicit from a gem-support line. The cached layout supplies the real stat ids
   // and domains; OCR only supplies rolls.
   if (item.rarity === 'unique' && item.name && !item.unidentified) {
-    const layout = await getUniqueLayout(item, { league, cacheDir });
-    if (layout) {
-      const originalMods = item.mods;
-      applyLayout(item, layout, originalMods);
+    // Some uniques share a name/base but swap one mod by variant (Replica
+    // Dragonfang's Flight gem, Watcher's Eye aura). A cached single layout must
+    // not overwrite the actual variant; those items use their parsed mods.
+    const variantSensitive = item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
+    if (!variantSensitive) {
+      const layout = await getUniqueLayout(item, { league, cacheDir });
+      if (layout) {
+        const originalMods = item.mods;
+        applyLayout(item, layout, originalMods);
+      }
     }
   }
   // OCR tooltips have no advanced headers, so the parser guesses that the first
@@ -1867,8 +1882,8 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'unique' && fromOcr
-        ? grouped.map((group) => group.id)
+      ? item.rarity === 'unique'
+        ? defaultEnabledIds(grouped, item, 6)
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
           : []
@@ -1898,7 +1913,7 @@ async function priceCheck({
   const useExactBase = isMap
     ? false
     : exactBase === undefined
-      ? item.rarity === 'magic' || item.rarity === 'normal'
+      ? item.rarity === 'magic' || item.rarity === 'normal' || /jewel/i.test(item.itemClass || '')
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };

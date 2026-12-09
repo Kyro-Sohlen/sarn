@@ -1,6 +1,6 @@
 'use strict';
 
-const { normalizeText } = require('./stats');
+const { normalizeText, resolveMod } = require('./stats');
 
 const CLUSTER_BASE = /^(Large|Medium|Small) Cluster Jewel$/i;
 
@@ -16,7 +16,12 @@ function clusterSize(item) {
 function rawLines(item) {
   return String(item.raw || '')
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    .map((line) =>
+      line
+        .trim()
+        .replace(/\s*\((?:enchant|implicit|explicit)\)\s*$/i, '')
+        .trim()
+    )
     .filter(Boolean);
 }
 
@@ -203,7 +208,7 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
   if (effectLine) {
     const roll = Number(/(\d+)%/.exec(effectLine)[1]);
     const id = 'explicit.stat_2618549697';
-    const enabled = enabledFor(enabledIds, id, true);
+    const enabled = enabledFor(enabledIds, id, false);
     filters.push({
       id,
       text: 'Small Passive Effect',
@@ -219,6 +224,61 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
       cluster: true
     });
     if (enabled) addStat(id, { min: roll });
+  }
+
+  const socketsLine = lines.find((line) => /^\d+ Added Passive Skills are Jewel Sockets$/i.test(line));
+  if (socketsLine) {
+    const count = Number(/^(\d+)/.exec(socketsLine)[1]);
+    const id = 'explicit.stat_4079888060';
+    const enabled = enabledFor(enabledIds, id, true);
+    filters.push({
+      id,
+      text: 'Jewel Sockets',
+      display: socketsLine,
+      enabled,
+      min: count,
+      max: count,
+      bounds: { roll: count, min: 0, max: 2 },
+      implicit: false,
+      fractured: false,
+      pseudo: false,
+      tier: null,
+      cluster: true
+    });
+    if (enabled) addStat(id, { min: count, max: count });
+  }
+
+  // Cluster prefixes/suffixes ("also grant") are normal explicit stats on the
+  // trade site. The older plan only looked at the enchant lines and lost the
+  // actual rolled stats.
+  const seenStats = new Set(filters.map((filter) => filter.id));
+  for (const mod of item.mods || []) {
+    if (mod.type !== 'explicit' && mod.type !== 'fractured') continue;
+    const stat = resolveMod(mod, stats.index, mod.type);
+    if (!stat || seenStats.has(stat.id)) continue;
+    seenStats.add(stat.id);
+    const value = Array.isArray(mod.values) && mod.values.length
+      ? Number((mod.values.reduce((sum, entry) => sum + Number(entry || 0), 0) / mod.values.length).toFixed(2))
+      : null;
+    const enabled = enabledFor(enabledIds, stat.id, false);
+    filters.push({
+      id: stat.id,
+      text: stat.text,
+      display: mod.display || mod.text,
+      enabled,
+      min: Number.isFinite(value) ? value : null,
+      max: null,
+      bounds: mod.bounds
+        ? { roll: value, min: Math.floor(mod.bounds.min), max: Math.floor(mod.bounds.max) }
+        : null,
+      implicit: false,
+      fractured: mod.type === 'fractured',
+      pseudo: false,
+      tier: mod.tier || null,
+      label: mod.label || null,
+      cluster: true
+    });
+    if (enabled && Number.isFinite(value)) addStat(stat.id, { min: value });
   }
 
   // Voices: the number of small passives which grant nothing is the whole item.
