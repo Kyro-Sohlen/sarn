@@ -36,7 +36,7 @@ Schema: `src/main/data/matrix/schema.sql`.
 | `base_influences` | `(base_id, influence)` | Which influences a base can carry |
 | `unique_items` | `(game_id, name, base_id)` | Unique identity |
 | `unique_variants` | `unique_id` | Replica/Foulborn/variant definitions |
-| `unique_mods` | `unique_id` | Parsed unique modifier lines |
+| `unique_mods` | `unique_id` | Parsed unique modifier lines, including condition, min/max and fixed/variable flag |
 | `unique_signatures` | `(unique_id, normalized)` | Stat-set matching signatures |
 | `cluster_rules` | `(game_id, base_name)` | Cluster size, notable and grant counts |
 | `classification_aliases` | `(normalized, modifier_id)` | Manual/offline fallback aliases |
@@ -165,6 +165,23 @@ The engine opens the database read-only with `mmap_size=256MB`,
 - full Harlequin recognition (base + 4 stats + 3 unique candidates): ~12 ms
 
 The trade search is a separate network step and does not gate recognition.
+
+## Fixed and conditional uniques
+
+`unique_mods` stores every unique modifier with:
+
+- `condition` — the “While your … you gain:” line, when present
+- `min_value` / `max_value` — numeric roll range when the definition has one
+- `variable` — 1 when the modifier can roll a range
+
+`MatrixEngine.uniqueDetails(id)` returns the full structured row set and a
+`fixed` flag. A unique is fixed only when it has modifier rows and none of them
+can roll a range. Fixed uniques search by name/base; variable uniques keep their
+stat filters.
+
+Pure Talent and Replica Pure Talent are both fixed and conditional. Their
+condition lines attach to the seven effects in the parser, so no condition line
+becomes a fake filter.
 
 ## Tests
 

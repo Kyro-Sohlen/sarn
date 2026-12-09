@@ -324,6 +324,30 @@ class MatrixEngine {
     return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, 12);
   }
 
+  uniqueDetails(uniqueId) {
+    const unique = this.db
+      .prepare(
+        `SELECT u.id, u.name, b.name AS base_name
+         FROM unique_items u LEFT JOIN item_bases b ON b.id = u.base_id
+         WHERE u.id = ?`
+      )
+      .get(uniqueId);
+    if (!unique) return null;
+    const rows = this.db
+      .prepare(
+        `SELECT text, normalized, implicit, condition, min_value, max_value, variable
+         FROM unique_mods WHERE unique_id = ? ORDER BY id`
+      )
+      .all(uniqueId);
+    return {
+      id: unique.id,
+      name: unique.name,
+      base: unique.base_name,
+      fixed: rows.length > 0 && rows.every((row) => !row.variable),
+      rows: rows.map((row) => ({ ...row }))
+    };
+  }
+
   /**
    * Enrich a parsed item. The returned `stats` are copies; every original field
    * remains and the caller's item is not mutated.
@@ -339,6 +363,7 @@ class MatrixEngine {
       stats.map((stat) => stat.text)
     );
     const best = uniqueCandidates[0] || null;
+    const unique = best ? this.uniqueDetails(best.id) : null;
     const confident =
       best &&
       best.hits >= 2 &&
@@ -362,6 +387,7 @@ class MatrixEngine {
       rarityRules: rarityMatches,
       uniqueCandidates,
       selectedUnique: confident ? best : null,
+      unique,
       stats,
       unresolved: stats.filter((stat) => stat.classification.confidence === 'none').length
     };

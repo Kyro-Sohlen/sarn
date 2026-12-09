@@ -49,3 +49,14 @@ test('Pure Talent conditions attach to effects and are not filters', () => {
   assert.ok(texts.includes('Melee Skills have 25% increased Area of Effect'));
   assert.ok(texts.includes('+25 to All Attributes'));
 });
+
+test('Replica Pure Talent class condition is recognised too', () => {
+  const text = PURE_TALENT.replace(
+    "While your Passive Skill Tree connects to the Duelist's starting location, you gain:",
+    "While your Passive Skill Tree connects to a class' starting location, you gain:"
+  );
+  const parsed = parseItem(text);
+  const conditioned = parsed.item.mods.filter((mod) => mod.condition);
+  assert.equal(conditioned.length, 7);
+  assert.match(conditioned[0].condition, /class' starting location/);
+});

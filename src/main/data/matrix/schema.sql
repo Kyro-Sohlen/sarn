@@ -1,5 +1,8 @@
 PRAGMA foreign_keys = ON;
 
+-- schema_version is stored in dataset_meta (currently 2: unique_mods has
+-- condition/min/max/variable columns).
+
 CREATE TABLE IF NOT EXISTS dataset_meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -155,7 +158,11 @@ CREATE TABLE IF NOT EXISTS unique_mods (
   text TEXT NOT NULL,
   normalized TEXT NOT NULL,
   implicit INTEGER NOT NULL DEFAULT 0,
-  multi_roll INTEGER NOT NULL DEFAULT 0
+  multi_roll INTEGER NOT NULL DEFAULT 0,
+  condition TEXT,
+  min_value REAL,
+  max_value REAL,
+  variable INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_unique_mods_normalized ON unique_mods(normalized);
 

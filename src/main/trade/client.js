@@ -1991,10 +1991,11 @@ async function priceCheck({
   // A Mercenary Warrant has no affixes at all: its skills and support gems are the
   // only meaningful lines, so skip the affix pipeline entirely for it.
   const fixedConditionalUnique =
-    item.rarity === 'unique' &&
-    item.mods.length > 0 &&
-    item.mods.some((mod) => mod.condition) &&
-    item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1));
+    (matrixRecognition?.selectedUnique && matrixRecognition.unique?.fixed === true) ||
+    (item.rarity === 'unique' &&
+      item.mods.length > 0 &&
+      item.mods.some((mod) => mod.condition) &&
+      item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1)));
   if (fixedConditionalUnique) item.fixedMods = true;
   const resolutions = isWarrant || fixedConditionalUnique
     ? []
@@ -2052,23 +2053,6 @@ async function priceCheck({
       resolutions.push({
         mod,
         stat: { id: mod.mercenaryId, text: mod.text, type: 'mercenary', confidence: 'exact' }
-      });
-    }
-  }
-
-  if (item.rarity === 'unique' && item.name === 'Pure Talent' && !fixedConditionalUnique) {
-    const combined = stats.byId.get('explicit.stat_769192511');
-    if (combined) {
-      resolutions.push({
-        mod: {
-          text: 'Pure Talent — class starting-location bonuses',
-          display: 'Pure Talent — class starting-location bonuses',
-          type: 'explicit',
-          values: [],
-          bounds: null
-        },
-        stat: { id: combined.id, text: combined.text, type: 'explicit', confidence: 'exact' },
-        presence: true
       });
     }
   }

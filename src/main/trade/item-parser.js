@@ -468,7 +468,7 @@ function parseItem(raw) {
 
       // Conditional unique modifiers print a condition line followed by the
       // actual stat (Pure Talent). The condition is context, not a filter.
-      if (/^While your Passive Skill Tree connects to the .+ starting location, you gain:$/i.test(trimmed)) {
+      if (/^While your Passive Skill Tree connects to .+ starting location, you gain:$/i.test(trimmed)) {
         pendingCondition = trimmed;
         continue;
       }

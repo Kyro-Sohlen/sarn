@@ -100,6 +100,46 @@ test('explicit unique stat does not inherit the crafted trade-stat variant', () 
   assert.equal(dexterity.tradeStat?.stat_id, 'explicit.stat_3261801346');
 });
 
+test('structured unique matrix marks fixed and variable uniques', () => {
+  const pure = engine.recognize({
+    rarity: 'unique',
+    name: 'Pure Talent',
+    baseType: 'Viridian Jewel',
+    mods: [
+      { text: '1% of Attack Damage Leeched as Life' },
+      { text: '+25 to All Attributes' }
+    ]
+  });
+  assert.equal(pure.selectedUnique?.name, 'Pure Talent');
+  assert.equal(pure.unique?.fixed, true);
+  assert.ok(pure.unique.rows.some((row) => row.condition));
+
+  const blunderbore = engine.recognize({
+    rarity: 'unique',
+    name: 'Blunderbore',
+    baseType: 'Astral Plate',
+    mods: [
+      { text: '74% increased Effect of Shrine Buffs on you' },
+      { text: '118% increased Armour' },
+      { text: 'You have Lesser Brutal Shrine Buff' }
+    ]
+  });
+  assert.equal(blunderbore.selectedUnique?.name, 'Blunderbore');
+  assert.equal(blunderbore.unique?.fixed, false);
+
+  const replica = engine.recognize({
+    rarity: 'unique',
+    name: 'Replica Pure Talent',
+    baseType: 'Viridian Jewel',
+    mods: [
+      { text: '1% of Life Regenerated per second' },
+      { text: '+2 to Melee Strike Range' }
+    ]
+  });
+  assert.equal(replica.selectedUnique?.name, 'Replica Pure Talent');
+  assert.equal(replica.unique?.fixed, true);
+});
+
 test('base and rarity matrix rows are available', () => {
   const base = engine.base('Vestigial Astral Plate');
   assert.equal(base?.name, 'Astral Plate');

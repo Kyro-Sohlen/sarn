@@ -30,11 +30,20 @@ const uniquesWithoutStats = count('SELECT COUNT(*) n FROM unique_items u LEFT JO
 if (noText) problems.push(`${noText} modifiers without text`);
 if (basesWithoutPools) problems.push(`${basesWithoutPools} bases without pool rows`);
 
+const structured = {
+  variable: count('SELECT COUNT(*) n FROM unique_mods WHERE variable = 1'),
+  conditioned: count('SELECT COUNT(*) n FROM unique_mods WHERE condition IS NOT NULL'),
+  fixedUniques: count(
+    'SELECT COUNT(*) n FROM (SELECT unique_id FROM unique_mods GROUP BY unique_id HAVING SUM(variable) = 0)'
+  )
+};
+
 const domains = db.prepare('SELECT d.code, COUNT(*) n FROM modifiers m JOIN modifier_domains d ON d.id=m.domain_id GROUP BY d.code ORDER BY n DESC').all();
 console.log(`database ${DB}`);
 console.log(`source ${meta.source_repository}@${meta.source_commit}`);
 for (const [table, value] of Object.entries(tables)) console.log(`${table} ${value}`);
 console.log(`unknown_unclassified ${unknown}`);
+console.log(`unique_mods structured variable ${structured.variable}, conditioned ${structured.conditioned}, fixed unique defs ${structured.fixedUniques}`);
 console.log('domains');
 for (const row of domains) console.log(`  ${row.code} ${row.n}`);
 console.log(`problems ${problems.length}`);

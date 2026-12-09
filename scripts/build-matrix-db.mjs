@@ -41,12 +41,12 @@ const insertPool = db.prepare('INSERT OR REPLACE INTO base_mod_pools(base_id, po
 const insertBaseInfluence = db.prepare('INSERT OR IGNORE INTO base_influences(base_id, influence, tag) VALUES (?, ?, ?)');
 const insertUnique = db.prepare('INSERT OR IGNORE INTO unique_items(game_id, name, base_id) VALUES (?, ?, ?)');
 const insertVariant = db.prepare('INSERT INTO unique_variants(unique_id, label, definition) VALUES (?, ?, ?)');
-const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_id, text, normalized, implicit, multi_roll) VALUES (?, ?, ?, ?, ?, ?)');
+const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_id, text, normalized, implicit, multi_roll, condition, min_value, max_value, variable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const insertSignature = db.prepare('INSERT OR REPLACE INTO unique_signatures(unique_id, normalized, weight) VALUES (?, ?, ?)');
 const insertCluster = db.prepare('INSERT OR REPLACE INTO cluster_rules(game_id, base_name, size, min_passives, max_passives, notables_json, small_passives_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
 
 insertGame.run('poe1', 'Path of Exile 1');
-insertMeta.run('schema_version', '1');
+insertMeta.run('schema_version', '2');
 insertMeta.run('source_repository', META.source || 'repoe-fork/pob-data');
 insertMeta.run('source_commit', META.commit || '');
 insertMeta.run('source_commit_date', META.commitDate || '');
@@ -250,8 +250,12 @@ function uniqueMods(definition) {
   const lines = String(definition || '').split(/\r?\n/);
   const out = [];
   let implicitRemaining = 0;
+  let condition = null;
+  const conditionPattern = /^While your Passive Skill Tree connects to .*you gain:$/i;
   for (let index = 2; index < lines.length; index += 1) {
-    let line = lines[index]
+    let raw = lines[index];
+    const variantTag = /\{variant:([^}]+)\}/i.exec(raw);
+    let line = raw
       .replace(/^(?:\{[^}]*\})+/, '')
       .replace(/\s+/g, ' ')
       .trim();
@@ -260,11 +264,26 @@ function uniqueMods(definition) {
       implicitRemaining = Number(/^Implicits:\s*(\d+)/i.exec(line)[1]) || 0;
       continue;
     }
-    if (/^(Variant|League|Source|Requires|Level|Str|Dex|Int|Sockets|Has Alt|Quality|Item Level|Place into|Right click|Can be exchanged|This item|Note|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item):?/i.test(line)) continue;
+    if (/^(Variant|League|Source|Requires|Level|Str|Dex|Int|Sockets|Has Alt|Quality|Item Level|Limited to|Place into|Right click|Can be exchanged|This item|Note|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item):?/i.test(line)) continue;
     if (/^(The |A |An |When |Where |From )/.test(line)) continue;
-    const normalized = normalizeStat(line);
+    if (conditionPattern.test(line)) {
+      condition = line;
+      continue;
+    }
+    const range = /\((\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)\)/.exec(line);
+    const effect = line.replace(/^[A-Z][a-z]+:\s+/, '');
+    const normalized = normalizeStat(effect);
     if (!normalized) continue;
-    out.push({ text: line, normalized, implicit: implicitRemaining > 0 });
+    out.push({
+      text: line,
+      normalized,
+      implicit: implicitRemaining > 0,
+      condition,
+      min: range ? Number(range[1]) : null,
+      max: range ? Number(range[2]) : null,
+      variable: Boolean(range),
+      variantTag: variantTag ? variantTag[1] : null
+    });
     if (implicitRemaining > 0) implicitRemaining -= 1;
   }
   return out;
@@ -297,7 +316,10 @@ function walkUnique(dir) {
         variantId = db.prepare('SELECT id FROM unique_variants WHERE unique_id = ? AND label = ?').get(unique.id, label).id;
       }
       for (const mod of uniqueMods(definition)) {
-        insertUniqueMod.run(unique.id, variantId, mod.text, mod.normalized, mod.implicit ? 1 : 0, 0);
+        insertUniqueMod.run(
+          unique.id, variantId, mod.text, mod.normalized, mod.implicit ? 1 : 0,
+          0, mod.condition || null, mod.min, mod.max, mod.variable ? 1 : 0
+        );
         insertSignature.run(unique.id, mod.normalized);
       }
     }
