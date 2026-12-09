@@ -151,6 +151,66 @@ function uniqueDefinitions(name) {
   return load().uniques.get(String(name || '')) || [];
 }
 
+function normalizeStatLine(text) {
+  return String(text || '')
+    .replace(/\([^)]*\d[^)]*\)/g, ' ')
+    .replace(/[-+]?\d+(?:\.\d+)?\s*-\s*[-+]?\d+(?:\.\d+)?/g, '#')
+    .replace(/[-+]?\d+(?:\.\d+)?/g, '#')
+    .replace(/^[^a-z#]+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function definitionStats(definition) {
+  if (definition._stats) return definition._stats;
+  const lines = String(definition.definition || '').split(/\r?\n/);
+  const stats = new Set();
+  for (let index = 2; index < lines.length; index += 1) {
+    const line = lines[index]
+      .replace(/^(?:\{[^}]*\})+/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!line) continue;
+    if (
+      /^(Variant|League|Source|Requires|Level|Str|Dex|Int|Sockets|Has Alt|Quality|Item Level|Place into|Right click|Can be exchanged|This item|Note|Implicits|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item):?/i.test(line) ||
+      /^(The |A |An |When |Where |From )/.test(line)
+    ) {
+      continue;
+    }
+    const normalized = normalizeStatLine(line);
+    if (normalized && /[a-z]/.test(normalized)) stats.add(normalized);
+  }
+  definition._stats = stats;
+  return stats;
+}
+
+/** Identify a unique from its actual stats when the name is missing/ambiguous. */
+function identifyUnique(item) {
+  if (!item || item.rarity !== 'unique' || item.unidentified) return null;
+  const base = String(item.baseType || '').replace(/^(?:Vestigial|Foulborn)\s+/i, '').toLowerCase();
+  const itemStats = new Set(
+    (item.mods || [])
+      .map((mod) => normalizeStatLine(mod.text))
+      .filter((text) => text && /[a-z]/.test(text))
+  );
+  if (!itemStats.size) return null;
+
+  let best = null;
+  for (const definitions of load().uniques.values()) {
+    for (const definition of definitions) {
+      if (base && String(definition.base || '').toLowerCase() !== base) continue;
+      const known = definitionStats(definition);
+      if (!known || !known.size) continue;
+      let hits = 0;
+      for (const stat of itemStats) if (known.has(stat)) hits += 1;
+      const score = hits / Math.max(1, itemStats.size);
+      if (!best || score > best.score) best = { name: definition.name, base: definition.base, score, hits };
+    }
+  }
+  return best && best.hits >= 2 && best.score >= 0.4 ? best : null;
+}
+
 function classifyText(text) {
   const data = load();
   if (!data.categories) {
@@ -192,6 +252,7 @@ module.exports = {
   baseInfo,
   clusterInfo,
   uniqueDefinitions,
+  identifyUnique,
   classifyText,
   modPoolFor
 };

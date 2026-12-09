@@ -183,31 +183,55 @@ async function fetchLayout(item, { league, cacheDir, force = false } = {}) {
 
 function applyLayout(item, layout, ocrMods) {
   if (!layout || !Array.isArray(layout.mods)) return false;
-  const remaining = Array.isArray(ocrMods) ? [...ocrMods] : [];
-  const mods = layout.mods.map((entry) => {
-    const index = remaining.findIndex((mod) => templateOf(mod.text) === entry.template);
-    const ocr = index >= 0 ? remaining.splice(index, 1)[0] : null;
-    const values = ocr && ocr.values && ocr.values.length ? ocr.values : entry.values;
+  const parsed = Array.isArray(ocrMods) ? [...ocrMods] : [];
+  const remaining = [...layout.mods];
+
+  // Enrich parsed stats; never replace the item's own mod list. A wrong or
+  // legacy cached layout must not hide a real modifier.
+  const merged = parsed.map((mod) => {
+    const index = remaining.findIndex((entry) => templateOf(mod.text) === entry.template);
+    if (index < 0) return mod;
+    const entry = remaining.splice(index, 1)[0];
+    const values = Array.isArray(mod.values) && mod.values.length ? mod.values : entry.values;
     return {
-      text: ocr ? ocr.text : entry.description,
-      display: ocr ? ocr.display || ocr.text : entry.description,
+      ...mod,
       type: entry.support ? 'support' : entry.domain,
-      label: entry.support ? null : entry.domain,
+      label: entry.support ? mod.label || null : entry.domain,
       values,
-      parts: (entry.parts || []).map((part, index) => ({
-        min: part.min,
-        max: part.max,
-        value: Number.isFinite(values[index]) ? values[index] : part.value
-      })),
-      bounds: entry.bounds,
-      statId: entry.statId,
-      tier: null,
-      unscalable: false
+      parts:
+        Array.isArray(entry.parts) && entry.parts.length
+          ? entry.parts.map((part, partIndex) => ({
+              min: part.min,
+              max: part.max,
+              value: Number.isFinite(values[partIndex]) ? values[partIndex] : part.value
+            }))
+          : mod.parts,
+      bounds: entry.bounds || mod.bounds,
+      statId: entry.statId || mod.statId
     };
   });
-  item.mods = mods;
+
+  // Only a completely unreadable OCR tooltip falls back to the listing's mods.
+  item.mods = merged.length ? merged : layout.mods.map((entry) => ({
+    text: entry.description,
+    display: entry.description,
+    type: entry.support ? 'support' : entry.domain,
+    label: entry.support ? null : entry.domain,
+    values: entry.values,
+    parts: entry.parts,
+    bounds: entry.bounds,
+    statId: entry.statId,
+    tier: null,
+    unscalable: false
+  }));
   item.uniqueLayoutApplied = true;
   return true;
+}
+
+function getCachedUniqueLayout(item, { league = '', cacheDir } = {}) {
+  if (!item || item.rarity !== 'unique' || !item.name) return null;
+  const data = store(cacheDir);
+  return data.layouts[layoutKey(item, league)] || null;
 }
 
 async function getUniqueLayout(item, options = {}) {
@@ -219,4 +243,4 @@ async function getUniqueLayout(item, options = {}) {
   }
 }
 
-module.exports = { getUniqueLayout, applyLayout, templateOf, fetchLayout, CACHE_FILE };
+module.exports = { getUniqueLayout, getCachedUniqueLayout, applyLayout, templateOf, fetchLayout, CACHE_FILE };

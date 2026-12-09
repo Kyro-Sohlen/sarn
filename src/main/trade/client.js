@@ -25,7 +25,7 @@ const { categoryFor, isEquipment } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
 const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor } = require('./items-data');
 const { ninjaPrice } = require('./ninja');
-const { getUniqueLayout, applyLayout } = require('./unique-layouts');
+const { getCachedUniqueLayout, applyLayout } = require('./unique-layouts');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -1771,7 +1771,8 @@ async function priceCheck({
   corruptedOnly = false,
   fromOcr = false,
   maxs = {},
-  listingLimit = LISTING_DEFAULT
+  listingLimit = LISTING_DEFAULT,
+  onParsed = () => {}
 }) {
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
@@ -1787,6 +1788,18 @@ async function priceCheck({
     item.tradeBase = baseInfo.name;
     item.baseClass = baseInfo.type || null;
   }
+  if (
+    item.rarity === 'unique' &&
+    !item.unidentified &&
+    !item.variant &&
+    !/^Replica\s/i.test(item.name || '')
+  ) {
+    const identified = poeDb.identifyUnique(item);
+    if (identified && identified.score >= 0.5) {
+      item.identifiedByStats = identified.name;
+      item.name = identified.name;
+    }
+  }
   // Authoritative unique layout: names/bases are fixed, but OCR cannot tell an
   // implicit from a gem-support line. The cached layout supplies the real stat ids
   // and domains; OCR only supplies rolls.
@@ -1801,7 +1814,7 @@ async function priceCheck({
       /^(?:Vestigial|Foulborn)\s/i.test(item.baseType || '') ||
       item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
     if (!variantSensitive) {
-      const layout = await getUniqueLayout(item, { league, cacheDir });
+      const layout = getCachedUniqueLayout(item, { league, cacheDir });
       if (layout) {
         const originalMods = item.mods;
         applyLayout(item, layout, originalMods);
@@ -2098,6 +2111,27 @@ async function priceCheck({
     dustUnknown,
     filters
   };
+
+  // Recognition is local and instant: publish the parsed item/filters before
+  // waiting on the trade request, so the popup can render the item immediately.
+  try {
+    onParsed({
+      ok: true,
+      item,
+      league,
+      isWarrant,
+      dust,
+      dustUnknown,
+      filters,
+      listings: [],
+      total: null,
+      listingLimit,
+      canLoadMore: false,
+      fromOcr
+    });
+  } catch {
+    /* a UI preview failure must not break the search */
+  }
 
   if (rateLimitedSeconds) return preview;
   // Same shape for a 429 that arrives despite the local limiter: keep the parsed

@@ -255,7 +255,10 @@ async function runCheck() {
 
   try {
     await waitForBudget();
+    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    ctx.requestId = requestId;
     const result = await window.sarn.priceCheck({
+      requestId,
       enabledIds: ctx.enabledIds,
       widenLevel: ctx.widenLevel || 0,
       itemText: ctx.lastItemText || undefined,
@@ -436,6 +439,14 @@ window.addEventListener('keydown', (event) => {
 
 window.addEventListener('error', (event) => {
   window.sarn.reportError({ type: 'price-window', message: event.message, stack: event.error && event.error.stack });
+});
+
+window.sarn.onPriceParsed((preview) => {
+  if (!preview || !preview.ok || preview.requestId !== ctx.requestId) return;
+  ctx.trade = preview;
+  ctx.tradeStatus = 'idle';
+  ctx.tradeError = null;
+  draw();
 });
 
 window.sarn.onPriceBegin((payload) => {

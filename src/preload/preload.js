@@ -56,6 +56,7 @@ contextBridge.exposeInMainWorld('sarn', {
   fitPrice: (height) => ipcRenderer.invoke('sarn:price:fit', height),
   appInfo: () => ipcRenderer.invoke('sarn:app:info'),
   priceCheck: (payload) => ipcRenderer.invoke('sarn:trade:price-check', payload || {}),
+  onPriceParsed: listen('sarn:price:parsed'),
   getLeagues: () => ipcRenderer.invoke('sarn:trade:leagues'),
   tradeCooldown: () => ipcRenderer.invoke('sarn:trade:cooldown'),
   sessionStatus: () => ipcRenderer.invoke('sarn:session:status'),

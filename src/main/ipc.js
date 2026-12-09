@@ -283,7 +283,12 @@ function registerIpc(ctx) {
         listingLimit,
         exactBase,
         fracturedOnly,
-        corruptedOnly
+        corruptedOnly,
+        onParsed: (preview) => {
+          if (event.sender && !event.sender.isDestroyed()) {
+            event.sender.send('sarn:price:parsed', { ...preview, requestId: payload.requestId });
+          }
+        }
       });
     } catch (error) {
       return {
