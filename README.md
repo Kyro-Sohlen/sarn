@@ -70,8 +70,8 @@ whether a newer version exists, downloads it in the background, and offers
   the card says so.
 - **Cluster jewels** use `enchant.stat_3086156145` for passives, the exact option ID for the
   small-passive grant, `explicit.stat_*` for each notable, and `iLvl >= 84` for 12/6/3-passive
-  effect bases. 8-passive Large = max 8; 4/5-passive Medium = max 5; 2-passive Small = max 2;
-  Voices pins its “grant nothing” count.
+  effect bases. Cluster passives are exact: Large 8 = 8..8, 9 = 9..9, 12 = 12..12;
+  Medium 4/5 = 4..5; Small 2 = 2..2; Voices pins its “grant nothing” count.
 - **Overlay troubleshooting:** Path of Exile must run in **Windowed** or **Windowed Fullscreen**.
   An exclusive-fullscreen game can cover Sarn's windows and flash the displays black when focus
   changes; Sarn cannot draw over that mode.

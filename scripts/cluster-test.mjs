@@ -20,17 +20,24 @@ const plan = (file) =>
 
 const medium = plan('cluster-medium-5.txt');
 const passive = medium.query.stats[0].filters.find((filter) => filter.id === 'enchant.stat_3086156145');
-assert.deepEqual(passive.value, { max: 5 });
+assert.deepEqual(passive.value, { min: 4, max: 5 });
 assert.ok(medium.query.stats[0].filters.some((filter) => filter.id === 'enchant.stat_3948993189' && filter.value.option === 13));
 assert.ok(medium.query.filters.type_filters.filters.category.option === 'jewel');
 
 const large = plan('cluster-large-12.txt');
-assert.ok(large.query.stats[0].filters.some((filter) => filter.id === 'enchant.stat_3086156145' && filter.value.min === 12));
+assert.ok(large.query.stats[0].filters.some((filter) => filter.id === 'enchant.stat_3086156145' && filter.value.min === 12 && filter.value.max === 12));
 assert.deepEqual(large.query.filters.misc_filters.filters.ilvl, { min: 84 });
 assert.ok(large.query.stats[0].filters.some((filter) => filter.id === 'explicit.stat_2618549697' && filter.value.min === 35));
+
+const large9 = plan('cluster-large-9.txt');
+assert.deepEqual(
+  large9.query.stats[0].filters.find((filter) => filter.id === 'enchant.stat_3086156145').value,
+  { min: 9, max: 9 }
+);
+assert.equal(large9.query.filters.misc_filters, undefined);
 
 const voices = plan('cluster-voices.txt');
 assert.ok(voices.query.stats[0].filters.some((filter) => filter.id === 'explicit.stat_1085446536' && filter.value.min === 3 && filter.value.max === 3));
 assert.equal(voices.query.name, 'Voices');
 
-console.log('cluster tests passed: medium max5/option, large min12/ilvl84/effect, Voices count');
+console.log('cluster tests passed: medium 4–5/option, exact large 8/9/12 + ilvl84/effect, Voices count');

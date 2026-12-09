@@ -47,19 +47,22 @@ function resolveNotable(stats, name) {
 function passiveRule(size, count) {
   if (!Number.isFinite(count)) return null;
   if (size === 'large') {
-    if (count >= 12) return { min: 12, high: true, archetype: '12-passive effect stacker' };
-    if (count <= 8) return { max: 8, archetype: '8-passive notable stacker' };
+    // Large clusters are priced by their exact passives. 8 is the optimized
+    // notable base; 9/10/11 need an extra point and are a completely different
+    // (much cheaper) market. 12 is the iLvl-84 effect base.
+    if (count >= 12) return { min: 12, max: 12, high: true, archetype: '12-passive effect stacker' };
+    if (count === 8) return { min: 8, max: 8, archetype: '8-passive notable stacker' };
     return { min: count, max: count, archetype: `${count}-passive large` };
   }
   if (size === 'medium') {
-    if (count >= 6) return { min: 6, high: true, archetype: '6-passive effect stacker' };
+    if (count >= 6) return { min: 6, max: 6, high: true, archetype: '6-passive effect stacker' };
     // 4 and 5 passives both take 4 points for 2 notables + 1 socket.
-    if (count >= 4) return { max: 5, archetype: '4/5-passive notable stacker' };
-    return { max: count, archetype: `${count}-passive medium` };
+    if (count === 4 || count === 5) return { min: 4, max: 5, archetype: '4/5-passive notable stacker' };
+    return { min: count, max: count, archetype: `${count}-passive medium` };
   }
   if (size === 'small') {
-    if (count >= 3) return { min: 3, high: true, archetype: '3-passive effect stacker' };
-    return { max: 2, archetype: '2-passive notable stacker' };
+    if (count >= 3) return { min: 3, max: 3, high: true, archetype: '3-passive effect stacker' };
+    return { min: count, max: count, archetype: `${count}-passive small` };
   }
   return null;
 }
@@ -108,7 +111,11 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
       id: 'enchant.stat_3086156145',
       text: 'Passive Skills',
       display: `${passiveCount} Passive Skills${rule.high ? ' — effect stacker' : ''}${
-        Number.isFinite(max) ? ` (≤${max})` : Number.isFinite(min) ? ` (≥${min})` : ''
+        Number.isFinite(min) && Number.isFinite(max) && min !== max
+          ? ` (${min}–${max})`
+          : Number.isFinite(min)
+            ? ` (exact ${min})`
+            : ''
       }`,
       enabled,
       min: Number.isFinite(min) ? min : null,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.67.1 — 2026-12-09 — exact cluster passive counts
+
+- Large clusters now pin the **exact** passive count: 8 is `8..8`, 9 is `9..9`, 10 is
+  `10..10`, 11 is `11..11`, 12 is `12..12`. The old `max: 8` could mix in 7-passive
+  junk; the old 9–11 exact rule already existed but 8 was wrong.
+- Medium 4 and 5 remain a deliberate `4..5` range — both allocate 2 notables + 1 socket
+  for 4 points. Every other size is exact.
+- Small 2 is `2..2`; Small 3 is `3..3` + `ilvl >= 84`.
+- Added a 9-passive Large regression fixture/test.
+
 ## 0.67.0 — 2026-12-09 — cluster jewels
 
 - Dedicated cluster-jewel pipeline instead of the generic rare parser:
