@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.67.0 — 2026-12-09 — cluster jewels
+
+- Dedicated cluster-jewel pipeline instead of the generic rare parser:
+  - passive count from `enchant.stat_3086156145`;
+  - exact small-passive grant option from `enchant.stat_3948993189|<option>`;
+  - each notable from its `explicit.stat_*`;
+  - `ilvl >= 84` for 12/6/3-passive effect bases;
+  - 8-passive Large defaults to max 8; 4/5-passive Medium to max 5; 2-passive Small to max 2;
+  - Voices pins `explicit.stat_1085446536` (Small Passives which grant nothing).
+- Cluster filters are editable in the popup (passives, grants, notables, ilvl, Voices count).
+- Rare clusters with only enchant/notable lines no longer fail with `no-mods`.
+- Verified against the live trade API: option grant, notables, passive max, and ilvl filters.
+
 ## 0.66.0 — 2026-12-09 — blueprint filters and unique dust
 
 - Blueprints parse `Wings Revealed`, `Escape Routes Revealed` and `Reward Rooms Revealed`

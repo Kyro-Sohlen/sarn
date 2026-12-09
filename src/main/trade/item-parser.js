@@ -393,7 +393,8 @@ function parseItem(raw) {
   // description blocks, not in mod lines — an empty mod list is normal for them.
   const emptyModsAllowed =
     ['unique', 'normal', 'gem', 'currency', 'divination card'].includes(item.rarity) ||
-    /currency|fragment|divination|map item|gem/i.test(item.itemClass || '');
+    /currency|fragment|divination|map item|gem/i.test(item.itemClass || '') ||
+    /^(Large|Medium|Small) Cluster Jewel$/i.test(item.baseType || '');
   if (!item.mods.length && !emptyModsAllowed) {
     return { ok: false, reason: 'no-mods', item };
   }

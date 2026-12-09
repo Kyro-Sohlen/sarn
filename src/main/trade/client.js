@@ -14,6 +14,7 @@
 const { request, cooldownFor, HttpError } = require('./http');
 const { parseItem, isMercenaryWarrant, shouldPriceAsCurrency } = require('./item-parser');
 const { uniqueDust } = require('./dust');
+const { isClusterJewel, buildClusterPlan } = require('./cluster');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
@@ -1140,6 +1141,22 @@ async function priceCheck({
   onProgress('stats');
   debugDir = cacheDir || null;
   const stats = await loadStats({ cacheDir });
+
+  if (isClusterJewel(item)) {
+    const plan = buildClusterPlan(item, stats, { enabledIds, mins, maxs });
+    return priceWithBody(item, {
+      league,
+      cacheDir,
+      onProgress,
+      body: { query: plan.query, sort: { price: 'asc' } },
+      meta: {
+        ...plan.meta,
+        filters: plan.filters,
+        unmatched: plan.unmatched,
+        dust
+      }
+    });
+  }
 
   // Magic items print "<prefix> <base>" as their name and sometimes a class-ish
   // line that is not a base at all. Resolve the real base from GGG's item list.

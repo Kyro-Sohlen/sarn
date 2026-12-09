@@ -1,0 +1,8 @@
+Item Class: Jewels
+Rarity: Unique
+Voices
+Large Cluster Jewel
+--------
+Adds 3 Small Passive Skills which grant nothing
+--------
+Item Level: 84

@@ -1,0 +1,14 @@
+Item Class: Jewels
+Rarity: Rare
+Doom Star
+Large Cluster Jewel
+--------
+Adds 12 Passive Skills
+Added Small Passive Skills grant: 12% increased Fire Damage
+--------
+Added Small Passive Skills have 35% increased Effect
+1 Added Passive Skill is Martial Prowess
+1 Added Passive Skill is Drive the Destruction
+1 Added Passive Skill is Fuel the Fight
+--------
+Item Level: 84

@@ -57,8 +57,10 @@ whether a newer version exists, downloads it in the background, and offers
 - **Viscera** are matched by slot (head/arm/body/leg), with the implicit roll ticked by
   default; **gems** are priced by name, exact level, quality and corruption; **maps** by category,
   tier, blight flags and name/type; **blueprints** by revealed wings/escape routes/reward rooms and
-  job requirements; **currency, oils, fossils, essences, catalysts and
-  cards** by poe.ninja's trade-weighted average (live bulk offers as fallback).
+  job requirements; **cluster jewels** with a dedicated pipeline (passive count archetypes,
+  small-passive option enchant, notables, iLvl 84 effect bases, Voices count); **currency, oils,
+  fossils, essences, catalysts and cards** by poe.ninja's trade-weighted average (live bulk
+  offers as fallback).
 - **League dropdown** in the header: switch the search to any PC league in one click; the
   choice is remembered. The list is de-duplicated across GGG's platform realms.
 - Rares and magic items search by base/category with **no rarity filter** (some items,
@@ -66,6 +68,13 @@ whether a newer version exists, downloads it in the background, and offers
 - Unique cards show the **Kingsmarch disenchant (Thaumaturgic Dust)** estimate using the
   PoEDB value table and formula. Item level 84 is assumed when the tooltip does not print one;
   the card says so.
+- **Cluster jewels** use `enchant.stat_3086156145` for passives, the exact option ID for the
+  small-passive grant, `explicit.stat_*` for each notable, and `iLvl >= 84` for 12/6/3-passive
+  effect bases. 8-passive Large = max 8; 4/5-passive Medium = max 5; 2-passive Small = max 2;
+  Voices pins its “grant nothing” count.
+- **Overlay troubleshooting:** Path of Exile must run in **Windowed** or **Windowed Fullscreen**.
+  An exclusive-fullscreen game can cover Sarn's windows and flash the displays black when focus
+  changes; Sarn cannot draw over that mode.
 - **Open in browser** lands on the exact search on the official trade site.
 - Item and currency icons are **downloaded once** into `%APPDATA%\Sarn\cache\icons` and
   served locally, so the UI does not depend on the CDN (refreshed monthly).

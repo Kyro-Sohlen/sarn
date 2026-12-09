@@ -218,6 +218,15 @@ function showCompanion() {
   if (clickThrough) setClickThrough(false, { focus: false });
   if (tasksPinned) hideTasks();
   presentCompanion();
+  if (companionWindow && !companionWindow.isDestroyed()) {
+    writeHotkeyDebug({
+      event: 'companion-show',
+      visible: companionWindow.isVisible(),
+      focused: companionWindow.isFocused(),
+      gameFocused,
+      bounds: companionWindow.getBounds()
+    });
+  }
   // The lens never hides. Hiding it and restoring it later depended on
   // showInactive() reliably resurrecting an always-on-top, focusable:false window,
   // which is exactly the path that could leave the app with no lens and no panel.
