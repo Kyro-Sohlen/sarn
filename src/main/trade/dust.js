@@ -27,7 +27,10 @@ function uniqueDust(item) {
   if (!Number.isFinite(perUnit)) return null;
 
   const hasIlvl = Number.isFinite(item.itemLevel);
-  const rawIlvl = hasIlvl ? item.itemLevel : 84;
+  // The old fallback assumed ilvl 84, which turned a real 63 item into a wildly
+  // wrong dust number on OCR reads that missed the Item Level line.
+  if (!hasIlvl) return null;
+  const rawIlvl = item.itemLevel;
   const ilvl = Math.min(84, Math.max(65, rawIlvl));
   const quality = Number.isFinite(item.quality) ? item.quality : 0;
   const influences = Array.isArray(item.influences) ? item.influences.length : 0;

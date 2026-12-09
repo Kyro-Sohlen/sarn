@@ -1732,7 +1732,7 @@ async function priceCheck({
   // mod is the base implicit. Unique item rolls are unique modifiers, not base
   // implicits; use their explicit stat ids. The copied-text path gets this from
   // the "{ Unique Modifier … }" headers and is untouched.
-  if (fromOcr && item.rarity === 'unique') {
+  if (item.rarity === 'unique') {
     for (const mod of item.mods) {
       if (mod.type === 'implicit') {
         mod.type = 'explicit';
@@ -1741,6 +1741,7 @@ async function priceCheck({
     }
   }
   const dust = item.rarity === 'unique' ? uniqueDust(item) : null;
+  const dustUnknown = item.rarity === 'unique' && !Number.isFinite(item.itemLevel);
   // Mercenary Warrants print "Item Class: Map Fragments", but they are searched as
   // items (skill/support filters), not bulk currency. Check this before the fragment
   // routing below, which would otherwise swallow every warrant.
@@ -1858,7 +1859,7 @@ async function priceCheck({
   const rolledMap = isMap && item.mods.some((mod) => mod.type === 'explicit');
   const defaultIds =
     enabledIds === undefined
-      ? item.rarity === 'unique' && fromOcr
+      ? item.rarity === 'unique'
         ? grouped.map((group) => group.id)
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? defaultEnabledIds(grouped, item, isMap ? 2 : 4)
@@ -1872,8 +1873,8 @@ async function priceCheck({
   // detected roll at its own value can exclude the entire market; start from the
   // name/base market, show all rows checked, and use the range floors on the next
   // explicit Search.
-  const firstOcrUnique = fromOcr && item.rarity === 'unique' && enabledIds === undefined;
-  const searchActive = firstOcrUnique ? [] : active;
+  const firstUnique = item.rarity === 'unique' && enabledIds === undefined;
+  const searchActive = firstUnique ? [] : active;
   const unmatched = resolutions.filter((entry) => !entry.stat);
 
   onProgress('search');
@@ -1977,6 +1978,7 @@ async function priceCheck({
     league,
     isWarrant,
     dust,
+    dustUnknown,
     filters
   };
 
@@ -2107,7 +2109,7 @@ async function priceCheck({
   // The first unique OCR pass deliberately searches name/base only; keep those
   // rows ticked so the player can apply the discovered ranges on the next Search.
   for (const filter of filters) {
-    if (!firstOcrUnique) filter.enabled = filter.enabled && appliedIds.has(filter.id);
+    if (!firstUnique) filter.enabled = filter.enabled && appliedIds.has(filter.id);
     if (usedMins.has(filter.id)) filter.min = usedMins.get(filter.id);
   }
 
@@ -2118,6 +2120,7 @@ async function priceCheck({
     item,
     league,
     dust,
+    dustUnknown,
     category,
     isWarrant,
     listingLimit: limit,

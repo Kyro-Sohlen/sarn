@@ -23,7 +23,9 @@ function commerceHtml(result) {
     : '';
   const dust = result.dust
     ? `<span class="dust-line" title="Kingsmarch disenchant value. Formula: 5 × floor(25 × per-item value × clamp(ilvl−64,1,20) × quality/influence factor).">Dust ≈ <strong>${Number(result.dust.value).toLocaleString('en-US')}</strong></span>`
-    : '';
+    : result.dustUnknown
+      ? `<span class="dust-line" title="Dust depends on item level, and OCR did not read the Item Level line.">Dust — item level missing</span>`
+      : '';
   if (!found && !dust) return '';
   return `<div class="commerce-row">${
     found ? `<p class="found-line">${found}</p>` : '<span></span>'
