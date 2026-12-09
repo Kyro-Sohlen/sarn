@@ -259,8 +259,8 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
     width,
     height,
     frame: false,
-    transparent: false,
-    backgroundColor: '#0a0c0f',
+    transparent: true,
+    backgroundColor: '#00000000',
     hasShadow: false,
     resizable: false,
     minimizable: false,
@@ -275,18 +275,6 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
   });
 
   panel.setAlwaysOnTop(true, 'screen-saver');
-  const applyShape = () => {
-    if (panel.isDestroyed() || typeof panel.setShape !== 'function') return;
-    const [width, height] = panel.getSize();
-    try {
-      panel.setShape(roundedRectShape(width, height, 12));
-    } catch {
-      /* shape is a polish; the card still works without it */
-    }
-  };
-  panel.on('resize', applyShape);
-  panel.on('ready-to-show', applyShape);
-  applyShape();
   panel.loadFile(path.join(__dirname, '..', 'renderer', 'tasks.html'));
   panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   panel.webContents.on('will-navigate', (event) => event.preventDefault());
