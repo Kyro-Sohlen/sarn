@@ -237,6 +237,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     const uniqueSlider =
       result.item &&
       result.item.rarity === 'unique' &&
+      filter.property &&
       !filter.pseudo &&
       filter.bounds &&
       Number.isFinite(filter.bounds.min) &&

@@ -88,12 +88,11 @@ async function waitForSnip(beforeHash, timeoutMs = 25000) {
  * 2× PNG path so the OCR sees the same enlarged pixels as the auto capture.
  */
 async function captureSnip() {
-  const before = await imageSignature();
-  // Do NOT wait for Alt to be released here. Windows' snipping overlay freezes
-  // the desktop when it launches; releasing Alt first collapses the advanced
-  // tooltip, which is exactly where Item Level and the roll ranges live. Launch
-  // while Alt is still held so the frozen frame includes them.
+  // Launch first. Reading the clipboard image before this took long enough for
+  // the game to lose focus and collapse the advanced tooltip before Windows
+  // froze the screen.
   await launchSnippingTool();
+  const before = await imageSignature();
   const image = await waitForSnip(before.hash);
   // Let the clipboard image settle before OCR.
   await new Promise((resolve) => setTimeout(resolve, 700));
