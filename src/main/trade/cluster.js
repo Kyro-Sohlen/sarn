@@ -178,7 +178,8 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
   const notables = lines
     .map((line) => /^1 Added Passive Skill is\s+(.+)$/i.exec(line))
     .filter(Boolean)
-    .map((match) => match[1].trim());
+    .map((match) => match[1].replace(/\s*—\s*Unscalable Value.*$/i, '').trim())
+    .filter(Boolean);
   for (const notableName of notables) {
     const notable = resolveNotable(stats, notableName);
     if (!notable) {
@@ -226,27 +227,9 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
     if (enabled) addStat(id, { min: roll });
   }
 
-  const socketsLine = lines.find((line) => /^\d+ Added Passive Skills are Jewel Sockets$/i.test(line));
-  if (socketsLine) {
-    const count = Number(/^(\d+)/.exec(socketsLine)[1]);
-    const id = 'explicit.stat_4079888060';
-    const enabled = enabledFor(enabledIds, id, true);
-    filters.push({
-      id,
-      text: 'Jewel Sockets',
-      display: socketsLine,
-      enabled,
-      min: count,
-      max: count,
-      bounds: { roll: count, min: 0, max: 2 },
-      implicit: false,
-      fractured: false,
-      pseudo: false,
-      tier: null,
-      cluster: true
-    });
-    if (enabled) addStat(id, { min: count, max: count });
-  }
+  // Large clusters always have two jewel sockets, mediums one and smalls none.
+  // It is a fixed base property, not a rollable filter, and querying the
+  // explicit version instead of the enchant version returns nothing.
 
   // Cluster prefixes/suffixes ("also grant") are normal explicit stats on the
   // trade site. The older plan only looked at the enchant lines and lost the
