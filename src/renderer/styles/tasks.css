@@ -11,7 +11,7 @@ body {
 
 .tasks-shell {
   box-sizing: border-box;
-  margin: 4px;
+  margin: 6px;
   padding: 10px 12px 11px;
   border: 1px solid var(--brass-line);
   border-radius: 12px;
