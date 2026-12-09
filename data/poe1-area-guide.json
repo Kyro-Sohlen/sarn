@@ -1,0 +1,2069 @@
+[
+  {
+    "act": 1,
+    "zone": "Twilight Strand",
+    "steps": [
+      {
+        "title": "Kill Hillock, then take the portal to Lioneye's Watch.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "Lioneye's Watch (Town)",
+    "steps": [
+      {
+        "title": "Talk to Tarkleigh and Nessa, take your reward, then head out to The Coast.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Coast",
+    "steps": [
+      {
+        "title": "Follow the coast east and grab the waypoint. Tidal Island is just off the shore.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Tidal Island",
+    "steps": [
+      {
+        "title": "Kill Hailrake, take the Medicine Chest and portal back to Nessa.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Coast (return)",
+    "steps": [
+      {
+        "title": "Hand the Medicine Chest to Nessa in town, then waypoint back to The Coast.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Mud Flats",
+    "steps": [
+      {
+        "title": "Find three Glyphs in the Rhoa nests, open the Strange Glyph Wall and enter The Submerged Passage.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Fetid Pool (optional)",
+    "steps": [
+      {
+        "title": "Optional: clear The Fetid Pool for A Dirty Job.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Submerged Passage",
+    "steps": [
+      {
+        "title": "Grab the waypoint, then follow the passage to The Ledge. The Flooded Depths are down the side branch.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Flooded Depths",
+    "steps": [
+      {
+        "title": "Kill the Dweller of the Deep, then portal to town for the skill point.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Ledge",
+    "steps": [
+      {
+        "title": "Follow the path across The Ledge to The Climb.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Climb",
+    "steps": [
+      {
+        "title": "Climb the rocky path to The Lower Prison.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Lower Prison",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial if you need it, then head to The Upper Prison.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Upper Prison",
+    "steps": [
+      {
+        "title": "Follow the blood trail to the Warden's Chambers and kill Brutus.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "Prisoner's Gate",
+    "steps": [
+      {
+        "title": "Follow the road through the gate to The Ship Graveyard.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Ship Graveyard",
+    "steps": [
+      {
+        "title": "Grab the waypoint and enter the Ship Graveyard Cave.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Ship Graveyard Cave",
+    "steps": [
+      {
+        "title": "Take the Allflame, then kill Fairgraves outside and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Cavern of Wrath",
+    "steps": [
+      {
+        "title": "Follow the cavern down to The Cavern of Anger.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "The Cavern of Anger",
+    "steps": [
+      {
+        "title": "Continue through the cavern to Merveil's Lair.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 1,
+    "zone": "Merveil's Lair",
+    "steps": [
+      {
+        "title": "Kill Merveil, then take the exit to Act 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Southern Forest",
+    "steps": [
+      {
+        "title": "Follow the road north to The Forest Encampment.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Forest Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Bestel, Yeena and Eramir, then take the north-east exit to The Old Fields.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Old Fields",
+    "steps": [
+      {
+        "title": "Cross the fields to The Crossroads. The Den is optional for the Great White Beast.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Den",
+    "steps": [
+      {
+        "title": "Kill the Great White Beast for a Quicksilver Flask, then return to The Old Fields.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Crossroads",
+    "steps": [
+      {
+        "title": "Grab the waypoint, then take the north-west path to The Chamber of Sins.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Chamber of Sins Level 1",
+    "steps": [
+      {
+        "title": "Grab the waypoint and follow the halls down to Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Chamber of Sins Level 2",
+    "steps": [
+      {
+        "title": "Solve the trial, kill Fidelitas, take the Baleful Gem and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Broken Bridge",
+    "steps": [
+      {
+        "title": "Grab the waypoint, deal with Kraityn and take his amulet.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Riverways",
+    "steps": [
+      {
+        "title": "Grab the waypoint, then head south to The Western Forest. The Wetlands path is north-west.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Western Forest",
+    "steps": [
+      {
+        "title": "Grab the waypoint, deal with Alira, then follow the road to Captain Arteri and open the Thaumetic Seal.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Weaver's Chambers",
+    "steps": [
+      {
+        "title": "Kill the Weaver, take Maligaro's Spike and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Fellshrine Ruins",
+    "steps": [
+      {
+        "title": "Follow the road through the ruins to The Crypt.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Crypt Level 1",
+    "steps": [
+      {
+        "title": "Solve the trial, open the Sarcophagus and go down to Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Crypt Level 2 (optional)",
+    "steps": [
+      {
+        "title": "Optional: take the Golden Hand and return it to Yeena for a skill point.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Wetlands",
+    "steps": [
+      {
+        "title": "Deal with Oak, take his amulet, remove the Tree Roots and enter The Vaal Ruins.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Wetlands (Deal with the Bandits)",
+    "steps": [
+      {
+        "title": "Hand in the bandit amulets to Eramir and choose your reward.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Vaal Ruins",
+    "steps": [
+      {
+        "title": "Activate the Ancient Seal and go to The Northern Forest.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Northern Forest",
+    "steps": [
+      {
+        "title": "Grab the waypoint, then follow the path north to The Caverns.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Dread Thicket (optional)",
+    "steps": [
+      {
+        "title": "Optional: collect seven Fireflies and kill Gruthkul for a skill point.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Caverns",
+    "steps": [
+      {
+        "title": "Grab the waypoint and enter The Ancient Pyramid.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 2,
+    "zone": "The Ancient Pyramid",
+    "steps": [
+      {
+        "title": "Activate the Dark Altar, kill the Vaal Oversoul and take the exit to Act 3.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The City of Sarn",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill the Guard Captain and talk to Clarissa. Then enter the Sarn Encampment.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Sarn Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Clarissa and Hargan, then take the north-east exit to The Slums.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Slums",
+    "steps": [
+      {
+        "title": "Follow the road to The Crematorium.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Crematorium",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial, kill Piety and take Tolman's Bracelet. Portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Sewers",
+    "steps": [
+      {
+        "title": "Collect the three Platinum Busts, grab the waypoint and head up to The Marketplace.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Marketplace",
+    "steps": [
+      {
+        "title": "Grab the waypoint. The Catacombs trial is next to it. Take the north-west exit to The Battlefront.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Catacombs",
+    "steps": [
+      {
+        "title": "Optional: solve the trial in The Catacombs.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Battlefront",
+    "steps": [
+      {
+        "title": "Grab the waypoint, take the Ribbon Spool from the big chest and go west to The Docks.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Docks",
+    "steps": [
+      {
+        "title": "Grab the waypoint, take the Thaumetic Sulphite and portal back to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Solaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Grab the waypoint and climb to Solaris Temple Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Solaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Talk to Lady Dialla for the Infernal Talc, then waypoint back to The Sewers.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "Return to Sarn Encampment",
+    "steps": [
+      {
+        "title": "Hand the three busts to Hargan for the skill point.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Ebony Barracks",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill General Gravicius, then take the north exit to Lunaris Temple.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Lunaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Grab the waypoint and climb to Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Lunaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Kill Piety, take the Tower Key and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Imperial Gardens",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial, open the Locked Door and enter The Sceptre of God.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Library",
+    "steps": [
+      {
+        "title": "Optional: talk to Siosa and light the candle to unlock gem purchases.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Archives (optional)",
+    "steps": [
+      {
+        "title": "Optional: collect four Golden Pages for Siosa.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Sceptre of God",
+    "steps": [
+      {
+        "title": "Climb the tower, grab the waypoint on the top floor and go to The Upper Sceptre.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 3,
+    "zone": "The Upper Sceptre of God",
+    "steps": [
+      {
+        "title": "Continue to the Tower Rooftop and kill Dominus.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Aqueduct",
+    "steps": [
+      {
+        "title": "Grab the waypoint and enter Highgate.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Highgate (Town)",
+    "steps": [
+      {
+        "title": "Talk to Oyun and take the south-west exit to The Dried Lake.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Dried Lake",
+    "steps": [
+      {
+        "title": "Kill Voll, take Deshret's Banner and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Mines Level 1",
+    "steps": [
+      {
+        "title": "Open Deshret's Seal in town, then follow the mines down.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Mines Level 2",
+    "steps": [
+      {
+        "title": "Free Deshret's Spirit and enter The Crystal Veins.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Crystal Veins",
+    "steps": [
+      {
+        "title": "Grab the waypoint and take Kaom's Dream first.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Kaom's Dream",
+    "steps": [
+      {
+        "title": "Follow the burning path to Kaom's Stronghold.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Kaom's Stronghold",
+    "steps": [
+      {
+        "title": "Kill King Kaom, take the Eye of Fury and portal to town. Waypoint back to The Crystal Veins.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Daresso's Dream",
+    "steps": [
+      {
+        "title": "Kill Barkhul and continue to The Grand Arena.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Grand Arena",
+    "steps": [
+      {
+        "title": "Kill the trio and Daresso, take the Eye of Desire and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Return to Crystal Veins",
+    "steps": [
+      {
+        "title": "Talk to Dialla and use both Eyes to open the path into the Beast.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Belly of the Beast Level 1",
+    "steps": [
+      {
+        "title": "Follow the passages down to Belly Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "Belly of the Beast Level 2",
+    "steps": [
+      {
+        "title": "Kill Piety, talk to her and enter The Harvest.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Harvest",
+    "steps": [
+      {
+        "title": "Grab the waypoint, talk to Piety and enter The Black Core.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 4,
+    "zone": "The Ascent",
+    "steps": [
+      {
+        "title": "Climb to the summit, pull the lever and take the exit to Act 5.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Slave Pens",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill Overseer Krow and take the ladder to Overseer's Tower.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "Overseer's Tower (Town)",
+    "steps": [
+      {
+        "title": "Talk to Lani, then take the north-west exit to The Control Blocks. Hand the Miasmeter to Vilenta when you have it.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Control Blocks",
+    "steps": [
+      {
+        "title": "Pick up the Miasmeter from the Experimental Supplies on the west side, kill Justicar Casticus and take the north-west exit to Oriath Square.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "Oriath Square",
+    "steps": [
+      {
+        "title": "Grab the waypoint. If you have the Miasmeter, portal to Overseer's Tower and give it to Vilenta, then come back. Cross the east bridge to The Templar Courts.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Templar Courts",
+    "steps": [
+      {
+        "title": "Grab the waypoint and follow the east and south walls to The Chamber of Innocence.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Chamber of Innocence",
+    "steps": [
+      {
+        "title": "Enter the Sanctum of Innocence, kill Avarius and Innocence, then return to the Chamber and go through The Torched Courts.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Torched Courts",
+    "steps": [
+      {
+        "title": "Go through The Torched Courts to reach The Ruined Square.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Ruined Square",
+    "steps": [
+      {
+        "title": "Grab the waypoint in the north-west, then visit The Ossuary and The Reliquary.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Ossuary",
+    "steps": [
+      {
+        "title": "Open the Tomb, take the Sign of Purity and return to The Ruined Square.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Reliquary",
+    "steps": [
+      {
+        "title": "Grab the waypoint, collect the three Kitava's Torments from the corners and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "Return to Overseer's Tower",
+    "steps": [
+      {
+        "title": "Give the three Kitava's Torments to Lani for a skill point.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 5,
+    "zone": "The Cathedral Rooftop",
+    "steps": [
+      {
+        "title": "Head to the Cathedral Apex, activate the Cradle of Purity and kill Kitava.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Lioneye's Watch (Town)",
+    "steps": [
+      {
+        "title": "Talk to Lilly Roth for gems, then take the exit to The Twilight Strand. Clearing it gives her gem reward.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Twilight Strand",
+    "steps": [
+      {
+        "title": "Clear the strand for Lilly Roth's gem reward, then portal back to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Coast",
+    "steps": [
+      {
+        "title": "Grab the waypoint and visit The Tidal Island for Bestel's Manuscript.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Tidal Island",
+    "steps": [
+      {
+        "title": "Take Bestel's Manuscript and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Mud Flats",
+    "steps": [
+      {
+        "title": "Kill the Dishonoured Queen, take the Eye of Conquest and enter The Karui Fortress.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Karui Fortress",
+    "steps": [
+      {
+        "title": "Enter Tukohama's Keep, kill Tukohama and take the exit to The Ridge.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Ridge",
+    "steps": [
+      {
+        "title": "Grab the waypoint and go to The Lower Prison.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Lower Prison",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial and enter Shavronne's Tower.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Shavronne's Tower",
+    "steps": [
+      {
+        "title": "Kill Brutus and Shavronne, then leave through Prisoner's Gate.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Prisoner's Gate",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill Abberath in the Valley of the Fire Drinker, then return and head to The Western Forest.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "Valley of the Fire Drinker",
+    "steps": [
+      {
+        "title": "Kill Abberath, follow the Cloven Pass and finish him in the Valley of the Soul Drinker.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Western Forest",
+    "steps": [
+      {
+        "title": "Grab the waypoint and follow the road to The Riverways.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Riverways",
+    "steps": [
+      {
+        "title": "Grab the waypoint and head north-west to The Wetlands.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Wetlands",
+    "steps": [
+      {
+        "title": "Enter the Spawning Ground, destroy the three nests, kill Ryslatha and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Southern Forest",
+    "steps": [
+      {
+        "title": "Grab the waypoint and enter The Cavern of Anger.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Cavern of Anger",
+    "steps": [
+      {
+        "title": "Take The Black Flag from the chest and go to The Beacon.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Beacon",
+    "steps": [
+      {
+        "title": "Grab the waypoint, refuel and light the Beacon, talk to Weylam and sail to The Brine King's Reef.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 6,
+    "zone": "The Brine King's Reef",
+    "steps": [
+      {
+        "title": "Grab the waypoint, enter the throne and kill the Brine King.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Bridge Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Helena and Yeena, then take the exit to The Broken Bridge.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Broken Bridge",
+    "steps": [
+      {
+        "title": "Follow the road west to The Crossroads.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Crossroads",
+    "steps": [
+      {
+        "title": "Grab the waypoint and take the south-east path to The Fellshrine Ruins.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Fellshrine Ruins",
+    "steps": [
+      {
+        "title": "Follow the road to The Crypt.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Crypt",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial, open the Sarcophagus and take Maligaro's Map.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Chamber of Sins Level 1",
+    "steps": [
+      {
+        "title": "Place Maligaro's Map in the Map Device and enter Maligaro's Sanctum.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Chamber of Sins Level 2",
+    "steps": [
+      {
+        "title": "Solve the trial, open the Secret Passage and go to The Den.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "Maligaro's Sanctum",
+    "steps": [
+      {
+        "title": "Kill Maligaro, take the Black Venom, then return to the Chamber of Sins and talk to Silk.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Den",
+    "steps": [
+      {
+        "title": "Grab the waypoint and take the north-east exit to The Ashen Fields.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Ashen Fields",
+    "steps": [
+      {
+        "title": "Grab the waypoint and follow the road to The Fortress Encampment.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Northern Forest",
+    "steps": [
+      {
+        "title": "Grab the waypoint, visit The Dread Thicket for Gruthkul, then follow the road to The Causeway.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Dread Thicket",
+    "steps": [
+      {
+        "title": "Collect seven Fireflies, enter the Den of Despair and kill Gruthkul. Portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Causeway",
+    "steps": [
+      {
+        "title": "Grab the waypoint, take Kishara's Star from the lockbox and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Vaal City",
+    "steps": [
+      {
+        "title": "Grab the waypoint, talk to Yeena and enter The Temple of Decay.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Temple of Decay Level 1",
+    "steps": [
+      {
+        "title": "Follow the temple down to Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 7,
+    "zone": "The Temple of Decay Level 2",
+    "steps": [
+      {
+        "title": "Kill Arakaali and take the exit to Act 8.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Sarn Encampment (Town)",
+    "steps": [
+      {
+        "title": "Talk to Clarissa and Hargan, then take the west exit to The Toxic Conduits.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Sarn Ramparts",
+    "steps": [
+      {
+        "title": "Follow the ramparts into the Sarn Encampment.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Toxic Conduits",
+    "steps": [
+      {
+        "title": "Open the Loose Gate at the end and enter Doedre's Cesspool.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "Doedre's Cesspool",
+    "steps": [
+      {
+        "title": "Enter the Cauldron, turn the Valve, kill Doedre and grab the waypoint. Follow the exit toward the Bath House.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Quay",
+    "steps": [
+      {
+        "title": "Take the Ankh of Eternity, kill Tolman at the Resurrection Site, talk to Clarissa and enter The Grain Gate.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Grain Gate",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill the Gemling Legion and go to The Imperial Fields.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Imperial Fields",
+    "steps": [
+      {
+        "title": "Grab the waypoint and head to Solaris Temple for the Sun Orb, then Lunaris Temple for the Moon Orb.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Bath House",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial and visit The High Gardens for Yugul.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Solaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Grab the waypoint and climb to Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Solaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Kill Dawn, take the Sun Orb and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Lunaris Temple Level 1",
+    "steps": [
+      {
+        "title": "Grab the waypoint and climb to Level 2.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Lunaris Temple Level 2",
+    "steps": [
+      {
+        "title": "Kill Dusk, take the Moon Orb and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The High Gardens",
+    "steps": [
+      {
+        "title": "Enter the Pools of Terror, kill Yugul and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 8,
+    "zone": "The Harbour Bridge",
+    "steps": [
+      {
+        "title": "Enter the Sky Shrine, activate the Statue of the Sisters and kill Solaris and Lunaris.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Blood Aqueduct",
+    "steps": [
+      {
+        "title": "Follow the aqueduct into Highgate.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "Highgate (Town)",
+    "steps": [
+      {
+        "title": "Talk to Sin, then take the south-east exit to The Descent.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Descent",
+    "steps": [
+      {
+        "title": "Take the Supply Hoist down twice and enter The Vastiri Desert.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Vastiri Desert",
+    "steps": [
+      {
+        "title": "Grab the waypoint, open the Storm-Weathered Chest, take the Storm Blade and portal to town. Then visit The Oasis.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Oasis",
+    "steps": [
+      {
+        "title": "Enter the Sand Pit, kill Shakari and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Foothills",
+    "steps": [
+      {
+        "title": "Grab the waypoint, then visit The Boiling Lake for the Basilisk.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Boiling Lake (optional)",
+    "steps": [
+      {
+        "title": "Kill the Basilisk, take the Basilisk Acid and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Tunnel",
+    "steps": [
+      {
+        "title": "Grab the waypoint, solve the trial and go to The Quarry.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Quarry",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill Garukhan at the Shrine of the Winds and take the Sekhema Feather. Then enter The Refinery.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Refinery",
+    "steps": [
+      {
+        "title": "Kill General Adus, take the Trarthan Powder and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Belly of the Beast",
+    "steps": [
+      {
+        "title": "Enter The Rotting Core.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 9,
+    "zone": "The Rotting Core",
+    "steps": [
+      {
+        "title": "Enter the Black Core, kill the three bosses and the Depraved Trinity, then sail to Act 10.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "Oriath Docks (Town)",
+    "steps": [
+      {
+        "title": "Talk to Lani, Bannon and Sin, then go to The Cathedral Rooftop.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Cathedral Rooftop",
+    "steps": [
+      {
+        "title": "Head to the Cathedral Apex, kill Plaguewing and go to The Ravaged Square.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Ravaged Square",
+    "steps": [
+      {
+        "title": "Grab the waypoint and go to The Torched Courts.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Torched Courts",
+    "steps": [
+      {
+        "title": "Go through The Torched Courts to The Desecrated Chambers.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Ossuary",
+    "steps": [
+      {
+        "title": "Optional: solve the trial in the Bone Pits.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Reliquary",
+    "steps": [
+      {
+        "title": "Optional: find the Elixir of Allure for the Map to Tsoatha.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Control Blocks",
+    "steps": [
+      {
+        "title": "Grab the waypoint, kill Vilenta and portal to town.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "Return to Oriath Docks",
+    "steps": [
+      {
+        "title": "Talk to Lani for the skill point and sail to Karui Shores.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Desecrated Chambers",
+    "steps": [
+      {
+        "title": "Grab the waypoint, enter the Sanctum of Innocence, kill Avarius and take the Staff of Purity.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Canals",
+    "steps": [
+      {
+        "title": "Follow the canal to The Feeding Trough.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "The Feeding Trough",
+    "steps": [
+      {
+        "title": "Head to the Altar of Hunger and kill Kitava.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  },
+  {
+    "act": 10,
+    "zone": "Kitava's Arena",
+    "steps": [
+      {
+        "title": "Kill Kitava, then talk to Lani in Oriath Docks for the skill point.",
+        "direction": "",
+        "rewardText": "",
+        "bossTip": "",
+        "essential": true
+      }
+    ]
+  }
+]

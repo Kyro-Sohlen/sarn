@@ -17,7 +17,7 @@ function fit() {
   requestAnimationFrame(() => {
     const shell = document.getElementById('tasks-shell');
     if (!shell) return;
-    window.sarn.fitTasks(Math.ceil(shell.scrollHeight) + 14);
+    window.sarn.fitTasks(Math.ceil(shell.scrollHeight) + 2);
   });
 }
 

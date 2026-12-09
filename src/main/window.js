@@ -211,6 +211,27 @@ const TASKS = { width: 312, height: 214 };
  * The pinned task panel: a small, always-on-top window that survives click-away and
  * shows the current area's checklist. Position is remembered like the lens.
  */
+function roundedRectShape(width, height, radius) {
+  const rects = [];
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  const r = Math.max(0, Math.min(radius, Math.floor(Math.min(w, h) / 2)));
+  for (let y = 0; y < h; y += 1) {
+    let inset = 0;
+    if (y < r) {
+      const dy = r - y - 0.5;
+      inset = r - Math.sqrt(Math.max(0, r * r - dy * dy));
+    } else if (y >= h - r) {
+      const dy = y - (h - r) + 0.5;
+      inset = r - Math.sqrt(Math.max(0, r * r - dy * dy));
+    }
+    const x = Math.floor(inset);
+    const rowWidth = w - x * 2;
+    if (rowWidth > 0) rects.push({ x, y, width: rowWidth, height: 1 });
+  }
+  return rects;
+}
+
 function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
   const stored = settings.tasks || {};
   const { width, height } = TASKS;
@@ -238,8 +259,8 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
     width,
     height,
     frame: false,
-    transparent: true,
-    backgroundColor: '#00000000',
+    transparent: false,
+    backgroundColor: '#0a0c0f',
     hasShadow: false,
     resizable: false,
     minimizable: false,
@@ -254,6 +275,18 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
   });
 
   panel.setAlwaysOnTop(true, 'screen-saver');
+  const applyShape = () => {
+    if (panel.isDestroyed() || typeof panel.setShape !== 'function') return;
+    const [width, height] = panel.getSize();
+    try {
+      panel.setShape(roundedRectShape(width, height, 12));
+    } catch {
+      /* shape is a polish; the card still works without it */
+    }
+  };
+  panel.on('resize', applyShape);
+  panel.on('ready-to-show', applyShape);
+  applyShape();
   panel.loadFile(path.join(__dirname, '..', 'renderer', 'tasks.html'));
   panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   panel.webContents.on('will-navigate', (event) => event.preventDefault());

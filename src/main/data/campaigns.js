@@ -21,7 +21,7 @@ const GAME_FILES = {
 };
 
 const GUIDE_FILES = {
-  poe1: 'poe1-act-steps.json'
+  poe1: ['poe1-area-guide.json', 'poe1-act-steps.json']
 };
 
 function normalizeZone(value) {
@@ -34,15 +34,18 @@ function normalizeZone(value) {
     .trim();
 }
 
-function readGuide(file) {
-  for (const dir of searchDirs()) {
-    const filePath = path.join(dir, file);
-    if (!fs.existsSync(filePath)) continue;
-    try {
-      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      return Array.isArray(data) ? data : Array.isArray(data.steps) ? data.steps : [];
-    } catch {
-      /* ignore an unreadable guide; campaign data still works */
+function readGuide(files) {
+  for (const file of files || []) {
+    for (const dir of searchDirs()) {
+      const filePath = path.join(dir, file);
+      if (!fs.existsSync(filePath)) continue;
+      try {
+        const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        const steps = Array.isArray(data) ? data : Array.isArray(data.steps) ? data.steps : [];
+        if (steps.length) return steps;
+      } catch {
+        /* ignore an unreadable guide; try the fallback */
+      }
     }
   }
   return [];
@@ -53,9 +56,9 @@ function readGuide(file) {
  * always shows what to do there, independent of which quest objective was ticked.
  */
 function attachGuides(campaign, game) {
-  const file = GUIDE_FILES[game];
-  if (!file) return campaign;
-  const steps = readGuide(file);
+  const files = GUIDE_FILES[game];
+  if (!files) return campaign;
+  const steps = readGuide(files);
   if (!steps.length) return campaign;
 
   const byZone = new Map();
