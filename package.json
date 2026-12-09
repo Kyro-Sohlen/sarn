@@ -76,8 +76,9 @@
       "artifactName": "Sarn-${version}-setup.${ext}",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true
     }
   },
   "devDependencies": {

@@ -75,8 +75,8 @@ async function downloadUpdate() {
 
 function installUpdate() {
   if (!updater || state.status !== 'downloaded') return state;
-  // Let the installer relaunch Sarn after the update.
-  setImmediate(() => updater.quitAndInstall(false, true));
+  // Updates are requested from inside Sarn: install silently and relaunch.
+  setImmediate(() => updater.quitAndInstall(true, true));
   return state;
 }
 
