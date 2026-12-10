@@ -62,3 +62,26 @@ test('zero-width space and Unscalable Value do not hide a socketed support', () 
   assert.deepEqual(support.values, [20]);
   assert.equal(support.text, 'Socketed Gems are Supported by Level 20 Concentrated Effect Support');
 });
+
+test('multiline parenthetical descriptions are not parsed as mods', () => {
+  const text = [
+    'Item Class: Sceptres',
+    'Rarity: Rare',
+    'Blood Spell',
+    'Alternating Sceptre',
+    '--------',
+    'Item Level: 84',
+    '--------',
+    '{ Implicit Modifier }',
+    'Secrets of Suffering — Unscalable Value',
+    '(Cannot Ignite, Chill, Freeze or Shock',
+    'Critical Strikes inflict Scorch, Brittle and Sapped)',
+    '{ Prefix Modifier "Occultist\'s" (Tier: 4) — Damage, Caster }',
+    '59(55-69)% increased Spell Damage'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.item.baseType, 'Alternating Sceptre');
+  assert.ok(parsed.item.mods.some((mod) => mod.text === 'Secrets of Suffering'));
+  assert.ok(!parsed.item.mods.some((mod) => /Critical Strikes inflict/.test(mod.text)));
+  assert.ok(parsed.item.mods.some((mod) => /increased Spell Damage/.test(mod.text)));
+});

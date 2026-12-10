@@ -1811,6 +1811,10 @@ async function priceCheck({
       .replace(/[^a-z#]+/g, ' ')
       .trim();
   const baseImplicitText = baseInfo?.implicit ? baseImplicitKey(baseInfo.implicit) : null;
+  if (specialBase && baseInfo?.implicit) {
+    item.specialBase = true;
+    item.baseImplicit = baseInfo.implicit;
+  }
 
   // Local SQLite matrix: base, unique candidates and exact stat domains, before
   // any trade request. Recognition only attaches metadata; parsed mods stay.

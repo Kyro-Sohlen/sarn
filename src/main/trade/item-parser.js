@@ -448,6 +448,7 @@ function parseItem(raw) {
   let firstModLine = !advanced;
   let affixGroup = 0;
   let pendingCondition = null;
+  let inParenthetical = false;
 
   for (let index = modStart; index < sections.length; index += 1) {
     let currentHeader = null;
@@ -463,6 +464,16 @@ function parseItem(raw) {
       if (ADVANCED_HEADER.test(trimmed)) {
         currentHeader = { ...parseAdvancedHeader(trimmed), group: affixGroup++ };
         pendingCondition = null;
+        inParenthetical = false;
+        continue;
+      }
+
+      if (inParenthetical) {
+        if (/\)\s*$/.test(trimmed)) inParenthetical = false;
+        continue;
+      }
+      if (/^\(/.test(trimmed)) {
+        inParenthetical = !/\)\s*$/.test(trimmed);
         continue;
       }
 
@@ -476,8 +487,6 @@ function parseItem(raw) {
       // Socketed support lines are printed without an advanced header even in
       // advanced item text. Keep them; they are real trade stats.
       if (advanced && !currentHeader && !socketedSupport) continue;
-      if (/^\(.*\)$/.test(trimmed)) continue;
-      // Flavour text is quoted; never treat it as a numberless mod.
       if (/^["']/.test(trimmed)) continue;
 
       // Without advanced descriptions there is no reliable way to tell a mod

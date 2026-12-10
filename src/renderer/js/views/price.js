@@ -366,7 +366,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
   const explicit = result.filters.filter((filter) => !filter.property && !filter.implicit);
   const sectionLabel = (text) => `<div class="stat-section-label">${esc(text)}</div>`;
   const propertyRows = propertyFilters.length
-    ? `${sectionLabel('Properties')}${propertyFilters.map(rowHtml).join('')}`
+    ? `${sectionLabel('Properties')}<div class="property-grid">${propertyFilters.map(rowHtml).join('')}</div>`
     : '';
   const modifierRows = [
     implicit.length ? `${sectionLabel('Modifiers')}${implicit.map(rowHtml).join('')}` : '',
@@ -508,7 +508,12 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
         <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
         ${median}
       </div>
-      <div class="muted small">${esc(subtitle)}</div>`;
+      <div class="muted small">${esc(subtitle)}</div>
+      ${
+        item.baseImplicit
+          ? `<div class="base-implicit"><span class="base-implicit-label">Base implicit</span><span class="base-implicit-text">${esc(item.baseImplicit)}</span></div>`
+          : ''
+      }`;
 
   if (embedded) return `<div class="item-header-block">${header}</div>`;
 

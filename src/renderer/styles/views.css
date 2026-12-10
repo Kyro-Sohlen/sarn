@@ -519,6 +519,65 @@
   padding: 3px 0;
 }
 
+/* Base properties are short; pair them up so the stats card stays compact. */
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 1px;
+}
+
+.property-grid .stat-row {
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 6px;
+}
+
+.property-grid .stat-body {
+  gap: 4px;
+}
+
+.property-grid .stat-name {
+  font-size: 10.5px;
+}
+
+.property-grid .stat-number {
+  width: 44px;
+  padding: 1px 3px;
+  font-size: 10px;
+}
+
+.property-grid .stat-range-fields {
+  gap: 2px;
+}
+
+.base-implicit {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-top: 7px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+.base-implicit-label {
+  flex: 0 0 auto;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.base-implicit-text {
+  min-width: 0;
+  color: var(--text);
+}
+
 .stat-row.is-off {
   opacity: 0.5;
 }
