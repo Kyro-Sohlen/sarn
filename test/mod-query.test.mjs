@@ -248,6 +248,6 @@ test('PoE2 socket count is parsed and queried as an equipment filter', () => {
     [{ id: 'socket.count', min: 3, max: 3 }],
     { category: 'armour.chest', game: 'poe2' }
   );
-  assert.equal(query.query.filters.equipment_filters.filters.sockets.min, 3);
-  assert.equal(query.query.filters.equipment_filters.filters.sockets.max, 3);
+  assert.equal(query.query.filters.equipment_filters.filters.rune_sockets.min, 3);
+  assert.equal(query.query.filters.equipment_filters.filters.rune_sockets.max, 3);
 });

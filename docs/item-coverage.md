@@ -26,18 +26,22 @@ This is internal; public release notes stay player-facing.
 - local defence rolls on uniques
 - corruption enhancements (GGG's `enchant` group)
 - presence-only modifiers such as `Immune to Maim`
+- socket count is displayed on the item card, but not sent as a trade filter
+  until GGG's exact augment-socket field is verified
+- runes, soul cores, idols, ancient augments, omens and essences as items
+  through GGG's bulk exchange
+- artefact/currency items with a GGG exchange id
 
 ## Not yet supported
 
-- PoE2 currency items as price checks
-- omens
-- essences
-- delirium orbs
-- soul cores/runes bought as standalone items
-- idols and ancient augments bought as standalone items
 - PoE2 maps and tablets as price checks
 - unidentified unique pricing
-- bulk exchange for anything other than divination cards
+- bulk exchange for anything other than currency-type items and divination cards
+
+Currency-type items are supported through the official bulk exchange: runes,
+soul cores, idols, ancient augments, omens and essences when GGG's static item
+index gives them an exchange id. Delirium orbs are supported wherever GGG's
+index has a matching id.
 
 This list is deliberately explicit. A modifier being visible on an item does
 not automatically mean the item category has a complete price-check path.

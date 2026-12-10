@@ -137,18 +137,10 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
     const linkRow = rows[rows.length - 1];
     if (linkRow) linkRow.max = item.links;
   }
-  if (game === 'poe2' && item.sockets?.length) {
-    // PoE2 rune sockets are part of the item's identity. Corruption can add an
-    // extra socket without adding any implicit modifier.
-    add('socket.count', 'Sockets', item.sockets.length, true, {
-      factor: 1,
-      minValue: item.sockets.length,
-      step: 1,
-      format: (v) => String(v)
-    });
-    const socketRow = rows[rows.length - 1];
-    if (socketRow) socketRow.max = item.sockets.length;
-  }
+  // PoE2 rune sockets are displayed on the card, but GGG's trade site does not
+  // currently expose a working socket-count filter. Do not add a filter row that
+  // would silently return zero listings when ticked.
+
 
   const weapon = item.weapon || {};
   const weaponDefault = !ocr;
@@ -1569,13 +1561,13 @@ function marketPriceWarning({ ninjaChaos, offers = [], volume = 0 } = {}) {
  * Live buy-side offers: "chaos (or divine) that I pay" for "the item I want". Each
  * offer is a seller's asking price per unit; the cheapest is the buy price.
  */
-async function liveBuyOffers({ league, wantId, payId, cacheDir }) {
-  const key = `${league}|${wantId}|${payId}`;
+async function liveBuyOffers({ league, wantId, payId, cacheDir, game = 'poe1' }) {
+  const key = `${game}|${league}|${wantId}|${payId}`;
   const cached = offerCache.get(key);
   if (cached && Date.now() - cached.at < OFFER_CACHE_MS) return cached.result;
 
   const { json } = await request(
-    `https://www.pathofexile.com/api/trade/exchange/${encodeURIComponent(league)}`,
+    `${gameConfig(game).exchange}/${encodeURIComponent(league)}`,
     {
       method: 'POST',
       body: {
@@ -1614,11 +1606,11 @@ async function liveBuyOffers({ league, wantId, payId, cacheDir }) {
   return result;
 }
 
-async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } = {}) {
+async function priceCurrency(item, { league, cacheDir, onProgress = () => {}, game = 'poe1' } = {}) {
   const name = item.baseType || item.name;
   const [id, meta] = await Promise.all([
-    currencyIdFor(name, { cacheDir }),
-    currencyMetaFor(name, { cacheDir })
+    currencyIdFor(name, { cacheDir, game }),
+    currencyMetaFor(name, { cacheDir, game })
   ]);
   const isDivinationCard = /divination card/i.test(item.itemClass || '');
 
@@ -1638,7 +1630,10 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
     stack: Number.isFinite(item.stackSize)
       ? { size: item.stackSize, max: item.stackMax ?? null }
       : null,
-    url: `https://www.pathofexile.com/trade/exchange/${encodeURIComponent(league || '')}`,
+    url:
+      game === 'poe2'
+        ? `${gameConfig(game).site}/exchange/poe2/${encodeURIComponent(league || '')}`
+        : `${gameConfig(game).site}/exchange/${encodeURIComponent(league || '')}`,
     margin: 1,
     relaxed: false,
     widenLevel: 0,
@@ -1651,7 +1646,7 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
   let chaosIcon = null;
   let divineIcon = null;
   try {
-    const iconMap = await loadCurrencyIcons({ cacheDir });
+    const iconMap = await loadCurrencyIcons({ cacheDir, game });
     chaosIcon = iconMap.chaos || null;
     divineIcon = iconMap.divine || null;
   } catch {
@@ -1679,7 +1674,7 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
 
   // 1. poe.ninja average.
   try {
-    const ninja = await ninjaPrice(name, { league, cacheDir, itemClass: item.itemClass });
+    const ninja = game === 'poe1' ? await ninjaPrice(name, { league, cacheDir, itemClass: item.itemClass }) : null;
     if (ninja) {
       // Names and icons come from GGG's static data (the same images the trade site
       // uses); ninja only exposes slugs.
@@ -1687,8 +1682,8 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
       let names = {};
       try {
         const [staticData, resolvedIcons] = await Promise.all([
-          loadStaticData({ cacheDir }),
-          loadCurrencyIcons({ cacheDir }).catch(() => ({}))
+          loadStaticData({ cacheDir, game }),
+          loadCurrencyIcons({ cacheDir, game }).catch(() => ({}))
         ]);
         icons = resolvedIcons || {};
         names = staticData.names || {};
@@ -1826,7 +1821,7 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
   for (const payId of ['chaos', 'divine']) {
     if (payId === id) continue;
     try {
-      const live = await liveBuyOffers({ league, wantId: id, payId, cacheDir });
+      const live = await liveBuyOffers({ league, wantId: id, payId, cacheDir, game });
       if (!live.offers.length) continue;
       // The cheapest five are a fair range; a single joke listing should not
       // stretch it.
@@ -2240,9 +2235,6 @@ async function priceCheck({
   item.game = game;
   // Currency uses a different API. PoE2 gems are searchable by type and gem
   // level through the normal item search; they are routed below.
-  if (game === 'poe2' && shouldPriceAsCurrency(item)) {
-    return { ok: false, reason: 'unsupported-kind', item, kind: 'poe2-unsupported' };
-  }
 
   // GGG does not have a trade base called "Vestigial Astral Plate"; the type is
   // Astral Plate and the variant is a modifier flag. Keep the display name but
@@ -2425,7 +2417,7 @@ async function priceCheck({
   // Maps go through the stat pipeline like any other item: their mods are the price.
   // (priceMap remains for anything that still needs a body without stats.)
   if (shouldPriceAsCurrency(item)) {
-    return priceCurrency(item, { league, cacheDir, onProgress });
+    return priceCurrency(item, { league, cacheDir, onProgress, game });
   }
 
   // Kinds the trade item search cannot answer. Maps need their own tier/category
@@ -3071,7 +3063,7 @@ async function priceCheck({
   // Currency icons come from GGG's static data (the same images the trade site
   // uses); a failure here must not break the price list.
   try {
-    const icons = await loadCurrencyIcons({ cacheDir });
+    const icons = await loadCurrencyIcons({ cacheDir, game });
     for (const listing of listings) {
       listing.price.icon = icons[listing.price.currency] || null;
     }

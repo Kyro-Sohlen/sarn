@@ -171,3 +171,10 @@ test('an unidentified item with no mods is still parseable', () => {
   assert.equal(parsed.item.baseType, 'Feathered Robe');
   assert.equal(parsed.item.mods.length, 0);
 });
+
+
+test('rune and stackable-currency items are routed to exchange pricing', () => {
+  const { shouldPriceAsCurrency } = require('../src/main/trade/item-parser.js');
+  assert.equal(shouldPriceAsCurrency({ rarity: 'currency', itemClass: 'Augment', baseType: 'Lesser Iron Rune' }), true);
+  assert.equal(shouldPriceAsCurrency({ rarity: 'currency', itemClass: 'Stackable Currency', baseType: "Artificer's Orb" }), true);
+});

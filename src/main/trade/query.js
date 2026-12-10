@@ -60,7 +60,7 @@ function buildQuery(
       if (Number.isFinite(filter.max)) value.max = filter.max;
       if (Object.keys(value).length) {
         const key = game === 'poe2' && property[1] === 'socket' && property[2] === 'count'
-          ? 'sockets'
+          ? 'rune_sockets'
           : property[2];
         propertyGroups[property[1]][key] = value;
       }

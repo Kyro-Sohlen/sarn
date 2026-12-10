@@ -647,7 +647,8 @@ function shouldPriceAsCurrency(item) {
   return (
     item.rarity === 'currency' ||
     item.rarity === 'divination card' ||
-    /^(map fragments|misc map items)$/i.test(item.itemClass || '')
+    /^(map fragments|misc map items)$/i.test(item.itemClass || '') ||
+    /\b(augment|rune|omen|essence|delirium|soul core)\b/i.test(item.itemClass || '')
   );
 }
 
