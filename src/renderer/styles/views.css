@@ -312,9 +312,9 @@
 
 .listing-head {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 16px;
+  grid-template-columns: 70px minmax(0, 1fr) 54px 86px 16px;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   width: 100%;
   padding: 5px 10px;
   background: none;
@@ -323,6 +323,24 @@
   font: inherit;
   cursor: pointer;
   text-align: left;
+}
+
+.listing-ilvl,
+.listing-age {
+  color: var(--faint);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.listing-ilvl {
+  text-align: right;
+}
+
+.listing-age {
+  text-align: right;
 }
 
 .listing-head:hover {
@@ -359,7 +377,6 @@
 }
 
 .listing-name {
-  flex: 1 1 auto;
   min-width: 0;
   font-size: 14px;
   overflow: hidden;

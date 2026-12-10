@@ -106,24 +106,16 @@ function listingHtml(listing, openSet) {
         : isCraftable
           ? listing.baseType || listing.typeLine
           : listing.name || listing.typeLine);
-  const meta = listing.gem
-    ? [listing.corrupted ? 'corrupted' : '', age].filter(Boolean).join(' · ')
-    : listing.card
-      ? [age].filter(Boolean).join(' · ')
-      : isCluster
-        ? [`ilvl ${listing.ilvl ?? '?'}`, age].filter(Boolean).join(' · ')
-        : [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
-            .filter(Boolean)
-            .join(' · ');
+  const ilvlLabel = Number.isFinite(listing.ilvl) ? `ilvl ${listing.ilvl}` : '';
+  const ageLabel = `${listing.corrupted ? 'corrupted · ' : ''}${age}`;
 
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
-        <span class="listing-main">
-          <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(primary || listing.baseType || listing.typeLine)}">${esc(primary)}</span>
-          <span class="listing-meta" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(meta)}</span>
-        </span>
+        <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(primary || listing.baseType || listing.typeLine)}">${esc(primary)}</span>
+        <span class="listing-ilvl">${esc(ilvlLabel)}</span>
+        <span class="listing-age" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(ageLabel)}</span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
       </button>
       <div class="listing-detail" ${isOpen ? '' : 'hidden'}>
