@@ -1412,6 +1412,7 @@ function marketPriceWarning({ ninjaChaos, offers = [], volume = 0 } = {}) {
   return {
     ninja: round2(ninjaChaos),
     trade: round2(median),
+    best: round2(values[0]),
     count: values.length,
     ratio: round2(ratio),
     lowVolume: volume < 1

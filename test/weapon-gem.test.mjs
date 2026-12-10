@@ -85,6 +85,7 @@ test('warns when ninja and live card prices are wildly different', () => {
   });
   assert.equal(warning.ninja, 1);
   assert.equal(warning.trade, 5);
+  assert.equal(warning.best, 3);
   assert.equal(warning.count, 3);
 
   assert.equal(
