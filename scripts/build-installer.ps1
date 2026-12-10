@@ -1,5 +1,4 @@
 param(
-  [switch]$CloseSarn,
   [int]$Retries = 3
 )
 
@@ -7,10 +6,10 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-if ($CloseSarn) {
-  Get-Process -Name Sarn,electron -ErrorAction SilentlyContinue | Stop-Process -Force
-  Start-Sleep -Seconds 2
-}
+# Always close the running app first: it is cleaner and avoids file locks on
+# resources/installer output during packaging.
+Get-Process -Name Sarn,electron -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 2
 
 $version = (Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
 $dist = Join-Path $root "dist"
