@@ -505,6 +505,16 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
           </div>
           ${stackLine}
           ${detail ? `<div class="muted small">${detail}</div>` : ''}
+          ${
+            result.priceWarning
+              ? `<div class="price-alert">
+                   <strong>poe.ninja and trade disagree.</strong>
+                   ninja ${esc(result.priceWarning.ninja)} chaos each vs live median
+                   ${esc(result.priceWarning.trade)} chaos from ${esc(result.priceWarning.count)} offers.
+                   Check the listings before trusting the stack value.
+                 </div>`
+              : ''
+          }
         </div>
       </div>
     </section>`;

@@ -578,6 +578,25 @@
   color: var(--text);
 }
 
+.stack-worth strong {
+  color: var(--brass-bright);
+}
+
+.price-alert {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px solid rgba(217, 112, 112, 0.45);
+  border-radius: 6px;
+  background: rgba(217, 112, 112, 0.08);
+  color: var(--danger);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.price-alert strong {
+  color: var(--danger);
+}
+
 /* Keep the busy spinner in a reserved slot left of the filter switches. */
 .filter-head-actions {
   display: flex;

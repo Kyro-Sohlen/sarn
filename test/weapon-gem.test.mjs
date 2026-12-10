@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { parseItem } = require('../src/main/trade/item-parser.js');
-const { buildGemQuery, gemFilterRows, mapListing } = require('../src/main/trade/client.js');
+const { buildGemQuery, gemFilterRows, mapListing, marketPriceWarning } = require('../src/main/trade/client.js');
 const { uniqueDust } = require('../src/main/trade/dust.js');
 
 const rebuke = parseItem(fs.readFileSync(path.join(process.cwd(), 'test/fixtures/rebuke-vaal.txt'), 'utf8')).item;
@@ -75,6 +75,26 @@ test('gem corrupted search can be toggled for an uncorrupted gem', () => {
   );
   assert.equal(body.filters.misc_filters.filters.corrupted.option, 'true');
   assert.equal(body.type.option, 'Pyroclast Mine');
+});
+
+test('warns when ninja and live card prices are wildly different', () => {
+  const warning = marketPriceWarning({
+    ninjaChaos: 1,
+    offers: [{ unitChaos: 3 }, { unitChaos: 5 }, { unitChaos: 5 }],
+    volume: 0.1
+  });
+  assert.equal(warning.ninja, 1);
+  assert.equal(warning.trade, 5);
+  assert.equal(warning.count, 3);
+
+  assert.equal(
+    marketPriceWarning({
+      ninjaChaos: 10,
+      offers: [{ unitChaos: 9 }, { unitChaos: 10 }, { unitChaos: 11 }],
+      volume: 10
+    }),
+    null
+  );
 });
 
 test('imbued gems include their built-in support stat', () => {

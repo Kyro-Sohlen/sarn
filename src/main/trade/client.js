@@ -1393,6 +1393,32 @@ const offerCache = new Map();
 const round2 = (value) => Math.round(value * 100) / 100;
 
 /**
+ * Flag thin-market cards where the ninja line and the live exchange disagree.
+ * Ninja is still the headline price; this is a warning, not a silent override.
+ */
+function marketPriceWarning({ ninjaChaos, offers = [], volume = 0 } = {}) {
+  if (!Number.isFinite(ninjaChaos) || ninjaChaos <= 0) return null;
+  const values = offers
+    .map((offer) => offer.unitChaos)
+    .filter((value) => Number.isFinite(value) && value > 0)
+    .sort((a, b) => a - b);
+  if (values.length < 3) return null;
+  const middle = Math.floor(values.length / 2);
+  const median = values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+  if (!Number.isFinite(median) || median <= 0) return null;
+  const ratio = Math.max(ninjaChaos, median) / Math.min(ninjaChaos, median);
+  const threshold = volume < 1 ? 2.2 : 3;
+  if (ratio < threshold) return null;
+  return {
+    ninja: round2(ninjaChaos),
+    trade: round2(median),
+    count: values.length,
+    ratio: round2(ratio),
+    lowVolume: volume < 1
+  };
+}
+
+/**
  * Live buy-side offers: "chaos (or divine) that I pay" for "the item I want". Each
  * offer is a seller's asking price per unit; the cheapest is the buy price.
  */
@@ -1575,6 +1601,11 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
           if (offers.length) {
             cardMarket = {
               total: offers.length,
+              warning: marketPriceWarning({
+                ninjaChaos: ninja.chaos,
+                offers,
+                volume: ninja.volume
+              }),
               listings: offers.slice(0, LISTING_DEFAULT).map((offer, index) => ({
                 id: `card-${index}-${offer.account || 'seller'}`,
                 price: { amount: round2(offer.unit), currency: offer.currency, type: offer.currency },
@@ -1602,6 +1633,7 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
       return {
         ...base,
         ...cardMarket,
+        priceWarning: cardMarket.warning || null,
         currency: {
           id,
           name,
@@ -2732,6 +2764,7 @@ module.exports = {
   buildGemQuery,
   gemFilterRows,
   mapListing,
+  marketPriceWarning,
   buildMapQuery,
   resolveLeague,
   pickDefaultLeague,
