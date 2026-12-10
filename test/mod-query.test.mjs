@@ -214,3 +214,12 @@ test('a zero field does not turn a negative unique roll into a zero minimum', ()
   const group = { id: 'explicit.stat_4220027924', roll: -14, bounds: { min: -15, max: -10 } };
   assert.equal(groupMin(group, { rarity: 'unique' }, { [group.id]: 0 }, 0.9, false), -14);
 });
+
+test('unique property filters use the printed value, not a 90% threshold', () => {
+  const rows = propertyFilterRows(
+    { rarity: 'unique', itemClass: 'Gloves', defences: { armour: 112, evasion: 98 } },
+    {}
+  );
+  assert.equal(rows.find((row) => row.id === 'armour.ar')?.min, 112);
+  assert.equal(rows.find((row) => row.id === 'armour.ev')?.min, 98);
+});

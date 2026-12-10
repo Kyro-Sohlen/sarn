@@ -71,7 +71,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
     text,
     value,
     enabledByDefault,
-    { factor = 0.9, step = 1, format = (number) => String(number), minValue = null, footer = false, allowZero = false, minOnly = false } = {}
+    { factor = item.rarity === 'unique' ? 1 : 0.9, step = 1, format = (number) => String(number), minValue = null, footer = false, allowZero = false, minOnly = false } = {}
   ) => {
     if (!Number.isFinite(value) || value < 0) return;
     if (value === 0 && !allowZero) return;
@@ -741,7 +741,7 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wan
         if (!Number.isFinite(mins[filter.id])) {
           filter.min =
             item && item.rarity === 'unique'
-              ? uniqueDefaultMin(filter.roll, { min, max })
+              ? Math.floor(filter.roll)
               : min;
         }
         if (!Number.isFinite(maxs[filter.id])) {
@@ -761,7 +761,7 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wan
     if (!Number.isFinite(mins[filter.id])) {
       filter.min =
         item && item.rarity === 'unique'
-          ? uniqueDefaultMin(filter.roll, { min, max })
+          ? Math.floor(filter.roll)
           : min;
     }
     if (!Number.isFinite(maxs[filter.id])) {
