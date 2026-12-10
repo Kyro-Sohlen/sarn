@@ -1418,8 +1418,12 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
  * Pseudo totals use a 15% margin (their market is broad); ranged explicit mods
  * start on the item's own roll inside the affix band.
  */
-function uniqueDefaultMin(roll, bounds) {
+function uniqueDefaultMin(roll, bounds, { corrupted = false } = {}) {
   if (!Number.isFinite(roll)) return null;
+  // PoE2 0.5 corruption multiplies the existing unique roll by 78–122%, so a
+  // corrupted roll can sit outside the printed normal range. Never clamp it
+  // back into that range.
+  if (corrupted) return roll < 0 ? Math.ceil(roll) : Math.max(1, Math.floor(roll));
   // Negative resistance/attribute rolls are not "at least 1". The trade stat is
   // stored as a signed number, so keep the sign and start at the item's roll.
   if (roll < 0) {
@@ -1444,7 +1448,7 @@ function groupMin(group, item, mins, margin, rangeMin) {
     // serializes as 0; treat that as "use the item's negative roll" instead of
     // silently turning -14% cold resistance into a 0 minimum.
     if (group.roll < 0 && override === 0) {
-      return uniqueDefaultMin(group.roll, group.bounds);
+      return uniqueDefaultMin(group.roll, group.bounds, { corrupted: group.corrupted });
     }
     return Math.round(override);
   }
@@ -1457,7 +1461,7 @@ function groupMin(group, item, mins, margin, rangeMin) {
   // tier's floor; the widen step can deliberately fall back to the band.
   if (item.rarity === 'unique') {
     if (rangeMin && group.bounds) return Math.floor(group.bounds.min);
-    return uniqueDefaultMin(group.roll, group.bounds);
+    return uniqueDefaultMin(group.roll, group.bounds, { corrupted: group.corrupted });
   }
 
   // "This affix band and better": the lowest roll of the tier the item rolled.
@@ -2675,6 +2679,12 @@ async function priceCheck({
   });
   const heistGroups = blueprintGroups(item);
   grouped.push(...heistGroups);
+  if (game === 'poe2' && item.rarity === 'unique' && item.corrupted) {
+    for (const group of grouped) {
+      group.corrupted = true;
+      group.bounds = null;
+    }
+  }
 
   // undefined = first look at this item, so tick the valuable rows; an explicit
   // array (even empty) is the user's own choice. Only rares get defaults: a
