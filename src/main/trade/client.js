@@ -934,7 +934,12 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem) {
           : null;
       rows.push({
         type,
-        label: labels.get(normalizeText(text)) || type,
+        // GGG returns corruption enhancements in enchantMods. On a corrupted
+        // listing they are corruption lines, not ordinary enchants.
+        label:
+          type === 'enchant' && (parsedItem?.corrupted || listingItem.corrupted)
+            ? 'corrupted'
+            : labels.get(normalizeText(text)) || type,
         text,
         value,
         mine: mine === undefined ? null : mine,
@@ -1378,6 +1383,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
     if (mod.bounds) group.bands.push({ min: mod.bounds.min * factor, max: mod.bounds.max * factor });
     if (Array.isArray(mod.parts) && mod.parts.length) group.parts.push(...mod.parts);
     group.mods.push(mod);
+    if (stat.id.startsWith('rune.')) group.rune = true;
     if (presence) group.presence = true;
     if (stat.confidence === 'ocr-fuzzy') group.fuzzy = true;
   }
@@ -1387,7 +1393,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
     group.fractured = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'fractured');
     group.implicitOnly = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'implicit');
     const labels = [...new Set(group.mods.map((mod) => mod.label).filter(Boolean))];
-    group.label = labels.length === 1 ? labels[0] : null;
+    group.label = group.rune ? 'rune' : labels.length === 1 ? labels[0] : null;
     // Trade stats use the "increased" form even for "reduced" modifiers. The
     // query needs a negative value range; the UI keeps the printed text.
     group.negated =

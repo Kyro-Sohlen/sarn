@@ -1222,7 +1222,7 @@
 }
 
 .stat-row-corrupted .stat-name {
-  color: #8888ff;
+  color: #b0d8e8;
 }
 
 .stat-row-fractured .stat-name {
@@ -1254,7 +1254,12 @@
 }
 
 .game-poe1.stat-row-corrupted .stat-name {
-  color: #ef7373;
+  color: #d20000;
+}
+
+.mod-tag-corrupted {
+  color: #d20000;
+  border-color: rgba(210, 0, 0, 0.5);
 }
 
 .stat-tier-enchant {
