@@ -2244,6 +2244,7 @@ async function priceCheck({
   exactBase,
   fracturedOnly = false,
   corruptedOnly = false,
+  socketEnabled = false,
   fromOcr = false,
   previewOnly = false,
   maxs = {},
@@ -2750,11 +2751,11 @@ async function priceCheck({
     ...(Number.isFinite(mins['misc.ilvl'])
       ? [{ id: 'misc.ilvl', min: Math.round(mins['misc.ilvl']), max: Number.isFinite(maxs['misc.ilvl']) ? Math.round(maxs['misc.ilvl']) : null }]
       : []),
-    ...(item.sockets?.length
+    ...(socketEnabled && item.sockets?.length
       ? [{
           id: 'socket.count',
           min: Number.isFinite(mins['socket.count']) ? Math.round(mins['socket.count']) : item.sockets.length,
-          max: Number.isFinite(mins['socket.count']) ? Math.round(mins['socket.count']) : item.sockets.length
+          max: null
         }]
       : []),
     ...heistGroups

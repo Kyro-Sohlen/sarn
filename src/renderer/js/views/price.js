@@ -649,8 +649,15 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const socketValue = Number.isFinite(ctx.mins?.['socket.count'])
     ? ctx.mins['socket.count']
     : item.sockets?.length;
+  const socketOn = Boolean(ctx.socketEnabled);
   const socketEditor = Number.isFinite(socketValue)
-    ? `<span class="inline-ilvl" title="Click the number to change the socket filter">sockets <input class="inline-ilvl-input" type="number" min="0" max="10" step="1" value="${esc(socketValue)}" data-min="socket.count" aria-label="Socket Count" /></span>`
+    ? `<span class="inline-socket ${socketOn ? 'is-on' : ''}">
+         <button class="socket-check" data-action="socket-filter" aria-pressed="${socketOn}" title="${socketOn ? 'Disable socket filter' : 'Enable socket filter'}">
+           <svg class="icon"><use href="#i-check" /></svg>
+         </button>
+         <span title="Minimum sockets — higher socket counts are allowed">sockets</span>
+         <input class="inline-ilvl-input" type="number" min="0" max="10" step="1" value="${esc(socketValue)}" data-min="socket.count" aria-label="Minimum Socket Count" ${socketOn ? '' : 'disabled'} />
+       </span>`
     : '';
   const subtitle = [esc(kind), ilvlEditor, socketEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
   const icon = result.icon
@@ -844,6 +851,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="edit-item"]').forEach((button) => {
     button.addEventListener('click', () => ctx.editManual && ctx.editManual());
+  });
+
+  panel.querySelectorAll('[data-action="socket-filter"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleSocketFilter && ctx.toggleSocketFilter());
   });
 
   panel.querySelectorAll('[data-action="mode-base"]').forEach((button) => {

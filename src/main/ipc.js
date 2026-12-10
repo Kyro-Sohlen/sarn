@@ -232,6 +232,7 @@ function registerIpc(ctx) {
       const exactBase = payload.exactBase === true ? true : payload.exactBase === false ? false : undefined;
       const fracturedOnly = payload.fracturedOnly === true;
       const corruptedOnly = payload.corruptedOnly === true;
+      const socketEnabled = payload.socketEnabled === true;
       const mins = {};
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
@@ -268,6 +269,7 @@ function registerIpc(ctx) {
         exactBase,
         fracturedOnly,
         corruptedOnly,
+        socketEnabled,
         previewOnly,
         onParsed: (preview) => {
           if (event.sender && !event.sender.isDestroyed()) {

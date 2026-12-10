@@ -14,6 +14,7 @@ const ctx = {
   tradeStep: '',
   disabledFilters: [],
   enabledIds: [],
+  socketEnabled: false,
   mins: {},
   openListings: new Set(),
   busy: null,
@@ -34,6 +35,7 @@ const ctx = {
   widen,
   loadMore,
   toggleFilter,
+  toggleSocketFilter,
   toggleListing,
   setMin,
   setMinLive,
@@ -495,6 +497,7 @@ function manualPrice() {
   ctx.mode = 'stats';
   ctx.savedStats = null;
   ctx.enabledIds = undefined;
+  ctx.socketEnabled = false;
   ctx.mins = {};
   ctx.maxs = {};
   ctx.parts = {};
@@ -655,6 +658,7 @@ function applyOptions(opts) {
   }
   if ('fracturedOnly' in opts) ctx.fracturedOnly = Boolean(opts.fracturedOnly);
   if ('corruptedOnly' in opts) ctx.corruptedOnly = Boolean(opts.corruptedOnly);
+  if ('socketEnabled' in opts) ctx.socketEnabled = Boolean(opts.socketEnabled);
   if ('widenLevel' in opts) ctx.widenLevel = Number(opts.widenLevel) || 0;
   if ('listingLimit' in opts) ctx.listingLimit = Number(opts.listingLimit) || 20;
   if (typeof opts.itemText === 'string') ctx.lastItemText = opts.itemText;
@@ -714,7 +718,8 @@ async function runCheck() {
       listingLimit: ctx.listingLimit || 20,
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
-      corruptedOnly: ctx.corruptedOnly
+      corruptedOnly: ctx.corruptedOnly,
+      socketEnabled: ctx.socketEnabled
     });
 
     ctx.trade = result;
@@ -797,6 +802,12 @@ function toggleFilter(id) {
   else enabled.add(id);
   ctx.enabledIds = [...enabled];
   markDirty();
+}
+
+function toggleSocketFilter() {
+  ctx.socketEnabled = !ctx.socketEnabled;
+  markDirty();
+  void runCheck();
 }
 
 function setMin(id, value) {
@@ -951,6 +962,7 @@ window.sarn.onPriceBegin((payload) => {
   ctx.mins = {};
   ctx.maxs = {};
   ctx.enabledIds = undefined;
+  ctx.socketEnabled = false;
   ctx.exactBase = undefined;
   ctx.mode = 'stats';
   ctx.savedStats = undefined;
