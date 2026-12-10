@@ -189,8 +189,13 @@ becomes a fake filter.
 
 `item_bases` stores queryable armour/evasion/energy-shield/ward ranges, block
 chance, movement penalty, weapon damage/attack speed/crit/range, requirements,
-socket limit, tags and the full raw `properties_json`. Spawn eligibility is exact
-through `modifier_weight_tags` and the `base_eligible_mods` view.
+socket limit, base implicit and implicit IDs, tags and the full raw
+`properties_json`. Spawn eligibility is exact through `modifier_weight_tags` and
+the `base_eligible_mods` view.
+
+Experimental bases (`experimental_base` tag, 63 bases) are searched by exact base
+for rare items. Their base implicit is part of the base identity, not a
+throwaway stat filter.
 
 ## Source limitations
 

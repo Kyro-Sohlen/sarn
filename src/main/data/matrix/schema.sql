@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS item_bases (
   ward_max REAL,
   block_chance REAL,
   movement_penalty REAL,
+  implicit TEXT,
+  implicit_ids_json TEXT NOT NULL DEFAULT '[]',
   damage_min REAL,
   damage_max REAL,
   attack_speed REAL,

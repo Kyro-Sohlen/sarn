@@ -9,6 +9,7 @@ Source: `repoe-fork/pob-data` (Path of Building's current data export).
 - JSON matrix: **56,070 actual mod entries** (the rest are non-mod map/scalability metadata)
 - Runtime SQLite matrix: **56,247 modifiers across 27 domains** (includes generated cluster templates)
 - Item bases: **1,108** (1,106 source bases + 2 explicitly flagged synthetic bases)
+- Experimental bases: **63**, all with stored base implicits and exact-base rare searches
 - Unique items: **1,326** (one malformed source entry skipped)
 - Unique modifiers: **18,761** structured rows, including variant-specific links, conditions, min/max and parts
 - Trade-stat links: **118,899** across explicit, implicit, fractured, crafted, scourge and enchant

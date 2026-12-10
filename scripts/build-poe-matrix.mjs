@@ -46,6 +46,8 @@ for (const file of fs.readdirSync(path.join(ROOT, 'Bases')).filter((name) => nam
       subType: info.subType || null,
       tags: info.tags || {},
       requirements: info.req || [],
+      implicit: info.implicit || null,
+      implicitIds: info.implicitIds || [],
       implicitModTypes: info.implicitModTypes || []
     });
   }

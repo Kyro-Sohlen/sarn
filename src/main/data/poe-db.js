@@ -69,6 +69,8 @@ function loadBases() {
           subType: item.subType || null,
           tags: item.tags || {},
           req: item.requirements || [],
+          implicit: item.implicit || null,
+          implicitIds: item.implicitIds || [],
           implicitModTypes: item.implicitModTypes || []
         }
       ])

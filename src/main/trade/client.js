@@ -1799,6 +1799,19 @@ async function priceCheck({
     item.baseClass = baseInfo.type || null;
   }
 
+  // Experimental bases (Anarchic Spiritblade, Pneumatic Dagger, Alternating
+  // Sceptre) carry their value in the base implicit. Searching the whole weapon
+  // category would throw that away, so those rares search their exact base.
+  const specialBase = Boolean(baseInfo?.tags?.experimental_base);
+  const baseImplicitKey = (text) =>
+    String(text || '')
+      .toLowerCase()
+      .replace(/\(?-?\d+(?:\.\d+)?\s*[-\u2013]\s*-?\d+(?:\.\d+)?\)?/g, '#')
+      .replace(/-?\d+(?:\.\d+)?/g, '#')
+      .replace(/[^a-z#]+/g, ' ')
+      .trim();
+  const baseImplicitText = baseInfo?.implicit ? baseImplicitKey(baseInfo.implicit) : null;
+
   // Local SQLite matrix: base, unique candidates and exact stat domains, before
   // any trade request. Recognition only attaches metadata; parsed mods stay.
   let matrixRecognition = null;
@@ -1987,7 +2000,18 @@ async function priceCheck({
   const resolutions = isWarrant || fixedConditionalUnique
     ? []
     : item.mods
-        .filter((mod) => !mod.unscalable)
+        .filter((mod) => {
+          if (mod.unscalable) return false;
+          if (
+            specialBase &&
+            mod.type === 'implicit' &&
+            baseImplicitText &&
+            baseImplicitKey(mod.text) === baseImplicitText
+          ) {
+            return false;
+          }
+          return true;
+        })
         .map((mod) => {
           // Normal stat searches use the explicit version of a fractured/crafted
           // affix. The fractured/crafted ids belong to base search only.
@@ -2093,7 +2117,7 @@ async function priceCheck({
   const useExactBase = isMap
     ? false
     : exactBase === undefined
-      ? item.rarity === 'magic' || item.rarity === 'normal' || /jewel/i.test(item.itemClass || '')
+      ? item.rarity === 'magic' || item.rarity === 'normal' || specialBase || /jewel/i.test(item.itemClass || '')
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };

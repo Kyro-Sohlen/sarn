@@ -87,7 +87,7 @@ async function waitForSnip(beforeHash, timeoutMs = 25000) {
  * Opens the Windows snipping overlay, waits for the selected image and returns a
  * 2× PNG path so the OCR sees the same enlarged pixels as the auto capture.
  */
-async function captureSnip() {
+async function captureSnipFiles() {
   // Launch first. Reading the clipboard image before this took long enough for
   // the game to lose focus and collapse the advanced tooltip before Windows
   // froze the screen.
@@ -97,28 +97,39 @@ async function captureSnip() {
   // Let the clipboard image settle before OCR.
   await new Promise((resolve) => setTimeout(resolve, 700));
   const size = image.getSize();
-  const larger = image.resize({
-    width: Math.round(size.width * 3),
-    height: Math.round(size.height * 3),
-    quality: 'best'
-  });
-  const file = path.join(app.getPath('userData'), 'ocr-snip.png');
-  fs.writeFileSync(file, larger.toPNG());
-  return file;
+  const files = [];
+  for (const scale of [2, 3, 1.5]) {
+    const larger = image.resize({
+      width: Math.round(size.width * scale),
+      height: Math.round(size.height * scale),
+      quality: 'best'
+    });
+    const file = path.join(app.getPath('userData'), `ocr-snip-${scale}x-${Date.now()}-${process.pid}.png`);
+    fs.writeFileSync(file, larger.toPNG());
+    files.push(file);
+  }
+  return files;
+}
+
+async function captureSnip() {
+  const files = await captureSnipFiles();
+  return files[0];
 }
 
 async function readSnipItemText() {
-  const file = await captureSnip();
+  const files = await captureSnipFiles();
   try {
-    return await ocr.readImageItemText(file);
+    return await ocr.readImageItemTexts(files);
   } finally {
-    try {
-      fs.unlinkSync(file);
-    } catch {
-      /* disposable */
+    for (const file of files) {
+      try {
+        fs.unlinkSync(file);
+      } catch {
+        /* disposable */
+      }
     }
   }
 }
 
-module.exports = { captureSnip, readSnipItemText, readClipboardImage };
+module.exports = { captureSnip, captureSnipFiles, readSnipItemText, readClipboardImage };
 

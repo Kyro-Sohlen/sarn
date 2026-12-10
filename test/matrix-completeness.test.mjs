@@ -52,3 +52,12 @@ test('exact base eligibility view is populated', () => {
   assert.ok(count('SELECT COUNT(*) n FROM base_eligible_mods') > 0);
   assert.equal(count('SELECT COUNT(*) n FROM modifier_weight_tags'), 73992);
 });
+
+test('every experimental base has its implicit stored', () => {
+  const experimental = count("SELECT COUNT(*) n FROM item_bases WHERE json_extract(tags_json,'$.experimental_base')=1");
+  assert.equal(experimental, 63);
+  assert.equal(
+    count("SELECT COUNT(*) n FROM item_bases WHERE json_extract(tags_json,'$.experimental_base')=1 AND (implicit IS NULL OR implicit='')"),
+    0
+  );
+});

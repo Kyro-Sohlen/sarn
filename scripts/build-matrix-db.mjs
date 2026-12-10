@@ -21,8 +21,8 @@ const insertGame = db.prepare('INSERT OR IGNORE INTO games(id, name) VALUES (?, 
 const insertClass = db.prepare('INSERT OR IGNORE INTO item_classes(game_id, name) VALUES (?, ?)');
 const insertTag = db.prepare('INSERT OR IGNORE INTO tags(name) VALUES (?)');
 const insertBase = db.prepare(`
-  INSERT INTO item_bases(game_id, name, class_id, sub_type, drop_level, req_level, req_str, req_dex, req_int, armour_min, armour_max, evasion_min, evasion_max, energy_shield_min, energy_shield_max, ward_min, ward_max, block_chance, movement_penalty, damage_min, damage_max, attack_speed, crit_chance, weapon_range, socket_limit, properties_json, influence_tags_json, tags_json, is_synthetic)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO item_bases(game_id, name, class_id, sub_type, drop_level, req_level, req_str, req_dex, req_int, armour_min, armour_max, evasion_min, evasion_max, energy_shield_min, energy_shield_max, ward_min, ward_max, block_chance, movement_penalty, implicit, implicit_ids_json, damage_min, damage_max, attack_speed, crit_chance, weapon_range, socket_limit, properties_json, influence_tags_json, tags_json, is_synthetic)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const insertBaseTag = db.prepare('INSERT OR IGNORE INTO item_base_tags(base_id, tag_id) VALUES (?, ?)');
 const insertRarity = db.prepare(`
@@ -190,6 +190,7 @@ for (const file of fs.readdirSync(path.join(ROOT, 'Bases')).filter((name) => nam
       armour.EnergyShieldBaseMin ?? null, armour.EnergyShieldBaseMax ?? null,
       armour.WardBaseMin ?? null, armour.WardBaseMax ?? null,
       armour.BlockChance ?? null, armour.MovementPenalty ?? null,
+      info.implicit ?? null, JSON.stringify(info.implicitIds || []),
       weapon.PhysicalMin ?? null, weapon.PhysicalMax ?? null,
       weapon.AttackRateBase ?? null, weapon.CritChanceBase ?? null, weapon.Range ?? null,
       info.socketLimit ?? null,
@@ -359,7 +360,9 @@ function ensureUniqueBase(baseName, file) {
   const tagsObject = { [tagName]: true, default: true };
   insertBase.run(
     'poe1', baseName, classId, null, null, 0, 0, 0, 0,
-    null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+    null, null, null, null, null, null, null, null, null, null,
+    null, '[]',
+    null, null, null, null, null,
     null,
     JSON.stringify({}), JSON.stringify({}), JSON.stringify(tagsObject), 1
   );

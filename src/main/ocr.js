@@ -260,6 +260,28 @@ async function readImageItemText(file) {
   return buildFromFile(path.resolve(file), catalog);
 }
 
+/** OCR several encodings of the same tooltip and keep the most complete parse. */
+async function readImageItemTexts(files) {
+  const { parseItem } = require('./trade/item-parser');
+  const catalog = await loadCatalog();
+  let best = null;
+  let lastError = null;
+  for (const file of files) {
+    try {
+      const text = await buildFromFile(path.resolve(file), catalog);
+      const parsed = parseItem(text);
+      const score = parsed.ok
+        ? parsed.item.mods.length + (parsed.item.name ? 3 : 0) + (parsed.item.rarity === 'unique' ? 2 : 0)
+        : 0;
+      if (!best || score > best.score) best = { text, score };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!best) throw lastError || new Error('No item tooltip found in the selection.');
+  return best.text;
+}
+
 async function readScreenItemText() {
   const { parseItem } = require('./trade/item-parser');
   const attempts = [
@@ -311,5 +333,6 @@ module.exports = {
   ocrImageDetailed,
   buildItemText,
   readImageItemText,
+  readImageItemTexts,
   readScreenItemText
 };
