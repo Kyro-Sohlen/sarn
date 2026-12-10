@@ -292,36 +292,22 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
     if (enabled) addStat(id, { min: count, max: count });
   }
 
-  const ilvlEnabled = enabledFor(enabledIds, 'cluster_ilvl', pinIlvl);
-  if (pinIlvl) {
-    filters.push({
-      id: 'cluster_ilvl',
-      text: 'Item Level',
-      display: `Item Level ≥ 84${ilvl === null ? ' (ilvl not printed)' : ''}`,
-      enabled: ilvlEnabled,
-      min: null,
-      max: null,
-      bounds: null,
-      implicit: false,
-      fractured: false,
-      pseudo: false,
-      tier: null,
-      cluster: true
-    });
-  }
+  const ilvlMin = Number.isFinite(mins['misc.ilvl'])
+    ? Math.round(mins['misc.ilvl'])
+    : pinIlvl
+      ? 84
+      : ilvl;
 
   const query = {
     status: { option: 'available' },
     type: item.baseType,
     stats: [{ type: 'and', filters: statFilters }],
     filters: {
-      type_filters: { filters: { category: { option: 'jewel' } } }
+      type_filters: { filters: { category: { option: 'jewel' } } },
+      ...(Number.isFinite(ilvlMin) ? { misc_filters: { filters: { ilvl: { min: ilvlMin } } } } : {})
     }
   };
   if (item.rarity === 'unique' && item.name) query.name = item.name;
-  if (pinIlvl && ilvlEnabled) {
-    query.filters.misc_filters = { filters: { ilvl: { min: 84 } } };
-  }
 
   return {
     query,
@@ -333,7 +319,7 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
         size,
         passives: passiveCount,
         archetype: rule ? rule.archetype : null,
-        ilvl,
+        ilvl: ilvlMin,
         high: Boolean(rule && rule.high)
       }
     }
