@@ -384,7 +384,10 @@
 .currency-name {
   flex: 1 1 auto;
   min-width: 0;
-  padding-top: 2px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -403,10 +406,6 @@
   align-items: flex-end;
   gap: 2px;
   text-align: right;
-}
-
-.currency-side .price-alert {
-  max-width: 290px;
 }
 
 .currency-title-row {

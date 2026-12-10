@@ -503,17 +503,17 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
           }
           ${stackLine}
           ${detail ? `<div class="muted small">${detail}</div>` : ''}
-          ${
-            result.priceWarning
-              ? `<div class="price-alert">
-                   Price sources disagree: poe.ninja ${esc(result.priceWarning.ninja)} chaos each ·
-                   live best ${esc(result.priceWarning.best)} chaos ·
-                   live median ${esc(result.priceWarning.trade)} chaos (${esc(result.priceWarning.count)} offers)
-                 </div>`
-              : ''
-          }
         </div>
       </div>
+      ${
+        result.priceWarning
+          ? `<div class="price-alert">
+               Price sources disagree: poe.ninja ${esc(result.priceWarning.ninja)} chaos each ·
+               live best ${esc(result.priceWarning.best)} chaos ·
+               live median ${esc(result.priceWarning.trade)} chaos (${esc(result.priceWarning.count)} offers)
+             </div>`
+          : ''
+      }
     </section>`;
   }
 
