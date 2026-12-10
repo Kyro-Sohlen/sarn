@@ -2563,6 +2563,25 @@ async function priceCheck({
           if (effective.type === 'unknown') {
             return { mod: effective, stat: null };
           }
+          // On a PoE2 base with no implicit of its own, an implicit line is
+          // normally a socketed rune/soul core. GGG indexes those in the rune
+          // group, not the base-implicit group.
+          if (
+            game === 'poe2' &&
+            effective.type === 'implicit' &&
+            !effective.statId &&
+            !(baseImplicitText && baseImplicitKey(effective.text) === baseImplicitText)
+          ) {
+            const runeStat = resolveMod(effective, stats.index, 'rune', {
+              preferLocal: false,
+              game,
+              ocr: fromOcr,
+              fuzzyPool: ocrFuzzyPool
+            });
+            if (runeStat) {
+              return { mod: { ...effective, type: 'rune', label: 'rune' }, stat: runeStat };
+            }
+          }
           if (effective.statId) {
             const stat = stats.byId.get(effective.statId);
             return {
@@ -2651,18 +2670,10 @@ async function priceCheck({
           })()
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? (() => {
-              const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4);
-              // Fractured affixes are normal explicit stats in the default
-              // search. Keep them selected even when they are not in the top N.
-              const fractured = grouped
-                .filter((group) => group.mods.some((mod) => mod.sourceType === 'fractured'))
-                .map((group) => group.id);
-              // Corruption enhancements are a distinct, valuable part of the
-              // item and must be part of the default search.
-              const corrupted = grouped
-                .filter((group) => group.mods.some((mod) => mod.label === 'corrupted'))
-                .map((group) => group.id);
-              return [...new Set([...corrupted, ...ids, ...fractured])];
+              // Every parsed affix and implicit is a searchable stat. Leaving
+              // implicit socketable lines unchecked made soul cores and runes
+              // look unrecognised.
+              return [...new Set(grouped.map((group) => group.id))];
             })()
           : []
       : enabledIds;
