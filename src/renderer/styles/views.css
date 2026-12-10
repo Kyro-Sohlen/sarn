@@ -1206,8 +1206,8 @@
 }
 
 .stat-tier-rune {
-  color: #d8b56a;
-  border-color: rgba(216, 181, 106, 0.46);
+  color: #b0d8e8;
+  border-color: rgba(176, 216, 232, 0.5);
 }
 
 .stat-tier-desecrated,
@@ -1232,9 +1232,12 @@
 .stat-row-implicit .stat-name,
 .stat-row-prefix .stat-name,
 .stat-row-suffix .stat-name,
-.stat-row-unique .stat-name,
-.stat-row-rune .stat-name {
+.stat-row-unique .stat-name {
   color: #8888ff;
+}
+
+.stat-row-rune .stat-name {
+  color: #b0d8e8;
 }
 
 .stat-row-crafted .stat-name,
