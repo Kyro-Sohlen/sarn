@@ -2742,7 +2742,13 @@ async function priceCheck({
   const useExactBase = isMap
     ? false
     : exactBase === undefined
-      ? item.rarity === 'magic' || item.rarity === 'normal' || specialBase || /jewel/i.test(item.itemClass || '')
+      ? item.rarity === 'magic' ||
+        item.rarity === 'normal' ||
+        specialBase ||
+        /jewel/i.test(item.itemClass || '') ||
+        // A base's granted skill is part of its identity: Withered Wand is
+        // Chaos Bolt, a different wand base is a different skill.
+        (game === 'poe2' && Array.isArray(item.grantedSkills) && item.grantedSkills.length > 0)
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot, game);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, game };
