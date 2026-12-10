@@ -377,6 +377,38 @@
   min-width: 0;
 }
 
+.currency-head {
+  align-items: flex-start;
+}
+
+.currency-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.currency-side {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.currency-side .price-alert {
+  max-width: 290px;
+}
+
 .currency-title-row {
   display: flex;
   align-items: baseline;

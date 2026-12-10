@@ -488,21 +488,19 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
 
     return `
     <section class="card">
-      <div class="item-head">
+      <div class="item-head currency-head">
         ${c.icon ? `<img class="item-icon" src="${esc(c.icon)}" alt="" title="${esc(title)}" />` : ''}
-        <div class="item-meta">
-          <div class="currency-title-row">
-            <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
-            ${
-              c.source === 'base'
-                ? '<div class="muted small">Reference currency</div>'
-                : `<div class="item-price"><span class="muted small">Buy ≈</span> <strong>${value}</strong>${
-                    unitIcon
-                      ? `<img class="coin" src="${esc(unitIcon)}" alt="" title="${unitName}" />`
-                      : ''
-                  } <span class="muted small">each</span></div>`
-            }
-          </div>
+        <div class="currency-name rarity-${esc(item.rarity)}">${esc(title)}</div>
+        <div class="currency-side">
+          ${
+            c.source === 'base'
+              ? '<div class="muted small">Reference currency</div>'
+              : `<div class="item-price"><span class="muted small">Buy ≈</span> <strong>${value}</strong>${
+                  unitIcon
+                    ? `<img class="coin" src="${esc(unitIcon)}" alt="" title="${unitName}" />`
+                    : ''
+                } <span class="muted small">each</span></div>`
+          }
           ${stackLine}
           ${detail ? `<div class="muted small">${detail}</div>` : ''}
           ${
