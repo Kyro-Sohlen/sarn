@@ -33,7 +33,8 @@
     "data:poe2": "node scripts/pull-poe2-data.mjs && node scripts/pull-poe2-game-data.mjs && node scripts/build-poe2-matrix-db.mjs && node scripts/audit-poe2-matrix.mjs",
     "audit:poe2": "node scripts/audit-poe2-matrix.mjs",
     "audit:uniques": "node scripts/audit-unique-catalog.mjs",
-    "data:update": "node scripts/update-poe-data.mjs"
+    "data:update": "node scripts/update-poe-data.mjs",
+    "build:installer": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1"
   },
   "build": {
     "appId": "net.sarn.overlay",
