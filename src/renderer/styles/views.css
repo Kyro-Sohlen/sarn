@@ -1084,6 +1084,14 @@
   min-width: 0;
 }
 
+.stat-range-fields.is-single {
+  justify-content: flex-end;
+}
+
+.stat-range-fields.is-single .stat-number {
+  width: 62px;
+}
+
 .stat-tier {
   display: inline-block;
   margin-left: 5px;

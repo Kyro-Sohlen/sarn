@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
-const { groupFilters } = require('../src/main/trade/client.js');
+const { groupFilters, propertyFilterRows } = require('../src/main/trade/client.js');
 const { normalizeText } = require('../src/main/trade/stats.js');
 
 test('reduced modifiers query the increased stat as a negative max', () => {
@@ -46,6 +46,56 @@ test('base mode searches the exact base type, not the category', () => {
   );
   assert.equal(body.query.type, 'Opal Wand');
   assert.equal(body.query.filters, undefined);
+});
+
+test('unidentified items only search unidentified listings', () => {
+  const rare = buildQuery(
+    {
+      rarity: 'rare',
+      baseType: 'Vaal Regalia',
+      tradeBase: 'Vaal Regalia',
+      itemClass: 'Body Armours',
+      unidentified: true,
+      mods: []
+    },
+    [],
+    { category: 'armour.chest' }
+  );
+  assert.equal(rare.query.name, undefined);
+  assert.equal(rare.query.filters.misc_filters.filters.identified.option, 'false');
+  assert.equal(rare.query.filters.type_filters.filters.category.option, 'armour.chest');
+  assert.equal(rare.query.filters.type_filters.filters.rarity.option, 'rare');
+
+  const unique = buildQuery(
+    {
+      rarity: 'unique',
+      name: 'Twyzel',
+      baseType: 'Blasting Wand',
+      tradeBase: 'Blasting Wand',
+      itemClass: 'Wands',
+      unidentified: true,
+      mods: []
+    },
+    []
+  );
+  assert.equal(unique.query.name, undefined);
+  assert.equal(unique.query.filters.misc_filters.filters.identified.option, 'false');
+  assert.equal(unique.query.filters.type_filters.filters.rarity.option, 'unique');
+});
+
+test('DPS filters are integers while attack speed and crit keep decimals', () => {
+  const rows = propertyFilterRows({
+    itemClass: 'Wands',
+    weapon: { dps: 159.5, aps: 1.39, crit: 6.93 },
+    affixes: { maxPrefixes: 3, emptyPrefixes: 1, emptySuffixes: 2 }
+  });
+  const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
+  assert.equal(byId['weapon.dps'].step, 1);
+  assert.equal(byId['weapon.pdps']?.step ?? 1, 1);
+  assert.equal(byId['weapon.aps'].step, 0.01);
+  assert.equal(byId['weapon.crit'].step, 0.01);
+  assert.equal(byId['pseudo.pseudo_number_of_empty_prefix_mods'].minOnly, true);
+  assert.equal(byId['pseudo.pseudo_number_of_empty_suffix_mods'].minOnly, true);
 });
 
 test('cluster jewels use the inline item level in the query', () => {

@@ -363,12 +363,16 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         ? enabled
           ? dualHandleInput
           : ''
-        : `<span class="stat-range-fields">
+        : `<span class="stat-range-fields ${filter.minOnly ? 'is-single' : ''}">
              <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" step="${filter.step || 1}" value="${value}"
                data-min="${esc(filter.id)}" placeholder="min" ${enabled ? '' : 'disabled'}
                title="${outsideBand ? 'Outside this affix tier — the search still uses this value' : 'Minimum accepted value'}" />
-             <input class="stat-number" type="number" step="${filter.step || 1}" value="${Number.isFinite(maxValue) ? maxValue : ''}"
-               data-max="${esc(filter.id)}" placeholder="MAX" ${enabled ? '' : 'disabled'} title="Maximum accepted value (leave empty for unlimited)" />
+             ${
+               filter.minOnly
+                 ? ''
+                 : `<input class="stat-number" type="number" step="${filter.step || 1}" value="${Number.isFinite(maxValue) ? maxValue : ''}"
+               data-max="${esc(filter.id)}" placeholder="MAX" ${enabled ? '' : 'disabled'} title="Maximum accepted value (leave empty for unlimited)" />`
+             }
            </span>`
       : '';
 

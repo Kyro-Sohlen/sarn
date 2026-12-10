@@ -101,11 +101,6 @@ function buildQuery(
     // 77 unique names exist on more than one base (Precursor's Emblem on five
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
     if (withBase && tradeBase && !isMap) query.type = tradeBase;
-    if (item.unidentified) {
-      query.filters = query.filters || {};
-      query.filters.type_filters = { filters: { rarity: { option: 'unique' } } };
-      misc.identified = { option: 'false' };
-    }
 
     if (variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
     else if (variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
@@ -162,6 +157,19 @@ function buildQuery(
     query.filters = query.filters || {};
     query.filters.type_filters = query.filters.type_filters || { filters: {} };
     query.filters.type_filters.filters.rarity = { option: 'unique' };
+  }
+
+  // Unidentified items are their own market, and on uniques it can be the more
+  // valuable one. Never let an unidentified item mix with identified listings.
+  if (item.unidentified) {
+    misc.identified = { option: 'false' };
+    const rarity = String(item.rarity || '').toLowerCase();
+    if (!isMap && ['unique', 'rare', 'magic', 'normal'].includes(rarity)) {
+      query.filters = query.filters || {};
+      query.filters.type_filters = query.filters.type_filters || { filters: {} };
+      query.filters.type_filters.filters = query.filters.type_filters.filters || {};
+      query.filters.type_filters.filters.rarity = { option: rarity };
+    }
   }
 
   if (Object.keys(misc).length) {

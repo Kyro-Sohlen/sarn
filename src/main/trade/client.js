@@ -70,7 +70,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
     text,
     value,
     enabledByDefault,
-    { factor = 0.9, step = 1, format = (number) => String(number), minValue = null, footer = false, allowZero = false } = {}
+    { factor = 0.9, step = 1, format = (number) => String(number), minValue = null, footer = false, allowZero = false, minOnly = false } = {}
   ) => {
     if (!Number.isFinite(value) || value < 0) return;
     if (value === 0 && !allowZero) return;
@@ -99,6 +99,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
       linkGroup: null,
       property: true,
       footer,
+      minOnly,
       step
     });
   };
@@ -138,9 +139,9 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
 
   const weapon = item.weapon || {};
   const weaponDefault = !ocr;
-  add('weapon.dps', 'Total DPS', weapon.dps, weaponDefault, { factor: 0.97, step: 0.1 });
-  add('weapon.pdps', 'Phys. DPS', weapon.pdps, false, { factor: 0.97, step: 0.1 });
-  add('weapon.edps', 'Ele. DPS', weapon.edps, false, { factor: 0.97, step: 0.1 });
+  add('weapon.dps', 'Total DPS', weapon.dps, weaponDefault, { factor: 0.97, step: 1 });
+  add('weapon.pdps', 'Phys. DPS', weapon.pdps, false, { factor: 0.97, step: 1 });
+  add('weapon.edps', 'Ele. DPS', weapon.edps, false, { factor: 0.97, step: 1 });
   add('weapon.aps', 'Atk. Speed', weapon.aps, weaponDefault, {
     factor: 0.99,
     step: 0.01,
@@ -164,7 +165,8 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
         minValue: affixes.emptyPrefixes,
         format: (v) => String(v),
         footer: true,
-        allowZero: true
+        allowZero: true,
+        minOnly: true
       }
     );
     add(
@@ -177,7 +179,8 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
         minValue: affixes.emptySuffixes,
         format: (v) => String(v),
         footer: true,
-        allowZero: true
+        allowZero: true,
+        minOnly: true
       }
     );
   }
@@ -2905,6 +2908,7 @@ module.exports = {
   resolveLeague,
   pickDefaultLeague,
   listingSearchUrl,
+  propertyFilterRows,
   mapListing,
   widenSteps,
   probeScopes,
