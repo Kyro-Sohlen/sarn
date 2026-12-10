@@ -63,9 +63,41 @@ const VISCERA_CATEGORY = {
   leg: 'viscera.leg'
 };
 
+// The local item database stores singular class names, while clipboard text and
+// trade categories use the plural printed class.
+const CLASS_ALIASES = {
+  Amulet: 'Amulets',
+  Belt: 'Belts',
+  'Body Armour': 'Body Armours',
+  Bow: 'Bows',
+  Claw: 'Claws',
+  Dagger: 'Daggers',
+  Flask: 'Utility Flasks',
+  Helmet: 'Helmets',
+  Jewel: 'Jewels',
+  'One Handed Axe': 'One Hand Axes',
+  'One Handed Mace': 'One Hand Maces',
+  'One Handed Sword': 'One Hand Swords',
+  Quiver: 'Quivers',
+  Ring: 'Rings',
+  Sceptre: 'Sceptres',
+  Shield: 'Shields',
+  Staff: 'Staves',
+  Tincture: 'Tinctures',
+  'Two Handed Axe': 'Two Hand Axes',
+  'Two Handed Mace': 'Two Hand Maces',
+  'Two Handed Sword': 'Two Hand Swords',
+  Wand: 'Wands'
+};
+
+function normalizeClass(itemClass) {
+  return CLASS_ALIASES[itemClass] || itemClass;
+}
+
 function categoryFor(itemClass, visceraSlot) {
-  if (itemClass === 'Viscera') return VISCERA_CATEGORY[visceraSlot] || 'viscera';
-  return CATEGORY_BY_CLASS[itemClass] || null;
+  const normalized = normalizeClass(itemClass);
+  if (normalized === 'Viscera') return VISCERA_CATEGORY[visceraSlot] || 'viscera';
+  return CATEGORY_BY_CLASS[normalized] || null;
 }
 
 /**
@@ -98,7 +130,14 @@ const EQUIPMENT_CLASSES = new Set([
 ]);
 
 function isEquipment(itemClass) {
-  return EQUIPMENT_CLASSES.has(itemClass);
+  return EQUIPMENT_CLASSES.has(normalizeClass(itemClass));
 }
 
-module.exports = { categoryFor, isEquipment, CATEGORY_BY_CLASS, EQUIPMENT_CLASSES, VISCERA_CATEGORY };
+module.exports = {
+  categoryFor,
+  isEquipment,
+  normalizeClass,
+  CATEGORY_BY_CLASS,
+  EQUIPMENT_CLASSES,
+  VISCERA_CATEGORY
+};

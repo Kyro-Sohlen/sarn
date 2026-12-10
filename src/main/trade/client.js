@@ -21,7 +21,7 @@ const poeDb = require('../data/poe-db');
 const { loadStats, resolveMod, normalizeText } = require('./stats');
 const { buildQuery, tradeUrl } = require('./query');
 const { TtlCache } = require('./cache');
-const { categoryFor, isEquipment } = require('./categories');
+const { categoryFor, isEquipment, normalizeClass } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
 const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor } = require('./items-data');
 const { ninjaPrice } = require('./ninja');
@@ -814,7 +814,7 @@ async function listingSearchUrl(listing, { league, cacheDir } = {}) {
   const stats = await loadStats({ cacheDir });
   const baseInfo = poeDb.baseInfo(listing.baseType || listing.typeLine);
   const item = {
-    itemClass: listing.itemClass || baseInfo?.type || '',
+    itemClass: normalizeClass(listing.itemClass || baseInfo?.type || ''),
     rarity: listing.rarity || 'rare',
     baseType: listing.baseType || listing.typeLine,
     name: listing.name || '',

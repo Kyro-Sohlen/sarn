@@ -7,6 +7,7 @@ const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
 const { groupFilters, propertyFilterRows } = require('../src/main/trade/client.js');
 const { normalizeText } = require('../src/main/trade/stats.js');
+const { categoryFor, isEquipment, normalizeClass } = require('../src/main/trade/categories.js');
 
 test('reduced modifiers query the increased stat as a negative max', () => {
   const item = {
@@ -46,6 +47,15 @@ test('base mode searches the exact base type, not the category', () => {
   );
   assert.equal(body.query.type, 'Opal Wand');
   assert.equal(body.query.filters, undefined);
+});
+
+test('database class names normalize to printed item classes', () => {
+  assert.equal(normalizeClass('Body Armour'), 'Body Armours');
+  assert.equal(normalizeClass('Wand'), 'Wands');
+  assert.equal(categoryFor('Body Armour'), 'armour.chest');
+  assert.equal(categoryFor('Wand'), 'weapon.wand');
+  assert.equal(isEquipment('Body Armour'), true);
+  assert.equal(isEquipment('Wand'), true);
 });
 
 test('unidentified items only search unidentified listings', () => {
