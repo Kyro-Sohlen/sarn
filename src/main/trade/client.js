@@ -1886,22 +1886,9 @@ async function priceCheck({
         tradeStatId: classification.tradeStat?.stat_id || null
       };
       mod.domains = [...new Set([...(mod.domains || []), classification.domain, classification.origin].filter(Boolean))];
-      const expectedTradeType = classification.domain === 'crafted'
-        ? 'crafted'
-        : classification.domain === 'fractured'
-          ? 'fractured'
-          : classification.domain.includes('implicit')
-            ? 'implicit'
-            : classification.domain === 'enchant'
-              ? 'enchant'
-              : 'explicit';
-      if (
-        !mod.statId &&
-        classification.tradeStat?.stat_id &&
-        classification.tradeStat.stat_type === expectedTradeType
-      ) {
-        mod.statId = classification.tradeStat.stat_id;
-      }
+      // Trade stat IDs are resolved later by stats.resolveMod, which knows
+      // whether the item needs the local variant (weapon attack speed) or the
+      // global one. Do not inject the matrix's canonical ID here.
       if (classification.domain === 'socketed_gem_or_rune') mod.label = 'support';
       else if (
         (!mod.label || mod.label === 'explicit') &&

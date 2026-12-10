@@ -612,16 +612,17 @@ async function openSnipCheck() {
   let itemText = null;
   let errorText = null;
   try {
-    // Capture immediately, before opening any overlay: the game drops the
-    // advanced Alt tooltip as soon as it loses focus, and Windows' snipper
-    // freezes the screen after that point.
-    itemText = await require('./ocr').readScreenItemText();
-  } catch (screenError) {
+    // Alt+S is the manual selection path. Direct full-screen OCR remains only
+    // as a fallback if the snipping overlay cannot be opened.
+    itemText = await snip.readSnipItemText();
+    writeHotkeyDebug({ event: 'snip-selected', chars: itemText ? itemText.length : 0 });
+  } catch (snipError) {
+    writeHotkeyDebug({ event: 'snip-error', error: snipError.message });
     try {
-      itemText = await snip.readSnipItemText();
-    } catch (error) {
-      errorText = `Screen item could not be read: ${error.message}`;
-      writeHotkeyDebug({ event: 'snip-error', error: error.message });
+      itemText = await require('./ocr').readScreenItemText();
+    } catch (screenError) {
+      errorText = `Screen item could not be read: ${screenError.message}`;
+      writeHotkeyDebug({ event: 'screen-error', error: screenError.message });
     }
   }
   await focusGame(settingsStore.get().gameProfile).catch(() => {});
