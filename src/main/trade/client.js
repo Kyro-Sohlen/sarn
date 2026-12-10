@@ -1315,20 +1315,17 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
   const groups = new Map();
   let explicitIndex = 0;
 
-  // Fixed unique modifiers are identical on every copy. They are informative,
-  // not selectable filters, even when the trade site exposes a stat for them.
-  const fixed = (mod) => {
-    if (!mod.fixedUnique) return false;
-    if (fixedTexts) fixedTexts.add(mod.text);
-    return true;
-  };
+  // Every resolved modifier is searchable on GGG, including the fixed lines on
+  // a unique. They stay visible as filters; selecting one simply does not
+  // narrow a single-variant market.
+  const fixed = () => false;
 
   // Pseudo totals only make sense when they actually aggregate more than one
   // roll. A single +32 maximum Energy Shield is an explicit affix, not a pseudo.
   const pseudoCounts = new Map();
   if (usePseudoGrouping) {
     for (const { mod, stat } of resolutions) {
-      if (!stat || mod.fixedUnique) continue;
+      if (!stat) continue;
       const rule = pseudoFor(stat.text);
       if (!rule || !stats.byId.has(rule.id)) continue;
       pseudoCounts.set(rule.id, (pseudoCounts.get(rule.id) || 0) + 1);
@@ -1369,8 +1366,9 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
 
     // "Adds 4 to 73 Lightning Damage" is one stat whose trade value is the
     // average roll (this is how the site compares it), not the high number.
-    const roll = mod.values.length
-      ? Math.floor(mod.values.reduce((sum, value) => sum + value, 0) / mod.values.length)
+    const values = Array.isArray(mod.values) ? mod.values : [];
+    const roll = values.length
+      ? Math.floor(values.reduce((sum, value) => sum + value, 0) / values.length)
       : 0;
     // A multi-element resistance counts once per element in the total.
     group.rolls.push(roll * factor);
@@ -2548,9 +2546,6 @@ async function priceCheck({
               : mod.type === 'fractured' || mod.type === 'crafted'
                 ? { ...mod, type: 'explicit', label: null, sourceType: 'fractured' }
                 : mod;
-          if (item.rarity === 'unique' && fixedUnique.has(normalizeStat(effective.text))) {
-            effective.fixedUnique = true;
-          }
           const localSpeedOnArmour =
             /gloves|boots|helmet|body|armour|quiver/i.test(item.itemClass || '') &&
             /Attack Speed|Cast Speed/i.test(effective.text);
@@ -2562,12 +2557,8 @@ async function priceCheck({
           if (effective.condition) {
             return { mod: effective, stat: null };
           }
-          if (effective.layoutSupported === false) {
-            return { mod: effective, stat: null };
-          }
           if (game === 'poe2' && effective.type === 'corrupted') {
-            // Corruption enhancements are visible on the item but are not
-            // searchable trade filters. Do not let them filter the market.
+            // Legacy parsed corruption without a known enchant mapping.
             return { mod: effective, stat: null };
           }
           if (effective.type === 'unknown') {
@@ -2610,6 +2601,9 @@ async function priceCheck({
         // percentage distort a high absolute defence roll.
         .filter(({ stat }) => {
           if (!stat || !/\(Local\)/i.test(stat.text || '')) return true;
+          // Unique local defence lines are still searchable and are sometimes
+          // the only way to distinguish a high-roll copy. Keep them for uniques.
+          if (item.rarity === 'unique') return true;
           return !/(Armour|Evasion|Energy Shield|Ward)/i.test(stat.text);
         });
 
@@ -2643,7 +2637,18 @@ async function priceCheck({
   const defaultIds =
     enabledIds === undefined
       ? item.rarity === 'unique'
-        ? defaultEnabledIds(grouped, item, 6)
+        ? (() => {
+            // Every resolved unique modifier is a real GGG stat. Keep them all
+            // selected so a unique is priced on its full modifier set, not just
+            // the highest-weighted subset.
+            const ids = grouped.map((group) => group.id);
+            for (const group of grouped) {
+              if (group.mods.some((mod) => mod.label === 'corrupted') && !ids.includes(group.id)) {
+                ids.unshift(group.id);
+              }
+            }
+            return [...new Set(ids)];
+          })()
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? (() => {
               const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4);

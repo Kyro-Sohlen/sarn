@@ -155,20 +155,18 @@ test('cluster base mode pins the enchant grant and passive count', () => {
   assert.ok(plan.filters.every((filter) => filter.baseIdentity && filter.enabled));
 });
 
-test('fixed unique modifiers stay read-only', () => {
-  const fixedTexts = new Set();
+test('fixed unique modifiers remain searchable', () => {
   const grouped = groupFilters(
     [
       {
-        mod: { text: 'Magic Utility Flasks cannot be Used', fixedUnique: true },
+        mod: { text: 'Magic Utility Flasks cannot be Used', values: [], fixedUnique: true },
         stat: { id: 'explicit.fixed', text: 'Magic Utility Flasks cannot be Used', type: 'explicit' }
       }
     ],
-    { byId: new Map() },
-    { fixedTexts }
+    { byId: new Map() }
   );
-  assert.equal(grouped.length, 0);
-  assert.ok(fixedTexts.has('Magic Utility Flasks cannot be Used'));
+  assert.equal(grouped.length, 1);
+  assert.equal(grouped[0].id, 'explicit.fixed');
 });
 
 test('a single energy-shield roll stays explicit, not pseudo', () => {

@@ -95,6 +95,6 @@ Corrupted
 `;
   const parsed = parseItem(text);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.item.mods[0].type, 'corrupted');
+  assert.equal(parsed.item.mods[0].type, 'enchant');
   assert.equal(parsed.item.mods[0].label, 'corrupted');
 });

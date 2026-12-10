@@ -7,8 +7,10 @@
  * left unclassified; they must never silently become explicit filters.
  */
 const RULES = [
-  { match: /corruption enhancement/i, type: 'corrupted', label: 'corrupted' },
-  { match: /corruption implicit/i, type: 'corrupted', label: 'corrupted' },
+  // GGG's trade site indexes corruption enhancements in the enchant group,
+  // even though the item header calls them corruption.
+  { match: /corruption enhancement/i, type: 'enchant', label: 'corrupted' },
+  { match: /corruption implicit/i, type: 'enchant', label: 'corrupted' },
   { match: /\bimplicit\b/i, type: 'implicit', label: 'implicit' },
   { match: /\bfractured\b/i, type: 'fractured', label: 'fractured' },
   { match: /\bcrafted\b/i, type: 'crafted', label: 'crafted' },
