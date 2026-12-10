@@ -92,21 +92,36 @@ function listingHtml(listing, openSet) {
   const cardLabel = listing.card
     ? `Stock ${Number.isFinite(listing.stackSize) ? `×${listing.stackSize}` : '—'}`
     : '';
-  const primary = gemLabel || cardLabel || listing.name || listing.typeLine;
+  const isCluster = /^(Large|Medium|Small) Cluster Jewel$/i.test(
+    listing.baseType || listing.typeLine || ''
+  );
+  const isCraftable = ['rare', 'magic', 'normal'].includes(String(listing.rarity).toLowerCase());
+  const primary =
+    gemLabel ||
+    cardLabel ||
+    (String(listing.rarity).toLowerCase() === 'unique'
+      ? listing.name || listing.baseType
+      : isCluster
+        ? ''
+        : isCraftable
+          ? listing.baseType || listing.typeLine
+          : listing.name || listing.typeLine);
   const meta = listing.gem
     ? [listing.corrupted ? 'corrupted' : '', age].filter(Boolean).join(' · ')
     : listing.card
       ? [age].filter(Boolean).join(' · ')
-      : [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
-          .filter(Boolean)
-          .join(' · ');
+      : isCluster
+        ? [`ilvl ${listing.ilvl ?? '?'}`, age].filter(Boolean).join(' · ')
+        : [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
+            .filter(Boolean)
+            .join(' · ');
 
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
         <span class="listing-main">
-          <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(listing.name || listing.typeLine)}">${esc(primary)}</span>
+          <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(primary || listing.baseType || listing.typeLine)}">${esc(primary)}</span>
           <span class="listing-meta" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(meta)}</span>
         </span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
