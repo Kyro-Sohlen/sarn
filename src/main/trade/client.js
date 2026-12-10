@@ -63,7 +63,7 @@ function unsupportedKind(item) {
 }
 
 /** Defence/weapon properties are trade filters, not stat ids. */
-function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
+function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = false } = {}) {
   const rows = [];
   const add = (
     id,
@@ -104,19 +104,19 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
   };
 
   const defences = item.defences || {};
-  add('armour.ar', 'Armour', defences.armour, true, {
+  add('armour.ar', 'Armour', defences.armour, !ocr, {
     format: (v) => Number(v).toLocaleString('en-US')
   });
-  add('armour.ev', 'Evasion Rating', defences.evasion, true, {
+  add('armour.ev', 'Evasion Rating', defences.evasion, !ocr, {
     format: (v) => Number(v).toLocaleString('en-US')
   });
-  add('armour.es', 'Energy Shield', defences.energyShield, true, {
+  add('armour.es', 'Energy Shield', defences.energyShield, !ocr, {
     format: (v) => Number(v).toLocaleString('en-US')
   });
-  add('armour.ward', 'Ward', defences.ward, true, {
+  add('armour.ward', 'Ward', defences.ward, !ocr, {
     format: (v) => Number(v).toLocaleString('en-US')
   });
-  add('armour.block', 'Block', defences.block, true, {
+  add('armour.block', 'Block', defences.block, !ocr, {
     format: (v) => `${v}%`
   });
 
@@ -137,7 +137,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
   }
 
   const weapon = item.weapon || {};
-  const weaponDefault = true;
+  const weaponDefault = !ocr;
   add('weapon.dps', 'Total DPS', weapon.dps, weaponDefault, { factor: 0.97, step: 0.1 });
   add('weapon.pdps', 'Phys. DPS', weapon.pdps, false, { factor: 0.97, step: 0.1 });
   add('weapon.edps', 'Ele. DPS', weapon.edps, false, { factor: 0.97, step: 0.1 });
@@ -2221,21 +2221,24 @@ async function priceCheck({
     }
   }
   // OCR tooltips have no advanced headers, so the parser guesses that the first
-  // mod is the base implicit. Unique item rolls are unique modifiers, not base
-  // implicits; use their explicit stat ids. The copied-text path gets this from
-  // the "{ Unique Modifier … }" headers and is untouched.
+  // mod is an implicit. Only promote it when the unique's own matrix rows prove
+  // it is a unique explicit modifier. Corruption implicits are not unique rows
+  // and must stay implicit.
   if (
     fromOcr &&
     item.rarity === 'unique' &&
     !/^(?:Vestigial|Foulborn)\s/i.test(item.baseType || '')
   ) {
-    // Clipboard/advanced text labels unique implicits correctly. OCR text has no
-    // headers and its first unique line is often an explicit roll, so only that
-    // ambiguous first line is promoted. Variant implicits are real implicits.
     const first = item.mods.find((mod) => mod.type === 'implicit');
     if (first) {
-      first.type = 'explicit';
-      first.label = null;
+      const normalized = normalizeStat(first.text);
+      const uniqueRow = matrixRecognition?.unique?.rows?.find(
+        (row) => row.normalized === normalized && !row.implicit
+      );
+      if (uniqueRow) {
+        first.type = 'explicit';
+        first.label = null;
+      }
     }
   }
   if (item.rarity === 'unique' && !item.variant) {
@@ -2525,7 +2528,7 @@ async function priceCheck({
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
-  const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs });
+  const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs, ocr: fromOcr });
   const specs = [
     ...(Number.isFinite(mins['misc.ilvl'])
       ? [{ id: 'misc.ilvl', min: Math.round(mins['misc.ilvl']), max: Number.isFinite(maxs['misc.ilvl']) ? Math.round(maxs['misc.ilvl']) : null }]
