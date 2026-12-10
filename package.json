@@ -28,6 +28,7 @@
     "data:poe1": "node scripts/build-matrix-db.mjs && node scripts/build-unique-catalog.mjs",
     "compare:poe1-game": "node scripts/compare-poe1-game-data.mjs",
     "compare:poe2-game": "node scripts/compare-poe2-game-data.mjs",
+    "release:notes:check": "node scripts/check-release-notes.mjs",
     "data:catalog": "node scripts/build-unique-catalog.mjs",
     "data:poe2": "node scripts/pull-poe2-data.mjs && node scripts/pull-poe2-game-data.mjs && node scripts/build-poe2-matrix-db.mjs && node scripts/audit-poe2-matrix.mjs",
     "audit:poe2": "node scripts/audit-poe2-matrix.mjs",
