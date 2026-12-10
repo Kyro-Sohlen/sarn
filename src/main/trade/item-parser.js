@@ -233,6 +233,7 @@ function parseItem(raw) {
     mods: [],
     influences: [],
     flags: [],
+    grantedSkills: [],
     blueprint: null,
     defences: null,
     weapon: null
@@ -451,6 +452,16 @@ function parseItem(raw) {
       item.socketGroups = groups;
       item.sockets = groups.flat();
       item.links = groups.reduce((max, group) => Math.max(max, group.length), 0);
+    }
+    const granted = /^Grants Skill:\s*(?:Level\s+(\d+)\s+)?(.+)$/i.exec(trimmed);
+    if (granted) {
+      const skill = {
+        name: granted[2].trim(),
+        level: granted[1] ? Number(granted[1]) : null
+      };
+      if (!item.grantedSkills.some((entry) => entry.name === skill.name && entry.level === skill.level)) {
+        item.grantedSkills.push(skill);
+      }
     }
     if (/^Corrupted$/i.test(trimmed)) item.corrupted = true;
     if (/^Twice Corrupted$/i.test(trimmed)) {

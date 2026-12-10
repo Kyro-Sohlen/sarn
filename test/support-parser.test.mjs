@@ -178,3 +178,21 @@ test('rune and stackable-currency items are routed to exchange pricing', () => {
   assert.equal(shouldPriceAsCurrency({ rarity: 'currency', itemClass: 'Augment', baseType: 'Lesser Iron Rune' }), true);
   assert.equal(shouldPriceAsCurrency({ rarity: 'currency', itemClass: 'Stackable Currency', baseType: "Artificer's Orb" }), true);
 });
+
+
+test('parses built-in granted skills', () => {
+  const text = [
+    'Item Class: Shields',
+    'Rarity: Normal',
+    'Wooden Buckler',
+    '--------',
+    'Block: 20%',
+    '--------',
+    'Grants Skill: Parry',
+    '--------',
+    'Unidentified'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.ok, true);
+  assert.deepEqual(parsed.item.grantedSkills, [{ name: 'Parry', level: null }]);
+});

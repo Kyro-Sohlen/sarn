@@ -466,19 +466,11 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
   const normalFilters = shownFilters.filter(
     (filter) => !filter.property && !/^corrupted/i.test(String(filter.label || ''))
   );
-  const implicit = normalFilters.filter((filter) => !filter.property && filter.implicit);
-  const explicit = normalFilters.filter((filter) => !filter.property && !filter.implicit);
+  const mainFilters = normalFilters;
   const propertyRows = propertyFilters.length
     ? `<div class="property-grid">${propertyFilters.map(rowHtml).join('')}</div>`
     : '';
-  const modifierRows = [
-    implicit.map(rowHtml).join(''),
-    explicit.length
-      ? `${implicit.length ? '<div class="stat-divider"></div>' : ''}${explicit.map(rowHtml).join('')}`
-      : ''
-  ]
-    .filter(Boolean)
-    .join('');
+  const modifierRows = mainFilters.map(rowHtml).join('');
   const corruptedRows = corruptedFilters.length
     ? `<div class="stat-list corrupted-mod-list">${corruptedFilters.map(rowHtml).join('')}</div>`
     : '';
@@ -486,11 +478,11 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     ? `<div class="stat-divider"></div><div class="affix-footer">${footerFilters.map(rowHtml).join('')}</div>`
     : '';
   const divider =
-    propertyFilters.length && (corruptedFilters.length || implicit.length || explicit.length)
+    propertyFilters.length && (corruptedFilters.length || mainFilters.length)
       ? '<div class="stat-divider"></div>'
       : '';
   const corruptedDivider =
-    corruptedFilters.length && (implicit.length || explicit.length)
+    corruptedFilters.length && mainFilters.length
       ? '<div class="stat-divider"></div>'
       : '';
   const rows = `${propertyRows}${divider}${corruptedRows}${corruptedDivider}${modifierRows}${footerRows}`;
@@ -627,6 +619,11 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
+    ...(Array.isArray(item.grantedSkills)
+      ? item.grantedSkills.map((skill) =>
+          skill.level ? `grants L${skill.level} ${skill.name}` : `grants ${skill.name}`
+        )
+      : []),
     item.links >= 5 ? `${item.links}L` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',

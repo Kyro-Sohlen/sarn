@@ -1196,8 +1196,8 @@
 }
 
 .stat-tier-corrupted {
-  color: #ef7373;
-  border-color: rgba(239, 115, 115, 0.5);
+  color: #d20000;
+  border-color: rgba(210, 0, 0, 0.5);
 }
 
 .stat-tier-fractured {
@@ -1222,11 +1222,11 @@
 }
 
 .stat-row-corrupted .stat-name {
-  color: #a3a3ff;
+  color: #8888ff;
 }
 
 .stat-row-fractured .stat-name {
-  color: #c69a63;
+  color: #a29162;
 }
 
 .stat-row-implicit .stat-name,
@@ -1234,12 +1234,12 @@
 .stat-row-suffix .stat-name,
 .stat-row-unique .stat-name,
 .stat-row-rune .stat-name {
-  color: #a3a3ff;
+  color: #8888ff;
 }
 
 .stat-row-crafted .stat-name,
 .stat-row-enchant .stat-name {
-  color: #c7c7ff;
+  color: #b4b4ff;
 }
 
 .stat-row-desecrated .stat-name {
