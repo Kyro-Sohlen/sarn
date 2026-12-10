@@ -377,6 +377,27 @@
   min-width: 0;
 }
 
+.currency-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.currency-title-row .item-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+.currency-title-row .item-price {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .item-price strong {
   font-size: 18px;
   color: var(--text);

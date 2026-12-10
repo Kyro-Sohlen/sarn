@@ -63,6 +63,30 @@ test('zero-width space and Unscalable Value do not hide a socketed support', () 
   assert.equal(support.text, 'Socketed Gems are Supported by Level 20 Concentrated Effect Support');
 });
 
+test('cluster jewels use two prefix and two suffix slots, not three', () => {
+  const text = [
+    'Item Class: Jewels',
+    'Rarity: Rare',
+    'Large Cluster Jewel',
+    '--------',
+    'Item Level: 82',
+    '--------',
+    '{ Prefix Modifier "Test" (Tier: 1) }',
+    'Added Small Passive Skills also grant: 5% increased Attack Speed',
+    '{ Prefix Modifier "Test" (Tier: 1) }',
+    '1 Added Passive Skill is Veteran Defender',
+    '{ Suffix Modifier "Test" (Tier: 1) }',
+    '1 Added Passive Skill is Fuel the Fight',
+    '{ Suffix Modifier "Test" (Tier: 1) }',
+    '1 Added Passive Skill is Martial Protrusion'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.item.affixes.maxPrefixes, 2);
+  assert.equal(parsed.item.affixes.maxSuffixes, 2);
+  assert.equal(parsed.item.affixes.emptyPrefixes, 0);
+  assert.equal(parsed.item.affixes.emptySuffixes, 0);
+});
+
 test('multiline parenthetical descriptions are not parsed as mods', () => {
   const text = [
     'Item Class: Sceptres',

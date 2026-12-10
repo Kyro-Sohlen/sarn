@@ -590,7 +590,8 @@ function parseItem(raw) {
       known.set(`${mod.affixType}:${mod.affixId}`, mod.affixType);
     }
     if (known.size) {
-      const max = item.rarity === 'rare' ? 3 : 1;
+      const isJewel = /jewel/i.test(item.itemClass || '') || /cluster jewel/i.test(item.baseType || '');
+      const max = item.rarity === 'magic' ? 1 : isJewel ? 2 : item.rarity === 'rare' ? 3 : 1;
       const prefixes = [...known.values()].filter((type) => type === 'prefix').length;
       const suffixes = [...known.values()].filter((type) => type === 'suffix').length;
       item.affixes = {

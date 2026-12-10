@@ -491,16 +491,18 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
       <div class="item-head">
         ${c.icon ? `<img class="item-icon" src="${esc(c.icon)}" alt="" title="${esc(title)}" />` : ''}
         <div class="item-meta">
-          <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
-          ${
-            c.source === 'base'
-              ? '<div class="muted small">Reference currency — everything is quoted in it</div>'
-              : `<div class="item-price"><span class="muted small">Buy ≈</span> <strong>${value}</strong>${
-                  unitIcon
-                    ? `<img class="coin" src="${esc(unitIcon)}" alt="" title="${unitName}" />`
-                    : ''
-                } <span class="muted small">each</span></div>`
-          }
+          <div class="currency-title-row">
+            <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
+            ${
+              c.source === 'base'
+                ? '<div class="muted small">Reference currency</div>'
+                : `<div class="item-price"><span class="muted small">Buy ≈</span> <strong>${value}</strong>${
+                    unitIcon
+                      ? `<img class="coin" src="${esc(unitIcon)}" alt="" title="${unitName}" />`
+                      : ''
+                  } <span class="muted small">each</span></div>`
+            }
+          </div>
           ${stackLine}
           ${detail ? `<div class="muted small">${detail}</div>` : ''}
         </div>
