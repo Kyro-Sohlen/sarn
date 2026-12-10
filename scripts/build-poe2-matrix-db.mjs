@@ -36,16 +36,19 @@ db.exec('BEGIN');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-async function readCacheOrFetch(file, url) {
+async function readCacheOrFetch(file, url, maxAge = 12 * 60 * 60 * 1000) {
   try {
-    return readJson(file);
+    const cached = readJson(file);
+    const fetchedAt = cached.fetchedAt || cached.at;
+    if (Number.isFinite(fetchedAt) && Date.now() - fetchedAt < maxAge) return cached;
   } catch {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': 'Sarn data build', Accept: 'application/json' }
-    });
-    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-    return response.json();
+    /* fall through to a fresh request */
   }
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'Sarn data build', Accept: 'application/json' }
+  });
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+  return response.json();
 }
 const insertMeta = db.prepare('INSERT OR REPLACE INTO dataset_meta(key, value) VALUES (?, ?)');
 const insertGame = db.prepare('INSERT OR IGNORE INTO games(id, name) VALUES (?, ?)');
