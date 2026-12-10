@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
-const { groupFilters, propertyFilterRows } = require('../src/main/trade/client.js');
+const { groupFilters, groupMin, propertyFilterRows } = require('../src/main/trade/client.js');
 const { normalizeText } = require('../src/main/trade/stats.js');
 const { categoryFor, isEquipment, normalizeClass } = require('../src/main/trade/categories.js');
 
@@ -208,4 +208,9 @@ test('normal modifiers keep positive ranges', () => {
   const filter = body.query.stats[0].filters[0];
   assert.equal(filter.value.min, 10);
   assert.equal(filter.value.max, 20);
+});
+
+test('a zero field does not turn a negative unique roll into a zero minimum', () => {
+  const group = { id: 'explicit.stat_4220027924', roll: -14, bounds: { min: -15, max: -10 } };
+  assert.equal(groupMin(group, { rarity: 'unique' }, { [group.id]: 0 }, 0.9, false), -14);
 });

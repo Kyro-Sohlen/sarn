@@ -18,6 +18,7 @@ const SEPARATOR = /^-{4,}$/;
 const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|perfect)\)\s*$/i;
 const RANGE = /^(.*?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)(.*)$/;
 const ADVANCED_HEADER = /^\{.*\}$/;
+const { classifyModHeader } = require('./mod-headers');
 
 // Numberless modifiers are legitimate ("Cannot be Frozen", the Ceinture of
 // Benevolence flask line). Flavour text is excluded by requiring modifier-ish
@@ -92,12 +93,10 @@ function parseAdvancedHeader(line) {
 
   let type = 'explicit';
   let label = 'explicit';
-  if (/corruption enhancement/i.test(line)) {
-    // PoE2 corruption enhancements are printed with their own advanced header.
-    // They are not unique modifiers and the trade site does not expose them as
-    // unique filters; keep them visible but out of the unique layout.
-    type = 'corrupted';
-    label = 'corrupted';
+  const classified = classifyModHeader(line);
+  if (classified.type !== 'unknown') {
+    type = classified.type;
+    label = classified.label;
   } else if (/searing exarch|eater of worlds/i.test(line)) {
     // Eldritch implicits are implicit stats on the trade site, but the item card
     // should say which influence they came from.
@@ -124,6 +123,11 @@ function parseAdvancedHeader(line) {
   } else if (/\bdelve\b/i.test(line)) {
     type = 'delve';
     label = 'delve';
+  } else if (ADVANCED_HEADER.test(line)) {
+    // A new client header we have never seen. Keep it visible, but never turn
+    // it into an explicit trade filter until its type is known.
+    type = 'unknown';
+    label = 'unknown';
   }
 
   return {

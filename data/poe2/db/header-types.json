@@ -1,0 +1,168 @@
+{
+  "game": "poe2",
+  "source": "poe2-data-current",
+  "counts": {
+    "itemMods": 9550
+  },
+  "generationTypes": [
+    "azmeri_empowered_monster",
+    "bestiary",
+    "blight",
+    "bloodlines",
+    "corrupted",
+    "delve_area",
+    "essence",
+    "expedition_logbook",
+    "instilled",
+    "monster_affliction",
+    "nemesis",
+    "prefix",
+    "scourge_gimmick",
+    "suffix",
+    "synthesis_a",
+    "synthesis_bonus",
+    "synthesis_globals",
+    "talisman",
+    "tempest",
+    "torment",
+    "unique"
+  ],
+  "itemDomains": [
+    "crafted",
+    "delve_area",
+    "desecrated",
+    "expedition_relic",
+    "flask",
+    "heist_trinket",
+    "item",
+    "map_device",
+    "sanctum_relic",
+    "tablet",
+    "veiled"
+  ],
+  "allDomains": [
+    "affliction_jewel",
+    "area",
+    "atlas",
+    "chest",
+    "crafted",
+    "delve_area",
+    "desecrated",
+    "dummy",
+    "expedition_relic",
+    "flask",
+    "heist_area",
+    "heist_npc",
+    "heist_trinket",
+    "incursion_limb",
+    "item",
+    "leaguestone",
+    "map_device",
+    "memory_line",
+    "misc",
+    "monster",
+    "sanctum_relic",
+    "sentinel",
+    "strongbox",
+    "synthesis_a",
+    "synthesis_bonus",
+    "synthesis_globals",
+    "tablet",
+    "ultimatum_key",
+    "vault_key",
+    "veiled"
+  ],
+  "headerTypes": [
+    {
+      "type": "implicit",
+      "label": "Implicit Modifier",
+      "source": "base item implicit"
+    },
+    {
+      "type": "prefix",
+      "label": "Prefix Modifier",
+      "source": "generation:prefix"
+    },
+    {
+      "type": "suffix",
+      "label": "Suffix Modifier",
+      "source": "generation:suffix"
+    },
+    {
+      "type": "unique",
+      "label": "Unique Modifier",
+      "source": "generation:unique"
+    },
+    {
+      "type": "corrupted",
+      "label": "Corruption Enhancement",
+      "source": "generation:corrupted"
+    },
+    {
+      "type": "crafted",
+      "label": "Crafted Modifier",
+      "source": "domain:crafted"
+    },
+    {
+      "type": "fractured",
+      "label": "Fractured Modifier",
+      "source": "fractured item mod"
+    },
+    {
+      "type": "enchant",
+      "label": "Enchant Modifier",
+      "source": "enchantment"
+    },
+    {
+      "type": "rune",
+      "label": "Rune Modifier",
+      "source": "rune/soul core"
+    },
+    {
+      "type": "desecrated",
+      "label": "Desecrated Modifier",
+      "source": "domain:desecrated"
+    },
+    {
+      "type": "sanctified",
+      "label": "Sanctified Modifier",
+      "source": "sanctified item mod"
+    },
+    {
+      "type": "scourge",
+      "label": "Scourge Modifier",
+      "source": "scourge item mod"
+    },
+    {
+      "type": "veiled",
+      "label": "Veiled Modifier",
+      "source": "domain:veiled"
+    },
+    {
+      "type": "delve",
+      "label": "Delve Modifier",
+      "source": "delve craft"
+    },
+    {
+      "type": "essence",
+      "label": "Essence Modifier",
+      "source": "generation:essence"
+    },
+    {
+      "type": "delve_area",
+      "label": "Delve Modifier",
+      "source": "generation:delve_area"
+    },
+    {
+      "type": "instilled",
+      "label": "Instilled Modifier",
+      "source": "generation:instilled"
+    },
+    {
+      "type": "unknown",
+      "label": "Unknown modifier",
+      "source": "safety fallback — never filtered"
+    }
+  ],
+  "safety": "Unknown advanced headers are read-only and never become trade filters."
+}

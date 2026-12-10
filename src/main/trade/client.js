@@ -1432,7 +1432,15 @@ function uniqueDefaultMin(roll, bounds) {
 
 function groupMin(group, item, mins, margin, rangeMin) {
   const override = mins && mins[group.id];
-  if (Number.isFinite(override)) return Math.round(override);
+  if (Number.isFinite(override)) {
+    // A negative unique roll cannot be "at least 0". An empty number input
+    // serializes as 0; treat that as "use the item's negative roll" instead of
+    // silently turning -14% cold resistance into a 0 minimum.
+    if (group.roll < 0 && override === 0) {
+      return uniqueDefaultMin(group.roll, group.bounds);
+    }
+    return Math.round(override);
+  }
 
   // Numberless mods (e.g. "Increases and Reductions to your Evasion Rating …")
   // are presence filters: no threshold at all.
@@ -2562,6 +2570,9 @@ async function priceCheck({
             // searchable trade filters. Do not let them filter the market.
             return { mod: effective, stat: null };
           }
+          if (effective.type === 'unknown') {
+            return { mod: effective, stat: null };
+          }
           if (effective.statId) {
             const stat = stats.byId.get(effective.statId);
             return {
@@ -3094,6 +3105,7 @@ module.exports = {
   widenSteps,
   probeScopes,
   groupFilters,
+  groupMin,
   mercenaryMods,
   defaultEnabledIds,
   archetypeFor,

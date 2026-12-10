@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { parseItem } = require('../src/main/trade/item-parser.js');
+const { classifyModHeader } = require('../src/main/trade/mod-headers.js');
 
 test('unlabelled socketed support survives advanced item parsing', () => {
   const text = [
@@ -130,4 +131,23 @@ test('multiline parenthetical descriptions are not parsed as mods', () => {
   assert.ok(parsed.item.mods.some((mod) => mod.text === 'Secrets of Suffering'));
   assert.ok(!parsed.item.mods.some((mod) => /Critical Strikes inflict/.test(mod.text)));
   assert.ok(parsed.item.mods.some((mod) => /increased Spell Damage/.test(mod.text)));
+});
+
+
+test('classifies every advanced header family from the game data', () => {
+  const cases = [
+    ['{ Implicit Modifier — Fire }', 'implicit'],
+    ['{ Prefix Modifier "of the Brute" (Tier: 2) — Attribute }', 'explicit'],
+    ['{ Suffix Modifier "of the Brute" (Tier: 2) — Attribute }', 'explicit'],
+    ['{ Unique Modifier — Life }', 'explicit'],
+    ['{ Corruption Enhancement — Life }', 'corrupted'],
+    ['{ Desecrated Prefix Modifier — Life }', 'desecrated'],
+    ['{ Fractured Suffix Modifier — Resistance }', 'fractured'],
+    ['{ Crafted Modifier — Life }', 'crafted'],
+    ['{ Enchanted Modifier — Life }', 'enchant'],
+    ['{ Rune Modifier — Life }', 'rune'],
+    ['{ Sanctified Modifier — Life }', 'sanctified'],
+    ['{ Future Unknown Modifier — Life }', 'unknown']
+  ];
+  for (const [line, type] of cases) assert.equal(classifyModHeader(line).type, type, line);
 });
