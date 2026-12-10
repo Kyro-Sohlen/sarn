@@ -1,18 +1,32 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { normalizeStat } from '../src/main/data/matrix/normalize.js';
 
 const ROOT = path.resolve('data/poe1/pob');
 const OUT_DIR = path.resolve('data/poe1/db');
-const DB_FILE = path.join(OUT_DIR, 'sarn-poe1.sqlite');
+const FINAL_DB = path.join(OUT_DIR, 'sarn-poe1.sqlite');
+const DB_FILE = path.join(OUT_DIR, 'sarn-poe1.build.sqlite');
+const MANIFEST_FILE = path.join(OUT_DIR, 'build-manifest.json');
+const GAME_DATA_DIR = path.resolve(process.env.POE1_GAME_DATA_DIR || 'data/poe1/game');
 const SCHEMA = fs.readFileSync(path.resolve('src/main/data/matrix/schema.sql'), 'utf8');
 const META = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8'));
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
-if (fs.existsSync(DB_FILE)) fs.rmSync(DB_FILE);
+for (const suffix of ['', '-journal', '-wal', '-shm']) fs.rmSync(`${DB_FILE}${suffix}`, { force: true });
 const db = new DatabaseSync(DB_FILE);
 db.exec(SCHEMA);
+db.exec(`
+  CREATE TABLE IF NOT EXISTS poe1_game_ids (
+    kind TEXT NOT NULL,
+    game_key TEXT NOT NULL,
+    name TEXT,
+    data_json TEXT NOT NULL,
+    PRIMARY KEY (kind, game_key)
+  );
+  CREATE INDEX IF NOT EXISTS idx_poe1_game_ids_name ON poe1_game_ids(kind, name);
+`);
 db.exec('BEGIN');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -46,6 +60,7 @@ const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_i
 const insertSignature = db.prepare('INSERT OR REPLACE INTO unique_signatures(unique_id, normalized, weight) VALUES (?, ?, ?)');
 const insertAlias = db.prepare('INSERT OR IGNORE INTO classification_aliases(normalized, modifier_id, stat_id, confidence) VALUES (?, ?, ?, ?)');
 const insertCluster = db.prepare('INSERT OR REPLACE INTO cluster_rules(game_id, base_name, size, min_passives, max_passives, notables_json, small_passives_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
+const insertGameId = db.prepare('INSERT OR REPLACE INTO poe1_game_ids(kind, game_key, name, data_json) VALUES (?, ?, ?, ?)');
 
 insertGame.run('poe1', 'Path of Exile 1');
 insertMeta.run('schema_version', '3');
@@ -214,7 +229,94 @@ for (const file of fs.readdirSync(path.join(ROOT, 'Bases')).filter((name) => nam
   }
 }
 
+// Actual game data is authoritative for names and classes. POB remains the
+// source of unique definitions and modifier trade hashes.
+let gameBaseCount = 0;
+try {
+  const gameBases = readJson(path.join(GAME_DATA_DIR, 'base_items.json'));
+  const gameClasses = readJson(path.join(GAME_DATA_DIR, 'item_classes.json'));
+  for (const [metadataId, base] of Object.entries(gameBases)) {
+    if (!base.name || base.release_state === 'unreleased') continue;
+    insertGameId.run(
+      'base',
+      metadataId,
+      base.name,
+      JSON.stringify({
+        item_class: base.item_class,
+        release_state: base.release_state,
+        tags: base.tags || [],
+        implicits: base.implicits || []
+      })
+    );
+    if (db.prepare('SELECT 1 FROM item_bases WHERE game_id = ? AND name = ?').get('poe1', base.name)) {
+      continue;
+    }
+    const className = gameClasses[base.item_class]?.name || base.item_class || 'Other';
+    insertClass.run('poe1', className);
+    const classId = db.prepare('SELECT id FROM item_classes WHERE game_id = ? AND name = ?').get('poe1', className).id;
+    const properties = base.properties || {};
+    const requirements = base.requirements || {};
+    const range = (value) => {
+      if (!value) return null;
+      if (typeof value === 'number') return { min: value, max: value };
+      return {
+        min: Number.isFinite(value.min) ? value.min : null,
+        max: Number.isFinite(value.max) ? value.max : null
+      };
+    };
+    const armourValue = (key, side = 'min') => {
+      const value = range(properties[key]);
+      return value && Number.isFinite(value[side]) ? value[side] : null;
+    };
+    const tagsObject = Object.fromEntries((base.tags || []).map((tag) => [tag, true]));
+    insertBase.run(
+      'poe1', base.name, classId, null, base.drop_level ?? null,
+      requirements.level ?? 0, requirements.strength ?? 0, requirements.dexterity ?? 0, requirements.intelligence ?? 0,
+      armourValue('armour', 'min'), armourValue('armour', 'max'),
+      armourValue('evasion', 'min'), armourValue('evasion', 'max'),
+      armourValue('energy_shield', 'min'), armourValue('energy_shield', 'max'),
+      armourValue('ward', 'min'), armourValue('ward', 'max'),
+      Number.isFinite(properties.block) ? properties.block : null,
+      Number.isFinite(properties.movement_speed) ? Math.abs(properties.movement_speed) / 100 : null,
+      (base.implicit_text || []).join('\n'), JSON.stringify(base.implicits || []),
+      Number.isFinite(properties.physical_damage_min) ? properties.physical_damage_min : null,
+      Number.isFinite(properties.physical_damage_max) ? properties.physical_damage_max : null,
+      Number.isFinite(properties.attack_time) && properties.attack_time > 0 ? 1000 / properties.attack_time : null,
+      Number.isFinite(properties.critical_strike_chance) ? properties.critical_strike_chance / 100 : null,
+      Number.isFinite(properties.range) ? properties.range : null,
+      Number.isFinite(properties.socket_limit) ? properties.socket_limit : null,
+      JSON.stringify({ ...base, metadataId }), '{}', JSON.stringify(tagsObject), 0
+    );
+    const baseId = db.prepare('SELECT id FROM item_bases WHERE game_id = ? AND name = ?').get('poe1', base.name).id;
+    for (const tag of Object.keys(tagsObject)) {
+      insertTag.run(tag);
+      const tagId = db.prepare('SELECT id FROM tags WHERE name = ?').get(tag).id;
+      insertBaseTag.run(baseId, tagId);
+    }
+    gameBaseCount += 1;
+  }
+  console.log(`game base items added: ${gameBaseCount}`);
+} catch (error) {
+  console.log(`game base import skipped: ${error.message}`);
+}
+
 const tradeByHash = new Map();
+try {
+  const gameUniques = readJson(path.join(GAME_DATA_DIR, 'uniques.json'));
+  for (const [id, unique] of Object.entries(gameUniques)) {
+    insertGameId.run('unique', id, unique.name || unique.id || id, JSON.stringify(unique));
+  }
+} catch {
+  /* optional */
+}
+try {
+  const gameStats = readJson(path.join(GAME_DATA_DIR, 'stats.json'));
+  for (const [id, stat] of Object.entries(gameStats)) {
+    insertGameId.run('stat', id, null, JSON.stringify(stat));
+  }
+} catch {
+  /* optional */
+}
 try {
   const cache = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA || '', 'Sarn', 'Cache', 'trade-stats-poe1.json'), 'utf8'));
   for (const group of cache.groups || []) {
@@ -507,10 +609,17 @@ try {
 
 const actualItemCount = db.prepare('SELECT COUNT(*) AS count FROM item_bases').get().count;
 const actualModCount = db.prepare('SELECT COUNT(*) AS count FROM modifiers').get().count;
+let gameDataVersion = null;
+try {
+  gameDataVersion = fs.readFileSync(path.join(GAME_DATA_DIR, 'version.txt'), 'utf8').trim();
+} catch {
+  gameDataVersion = null;
+}
 insertMeta.run('count_items', String(actualItemCount));
 insertMeta.run('count_mods', String(actualModCount));
 insertMeta.run('count_domains', String(DOMAINS.length));
 insertMeta.run('source_missing_fields', 'drop_level');
+insertMeta.run('game_data_version', gameDataVersion || '');
 insertMeta.run(
   'synthetic_bases',
   JSON.stringify(db.prepare('SELECT name FROM item_bases WHERE is_synthetic = 1 ORDER BY name').all().map((row) => row.name))
@@ -518,4 +627,21 @@ insertMeta.run(
 db.exec('COMMIT');
 db.exec('ANALYZE');
 db.close();
-console.log(JSON.stringify({ db: DB_FILE, items: actualItemCount, mods: actualModCount, domains: DOMAINS.length }, null, 2));
+fs.rmSync(FINAL_DB, { force: true });
+fs.renameSync(DB_FILE, FINAL_DB);
+const hash = crypto.createHash('sha256').update(fs.readFileSync(FINAL_DB)).digest('hex');
+fs.writeFileSync(
+  MANIFEST_FILE,
+  JSON.stringify(
+    {
+      game: 'poe1',
+      source: { repository: META.source, commit: META.commit, commitDate: META.commitDate },
+      gameDataVersion,
+      counts: { items: actualItemCount, mods: actualModCount, domains: DOMAINS.length },
+      databaseSha256: hash
+    },
+    null,
+    2
+  ) + '\n'
+);
+console.log(JSON.stringify({ db: FINAL_DB, gameDataVersion, items: actualItemCount, mods: actualModCount, domains: DOMAINS.length }, null, 2));

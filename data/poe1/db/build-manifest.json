@@ -1,0 +1,15 @@
+{
+  "game": "poe1",
+  "source": {
+    "repository": "repoe-fork/pob-data",
+    "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
+    "commitDate": "2026-12-09T12:11:14Z"
+  },
+  "gameDataVersion": "3.27.0",
+  "counts": {
+    "items": 4528,
+    "mods": 56247,
+    "domains": 27
+  },
+  "databaseSha256": "3c4d11adf663dd7afc5b409b668b17739d956abf65ffa43d8780a26bce3dd1de"
+}

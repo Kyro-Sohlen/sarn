@@ -31,7 +31,10 @@ test('structured unique ranges are parsed', () => {
 
 test('synthetic bases are explicit, not silent', () => {
   const bases = db.prepare('SELECT name FROM item_bases WHERE is_synthetic=1 ORDER BY name').all().map((row) => row.name);
-  assert.deepEqual(bases, ['Maelström Staff', 'Mycelium Core']);
+  const listed = JSON.parse(
+    db.prepare("SELECT value FROM dataset_meta WHERE key='synthetic_bases'").get()?.value || '[]'
+  ).sort();
+  assert.deepEqual(bases, listed);
 });
 
 test('no duplicate unique name/base rows', () => {

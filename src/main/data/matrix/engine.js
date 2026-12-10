@@ -533,7 +533,7 @@ class MatrixEngine {
     const gameFilter =
       this.game === 'poe2'
         ? `AND c.name NOT IN ('Skill Gem','Skill Gems','Support Gem','Support Gems','Meta Gem','Meta Gems','Meta Skill Gem','Active Skill Gem','Support Skill Gem','Currency','Stackable Currency','Divination Card','Divination Cards','Quest Items','Hidden Items','Atlas Upgrade Items')`
-        : '';
+        : `AND c.name NOT IN ('Currency','Stackable Currency','Divination Card','Divination Cards','Quest Items','Hidden Items','Skill Gems','Support Gems','Active Skill Gems','Support Skill Gems')`;
     return this.db
       .prepare(
         `SELECT b.id, b.name, c.name AS class_name
