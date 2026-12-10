@@ -70,9 +70,10 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
     text,
     value,
     enabledByDefault,
-    { factor = 0.9, step = 1, format = (number) => String(number), minValue = null } = {}
+    { factor = 0.9, step = 1, format = (number) => String(number), minValue = null, footer = false, allowZero = false } = {}
   ) => {
-    if (!Number.isFinite(value) || value <= 0) return;
+    if (!Number.isFinite(value) || value < 0) return;
+    if (value === 0 && !allowZero) return;
     const enabled =
       enabledIds === undefined ? enabledByDefault : enabledIds.includes(id);
     const rawMin = Number.isFinite(mins[id])
@@ -97,6 +98,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
       mercenary: null,
       linkGroup: null,
       property: true,
+      footer,
       step
     });
   };
@@ -118,10 +120,12 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
     format: (v) => `${v}%`
   });
 
-  // Links dominate body-armour and two-hand pricing. Keep the row visible for
-  // socketed items, but only enable it for the two markets where it matters:
-  // five and six links.
-  if (item.links > 0) {
+  // Links only matter where a five- or six-link is possible. A one-hand weapon,
+  // gloves, helmet or boots cannot produce that market; the row is just noise.
+  const baseInfo = poeDb.baseInfo(item.baseType);
+  const socketLimit = Number.isFinite(baseInfo?.socketLimit) ? baseInfo.socketLimit : null;
+  const linkEligible = socketLimit !== null ? socketLimit >= 5 : item.links >= 5;
+  if (item.links > 0 && linkEligible) {
     add('socket.links', 'Links', item.links, item.links >= 5, {
       factor: 1,
       minValue: item.links,
@@ -135,36 +139,51 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
   const weapon = item.weapon || {};
   const weaponDefault = true;
   add('weapon.dps', 'Total DPS', weapon.dps, weaponDefault, { factor: 0.97, step: 0.1 });
-  add('weapon.pdps', 'Physical DPS', weapon.pdps, false, { factor: 0.97, step: 0.1 });
-  add('weapon.edps', 'Elemental DPS', weapon.edps, false, { factor: 0.97, step: 0.1 });
-  add('weapon.aps', 'Attacks per Second', weapon.aps, weaponDefault, {
+  add('weapon.pdps', 'Phys. DPS', weapon.pdps, false, { factor: 0.97, step: 0.1 });
+  add('weapon.edps', 'Ele. DPS', weapon.edps, false, { factor: 0.97, step: 0.1 });
+  add('weapon.aps', 'Atk. Speed', weapon.aps, weaponDefault, {
     factor: 0.99,
     step: 0.01,
     format: (v) => String(v)
   });
-  add('weapon.crit', 'Critical Strike Chance', weapon.crit, weaponDefault, {
+  add('weapon.crit', 'Crit. Chance', weapon.crit, weaponDefault, {
     factor: 0.99,
     step: 0.01,
     format: (v) => `${v}%`
   });
+  add('misc.ilvl', 'Item Level', item.itemLevel, false, {
+    factor: 1,
+    minValue: item.itemLevel,
+    step: 1
+  });
 
   const affixes = item.affixes || {};
-  if (affixes.emptyPrefixes > 0) {
+  if (affixes.maxPrefixes) {
     add(
       'pseudo.pseudo_number_of_empty_prefix_mods',
       'Open Prefixes',
       affixes.emptyPrefixes,
       false,
-      { factor: 1, minValue: affixes.emptyPrefixes, format: (v) => String(v) }
+      {
+        factor: 1,
+        minValue: affixes.emptyPrefixes,
+        format: (v) => String(v),
+        footer: true,
+        allowZero: true
+      }
     );
-  }
-  if (affixes.emptySuffixes > 0) {
     add(
       'pseudo.pseudo_number_of_empty_suffix_mods',
       'Open Suffixes',
       affixes.emptySuffixes,
       false,
-      { factor: 1, minValue: affixes.emptySuffixes, format: (v) => String(v) }
+      {
+        factor: 1,
+        minValue: affixes.emptySuffixes,
+        format: (v) => String(v),
+        footer: true,
+        allowZero: true
+      }
     );
   }
   return rows;

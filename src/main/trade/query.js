@@ -38,8 +38,17 @@ function buildQuery(
   } = {}
 ) {
   const heist = {};
+  const misc = {};
   const propertyGroups = { armour: {}, weapon: {}, socket: {} };
   for (const filter of filters) {
+    const miscProperty = /^misc\.([a-z_]+)$/.exec(filter.id);
+    if (miscProperty) {
+      const value = {};
+      if (Number.isFinite(filter.min)) value.min = filter.min;
+      if (Number.isFinite(filter.max)) value.max = filter.max;
+      if (Object.keys(value).length) misc[miscProperty[1]] = value;
+      continue;
+    }
     const property = /^(armour|weapon|socket)\.([a-z_]+)$/.exec(filter.id);
     if (property) {
       const value = {};
@@ -56,7 +65,12 @@ function buildQuery(
   }
 
   const stats = filters
-    .filter((filter) => !/^heist_/.test(filter.id) && !/^(armour|weapon|socket)\./.test(filter.id))
+    .filter(
+      (filter) =>
+        !/^heist_/.test(filter.id) &&
+        !/^misc\./.test(filter.id) &&
+        !/^(armour|weapon|socket)\./.test(filter.id)
+    )
     .map((filter) => {
       const entry = { id: filter.id, disabled: false, hide: false };
       const value = {};
@@ -76,8 +90,6 @@ function buildQuery(
     status: { option: STATUS },
     stats: [{ type: 'and', filters: stats }]
   };
-
-  const misc = {};
 
   const tradeBase = item.tradeBase || item.baseType;
   const isMap = /^maps$/i.test(item.itemClass || '');

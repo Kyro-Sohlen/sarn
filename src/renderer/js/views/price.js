@@ -43,6 +43,18 @@ function priceHtml(price) {
   return `<span class="price"><span class="price-amount">${esc(rounded)}</span>${icon}${text}</span>`;
 }
 
+function priceSummaryHtml(result) {
+  const summary = result.priceSummary;
+  if (!summary) return '';
+  return `<span class="item-median" title="Lowest of ${summary.count} listings from ${summary.sellers} seller${
+    summary.sellers === 1 ? '' : 's'
+  } in ${esc(summary.currency)} · range ${summary.low}–${summary.high} · median ${summary.median}${
+    summary.ignored
+      ? ` · ${summary.ignored} duplicate/low listing${summary.ignored === 1 ? '' : 's'} ignored`
+      : ''
+  }">${esc(summary.label)}</span>`;
+}
+
 function deltaClass(delta) {
   if (delta === null || delta === 0) return 'flat';
   return delta > 0 ? 'up' : 'down';
@@ -385,44 +397,67 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
   };
 
   // Base properties (defences/DPS) are not affixes; keep them visually separate.
-  const propertyFilters = result.filters.filter((filter) => filter.property);
+  const propertyFilters = result.filters.filter((filter) => filter.property && !filter.footer);
+  const footerFilters = result.filters.filter((filter) => filter.footer);
   const implicit = result.filters.filter((filter) => !filter.property && filter.implicit);
   const explicit = result.filters.filter((filter) => !filter.property && !filter.implicit);
-  const sectionLabel = (text) => `<div class="stat-section-label">${esc(text)}</div>`;
   const propertyRows = propertyFilters.length
-    ? `${sectionLabel('Properties')}<div class="property-grid">${propertyFilters.map(rowHtml).join('')}</div>`
+    ? `<div class="property-grid">${propertyFilters.map(rowHtml).join('')}</div>`
     : '';
   const modifierRows = [
-    implicit.length ? `${sectionLabel('Modifiers')}${implicit.map(rowHtml).join('')}` : '',
-    explicit.length ? `${implicit.length ? '<div class="stat-divider"></div>' : sectionLabel('Modifiers')}${explicit.map(rowHtml).join('')}` : ''
+    implicit.map(rowHtml).join(''),
+    explicit.length
+      ? `${implicit.length ? '<div class="stat-divider"></div>' : ''}${explicit.map(rowHtml).join('')}`
+      : ''
   ]
     .filter(Boolean)
     .join('');
+  const footerRows = footerFilters.length
+    ? `<div class="stat-divider"></div><div class="affix-footer">${footerFilters.map(rowHtml).join('')}</div>`
+    : '';
   const divider =
     propertyFilters.length && (implicit.length || explicit.length) ? '<div class="stat-divider"></div>' : '';
-  const rows = `${propertyRows}${divider}${modifierRows}`;
+  const rows = `${propertyRows}${divider}${modifierRows}${footerRows}`;
 
-  const enabledCount = result.filters.filter((filter) => filter.enabled).length;
+  const modeSwitch = result.item.rarity === 'unique' || result.isWarrant || !result.filters.length
+    ? ''
+    : `<div class="mode-switch" role="group" aria-label="Search mode">
+        <span class="mode-thumb ${baseItemMode ? 'is-base' : ''}"></span>
+        <button class="mode-option ${baseItemMode ? '' : 'is-active'}" data-action="mode-stats" title="Search the item's rolled stats">stats</button>
+        <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
+      </div>`;
+  const topChips = [
+    result.mapRollsRelaxed
+      ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>'
+      : result.mapRelaxed
+        ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>'
+        : '',
+    result.item.corrupted || result.item.rarity === 'gem'
+      ? result.item.rarity === 'gem'
+        ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}"><span>Corrupted</span><button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Include corrupted copies"><span class="switch-knob"></span></button></div>`
+        : `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>`
+      : '',
+    result.reducedFrom
+      ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>`
+      : ''
+  ]
+    .filter(Boolean)
+    .join('');
 
   return `
     <section class="card">
-      ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
-      <div class="card-head">
-        <span class="eyebrow">Stat filters</span>
-        <div class="filter-head-actions">
-          <span class="header-progress" aria-live="polite">${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}</span>
-          ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<div class="mode-switch" role="group" aria-label="Search mode">
-            <span class="mode-thumb ${baseItemMode ? 'is-base' : ''}"></span>
-            <button class="mode-option ${baseItemMode ? '' : 'is-active'}" data-action="mode-stats" title="Search the item's rolled stats">stats</button>
-            <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
-          </div>`}
-          ${result.mapRollsRelaxed ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>' : result.mapRelaxed ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>' : ''}
-          ${result.item.corrupted || result.item.rarity === 'gem' ? (result.item.rarity === 'gem'
-            ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}"><span>Corrupted</span><button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Include corrupted copies"><span class="switch-knob"></span></button></div>`
-            : `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>`) : ''}
-          ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
+      <div class="filter-topline">
+        <div class="filter-top-left">${headerHtml}</div>
+        <div class="filter-top-right">
+          <div class="filter-top-controls">
+            <span class="header-progress" aria-live="polite">${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}</span>
+            ${modeSwitch}
+          </div>
+          <div class="filter-top-price">${priceSummaryHtml(result)}</div>
+          ${topChips ? `<div class="filter-top-chips">${topChips}</div>` : ''}
         </div>
       </div>
+      <div class="stat-divider"></div>
       <div class="stat-list">${rows}</div>
       ${
         Array.isArray(result.unmatched) && result.unmatched.length
@@ -438,7 +473,6 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       ${searchButton}
     </section>`;
 }
-
 function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const item = result.item;
 
@@ -546,6 +580,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     ? `<img class="item-thumb" src="${esc(result.icon)}" alt="" title="${esc(title)}" />`
     : '';
   const summary = result.priceSummary;
+  const median = embedded ? '' : priceSummaryHtml(result);
   const stackSize = Number(result.stack?.size || item.stackSize);
   const stackTotal =
     summary && Number.isFinite(stackSize) && stackSize > 0 && Number.isFinite(Number(summary.amount))
@@ -555,19 +590,11 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     stackTotal !== null
       ? `<div class="muted small stack-worth">You have ×${stackSize} · ≈ <strong>${stackTotal}</strong> ${esc(summary.currency || '')}</div>`
       : '';
-  const median = summary
-    ? `<span class="item-median" title="Lowest of ${summary.count} listings from ${summary.sellers} seller${
-        summary.sellers === 1 ? '' : 's'
-      } in ${esc(summary.currency)} · range ${summary.low}–${summary.high} · median ${summary.median}${
-        summary.ignored
-          ? ` · ${summary.ignored} duplicate/low listing${summary.ignored === 1 ? '' : 's'} ignored`
-          : ''
-      }">${esc(summary.label)}</span>`
-    : '';
+
   const header = `
       <div class="item-title-row">
         ${icon}
-        <div class="item-title rarity-${esc(item.rarity)}">${esc(title)}</div>
+        <div class="item-title rarity-${esc(item.rarity)}" title="Base type: ${esc(item.baseType || title)}">${esc(title)}</div>
         ${median}
       </div>
       <div class="muted small">${esc(subtitle)}</div>

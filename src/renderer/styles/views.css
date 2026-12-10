@@ -606,6 +606,88 @@
   min-width: 0;
 }
 
+.filter-topline {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.filter-top-left {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.filter-top-right {
+  flex: 0 0 auto;
+  max-width: 46%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.filter-top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-top-price {
+  min-height: 15px;
+  line-height: 1.2;
+}
+
+.filter-top-price .item-median {
+  margin-left: 0;
+  font-size: 11px;
+}
+
+.filter-top-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.affix-footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  margin-top: 2px;
+}
+
+.affix-footer .stat-row {
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 6px;
+  min-height: 28px;
+}
+
+.affix-footer .stat-name {
+  font-size: 10.5px;
+}
+
+.affix-footer .stat-number {
+  width: 46px;
+  height: 26px;
+}
+
+.property-grid .check,
+.affix-footer .check {
+  margin-top: 0;
+  align-self: center;
+}
+
+.property-grid .stat-row {
+  min-height: 28px;
+}
+
+.property-grid .stat-number {
+  width: 52px;
+  height: 26px;
+  padding: 3px 5px;
+  font-size: 11px;
+}
+
 .header-progress {
   display: inline-flex;
   align-items: center;

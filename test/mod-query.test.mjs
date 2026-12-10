@@ -25,6 +25,16 @@ test('reduced modifiers query the increased stat as a negative max', () => {
   assert.equal(filter.value.min, undefined);
 });
 
+test('item level is a miscellaneous filter, not a stat', () => {
+  const body = buildQuery(
+    { rarity: 'rare', baseType: 'Opal Wand', itemClass: 'Wands', mods: [] },
+    [{ id: 'misc.ilvl', min: 70, max: 80 }],
+    { category: 'weapon.wand' }
+  );
+  assert.equal(body.query.stats[0].filters.length, 0);
+  assert.deepEqual(body.query.filters.misc_filters.filters.ilvl, { min: 70, max: 80 });
+});
+
 test('normal modifiers keep positive ranges', () => {
   const item = {
     rarity: 'unique',
