@@ -69,26 +69,27 @@ function listingHtml(listing, openSet) {
   const isOpen = openSet.has(listing.id);
   const corruptedChip = listing.corrupted ? `<span class="chip chip-warn">corrupted</span>` : '';
   const age = listedAgo(listing.indexed);
-  const gemMeta = listing.gemLevel
+  const gemLabel = listing.gem
     ? [
-        `Lv ${listing.gemLevel}${listing.gemLevelMax ? ' (max)' : ''}`,
-        Number.isFinite(listing.quality) ? `${listing.quality}% quality` : '',
-        listing.corrupted ? 'corrupted' : '',
-        age
+        listing.gemLevel ? `Level ${listing.gemLevel}${listing.gemLevelMax ? ' (max)' : ''}` : 'Gem',
+        Number.isFinite(listing.quality) ? `${listing.quality}% quality` : ''
       ]
         .filter(Boolean)
         .join(' · ')
     : '';
-  const meta = gemMeta || [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
-    .filter(Boolean)
-    .join(' · ');
+  const primary = gemLabel || listing.name || listing.typeLine;
+  const meta = listing.gem
+    ? [listing.corrupted ? 'corrupted' : '', age].filter(Boolean).join(' · ')
+    : [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
+        .filter(Boolean)
+        .join(' · ');
 
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
         <span class="listing-main">
-          <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(listing.name || listing.typeLine)}">${esc(listing.name || listing.typeLine)}</span>
+          <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(listing.name || listing.typeLine)}">${esc(primary)}</span>
           <span class="listing-meta" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(meta)}</span>
         </span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
@@ -409,7 +410,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
         </div>`}
         ${result.mapRollsRelaxed ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>' : result.mapRelaxed ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>' : ''}
-        ${result.item.corrupted ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
+        ${result.item.corrupted || result.item.rarity === 'gem' ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Toggle corrupted copies">${result.item.rarity === 'gem' ? (result.corruptedOnly ? 'corrupted only' : 'include corrupted') : result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
         ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>

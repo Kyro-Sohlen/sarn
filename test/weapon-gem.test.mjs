@@ -52,7 +52,8 @@ test('gem listings expose level and quality instead of ilvl', () => {
     id: 'gem-listing',
     listing: { price: { amount: 3, currency: 'chaos' }, account: { name: 'seller' } },
     item: {
-      rarity: 'gem',
+      frameType: 4,
+      frameTypeId: 'Gem',
       typeLine: 'Pact of Ghor',
       baseType: 'Pact of Ghor',
       ilvl: 0,
@@ -65,6 +66,15 @@ test('gem listings expose level and quality instead of ilvl', () => {
   assert.equal(listing.gemLevel, 19);
   assert.equal(listing.gemLevelMax, false);
   assert.equal(listing.quality, 20);
+});
+
+test('gem corrupted search can be toggled for an uncorrupted gem', () => {
+  const body = buildGemQuery(
+    { baseType: 'Pyroclast Mine of Sabotage', gemLevel: 17, corrupted: false },
+    { gemBaseType: 'Pyroclast Mine', discriminator: 'alt_x', corruptedOnly: true }
+  );
+  assert.equal(body.filters.misc_filters.filters.corrupted.option, 'true');
+  assert.equal(body.type.option, 'Pyroclast Mine');
 });
 
 test('imbued gems include their built-in support stat', () => {

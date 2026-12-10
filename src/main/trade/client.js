@@ -277,10 +277,11 @@ function buildGemQuery(
     supportIds = [],
     level = Number.isFinite(item.gemLevel) ? item.gemLevel : null,
     levelMax = null,
-    quality = Number.isFinite(item.quality) ? item.quality : null
+    quality = Number.isFinite(item.quality) ? item.quality : null,
+    corruptedOnly = false
   } = {}
 ) {
-  const misc = { corrupted: { option: item.corrupted ? 'true' : 'false' } };
+  const misc = { corrupted: { option: corruptedOnly || item.corrupted ? 'true' : 'false' } };
   // Match Awakened: a gem at level N is compared against level N or higher.
   // Low-level gems are not sealed to exactly their current level.
   if (Number.isFinite(level)) {
@@ -914,7 +915,8 @@ function mapListing(entry, userModsByText) {
   );
   const levelText = levelProperty ? String(levelProperty.values?.[0]?.[0] || '') : '';
   const levelMatch = /(\d+)/.exec(levelText);
-  const isGem = String(item.rarity || '').toLowerCase() === 'gem';
+  const frameId = String(item.frameTypeId || '').toLowerCase();
+  const isGem = frameId === 'gem' || item.frameType === 4;
 
   return {
     id: entry.id,
@@ -925,7 +927,8 @@ function mapListing(entry, userModsByText) {
     },
     account: listing.account?.name || '',
     indexed: listing.indexed || null,
-    rarity: item.rarity || 'rare',
+    rarity: isGem ? 'gem' : item.rarity || 'rare',
+    gem: isGem,
     name: item.name || '',
     typeLine: item.typeLine || '',
     baseType: item.baseType || '',
@@ -1765,7 +1768,16 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
 
 async function priceGem(
   item,
-  { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT, enabledIds, mins = {}, maxs = {} } = {}
+  {
+    league,
+    cacheDir,
+    onProgress = () => {},
+    listingLimit = LISTING_DEFAULT,
+    enabledIds,
+    mins = {},
+    maxs = {},
+    corruptedOnly = false
+  } = {}
 ) {
   const gemRows = gemFilterRows(item, { enabledIds, mins, maxs });
   const levelRow = gemRows.find((row) => row.id === 'gem.level');
@@ -1822,7 +1834,8 @@ async function priceGem(
         supportIds,
         level,
         levelMax,
-        quality
+        quality,
+        corruptedOnly
       }),
       sort: { price: 'asc' }
     },
@@ -1841,6 +1854,7 @@ async function priceGem(
     }
   }).then((result) => {
     result.filters = gemRows;
+    result.corruptedOnly = Boolean(corruptedOnly);
     return result;
   });
 }
@@ -2065,7 +2079,8 @@ async function priceCheck({
       listingLimit,
       enabledIds,
       mins,
-      maxs
+      maxs,
+      corruptedOnly
     });
   }
   if (/^wombgifts$/i.test(item.itemClass || '')) {
