@@ -2,7 +2,7 @@
   "game": "poe2",
   "schemaVersion": 3,
   "dataEra": "pre-1.0",
-  "builtAt": "2026-12-10T17:53:20.029Z",
+  "builtAt": "2026-12-10T17:54:57.860Z",
   "source": {
     "repository": "repoe-fork/pob-data",
     "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
@@ -86,5 +86,5 @@
       "Zalatl's Ire"
     ]
   },
-  "databaseSha256": "eb7cb3837ef8d9a50346900f563493645146d7ebb23421701a0ece7e243b4bfb"
+  "databaseSha256": "ef742721d537a9c9fcb3989667c5bb75f13c68b71c72d63375455f9c63e1cec3"
 }

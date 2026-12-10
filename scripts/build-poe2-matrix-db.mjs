@@ -16,7 +16,7 @@ const CACHE = path.join(process.env.APPDATA || '', 'Sarn', 'cache');
 const DATA_ERA_OVERRIDE = process.env.POE2_DATA_ERA || '';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
-if (fs.existsSync(DB_FILE)) fs.rmSync(DB_FILE);
+for (const suffix of ['', '-journal', '-wal', '-shm']) fs.rmSync(`${DB_FILE}${suffix}`, { force: true });
 const db = new DatabaseSync(DB_FILE);
 db.exec(SCHEMA);
 db.exec(`
@@ -294,23 +294,13 @@ try {
   /* optional */
 }
 
-const simpleModFiles = [
-  'ModItem',
-  'ModItemExclusive',
-  'ModCorrupted',
-  'ModCharm',
-  'ModFlask',
-  'ModJewel',
-  'ModJewelAbyss',
-  'ModJewelCharm',
-  'ModJewelCluster',
-  'ModMap',
-  'ModMaster',
-  'ModNecropolis',
-  'ModTincture',
-  'ModVeiled',
-  'ModIncursionLimb'
-];
+const SPECIAL_MOD_FILES = new Set(['ModCache', 'ModScalability', 'ModRunes']);
+const simpleModFiles = fs
+  .readdirSync(ROOT)
+  .filter((name) => /^Mod.*\.json$/.test(name))
+  .map((name) => name.replace(/\.json$/, ''))
+  .filter((name) => !SPECIAL_MOD_FILES.has(name))
+  .sort();
 
 const baseRows = db.prepare('SELECT id, name, tags_json, implicit FROM item_bases WHERE game_id = ?').all('poe2')
   .map((row) => ({ ...row, tags: JSON.parse(row.tags_json || '{}') }));
@@ -318,13 +308,18 @@ const poolCounts = new Map();
 let modCount = 0;
 
 function domainFor(file, mod) {
-  if (file === 'ModCorrupted') return 'corrupted_implicit';
-  if (file === 'ModItemExclusive') return 'unique_explicit';
-  if (file === 'ModMaster') return 'crafted';
-  if (file === 'ModVeiled') return 'veiled';
-  if (file === 'ModNecropolis') return 'desecrated';
-  if (file === 'ModMap') return 'map';
-  if (file === 'ModIncursionLimb') return 'base_implicit';
+  const name = file.toLowerCase();
+  if (/corrupt/.test(name)) return 'corrupted_implicit';
+  if (/sanctif/.test(name)) return 'sanctified';
+  if (/desecrat|necropolis/.test(name)) return 'desecrated';
+  if (/fractur/.test(name)) return 'fractured';
+  if (/enchant/.test(name)) return 'enchant';
+  if (/rune/.test(name)) return 'rune';
+  if (/craft|master/.test(name)) return 'crafted';
+  if (/veiled/.test(name)) return 'veiled';
+  if (/map/.test(name)) return 'map';
+  if (/incursion/.test(name)) return 'base_implicit';
+  if (/exclusive|unique/.test(name)) return 'unique_explicit';
   if (file === 'ModJewelCluster' && /corrupt/i.test(mod.type || '')) return 'corrupted_implicit';
   if (/^Prefix$/i.test(mod.type || '')) return 'explicit_prefix';
   if (/^Suffix$/i.test(mod.type || '')) return 'explicit_suffix';
