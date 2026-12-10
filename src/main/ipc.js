@@ -14,6 +14,7 @@ const { priceCheck, getLeagues, resolveLeague, probeScopes, listingSearchUrl } =
 const { cooldownFor, setSession, lastRateFor } = require('./trade/http');
 const tradeSession = require('./trade/session');
 const library = require('./library');
+const { getEngine: getMatrixEngine } = require('./data/matrix/engine');
 
 function describePolicy(policy) {
   const rate = lastRateFor(policy);
@@ -297,6 +298,35 @@ function registerIpc(ctx) {
         message: error.message,
         retryAfter: error.retryAfter || 0
       };
+    }
+  });
+
+  ipcMain.handle('sarn:manual:search', (_event, payload = {}) => {
+    const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
+    try {
+      return { ok: true, items: getMatrixEngine().searchUniques(query, 16) };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  });
+
+  ipcMain.handle('sarn:manual:unique', (_event, payload = {}) => {
+    const id = Number(payload.id);
+    if (!Number.isInteger(id) || id <= 0) return { ok: false, reason: 'bad-id' };
+    try {
+      const unique = getMatrixEngine().manualUnique(id);
+      return unique ? { ok: true, unique } : { ok: false, reason: 'not-found' };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  });
+
+  ipcMain.handle('sarn:manual:corruptions', (_event, payload = {}) => {
+    const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
+    try {
+      return { ok: true, items: getMatrixEngine().corruptionMods(query, 40) };
+    } catch (error) {
+      return { ok: false, message: error.message };
     }
   });
 

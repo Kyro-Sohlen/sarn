@@ -1,8 +1,10 @@
 import { render, bind } from './views/price.js';
+import { manualHtml, bindManual, manualItemText, visibleVariants, rollText } from './views/manual.js';
 import { toast } from './lib.js';
 
 const root = document.getElementById('price-root');
 const leagueChip = document.getElementById('league-chip');
+const manualButton = document.getElementById('btn-manual');
 
 const ctx = {
   state: null,
@@ -23,6 +25,8 @@ const ctx = {
   savedStats: null,
   compact: true,
   lastItemText: '',
+  manualOpen: false,
+  manual: null,
   toast,
   openExternal: (url) => window.sarn.openExternal(url),
   priceCheck,
@@ -37,15 +41,49 @@ const ctx = {
   setMaxLive,
   switchToBase,
   switchToStats,
-  toggleCorrupted
+  toggleCorrupted,
+  openManual,
+  closeManual,
+  redrawManual,
+  manualSearch,
+  manualPick,
+  manualSetVariant,
+  manualCorruptionSearch,
+  manualAddCorruption,
+  manualPrice
 };
+
+function newManual() {
+  return {
+    open: true,
+    query: '',
+    results: [],
+    searching: false,
+    unique: null,
+    variantId: null,
+    ilvl: 85,
+    quality: 0,
+    mods: [],
+    corruptions: [],
+    addingCorruption: false,
+    corruptionQuery: '',
+    corruptionResults: [],
+    error: ''
+  };
+}
 
 function draw() {
   const scroller = root.querySelector('.price-scroll');
   const scroll = scroller ? scroller.scrollTop : 0;
   leagueChip.textContent = currentLeague() || '—';
-  root.innerHTML = render(ctx);
-  bind(root, ctx);
+  manualButton.classList.toggle('is-active', ctx.manualOpen);
+  if (ctx.manualOpen) {
+    root.innerHTML = manualHtml(ctx);
+    bindManual(root, ctx);
+  } else {
+    root.innerHTML = render(ctx);
+    bind(root, ctx);
+  }
   const nextScroller = root.querySelector('.price-scroll');
   if (nextScroller) nextScroller.scrollTop = scroll;
   updateFooter();
@@ -107,12 +145,172 @@ function updateFooter() {
   const trade = ctx.trade;
   const openButton = document.getElementById('btn-open-trade');
   const widenButton = document.getElementById('btn-widen');
-
+  const foot = document.querySelector('.popup-foot');
+  if (foot) foot.hidden = ctx.manualOpen;
+  if (ctx.manualOpen) {
+    if (openButton) openButton.hidden = true;
+    if (widenButton) widenButton.hidden = true;
+    return;
+  }
+  if (openButton) openButton.hidden = false;
   if (openButton) openButton.disabled = !(trade && trade.ok && trade.url);
   if (widenButton) {
     widenButton.hidden = !(trade && trade.ok && trade.total === 0 && trade.canWiden);
   }
 }
+
+/* ---------------- manual builder ---------------- */
+
+function openManual() {
+  ctx.manual = newManual();
+  ctx.manualOpen = true;
+  draw();
+}
+
+function closeManual() {
+  ctx.manualOpen = false;
+  draw();
+}
+
+function redrawManual() {
+  if (ctx.manualOpen) draw();
+}
+
+function applyVariant(variantId) {
+  const variants = visibleVariants(ctx);
+  const variant =
+    variants.find((entry) => entry.id === variantId) ||
+    variants.find((entry) => entry.current) ||
+    variants[0];
+  if (!variant) return;
+  ctx.manual.variantId = variant.id;
+  ctx.manual.mods = (variant.mods || []).map((mod, index) => ({
+    key: `${variant.id}-${index}`,
+    text: rollText(mod.text),
+    original: mod.text,
+    implicit: Boolean(mod.implicit)
+  }));
+}
+
+async function manualSearch() {
+  if (!ctx.manual) return;
+  const input = root.querySelector('[data-manual-query]');
+  if (input) ctx.manual.query = input.value;
+  const query = String(ctx.manual.query || '').trim();
+  ctx.manual.searching = true;
+  ctx.manual.error = '';
+  draw();
+  try {
+    const response = await window.sarn.manualSearch({ query });
+    ctx.manual.results = response && response.ok ? response.items || [] : [];
+    if (response && !response.ok) ctx.manual.error = response.message || 'Search failed.';
+  } catch (error) {
+    ctx.manual.error = error.message;
+  } finally {
+    ctx.manual.searching = false;
+    draw();
+    const next = root.querySelector('[data-manual-query]');
+    if (next) {
+      next.focus();
+      next.setSelectionRange(next.value.length, next.value.length);
+    }
+  }
+}
+
+async function manualPick(id) {
+  if (!ctx.manual) return;
+  ctx.manual.error = '';
+  try {
+    const response = await window.sarn.manualUnique({ id });
+    if (!response || !response.ok) {
+      ctx.manual.error = (response && response.message) || 'Could not load that unique.';
+      draw();
+      return;
+    }
+    ctx.manual.unique = response.unique;
+    ctx.manual.variantId = null;
+    ctx.manual.corruptions = [];
+    ctx.manual.addingCorruption = false;
+    ctx.manual.corruptionResults = [];
+    const variants = visibleVariants(ctx);
+    applyVariant((variants.find((entry) => entry.current) || variants[0] || {}).id);
+    draw();
+  } catch (error) {
+    ctx.manual.error = error.message;
+    draw();
+  }
+}
+
+function manualSetVariant(id) {
+  if (!ctx.manual || !ctx.manual.unique) return;
+  applyVariant(id);
+  draw();
+}
+
+async function manualCorruptionSearch() {
+  if (!ctx.manual || !ctx.manual.addingCorruption) return;
+  const input = root.querySelector('[data-manual-corrupt-query]');
+  if (input) ctx.manual.corruptionQuery = input.value;
+  try {
+    const response = await window.sarn.manualCorruptions({ query: ctx.manual.corruptionQuery || '' });
+    ctx.manual.corruptionResults = response && response.ok ? response.items || [] : [];
+    if (response && !response.ok) ctx.manual.error = response.message || 'Could not load corrupted implicits.';
+  } catch (error) {
+    ctx.manual.error = error.message;
+  }
+  draw();
+  const next = root.querySelector('[data-manual-corrupt-query]');
+  if (next) {
+    next.focus();
+    next.setSelectionRange(next.value.length, next.value.length);
+  }
+}
+
+function manualAddCorruption(id) {
+  if (!ctx.manual || ctx.manual.corruptions.length >= 2) return;
+  const picked = (ctx.manual.corruptionResults || []).find((entry) => entry.id === id);
+  if (!picked) return;
+  ctx.manual.corruptions.push({
+    text: rollText(picked.text),
+    original: picked.text
+  });
+  ctx.manual.addingCorruption = false;
+  ctx.manual.corruptionQuery = '';
+  ctx.manual.corruptionResults = [];
+  draw();
+}
+
+function manualPrice() {
+  if (!ctx.manual) return;
+  const text = manualItemText(ctx);
+  if (!text) {
+    ctx.manual.error = 'Pick a unique and edit at least one line.';
+    draw();
+    return;
+  }
+  ctx.manualOpen = false;
+  ctx.manual.error = '';
+  ctx.mode = 'stats';
+  ctx.savedStats = null;
+  ctx.enabledIds = undefined;
+  ctx.mins = {};
+  ctx.maxs = {};
+  ctx.parts = {};
+  ctx.exactBase = undefined;
+  ctx.fracturedOnly = false;
+  ctx.fromOcr = false;
+  ctx.lastItemText = text;
+  ctx.trade = null;
+  ctx.tradeStatus = 'loading';
+  ctx.openListings.clear();
+  draw();
+  void runCheck();
+}
+
+manualButton.addEventListener('click', () => {
+  if (ctx.manualOpen) closeManual();
+  else openManual();
+});
 
 /* ---------------- league switcher ---------------- */
 
@@ -501,6 +699,8 @@ window.sarn.onPriceBegin((payload) => {
   ctx.mode = 'stats';
   ctx.savedStats = undefined;
   ctx.parts = {};
+  ctx.manualOpen = false;
+  ctx.manual = null;
   // New item: never treat this as a background refresh. Without clearing the old
   // trade the popup keeps the previous item's cards visible while the new search
   // runs, which reads as opening the wrong item.

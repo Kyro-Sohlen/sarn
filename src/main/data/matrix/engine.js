@@ -324,6 +324,166 @@ class MatrixEngine {
     return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, 12);
   }
 
+  searchUniques(query, limit = 16) {
+    const text = String(query || '').trim().toLowerCase();
+    if (text.length < 2) return [];
+    const capped = Math.max(1, Math.min(30, Number(limit) || 16));
+    const rows = this.db
+      .prepare(
+        `SELECT u.id, u.name,
+                COALESCE(
+                  (SELECT m.text
+                   FROM unique_mods m
+                   JOIN unique_variants v ON v.id = m.variant_id
+                   JOIN item_bases cb ON lower(cb.name) = lower(m.text)
+                   WHERE m.unique_id = u.id AND lower(v.label) = 'current'
+                   LIMIT 1),
+                  b.name
+                ) AS base_name,
+                c.name AS class_name,
+                (SELECT v.label FROM unique_variants v
+                  WHERE v.unique_id = u.id AND lower(v.label) = 'current'
+                  LIMIT 1) AS current_label
+         FROM unique_items u
+         LEFT JOIN item_bases b ON b.id = u.base_id
+         LEFT JOIN item_classes c ON c.id = b.class_id
+         WHERE lower(u.name) LIKE ? OR lower(b.name) LIKE ?
+            OR EXISTS (
+              SELECT 1 FROM unique_mods m
+              JOIN item_bases vb ON lower(vb.name) = lower(m.text)
+              WHERE m.unique_id = u.id AND lower(m.text) LIKE ?
+            )
+         ORDER BY CASE
+           WHEN lower(u.name) = ? THEN 0
+           WHEN lower(u.name) LIKE ? THEN 1
+           ELSE 2
+         END, u.name
+         LIMIT ?`
+      )
+      .all(`%${text}%`, `%${text}%`, `%${text}%`, text, `${text}%`, capped);
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      base: row.base_name,
+      class: row.class_name,
+      hasCurrent: Boolean(row.current_label)
+    }));
+  }
+
+  /**
+   * Everything the manual item editor needs for one unique: current and legacy
+   * variants, the base each variant uses, and only that variant's modifier rows.
+   */
+  manualUnique(uniqueId) {
+    const unique = this.db
+      .prepare(
+        `SELECT u.id, u.name, b.name AS base_name, c.name AS class_name
+         FROM unique_items u
+         LEFT JOIN item_bases b ON b.id = u.base_id
+         LEFT JOIN item_classes c ON c.id = b.class_id
+         WHERE u.id = ?`
+      )
+      .get(uniqueId);
+    if (!unique) return null;
+
+    const variants = this.db
+      .prepare(`SELECT id, label, definition FROM unique_variants WHERE unique_id = ? ORDER BY id`)
+      .all(uniqueId);
+    const baseNames = new Set(
+      this.db.prepare('SELECT name FROM item_bases').all().map((row) => row.name.toLowerCase())
+    );
+    const rowQuery = this.db.prepare(
+      `SELECT id, variant_id, text, normalized, implicit, multi_roll, condition,
+              min_value, max_value, parts_json, variant_tag, variable
+       FROM unique_mods WHERE unique_id = ? AND (? IS NULL OR variant_id = ?)
+       ORDER BY id`
+    );
+
+    const build = (variant, fallbackRows) => {
+      const rows = (fallbackRows || rowQuery.all(uniqueId, variant.id, variant.id)).filter(
+        (row) => !baseNames.has(String(row.text || '').toLowerCase())
+      );
+      const baseRow = (fallbackRows || rowQuery.all(uniqueId, variant.id, variant.id)).find((row) =>
+        baseNames.has(String(row.text || '').toLowerCase())
+      );
+      const seen = new Set();
+      const mods = [];
+      for (const row of rows) {
+        const key = `${row.normalized}|${row.condition || ''}|${row.parts_json || ''}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        mods.push({
+          id: row.id,
+          text: row.text,
+          normalized: row.normalized,
+          implicit: Boolean(row.implicit),
+          multiRoll: Boolean(row.multi_roll),
+          condition: row.condition || null,
+          minValue: row.min_value,
+          maxValue: row.max_value,
+          parts: (() => {
+            try {
+              const parsed = JSON.parse(row.parts_json || '[]');
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              return [];
+            }
+          })(),
+          variable: Boolean(row.variable)
+        });
+      }
+      const label = variant.label || 'Current';
+      return {
+        id: variant.id,
+        label,
+        current: /^current$/i.test(label),
+        base: baseRow ? baseRow.text : unique.base_name,
+        fixed: mods.length > 0 && mods.every((mod) => !mod.variable),
+        mods
+      };
+    };
+
+    const list = variants.length
+      ? variants.map((variant) => build(variant))
+      : [build({ id: null, label: 'Current' }, rowQuery.all(uniqueId, null, null))];
+    list.sort((a, b) => Number(b.current) - Number(a.current) || String(a.label).localeCompare(String(b.label)));
+    return {
+      id: unique.id,
+      name: unique.name,
+      base: unique.base_name,
+      class: unique.class_name,
+      variants: list
+    };
+  }
+
+  corruptionMods(query, limit = 40) {
+    const text = String(query || '').trim().toLowerCase();
+    const capped = Math.max(1, Math.min(80, Number(limit) || 40));
+    const like = `%${text}%`;
+    const rows = this.db
+      .prepare(
+        `SELECT m.id, mt.text, mt.normalized, m.tags_json
+         FROM modifiers m
+         JOIN modifier_domains d ON d.id = m.domain_id
+         JOIN modifier_texts mt ON mt.modifier_id = m.id
+         WHERE d.code = 'corrupted_implicit'
+           AND (? = '' OR lower(mt.text) LIKE ? OR lower(mt.normalized) LIKE ?)
+         GROUP BY mt.text
+         ORDER BY mt.text
+         LIMIT ?`
+      )
+      .all(text, like, like, capped);
+    return rows.map((row) => {
+      let tags = [];
+      try {
+        tags = JSON.parse(row.tags_json || '[]');
+      } catch {
+        tags = [];
+      }
+      return { id: row.id, text: row.text, normalized: row.normalized, tags };
+    });
+  }
+
   uniqueDetails(uniqueId) {
     const unique = this.db
       .prepare(
