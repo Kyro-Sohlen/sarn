@@ -69,8 +69,9 @@ function modRowsHtml(listing) {
         mod.label && mod.label !== 'explicit'
           ? `<span class="mod-tag mod-tag-${esc(mod.label)}">${esc(mod.label)}</span>`
           : '';
+      const tagAtEnd = /^corrupted/i.test(String(mod.label || ''));
       return `<div class="mod-row mod-${esc(mod.type)}">
-        <span class="mod-text">${tag}${esc(mod.text)}</span>
+        <span class="mod-text">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
         ${delta}
       </div>`;
     })

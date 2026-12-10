@@ -1262,6 +1262,14 @@
   border-color: rgba(210, 0, 0, 0.5);
 }
 
+/* Must come after the base .mod-tag rule so the red is not overridden. */
+.mod-tag.mod-tag-corrupted {
+  margin-right: 0;
+  margin-left: 5px;
+  color: #d20000;
+  border-color: rgba(210, 0, 0, 0.5);
+}
+
 .stat-tier-enchant {
   color: #8fd6c0;
   border-color: rgba(143, 214, 192, 0.4);
