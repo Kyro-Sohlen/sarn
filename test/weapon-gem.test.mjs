@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { parseItem } = require('../src/main/trade/item-parser.js');
-const { buildGemQuery, gemFilterRows } = require('../src/main/trade/client.js');
+const { buildGemQuery, gemFilterRows, mapListing } = require('../src/main/trade/client.js');
 const { uniqueDust } = require('../src/main/trade/dust.js');
 
 const rebuke = parseItem(fs.readFileSync(path.join(process.cwd(), 'test/fixtures/rebuke-vaal.txt'), 'utf8')).item;
@@ -45,6 +45,26 @@ test('gem level and quality are editable minimum filters', () => {
   assert.equal(level.enabled, true);
   const quality = rows.find((row) => row.id === 'gem.quality');
   assert.equal(quality.min, 20);
+});
+
+test('gem listings expose level and quality instead of ilvl', () => {
+  const listing = mapListing({
+    id: 'gem-listing',
+    listing: { price: { amount: 3, currency: 'chaos' }, account: { name: 'seller' } },
+    item: {
+      rarity: 'gem',
+      typeLine: 'Pact of Ghor',
+      baseType: 'Pact of Ghor',
+      ilvl: 0,
+      properties: [
+        { name: 'Level', values: [['19', 0]] },
+        { name: 'Quality', values: [['+20%', 1]] }
+      ]
+    }
+  });
+  assert.equal(listing.gemLevel, 19);
+  assert.equal(listing.gemLevelMax, false);
+  assert.equal(listing.quality, 20);
 });
 
 test('imbued gems include their built-in support stat', () => {

@@ -69,7 +69,17 @@ function listingHtml(listing, openSet) {
   const isOpen = openSet.has(listing.id);
   const corruptedChip = listing.corrupted ? `<span class="chip chip-warn">corrupted</span>` : '';
   const age = listedAgo(listing.indexed);
-  const meta = [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
+  const gemMeta = listing.gemLevel
+    ? [
+        `Lv ${listing.gemLevel}${listing.gemLevelMax ? ' (max)' : ''}`,
+        Number.isFinite(listing.quality) ? `${listing.quality}% quality` : '',
+        listing.corrupted ? 'corrupted' : '',
+        age
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  const meta = gemMeta || [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
     .filter(Boolean)
     .join(' · ');
 

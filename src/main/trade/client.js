@@ -909,6 +909,12 @@ function mapListing(entry, userModsByText) {
   const qualityMatch = qualityProperty
     ? String(qualityProperty.values?.[0]?.[0] || '').match(/([+-]?\d+)%/)
     : null;
+  const levelProperty = (item.properties || []).find((property) =>
+    /^(?:Gem\s+)?Level$/i.test(property.name || '')
+  );
+  const levelText = levelProperty ? String(levelProperty.values?.[0]?.[0] || '') : '';
+  const levelMatch = /(\d+)/.exec(levelText);
+  const isGem = String(item.rarity || '').toLowerCase() === 'gem';
 
   return {
     id: entry.id,
@@ -928,6 +934,8 @@ function mapListing(entry, userModsByText) {
     ilvl: item.ilvl ?? null,
     corrupted: Boolean(item.corrupted),
     quality: qualityMatch ? Number(qualityMatch[1]) : null,
+    gemLevel: isGem && levelMatch ? Number(levelMatch[1]) : null,
+    gemLevelMax: isGem && /\(max\)/i.test(levelText),
     affixes: parsedItem?.affixes || affixesFromTradeItem(item),
     mods: compareMods(item, userModsByText, parsedItem)
   };
@@ -2645,6 +2653,7 @@ module.exports = {
   unsupportedKind,
   buildGemQuery,
   gemFilterRows,
+  mapListing,
   buildMapQuery,
   resolveLeague,
   pickDefaultLeague,
