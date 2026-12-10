@@ -408,10 +408,10 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     ]
       .filter(Boolean)
       .join(', ');
+    const hoverMeta = badgeBits.length
+      ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join(' | ')})</span>`
+      : '';
     const badges = [
-      badgeBits.length
-        ? `<span class="stat-tier stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join(' | ')})</span>`
-        : '',
       filter.mercenary === 'skill' ? '<span class="stat-tier" title="Skill">skill</span>' : '',
       filter.mercenary === 'support' ? '<span class="stat-tier" title="Support">support</span>' : '',
       filter.fuzzy
@@ -437,7 +437,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span> ${badges}</div>
+          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span>${hoverMeta} ${badges}</div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;

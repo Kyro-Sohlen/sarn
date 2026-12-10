@@ -1104,6 +1104,22 @@
   vertical-align: 1px;
 }
 
+/* Affix source/tier stays hidden until the row is hovered, then appears at the
+   end of the roll text without permanently crowding the list. */
+.stat-hover-meta {
+  display: none;
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+  cursor: help;
+}
+
+.stat-row:hover .stat-hover-meta {
+  display: inline;
+}
+
 .session-test {
   margin-top: 8px;
   padding: 7px 9px;
