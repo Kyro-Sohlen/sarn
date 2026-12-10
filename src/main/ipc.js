@@ -11,8 +11,6 @@ const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
 const { priceCheck, getLeagues, resolveLeague, listingSearchUrl } = require('./trade/client');
-const { loadItems } = require('./trade/items-data');
-const { loadStats } = require('./trade/stats');
 const { cooldownFor, lastRateFor } = require('./trade/http');
 const library = require('./library');
 const { getEngine: getMatrixEngine } = require('./data/matrix/engine');
@@ -37,29 +35,6 @@ async function readClipboardText() {
 }
 
 const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
-
-function poe2UniqueList(items) {
-  const list = [];
-  for (const [base, names] of items.uniquesByBase || []) {
-    const displayBase = items.baseDisplay?.get(base) || base;
-    const meta = items.meta.get(base.toLowerCase());
-    for (const name of names) {
-      list.push({ name, base: displayBase, class: meta?.label || '' });
-    }
-  }
-  list.sort((a, b) => a.name.localeCompare(b.name) || a.base.localeCompare(b.base));
-  return list;
-}
-
-function poe2ManualCatalog(items) {
-  return poe2UniqueList(items).map((entry, index) => ({
-    id: -(index + 1),
-    name: entry.name,
-    base: entry.base,
-    class: entry.class,
-    hasCurrent: true
-  }));
-}
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;
@@ -310,120 +285,53 @@ function registerIpc(ctx) {
     }
   });
 
-  ipcMain.handle('sarn:manual:search', async (_event, payload = {}) => {
+  ipcMain.handle('sarn:manual:search', (_event, payload = {}) => {
     const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
-    const settings = ctx.settings.get();
+    const game = ctx.settings.get().gameProfile;
     try {
-      if (settings.gameProfile === 'poe2') {
-        const items = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache'), game: 'poe2' });
-        const catalog = poe2ManualCatalog(items);
-        const text = query.trim().toLowerCase();
-        const matches = text
-          ? catalog.filter((entry) =>
-              `${entry.name} ${entry.base} ${entry.class}`.toLowerCase().includes(text)
-            )
-          : catalog;
-        return { ok: true, items: matches.slice(0, 16) };
-      }
-      return { ok: true, items: getMatrixEngine().searchUniques(query, 16) };
+      return { ok: true, items: getMatrixEngine(game).searchUniques(query, 16) };
     } catch (error) {
       return { ok: false, message: error.message };
     }
   });
 
-  ipcMain.handle('sarn:manual:bases', async (_event, payload = {}) => {
+  ipcMain.handle('sarn:manual:bases', (_event, payload = {}) => {
     const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
-    const settings = ctx.settings.get();
+    const game = ctx.settings.get().gameProfile;
     try {
-      if (settings.gameProfile === 'poe2') {
-        const items = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache'), game: 'poe2' });
-        const text = query.trim().toLowerCase();
-        const all = [...items.bases]
-          .sort((a, b) => a.localeCompare(b))
-          .map((name, index) => ({
-            id: -(index + 1),
-            name,
-            class: items.meta.get(name.toLowerCase())?.label || ''
-          }));
-        const matches = text
-          ? all.filter((entry) => `${entry.name} ${entry.class}`.toLowerCase().includes(text))
-          : all;
-        return { ok: true, items: matches.slice(0, 18) };
-      }
-      return { ok: true, items: getMatrixEngine().searchBases(query, 18) };
+      return { ok: true, items: getMatrixEngine(game).searchBases(query, 18) };
     } catch (error) {
       return { ok: false, message: error.message };
     }
   });
 
-  ipcMain.handle('sarn:manual:mods', async (_event, payload = {}) => {
+  ipcMain.handle('sarn:manual:mods', (_event, payload = {}) => {
     const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
-    const settings = ctx.settings.get();
+    const game = ctx.settings.get().gameProfile;
     try {
-      if (settings.gameProfile === 'poe2') {
-        const stats = await loadStats({ cacheDir: path.join(app.getPath('userData'), 'cache'), game: 'poe2' });
-        const text = query.trim().toLowerCase();
-        if (text.length < 2) return { ok: true, items: [] };
-        const items = [];
-        for (const group of stats.groups || []) {
-          for (const entry of group.entries || []) {
-            if (!entry.text || !entry.text.toLowerCase().includes(text)) continue;
-            items.push({ text: entry.text, domains: [group.id], implicit: group.id === 'implicit' });
-            if (items.length >= 30) break;
-          }
-          if (items.length >= 30) break;
-        }
-        return { ok: true, items };
-      }
-      return { ok: true, items: getMatrixEngine().manualMods(query, 30) };
+      return { ok: true, items: getMatrixEngine(game).manualMods(query, 30) };
     } catch (error) {
       return { ok: false, message: error.message };
     }
   });
 
-  ipcMain.handle('sarn:manual:unique', async (_event, payload = {}) => {
+  ipcMain.handle('sarn:manual:unique', (_event, payload = {}) => {
     const id = Number(payload.id);
     if (!Number.isInteger(id) || id === 0) return { ok: false, reason: 'bad-id' };
-    const settings = ctx.settings.get();
+    const game = ctx.settings.get().gameProfile;
     try {
-      if (settings.gameProfile === 'poe2') {
-        if (id >= 0) return { ok: false, reason: 'not-found' };
-        const items = await loadItems({ cacheDir: path.join(app.getPath('userData'), 'cache'), game: 'poe2' });
-        const catalog = poe2ManualCatalog(items);
-        const entry = catalog[-id - 1];
-        if (!entry) return { ok: false, reason: 'not-found' };
-        return {
-          ok: true,
-          unique: {
-            id: entry.id,
-            name: entry.name,
-            base: entry.base,
-            class: entry.class,
-            variants: [
-              {
-                id: null,
-                label: 'Current',
-                current: true,
-                base: entry.base,
-                fixed: false,
-                mods: []
-              }
-            ]
-          }
-        };
-      }
-      const unique = getMatrixEngine().manualUnique(id);
+      const unique = getMatrixEngine(game).manualUnique(id);
       return unique ? { ok: true, unique } : { ok: false, reason: 'not-found' };
     } catch (error) {
       return { ok: false, message: error.message };
     }
   });
 
-  ipcMain.handle('sarn:manual:corruptions', async (_event, payload = {}) => {
+  ipcMain.handle('sarn:manual:corruptions', (_event, payload = {}) => {
     const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
-    if (ctx.settings.get().gameProfile === 'poe2') return { ok: true, items: [] };
+    const game = ctx.settings.get().gameProfile;
     try {
-      return { ok: true, items: getMatrixEngine().corruptionMods(query, 40) };
+      return { ok: true, items: getMatrixEngine(game).corruptionMods(query, 40) };
     } catch (error) {
       return { ok: false, message: error.message };
     }

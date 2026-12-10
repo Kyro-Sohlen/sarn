@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.78.0",
+  "version": "0.79.0",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",
@@ -23,9 +23,11 @@
     "dust:test": "node scripts/dust-test.mjs",
     "cluster:test": "node scripts/cluster-test.mjs",
     "warrant:test": "node scripts/warrant-test.mjs",
-    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs test/poe2.test.mjs",
+    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs test/poe2.test.mjs test/poe2-matrix.test.mjs",
     "data:matrix": "node scripts/build-matrix-db.mjs",
     "data:catalog": "node scripts/build-unique-catalog.mjs",
+    "data:poe2": "node scripts/pull-poe2-data.mjs && node scripts/build-poe2-matrix-db.mjs",
+    "audit:poe2": "node scripts/audit-poe2-matrix.mjs",
     "audit:uniques": "node scripts/audit-unique-catalog.mjs",
     "data:update": "node scripts/update-poe-data.mjs"
   },
@@ -42,6 +44,7 @@
     "files": [
       "src/**/*",
       "data/**/*",
+      "!data/poe2/pob/**",
       "test/fixtures/**/*",
       "package.json",
       "LICENSE",
@@ -56,7 +59,8 @@
       "**/*.node",
       "src/main/ocr/**",
       "src/main/assets/**",
-      "data/poe1/db/**"
+      "data/poe1/db/**",
+      "data/poe2/db/**"
     ],
     "win": {
       "icon": "build/icon.ico",

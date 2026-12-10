@@ -1,0 +1,278 @@
+{
+  "Aromatic Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":92,
+      "level":52
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Clasped Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Heart of Ice",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":65,
+      "level":36
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Devotional Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":63,
+      "level":45,
+      "str":26
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Devouring Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":60,
+      "level":33
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Hallowed Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":114,
+      "level":65
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Lupine Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":24,
+      "level":12
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Ochre Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":40,
+      "level":21
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Omen Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Malice",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":25,
+      "level":16,
+      "str":12
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Pious Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":102,
+      "level":58
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Rattling Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Skeletal Warrior Minion",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":[],
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Shrine Sceptre":{
+    "hidden":true,
+    "implicit":"Grants Skill: Level (1-20) Purity of Lightning",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":38,
+      "level":26,
+      "str":17
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Shrine Sceptre (Purity of Cold)":{
+    "implicit":"Grants Skill: Level (1-20) Purity of Ice",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":38,
+      "level":26,
+      "str":17
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Shrine Sceptre (Purity of Fire)":{
+    "implicit":"Grants Skill: Level (1-20) Purity of Fire",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":38,
+      "level":26,
+      "str":17
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Shrine Sceptre (Purity of Lighting)":{
+    "implicit":"Grants Skill: Level (1-20) Purity of Lightning",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":38,
+      "level":26,
+      "str":17
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Stoic Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Discipline",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":12,
+      "level":6
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  },
+  "Wrath Sceptre":{
+    "implicit":"Grants Skill: Level (1-20) Fulmination",
+    "implicitModTypes":[],
+    "quality":20,
+    "req":{
+      "int":87,
+      "level":49
+    },
+    "socketLimit":3,
+    "spirit":100,
+    "tags":{
+      "default":true,
+      "onehand":true,
+      "sceptre":true
+    },
+    "type":"Sceptre"
+  }
+}

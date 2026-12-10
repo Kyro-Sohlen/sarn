@@ -35,6 +35,23 @@ test('detects the running game from its process name', () => {
   assert.equal(gameForProcess('notepad'), '');
 });
 
+test('PoE2 Steam is distinguished from PoE1 by path and title', () => {
+  assert.equal(
+    gameForProcess('PathOfExileSteam', {
+      title: 'Path of Exile 2',
+      path: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\PathOfExileSteam.exe'
+    }),
+    'poe2'
+  );
+  assert.equal(
+    gameForProcess('PathOfExileSteam', {
+      title: 'Path of Exile',
+      path: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile\\PathOfExileSteam.exe'
+    }),
+    'poe1'
+  );
+});
+
 test('parses a PoE2 quarterstaff with its mods', () => {
   const parsed = parseItem(poe2Item);
   assert.equal(parsed.ok, true);

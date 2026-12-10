@@ -1,0 +1,344 @@
+{
+  "source": "repoe-fork/pob-data",
+  "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
+  "downloaded": "2026-12-10T17:20:16.450Z",
+  "files": [
+    {
+      "file": "Bases/amulet.json",
+      "bytes": 9234
+    },
+    {
+      "file": "Bases/axe.json",
+      "bytes": 12724
+    },
+    {
+      "file": "Bases/belt.json",
+      "bytes": 6095
+    },
+    {
+      "file": "Bases/body.json",
+      "bytes": 163435
+    },
+    {
+      "file": "Bases/boots.json",
+      "bytes": 78502
+    },
+    {
+      "file": "Bases/bow.json",
+      "bytes": 16585
+    },
+    {
+      "file": "Bases/claw.json",
+      "bytes": 5983
+    },
+    {
+      "file": "Bases/crossbow.json",
+      "bytes": 19022
+    },
+    {
+      "file": "Bases/dagger.json",
+      "bytes": 6792
+    },
+    {
+      "file": "Bases/fishing.json",
+      "bytes": 387
+    },
+    {
+      "file": "Bases/flail.json",
+      "bytes": 6146
+    },
+    {
+      "file": "Bases/flask.json",
+      "bytes": 11287
+    },
+    {
+      "file": "Bases/focus.json",
+      "bytes": 18449
+    },
+    {
+      "file": "Bases/gloves.json",
+      "bytes": 82374
+    },
+    {
+      "file": "Bases/helmet.json",
+      "bytes": 105932
+    },
+    {
+      "file": "Bases/incursionlimb.json",
+      "bytes": 2950
+    },
+    {
+      "file": "Bases/jewel.json",
+      "bytes": 2109
+    },
+    {
+      "file": "Bases/mace.json",
+      "bytes": 38474
+    },
+    {
+      "file": "Bases/quiver.json",
+      "bytes": 2759
+    },
+    {
+      "file": "Bases/ring.json",
+      "bytes": 8379
+    },
+    {
+      "file": "Bases/sceptre.json",
+      "bytes": 5455
+    },
+    {
+      "file": "Bases/shield.json",
+      "bytes": 102470
+    },
+    {
+      "file": "Bases/soulcore.json",
+      "bytes": 23807
+    },
+    {
+      "file": "Bases/spear.json",
+      "bytes": 20044
+    },
+    {
+      "file": "Bases/staff.json",
+      "bytes": 21557
+    },
+    {
+      "file": "Bases/sword.json",
+      "bytes": 14236
+    },
+    {
+      "file": "Bases/talisman.json",
+      "bytes": 16758
+    },
+    {
+      "file": "Bases/tincture.json",
+      "bytes": 4056
+    },
+    {
+      "file": "Bases/traptool.json",
+      "bytes": 2503
+    },
+    {
+      "file": "Bases/wand.json",
+      "bytes": 5692
+    },
+    {
+      "file": "ClusterJewels.json",
+      "bytes": 35700
+    },
+    {
+      "file": "Gems.json",
+      "bytes": 549954
+    },
+    {
+      "file": "ModCharm.json",
+      "bytes": 18999
+    },
+    {
+      "file": "ModCorrupted.json",
+      "bytes": 51952
+    },
+    {
+      "file": "ModFlask.json",
+      "bytes": 33291
+    },
+    {
+      "file": "ModIncursionLimb.json",
+      "bytes": 3995
+    },
+    {
+      "file": "ModItem.json",
+      "bytes": 1151859
+    },
+    {
+      "file": "ModItemExclusive.json",
+      "bytes": 2062645
+    },
+    {
+      "file": "ModJewel.json",
+      "bytes": 164518
+    },
+    {
+      "file": "ModJewelAbyss.json",
+      "bytes": 316527
+    },
+    {
+      "file": "ModJewelCharm.json",
+      "bytes": 95129
+    },
+    {
+      "file": "ModJewelCluster.json",
+      "bytes": 304722
+    },
+    {
+      "file": "ModMap.json",
+      "bytes": 12614
+    },
+    {
+      "file": "ModMaster.json",
+      "bytes": 305990
+    },
+    {
+      "file": "ModNecropolis.json",
+      "bytes": 19987
+    },
+    {
+      "file": "ModRunes.json",
+      "bytes": 328860
+    },
+    {
+      "file": "ModScalability.json",
+      "bytes": 1408067
+    },
+    {
+      "file": "ModTincture.json",
+      "bytes": 24233
+    },
+    {
+      "file": "ModVeiled.json",
+      "bytes": 197878
+    },
+    {
+      "file": "Rares.json",
+      "bytes": 24381
+    },
+    {
+      "file": "Uniques/Special/Generated.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/Special/New.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/Special/WatchersEye.json",
+      "bytes": 51112
+    },
+    {
+      "file": "Uniques/Special/race.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/amulet.json",
+      "bytes": 9914
+    },
+    {
+      "file": "Uniques/axe.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/belt.json",
+      "bytes": 8651
+    },
+    {
+      "file": "Uniques/body.json",
+      "bytes": 28007
+    },
+    {
+      "file": "Uniques/boots.json",
+      "bytes": 8021
+    },
+    {
+      "file": "Uniques/bow.json",
+      "bytes": 3727
+    },
+    {
+      "file": "Uniques/claw.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/crossbow.json",
+      "bytes": 1781
+    },
+    {
+      "file": "Uniques/dagger.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/fishing.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/flail.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/flask.json",
+      "bytes": 5360
+    },
+    {
+      "file": "Uniques/focus.json",
+      "bytes": 2658
+    },
+    {
+      "file": "Uniques/gloves.json",
+      "bytes": 11957
+    },
+    {
+      "file": "Uniques/helmet.json",
+      "bytes": 16879
+    },
+    {
+      "file": "Uniques/incursionlimb.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/jewel.json",
+      "bytes": 3833
+    },
+    {
+      "file": "Uniques/mace.json",
+      "bytes": 8695
+    },
+    {
+      "file": "Uniques/quiver.json",
+      "bytes": 3121
+    },
+    {
+      "file": "Uniques/ring.json",
+      "bytes": 14952
+    },
+    {
+      "file": "Uniques/sceptre.json",
+      "bytes": 4207
+    },
+    {
+      "file": "Uniques/shield.json",
+      "bytes": 12698
+    },
+    {
+      "file": "Uniques/soulcore.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/spear.json",
+      "bytes": 4029
+    },
+    {
+      "file": "Uniques/staff.json",
+      "bytes": 8095
+    },
+    {
+      "file": "Uniques/sword.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/talisman.json",
+      "bytes": 2032
+    },
+    {
+      "file": "Uniques/tincture.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/traptool.json",
+      "bytes": 2
+    },
+    {
+      "file": "Uniques/wand.json",
+      "bytes": 2585
+    }
+  ],
+  "commitDate": "2026-12-09T12:11:14Z"
+}

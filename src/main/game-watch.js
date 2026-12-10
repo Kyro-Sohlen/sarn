@@ -12,23 +12,28 @@ public class SarnForeground {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
 }
 "@
-function SarnGame([string]$n) {
-  if ($n -match 'Launcher|CrashHandler') { return '' }
-  if ($n -match '^PathOfExile2') { return 'poe2' }
-  if ($n -match '^PathOfExile') { return 'poe1' }
+function SarnGame($proc) {
+  if (-not $proc) { return '' }
+  $name = [string]$proc.ProcessName
+  if ($name -match 'Launcher|CrashHandler') { return '' }
+  $path = ''
+  try { $path = [string]$proc.Path } catch { }
+  $title = [string]$proc.MainWindowTitle
+  if ($path -match 'Path of Exile 2' -or $title -match 'Path of Exile 2' -or $name -match '^PathOfExile2') { return 'poe2' }
+  if ($path -match 'Path of Exile' -or $title -match 'Path of Exile' -or $name -match '^PathOfExile') { return 'poe1' }
   return ''
 }
 while ($true) {
   $handle = [SarnForeground]::GetForegroundWindow()
   $procId = [uint32]0
   [void][SarnForeground]::GetWindowThreadProcessId($handle, [ref]$procId)
-  $name = ''
-  try { $name = (Get-Process -Id $procId -ErrorAction Stop).ProcessName } catch {}
+  $focusProc = $null
+  try { $focusProc = Get-Process -Id $procId -ErrorAction Stop } catch {}
   $procs = @(Get-Process -Name 'PathOfExile*' -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -notmatch 'Launcher|CrashHandler' })
   $running = $procs.Count -gt 0
-  $focusGame = SarnGame $name
+  $focusGame = SarnGame $focusProc
   $focused = $running -and [bool]$focusGame
-  $runningGames = @($procs | ForEach-Object { SarnGame $_.ProcessName } | Where-Object { $_ } | Select-Object -Unique)
+  $runningGames = @($procs | ForEach-Object { SarnGame $_ } | Where-Object { $_ } | Select-Object -Unique)
   $game = if ($running) { $focusGame } else { '' }
   if (-not $game -and $runningGames.Count -eq 1) { $game = $runningGames[0] }
   Write-Output ("{0}|{1}|{2}" -f [int]$running, [int]$focused, $game)
@@ -40,11 +45,15 @@ while ($true) {
  * Which game a process belongs to. Kept in JS so the detection rules are
  * testable; the PowerShell watcher mirrors them.
  */
-function gameForProcess(processName) {
+function gameForProcess(processName, { path = '', title = '' } = {}) {
   const name = String(processName || '');
   if (/Launcher|CrashHandler/i.test(name)) return '';
-  if (/^PathOfExile2/i.test(name)) return 'poe2';
-  if (/^PathOfExile/i.test(name)) return 'poe1';
+  if (/Path of Exile 2/i.test(path) || /Path of Exile 2/i.test(title) || /^PathOfExile2/i.test(name)) {
+    return 'poe2';
+  }
+  if (/Path of Exile/i.test(path) || /Path of Exile/i.test(title) || /^PathOfExile/i.test(name)) {
+    return 'poe1';
+  }
   return '';
 }
 

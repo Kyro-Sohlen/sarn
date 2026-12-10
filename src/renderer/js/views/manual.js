@@ -24,7 +24,22 @@ const CLASS_LABEL = {
   'Two Handed Axe': 'Two Hand Axes',
   'Two Handed Mace': 'Two Hand Maces',
   'Two Handed Sword': 'Two Hand Swords',
-  Wand: 'Wands'
+  Wand: 'Wands',
+  Crossbow: 'Crossbows',
+  Flail: 'Flails',
+  Focus: 'Foci',
+  Quarterstaff: 'Quarterstaves',
+  Spear: 'Spears',
+  Charm: 'Charms',
+  Idol: 'Idols',
+  Rune: 'Runes',
+  SoulCore: 'Soul Cores',
+  TrapTool: 'Traps',
+  'Transcendent Limb': 'Transcendent Limbs',
+  'Fishing Rod': 'Fishing Rods',
+  'Skill Gem': 'Skill Gems',
+  'Support Gem': 'Support Gems',
+  'Meta Gem': 'Meta Gems'
 };
 
 function classLabel(value) {

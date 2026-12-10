@@ -2012,6 +2012,7 @@ async function priceGem(
   {
     league,
     cacheDir,
+    game = 'poe1',
     onProgress = () => {},
     listingLimit = LISTING_DEFAULT,
     enabledIds,
@@ -2020,6 +2021,47 @@ async function priceGem(
     corruptedOnly = false
   } = {}
 ) {
+  game = normalizeGame(game);
+  if (game === 'poe2') {
+    const itemClass = String(item.itemClass || '');
+    const support = /support/i.test(itemClass);
+    const metaCategory = /meta/i.test(itemClass);
+    const category = support ? 'gem.supportgem' : metaCategory ? 'gem.metagem' : 'gem.activegem';
+    const query = {
+      status: { option: 'available' },
+      type: item.baseType || item.name,
+      stats: [{ type: 'and', filters: [] }],
+      filters: { type_filters: { filters: { category: { option: category } } } }
+    };
+    if (!support && !metaCategory && Number.isFinite(item.gemLevel)) {
+      query.filters.misc_filters = {
+        filters: { gem_level: { min: item.gemLevel, max: item.gemLevel } }
+      };
+    }
+    const result = await priceWithBody(item, {
+      league,
+      cacheDir,
+      game,
+      onProgress,
+      listingLimit,
+      body: { query, sort: { price: 'asc' } },
+      meta: {
+        category: 'gem',
+        gem: {
+          level: Number.isFinite(item.gemLevel) ? item.gemLevel : null,
+          maxLevel: false,
+          quality: Number.isFinite(item.quality) ? item.quality : null,
+          corrupted: Boolean(item.corrupted),
+          transfigured: false,
+          imbued: false,
+          supports: []
+        }
+      }
+    });
+    result.filters = [];
+    result.corruptedOnly = Boolean(corruptedOnly);
+    return result;
+  }
   const gemRows = gemFilterRows(item, { enabledIds, mins, maxs });
   const levelRow = gemRows.find((row) => row.id === 'gem.level');
   const qualityRow = gemRows.find((row) => row.id === 'gem.quality');
@@ -2171,9 +2213,9 @@ async function priceCheck({
 
   const item = parsed.item;
   item.game = game;
-  // Currency and the PoE1 gem pipeline use different trade APIs and item models.
-  // PoE2 support starts with equipment; do not run them through PoE1 paths.
-  if (game === 'poe2' && (item.rarity === 'gem' || shouldPriceAsCurrency(item))) {
+  // Currency uses a different API. PoE2 gems are searchable by type and gem
+  // level through the normal item search; they are routed below.
+  if (game === 'poe2' && shouldPriceAsCurrency(item)) {
     return { ok: false, reason: 'unsupported-kind', item, kind: 'poe2-unsupported' };
   }
 
@@ -2208,10 +2250,10 @@ async function priceCheck({
   // Local SQLite matrix: base, unique candidates and exact stat domains, before
   // any trade request. Recognition only attaches metadata; parsed mods stay.
   let matrixRecognition = null;
-  if (game === 'poe1') {
+  if (game === 'poe1' || game === 'poe2') {
     try {
-      matrixRecognition = getMatrixEngine().recognize(item);
-      if (matrixRecognition.selectedUnique && !item.variant) {
+      matrixRecognition = getMatrixEngine(game).recognize(item);
+      if (game === 'poe1' && matrixRecognition.selectedUnique && !item.variant) {
         item.identifiedByStats = matrixRecognition.selectedUnique.name;
         item.name = matrixRecognition.selectedUnique.name;
       }
@@ -2283,7 +2325,7 @@ async function priceCheck({
     else if (/^Foulborn\s/i.test(item.baseType || '')) item.variant = 'foulborn';
   }
   for (const mod of item.mods || []) {
-    const domains = poeDb.classifyText(mod.text);
+    const domains = game === 'poe1' ? poeDb.classifyText(mod.text) : [];
     if (domains.length) mod.domains = domains;
     const matrixStat = matrixRecognition
       ? matrixRecognition.stats.find((stat) => normalizeStat(stat.text) === normalizeStat(mod.text))
@@ -2332,6 +2374,7 @@ async function priceCheck({
     return priceGem(item, {
       league,
       cacheDir,
+      game,
       onProgress,
       listingLimit,
       enabledIds,

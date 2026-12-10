@@ -19,6 +19,10 @@ const { normalizeStat } = require('./normalize');
 const PACKED_DB = path.join(__dirname, '..', '..', '..', '..', 'data', 'poe1', 'db', 'sarn-poe1.sqlite');
 const UNPACKED_DB = PACKED_DB.replace('app.asar', 'app.asar.unpacked');
 const DEFAULT_DB = fs.existsSync(UNPACKED_DB) ? UNPACKED_DB : PACKED_DB;
+const PACKED_POE2_DB = path.join(__dirname, '..', '..', '..', '..', 'data', 'poe2', 'db', 'sarn-poe2.sqlite');
+const UNPACKED_POE2_DB = PACKED_POE2_DB.replace('app.asar', 'app.asar.unpacked');
+const POE2_DB = fs.existsSync(UNPACKED_POE2_DB) ? UNPACKED_POE2_DB : PACKED_POE2_DB;
+const DB_FILES = { poe1: DEFAULT_DB, poe2: POE2_DB };
 const UNIQUE_CATALOG = path.join(path.dirname(DEFAULT_DB), 'unique-catalog.json');
 
 const DOMAIN_PRIORITY = [
@@ -140,6 +144,7 @@ function refineCandidate(chosen, candidates, context) {
 class MatrixEngine {
   constructor(dbFile = DEFAULT_DB) {
     this.dbFile = dbFile;
+    this.game = path.resolve(dbFile) === path.resolve(POE2_DB) ? 'poe2' : 'poe1';
     this.db = new DatabaseSync(dbFile, { readOnly: true });
     this.db.exec('PRAGMA mmap_size = 268435456; PRAGMA cache_size = -32768; PRAGMA temp_store = MEMORY;');
     this.cache = new Map();
@@ -164,10 +169,10 @@ class MatrixEngine {
       .prepare(
         `SELECT b.*, c.name AS class_name
          FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
-         WHERE b.game_id = 'poe1' AND b.name = ? COLLATE NOCASE
+         WHERE b.game_id = ? AND b.name = ? COLLATE NOCASE
          ORDER BY b.id LIMIT 1`
       )
-      .get(cleaned);
+      .get(this.game, cleaned);
     const value = row
       ? {
           ...row,
@@ -183,7 +188,7 @@ class MatrixEngine {
   rarityRules(category = 'general') {
     return this.db
       .prepare('SELECT * FROM rarity_slot_rules WHERE game_id = ? AND item_category = ?')
-      .all('poe1', category)
+      .all(this.game, category)
       .map((row) => ({ ...row }));
   }
 
@@ -370,21 +375,23 @@ class MatrixEngine {
       hasCurrent: Boolean(row.current_label)
     }));
     const seen = new Set(results.map((row) => `${row.name}\u0000${row.base}`));
-    for (const [index, entry] of uniqueCatalog().entries()) {
-      if (results.length >= capped) break;
-      const key = `${entry.name}\u0000${entry.base}`;
-      if (seen.has(key)) continue;
-      if (!String(entry.name).toLowerCase().includes(text) && !String(entry.base).toLowerCase().includes(text)) {
-        continue;
+    if (this.game === 'poe1') {
+      for (const [index, entry] of uniqueCatalog().entries()) {
+        if (results.length >= capped) break;
+        const key = `${entry.name}\u0000${entry.base}`;
+        if (seen.has(key)) continue;
+        if (!String(entry.name).toLowerCase().includes(text) && !String(entry.base).toLowerCase().includes(text)) {
+          continue;
+        }
+        seen.add(key);
+        results.push({
+          id: -(index + 1),
+          name: entry.name,
+          base: entry.base,
+          class: entry.class,
+          hasCurrent: true
+        });
       }
-      seen.add(key);
-      results.push({
-        id: -(index + 1),
-        name: entry.name,
-        base: entry.base,
-        class: entry.class,
-        hasCurrent: true
-      });
     }
     return results.slice(0, capped);
   }
@@ -395,6 +402,7 @@ class MatrixEngine {
    */
   manualUnique(uniqueId) {
     if (Number(uniqueId) < 0) {
+      if (this.game !== 'poe1') return null;
       const entry = uniqueCatalog()[-Number(uniqueId) - 1];
       if (!entry) return null;
       return {
@@ -514,11 +522,15 @@ class MatrixEngine {
   searchBases(query, limit = 18) {
     const text = String(query || '').trim().toLowerCase();
     if (text.length < 2) return [];
+    const gameFilter =
+      this.game === 'poe2'
+        ? `AND c.name NOT IN ('Skill Gem','Support Gem','Meta Gem','Currency','Divination Card')`
+        : '';
     return this.db
       .prepare(
         `SELECT b.id, b.name, c.name AS class_name
          FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
-         WHERE lower(b.name) LIKE ?
+         WHERE lower(b.name) LIKE ? ${gameFilter}
          ORDER BY CASE WHEN lower(b.name) = ? THEN 0 WHEN lower(b.name) LIKE ? THEN 1 ELSE 2 END,
                   b.name
          LIMIT ?`
@@ -538,7 +550,8 @@ class MatrixEngine {
          JOIN modifier_domains d ON d.id = m.domain_id
          WHERE d.code IN (
            'explicit_prefix','explicit_suffix','base_implicit','fractured',
-           'crafted','veiled','delve_implicit','scourge','eldritch_searing','eldritch_eater'
+           'crafted','veiled','delve_implicit','scourge','eldritch_searing','eldritch_eater',
+           'corrupted_implicit','desecrated','sanctified','rune','unique_explicit'
          )
            AND lower(mt.text) LIKE ?
          GROUP BY mt.text
@@ -668,8 +681,9 @@ function uniqueCatalog() {
   return catalogCache;
 }
 
-function getEngine(dbFile) {
-  if (!shared || (dbFile && dbFile !== shared.dbFile)) {
+function getEngine(gameOrFile = 'poe1') {
+  const dbFile = DB_FILES[gameOrFile] || gameOrFile || DEFAULT_DB;
+  if (!shared || shared.dbFile !== dbFile) {
     if (shared) {
       try {
         shared.close();
@@ -682,4 +696,4 @@ function getEngine(dbFile) {
   return shared;
 }
 
-module.exports = { MatrixEngine, getEngine, normalizeStat, chooseDomain, cleanBaseName, DEFAULT_DB };
+module.exports = { MatrixEngine, getEngine, normalizeStat, chooseDomain, cleanBaseName, DEFAULT_DB, POE2_DB };
