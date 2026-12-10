@@ -221,3 +221,33 @@ test('unique property filters use the printed value, not a 90% threshold', () =>
   assert.equal(rows.find((row) => row.id === 'armour.ar')?.min, 112);
   assert.equal(rows.find((row) => row.id === 'armour.ev')?.min, 98);
 });
+
+
+test('PoE2 socket count is parsed and queried as an equipment filter', () => {
+  const { parseItem } = require('../src/main/trade/item-parser.js');
+  const text = [
+    'Item Class: Body Armours',
+    'Rarity: Rare',
+    'Test Plate',
+    'Expert Plate',
+    '--------',
+    'Armour: 100',
+    '--------',
+    'Item Level: 80',
+    '--------',
+    'Sockets: S S S',
+    '--------',
+    '+10 to maximum Life',
+    '--------',
+    'Corrupted'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.item.sockets.length, 3);
+  const query = buildQuery(
+    { rarity: 'rare', itemClass: 'Body Armours', baseType: 'Expert Plate', tradeBase: 'Expert Plate', mods: [], sockets: parsed.item.sockets },
+    [{ id: 'socket.count', min: 3, max: 3 }],
+    { category: 'armour.chest', game: 'poe2' }
+  );
+  assert.equal(query.query.filters.equipment_filters.filters.sockets.min, 3);
+  assert.equal(query.query.filters.equipment_filters.filters.sockets.max, 3);
+});

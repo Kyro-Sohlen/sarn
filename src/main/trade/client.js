@@ -137,6 +137,18 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
     const linkRow = rows[rows.length - 1];
     if (linkRow) linkRow.max = item.links;
   }
+  if (game === 'poe2' && item.sockets?.length) {
+    // PoE2 rune sockets are part of the item's identity. Corruption can add an
+    // extra socket without adding any implicit modifier.
+    add('socket.count', 'Sockets', item.sockets.length, true, {
+      factor: 1,
+      minValue: item.sockets.length,
+      step: 1,
+      format: (v) => String(v)
+    });
+    const socketRow = rows[rows.length - 1];
+    if (socketRow) socketRow.max = item.sockets.length;
+  }
 
   const weapon = item.weapon || {};
   const weaponDefault = !ocr;

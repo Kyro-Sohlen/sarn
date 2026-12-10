@@ -58,7 +58,12 @@ function buildQuery(
       const value = {};
       if (Number.isFinite(filter.min)) value.min = filter.min;
       if (Number.isFinite(filter.max)) value.max = filter.max;
-      if (Object.keys(value).length) propertyGroups[property[1]][property[2]] = value;
+      if (Object.keys(value).length) {
+        const key = game === 'poe2' && property[1] === 'socket' && property[2] === 'count'
+          ? 'sockets'
+          : property[2];
+        propertyGroups[property[1]][key] = value;
+      }
       continue;
     }
     if (!/^heist_/.test(filter.id)) continue;
@@ -195,9 +200,11 @@ function buildQuery(
 
   for (const [group, groupFilters] of Object.entries(propertyGroups)) {
     if (!Object.keys(groupFilters).length) continue;
-    if (game === 'poe2' && group === 'socket') continue;
     query.filters = query.filters || {};
-    const groupName = game === 'poe2' && group !== 'socket' ? 'equipment_filters' : `${group}_filters`;
+    // PoE2 exposes armour, weapon and socket values under equipment_filters.
+    const groupName = game === 'poe2'
+      ? 'equipment_filters'
+      : `${group}_filters`;
     query.filters[groupName] = query.filters[groupName] || { filters: {} };
     Object.assign(query.filters[groupName].filters, groupFilters);
   }
