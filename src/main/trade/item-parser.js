@@ -560,7 +560,11 @@ function parseItem(raw) {
       const { text, bands } = splitRange(cleaned);
       const values = unscalable ? [] : extractValues(text);
       const bounds = unscalable ? null : effectiveStatBounds(bands, values, text);
-      const sectionType = firstModLine ? 'implicit' : null;
+      // A twice-corrupted item prints both corruption outcomes in the first mod
+      // block. They are both implicit, not one implicit followed by an explicit.
+      const implicitSection = !advanced && index === modStart;
+      const sectionType =
+        firstModLine || (item.twiceCorrupted && implicitSection) ? 'implicit' : null;
       if (firstModLine) firstModLine = false;
       item.mods.push({
         text,

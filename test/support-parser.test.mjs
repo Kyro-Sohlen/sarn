@@ -63,6 +63,28 @@ test('zero-width space and Unscalable Value do not hide a socketed support', () 
   assert.equal(support.text, 'Socketed Gems are Supported by Level 20 Concentrated Effect Support');
 });
 
+test('a twice-corrupted item has two implicit corruption outcomes', () => {
+  const text = [
+    'Item Class: Wands',
+    'Rarity: Unique',
+    'Twyzel',
+    'Blasting Wand',
+    '--------',
+    'Item Level: 85',
+    '--------',
+    'Adds 4 to 59 Lightning Damage',
+    'Damage Penetrates 8% Elemental Resistances',
+    '--------',
+    '135% increased Physical Damage',
+    '--------',
+    'Twice Corrupted'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.item.mods[0].type, 'implicit');
+  assert.equal(parsed.item.mods[1].type, 'implicit');
+  assert.equal(parsed.item.mods[2].type, 'explicit');
+});
+
 test('cluster jewels use two prefix and two suffix slots, not three', () => {
   const text = [
     'Item Class: Jewels',

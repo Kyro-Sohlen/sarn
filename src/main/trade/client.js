@@ -2267,7 +2267,7 @@ async function priceCheck({
             /Attack Speed|Cast Speed/i.test(effective.text);
           const preferLocal =
             isEquipment(item.itemClass) &&
-            effective.type === 'explicit' &&
+            (effective.type === 'explicit' || effective.type === 'implicit') &&
             !localSpeedOnArmour;
 
           if (effective.condition) {
