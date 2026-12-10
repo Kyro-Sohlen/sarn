@@ -137,10 +137,19 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
     const linkRow = rows[rows.length - 1];
     if (linkRow) linkRow.max = item.links;
   }
-  // PoE2 rune sockets are displayed on the card, but GGG's trade site does not
-  // currently expose a working socket-count filter. Do not add a filter row that
-  // would silently return zero listings when ticked.
-
+  if (game === 'poe2' && item.sockets?.length) {
+    // GGG exposes two fields: rune_sockets = augmentable sockets and
+    // total_augment_sockets = every socket, including socket-bound augments.
+    // The card counts total sockets, so filter on the total.
+    add('socket.count', 'Sockets', item.sockets.length, true, {
+      factor: 1,
+      minValue: item.sockets.length,
+      step: 1,
+      format: (v) => String(v)
+    });
+    const socketRow = rows[rows.length - 1];
+    if (socketRow) socketRow.max = item.sockets.length;
+  }
 
   const weapon = item.weapon || {};
   const weaponDefault = !ocr;
