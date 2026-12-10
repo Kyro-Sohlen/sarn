@@ -678,7 +678,7 @@ export function render(ctx) {
           <div class="listing-list">${currencyListings}</div>
         </section>`
       : '';
-    return layout(summary, `${filters}${listingCard}`);
+    return layout(summary, `${listingCard}${filters}`);
   }
 
   const listings = result.listings

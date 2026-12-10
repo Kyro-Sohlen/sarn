@@ -1560,11 +1560,21 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
               /* try the next currency */
             }
           }
-          offers.sort((a, b) => a.unit - b.unit);
+          // 1 divine is worth many chaos; sorting raw units puts a 1-divine offer
+          // ahead of a 3-chaos one. Compare in chaos space.
+          const divineRate = Number.isFinite(ninja.divineRate) && ninja.divineRate > 0 ? ninja.divineRate : null;
+          for (const offer of offers) {
+            offer.unitChaos =
+              offer.currency === 'divine'
+                ? divineRate
+                  ? offer.unit / divineRate
+                  : Number.POSITIVE_INFINITY
+                : offer.unit;
+          }
+          offers.sort((a, b) => a.unitChaos - b.unitChaos);
           if (offers.length) {
             cardMarket = {
               total: offers.length,
-              unit: { amount: round2(offers[0].unit), currency: offers[0].currency },
               listings: offers.slice(0, LISTING_DEFAULT).map((offer, index) => ({
                 id: `card-${index}-${offer.account || 'seller'}`,
                 price: { amount: round2(offer.unit), currency: offer.currency, type: offer.currency },
@@ -1595,24 +1605,21 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
         currency: {
           id,
           name,
-          base: cardMarket.unit?.currency || ninja.primary,
-          lowest: cardMarket.unit?.amount ?? round2(ninja.chaos),
-          highest:
-            cardMarket.unit?.amount ?? round2(ninja.chaos),
+          base: ninja.primary,
+          lowest: round2(ninja.chaos),
+          highest: round2(ninja.chaos),
           volume: Math.round(ninja.volume),
           change: ninja.change,
           divine:
-            cardMarket.unit
-              ? null
-              : Number.isFinite(ninja.chaos) && Number.isFinite(ninja.divineRate)
-                ? round2(ninja.chaos * ninja.divineRate)
-                : null,
+            Number.isFinite(ninja.chaos) && Number.isFinite(ninja.divineRate)
+              ? round2(ninja.chaos * ninja.divineRate)
+              : null,
           category: ninja.type,
           icon: icons[id] || null,
           chaosIcon,
           divineIcon,
           siblings,
-          source: cardMarket.unit ? 'live' : 'poe.ninja'
+          source: 'poe.ninja'
         }
       };
     }
