@@ -882,7 +882,14 @@ function modsByText(mods) {
   return map;
 }
 
-function compareMods(listingItem, userModsByText, parsedItem) {
+function cleanTradeModText(value) {
+  return String(value || '')
+    .replace(/\[[^\]|]+\|([^\]]+)\]/g, '$1')
+    .replace(/\[([^\]]+)\]/g, '$1')
+    .trim();
+}
+
+function compareMods(listingItem, userModsByText = new Map(), parsedItem) {
   const groups = [
     ['enchant', listingItem.enchantMods],
     ['implicit', listingItem.implicitMods],
@@ -901,8 +908,9 @@ function compareMods(listingItem, userModsByText, parsedItem) {
     if (!Array.isArray(lines)) continue;
     for (const line of lines) {
       // Modern fetch responses describe mods as objects ({description, hash, …}).
-      const text =
+      const rawText =
         typeof line === 'string' ? line : String(line?.description ?? line?.text ?? '');
+      const text = cleanTradeModText(rawText);
       if (!text) continue;
       const numbers = [...text.matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
       const value = averageValue(numbers);
@@ -2888,6 +2896,7 @@ module.exports = {
   buildGemQuery,
   gemFilterRows,
   mapListing,
+  cleanTradeModText,
   marketPriceWarning,
   buildMapQuery,
   resolveLeague,

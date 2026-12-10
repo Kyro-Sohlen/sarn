@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { parseItem } = require('../src/main/trade/item-parser.js');
-const { buildGemQuery, gemFilterRows, mapListing, marketPriceWarning } = require('../src/main/trade/client.js');
+const { buildGemQuery, gemFilterRows, mapListing, marketPriceWarning, cleanTradeModText } = require('../src/main/trade/client.js');
 const { uniqueDust } = require('../src/main/trade/dust.js');
 
 const rebuke = parseItem(fs.readFileSync(path.join(process.cwd(), 'test/fixtures/rebuke-vaal.txt'), 'utf8')).item;
@@ -96,6 +96,30 @@ test('warns when ninja and live card prices are wildly different', () => {
     }),
     null
   );
+});
+
+test('cluster notable localization markers are stripped from listings', () => {
+  assert.equal(
+    cleanTradeModText(
+      '1 Added Passive Skill is [affliction_notable_fuel_the_fight|Fuel the Fight]'
+    ),
+    '1 Added Passive Skill is Fuel the Fight'
+  );
+
+  const listing = mapListing({
+    id: 'cluster-listing',
+    listing: { price: { amount: 1, currency: 'divine' }, account: { name: 'seller' } },
+    item: {
+      rarity: 'rare',
+      baseType: 'Large Cluster Jewel',
+      typeLine: 'Large Cluster Jewel',
+      ilvl: 83,
+      explicitMods: [
+        '1 Added Passive Skill is [affliction_notable_fuel_the_fight|Fuel the Fight]'
+      ]
+    }
+  });
+  assert.equal(listing.mods[0].text, '1 Added Passive Skill is Fuel the Fight');
 });
 
 test('imbued gems include their built-in support stat', () => {
