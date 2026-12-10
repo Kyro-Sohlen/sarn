@@ -186,8 +186,8 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           result.gem.quality ? `${result.gem.quality}% quality` : null,
           result.gem.transfigured ? 'transfigured' : null,
           result.gem.imbued ? 'imbued' : null,
-          result.gem.support
-            ? `supported by level ${result.gem.support.level} ${result.gem.support.name}`
+          result.gem.supports?.length
+            ? `supported by ${result.gem.supports.map((s) => `level ${s.level} ${s.name}`).join(', ')}`
             : null,
           result.gem.corrupted ? 'corrupted' : null
         ]
@@ -212,11 +212,6 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
       <div class="card-head"><span class="eyebrow">Filters</span></div>
       <p class="muted small" style="margin:0">${description}</p>
-      ${
-        result.gem && result.gem.note
-          ? `<p class="muted small" style="margin:6px 0 0;color:var(--warn)">${esc(result.gem.note)}</p>`
-          : ''
-      }
       ${
         Array.isArray(result.unmatched) && result.unmatched.length
           ? `<div class="unmatched-block">

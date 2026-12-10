@@ -269,25 +269,34 @@ function buildMapQuery(item) {
  * comparable to a level-1 one, so the level is searched exactly (min = max) unless
  * the gem is already at its maximum.
  */
-function buildGemQuery(item, { gemBaseType = item.baseType, supportId = null } = {}) {
+function buildGemQuery(
+  item,
+  { gemBaseType = item.baseType, discriminator = null, supportIds = [] } = {}
+) {
   const misc = { corrupted: { option: item.corrupted ? 'true' : 'false' } };
   const level = Number.isFinite(item.gemLevel) && item.gemLevel > 0 ? item.gemLevel : null;
-  if (level) misc.gem_level = item.gemLevelMax ? { min: level } : { min: level, max: level };
+  // Match Awakened: a gem at level N is compared against level N or higher.
+  // Low-level gems are not sealed to exactly their current level.
+  if (level) misc.gem_level = { min: level };
+  if (Number.isFinite(item.gemExperience) && item.gemExperience > 0) {
+    misc.gem_level_progress = { min: item.gemExperience };
+  }
   if (Number.isFinite(item.quality) && item.quality > 0) misc.quality = { min: item.quality };
-  if (item.gemTransfigured) misc.gem_transfigured = { option: 'true' };
   if (item.gemImbued) misc.gem_imbued = { option: 'true' };
   if (item.gemVaal) misc.gem_vaal = { option: 'true' };
+  if (item.twiceCorrupted) misc.twice_corrupted = { option: 'true' };
 
   const stats = [{ type: 'and', filters: [] }];
-  if (supportId) {
+  for (const supportId of [].concat(supportIds || []).filter(Boolean)) {
     stats[0].filters.push({ id: supportId, disabled: false, hide: false });
   }
 
   return {
     status: { option: 'available' },
-    // Alternate and transfigured gems are indexed under their base skill name;
-    // the gem-specific filters select the variant.
-    type: gemBaseType,
+    // Alternate gems use the base skill plus GGG's discriminator ("alt_x").
+    type: discriminator
+      ? { discriminator, option: gemBaseType }
+      : gemBaseType,
     stats,
     filters: { misc_filters: { filters: misc } }
   };
@@ -1714,27 +1723,38 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
 
 async function priceGem(item, { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
   let gemBaseType = item.baseType;
+  let discriminator = null;
   try {
     const catalog = await loadItems({ cacheDir });
-    const mapped = catalog.gemBaseTypes?.get(String(item.baseType).toLowerCase());
-    if (mapped) gemBaseType = mapped;
+    const variant = catalog.gemVariants?.get(String(item.baseType).toLowerCase());
+    if (variant) {
+      gemBaseType = variant.base;
+      discriminator = variant.discriminator;
+    } else {
+      const mapped = catalog.gemBaseTypes?.get(String(item.baseType).toLowerCase());
+      if (mapped) gemBaseType = mapped;
+    }
   } catch {
     /* fall back to the printed name */
   }
 
-  let supportId = null;
-  if (item.gemSupport?.name) {
+  let supportIds = [];
+  const supports = item.gemSupports?.length ? item.gemSupports : item.gemSupport ? [item.gemSupport] : [];
+  if (supports.length) {
     try {
       const stats = await loadStats({ cacheDir });
-      const resolved = resolveMod(
-        { text: `Supported by Level ${item.gemSupport.level} ${item.gemSupport.name}`, type: 'imbued' },
-        stats.index,
-        'imbued',
-        {}
-      );
-      supportId = resolved?.id || null;
+      supportIds = supports
+        .map((support) =>
+          resolveMod(
+            { text: `Supported by Level ${support.level} ${support.name}`, type: 'imbued' },
+            stats.index,
+            'imbued',
+            {}
+          )?.id
+        )
+        .filter(Boolean);
     } catch {
-      supportId = null;
+      supportIds = [];
     }
   }
 
@@ -1743,7 +1763,7 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {}, listing
     cacheDir,
     onProgress,
     listingLimit,
-    body: { query: buildGemQuery(item, { gemBaseType, supportId }), sort: { price: 'asc' } },
+    body: { query: buildGemQuery(item, { gemBaseType, discriminator, supportIds }), sort: { price: 'asc' } },
     meta: {
       category: 'gem',
       gem: {
@@ -1753,17 +1773,10 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {}, listing
         corrupted: Boolean(item.corrupted),
         transfigured: Boolean(item.gemTransfigured),
         imbued: Boolean(item.gemImbued),
-        support: item.gemSupport || null,
-        note: null
+        supports: supports,
+        support: supports[0] || null
       }
     }
-  }).then((result) => {
-    if (item.gemTransfigured && result.total === 0 && result.gem) {
-      result.gem.note =
-        "GGG's trade API currently returns 0 for a named transfigured gem. " +
-        'Open the trade site, remove the name, and use the Transfigured Gem filter.';
-    }
-    return result;
   });
 }
 

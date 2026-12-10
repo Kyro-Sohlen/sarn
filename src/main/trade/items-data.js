@@ -65,6 +65,7 @@ function build(groups, fetchedAt) {
   const uniques = new Set();
   const uniquesByBase = new Map();
   const gemBaseTypes = new Map();
+  const gemVariants = new Map();
   const meta = new Map();
   for (const group of groups) {
     for (const entry of group.entries || []) {
@@ -78,6 +79,9 @@ function build(groups, fetchedAt) {
       }
       if (group.id === 'gem' && entry.text && type) {
         gemBaseTypes.set(String(entry.text).toLowerCase(), type);
+        if (entry.disc) {
+          gemVariants.set(String(entry.text).toLowerCase(), { base: type, discriminator: entry.disc });
+        }
       }
       if (entry.flags && entry.flags.unique && entry.name) {
         uniques.add(entry.name);
@@ -89,7 +93,7 @@ function build(groups, fetchedAt) {
       }
     }
   }
-  return { bases, uniques, uniquesByBase, gemBaseTypes, meta, fetchedAt };
+  return { bases, uniques, uniquesByBase, gemBaseTypes, gemVariants, meta, fetchedAt };
 }
 
 /**

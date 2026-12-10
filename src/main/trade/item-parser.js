@@ -304,12 +304,20 @@ function parseItem(raw) {
     }
   }
   if (/^Transfigured$/im.test(raw)) item.gemTransfigured = true;
-  if (/^Vaal$/im.test(raw)) item.gemVaal = true;
-  const supportLine = /^Supported by Level (\d+) (.+)$/im.exec(raw);
-  if (supportLine) {
-    item.gemImbued = true;
-    item.gemSupport = { level: Number(supportLine[1]), name: supportLine[2].trim() };
+  if (/^Vaal$/im.test(raw) || /^Vaal\s+/i.test(item.name || '') || /^Vaal\s+/i.test(item.baseType || '')) {
+    item.gemVaal = true;
   }
+  const supportLines = [...raw.matchAll(/^Supported by Level (\d+) (.+)$/gim)];
+  if (supportLines.length) {
+    item.gemImbued = true;
+    item.gemSupports = supportLines.map((match) => ({
+      level: Number(match[1]),
+      name: match[2].trim()
+    }));
+    item.gemSupport = item.gemSupports[0];
+  }
+  const experience = /^(?:Gem\s+)?Experience:\s*(\d+(?:\.\d+)?)\s*%/im.exec(raw);
+  if (experience) item.gemExperience = Number(experience[1]);
 
   // Item property block: defences for armour and the damage line for weapons.
   // These are not mods, so the trade stat resolver never sees them.

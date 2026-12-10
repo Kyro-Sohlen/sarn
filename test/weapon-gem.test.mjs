@@ -25,19 +25,19 @@ test('single-ended damage ranges use average damage bounds, not the high endpoin
   assert.deepEqual(lightning.bounds, { min: 105.5, max: 125.5 });
 });
 
-test('transfigured gems query by base skill and the gem filter', () => {
+test('transfigured gems query by base skill and the gem discriminator', () => {
   const body = buildGemQuery(
     { baseType: 'Summon Reaper of Revenants', gemLevel: 20, gemLevelMax: true, gemTransfigured: true },
-    { gemBaseType: 'Summon Reaper' }
+    { gemBaseType: 'Summon Reaper', discriminator: 'alt_x' }
   );
-  assert.equal(body.type, 'Summon Reaper');
-  assert.equal(body.filters.misc_filters.filters.gem_transfigured.option, 'true');
+  assert.deepEqual(body.type, { discriminator: 'alt_x', option: 'Summon Reaper' });
+  assert.equal(body.filters.misc_filters.filters.gem_transfigured, undefined);
 });
 
 test('imbued gems include their built-in support stat', () => {
   const body = buildGemQuery(
     { baseType: 'Kinetic Blast', gemLevel: 20, gemLevelMax: true, gemImbued: true },
-    { gemBaseType: 'Kinetic Blast', supportId: 'imbued.pseudo_built_in_support|3674002686' }
+    { gemBaseType: 'Kinetic Blast', supportIds: ['imbued.pseudo_built_in_support|3674002686'] }
   );
   assert.equal(body.filters.misc_filters.filters.gem_imbued.option, 'true');
   assert.equal(body.stats[0].filters[0].id, 'imbued.pseudo_built_in_support|3674002686');
