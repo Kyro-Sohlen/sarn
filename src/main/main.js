@@ -612,18 +612,15 @@ async function openSnipCheck() {
   let itemText = null;
   let errorText = null;
   try {
-    // Alt+S is the manual selection path. Direct full-screen OCR remains only
-    // as a fallback if the snipping overlay cannot be opened.
+    // Alt+S is strictly the selected-area path. Never fall back to a full-screen
+    // capture: that would read chat/UI outside the user's selection.
     itemText = await snip.readSnipItemText();
     writeHotkeyDebug({ event: 'snip-selected', chars: itemText ? itemText.length : 0 });
   } catch (snipError) {
     writeHotkeyDebug({ event: 'snip-error', error: snipError.message });
-    try {
-      itemText = await require('./ocr').readScreenItemText();
-    } catch (screenError) {
-      errorText = `Screen item could not be read: ${screenError.message}`;
-      writeHotkeyDebug({ event: 'screen-error', error: screenError.message });
-    }
+    errorText =
+      `Selected area could not be read: ${snipError.message}. ` +
+      'Select the item name, base type and modifiers together.';
   }
   await focusGame(settingsStore.get().gameProfile).catch(() => {});
   await openPriceCheck({ itemText: itemText || '', errorText, fromScreen: true });

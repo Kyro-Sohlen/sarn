@@ -4,7 +4,7 @@ const META =
   /^(item class|rarity|quality|sockets|item level|requires|level|str|dex|int|physical damage|elemental damage|attacks per second|critical strike chance|armour|evasion|energy shield|radius|limited to|stack size|right click|can be exchanged|note:|price:|seller:|account|listed|corrupted|mirrored|unidentified|split|synthesised|fractured)/i;
 
 const UI_NOISE =
-  /(price check|stat filters|listings|buyable now|open in browser|covens|unknown reason|not priced|mercenary|build:|ilvl|days? ago|^in$|^q$|^e$|^r$|^t$)/i;
+  /(price check|stat filters|listings|buyable now|open in browser|covens|unknown reason|not priced|mercenary|build:|ilvl|days? ago|^in$|^q$|^e$|^r$|^t$|@(?:From|To)\s|^you have entered|^item filter loaded|^last update:|^version:|^name:\s|^global\s|^local\s|^party\s|^guild\s|^[A-Za-z0-9_]{2,24}:\s)/i;
 
 const PROPERTY_LINE =
   /^(quality|armour|evasion rating|energy shield|ward|physical damage|elemental damage|chaos damage|critical strike chance|attacks per second|weapon range|item level|sockets)\s*:/i;

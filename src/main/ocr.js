@@ -223,14 +223,19 @@ async function buildFromFile(file, catalog) {
     const color = classifyColor(file, nameBox) || classifyColor(file, aboveBox);
     if (color === 'unique') {
       const candidates = (info.uniquesByBase || new Map()).get(String(info.base).toLowerCase()) || [];
-      if (info.rarity === 'unique' || info.name || candidates.length === 1) {
+      if (candidates.length >= 1 || info.rarity === 'unique') {
         forcedRarity = 'unique';
-        // If OCR missed/mangled the gold name and this base has exactly one unique,
-        // the colour is enough to recover it.
-        if (candidates.length === 1 && info.rarity !== 'unique') {
-          forcedName = candidates[0];
-        } else if (!info.name && candidates.length === 1) {
-          forcedName = candidates[0];
+        // OCR may read a chat line behind the tooltip as the item name. Gold +
+        // known base lets us recover the real unique from an exact name match.
+        const norm = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const matched = candidates
+          .filter((candidate) => lines.some((line) => norm(line).includes(norm(candidate))))
+          .sort((a, b) => norm(b).length - norm(a).length)[0];
+        if (matched) forcedName = matched;
+        else if (candidates.length === 1) forcedName = candidates[0];
+        else if (info.name) {
+          const exact = candidates.find((candidate) => norm(candidate) === norm(info.name));
+          if (exact) forcedName = exact;
         }
       }
     } else if (color === 'magic' && info.rarity !== 'unique') {
