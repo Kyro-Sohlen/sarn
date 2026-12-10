@@ -8,7 +8,7 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen, session } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const snip = require('./snip');
@@ -791,6 +791,14 @@ app.on('before-quit', shutdownCleanly);
 
 async function start() {
   app.setAppUserModelId('net.sarn.overlay');
+  // Electron keeps file:// CSS/JS in its disk cache across updates. A new
+  // installer can then show the previous build's styles until the cache is
+  // manually cleared. Start each run with a clean renderer cache.
+  try {
+    await session.defaultSession.clearCache();
+  } catch {
+    /* cache cleanup is best effort */
+  }
   registerIconProtocol();
   Menu.setApplicationMenu(null);
   initUpdater();

@@ -2696,10 +2696,16 @@ async function priceCheck({
           })()
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? (() => {
-              // Every parsed affix and implicit is a searchable stat. Leaving
-              // implicit socketable lines unchecked made soul cores and runes
-              // look unrecognised.
-              return [...new Set(grouped.map((group) => group.id))];
+              const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4);
+              // Fractured and corruption mods are part of the item identity.
+              const identity = grouped
+                .filter((group) =>
+                  group.mods.some(
+                    (mod) => mod.sourceType === 'fractured' || /^corrupted/i.test(String(mod.label || ''))
+                  )
+                )
+                .map((group) => group.id);
+              return [...new Set([...identity, ...ids])];
             })()
           : []
       : enabledIds;
