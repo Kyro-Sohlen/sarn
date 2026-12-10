@@ -1222,11 +1222,36 @@
 }
 
 .stat-row-corrupted .stat-name {
-  color: #ef8f8f;
+  color: #a3a3ff;
 }
 
 .stat-row-fractured .stat-name {
-  color: #cfa776;
+  color: #c69a63;
+}
+
+.stat-row-implicit .stat-name,
+.stat-row-prefix .stat-name,
+.stat-row-suffix .stat-name,
+.stat-row-unique .stat-name,
+.stat-row-rune .stat-name {
+  color: #a3a3ff;
+}
+
+.stat-row-crafted .stat-name,
+.stat-row-enchant .stat-name {
+  color: #c7c7ff;
+}
+
+.stat-row-desecrated .stat-name {
+  color: #c58be0;
+}
+
+.stat-row-sanctified .stat-name {
+  color: #e5c07b;
+}
+
+.game-poe1.stat-row-corrupted .stat-name {
+  color: #ef7373;
 }
 
 .stat-tier-enchant {

@@ -435,8 +435,12 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         ? filter.text
         : filter.display || filter.mod;
 
+    const gameClass = result.item.game === 'poe2' ? 'game-poe2' : 'game-poe1';
+    const rowLabel = /^corrupted/i.test(label)
+      ? 'corrupted'
+      : label || (filter.fractured ? 'fractured' : filter.implicit ? 'implicit' : '');
     return `
-      <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''} ${filter.label ? `stat-row-${esc(filter.label)}` : ''}">
+      <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''} ${gameClass} ${rowLabel ? `stat-row-${esc(rowLabel)}` : ''}">
         <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}">
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
