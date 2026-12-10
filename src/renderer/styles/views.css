@@ -523,13 +523,14 @@
 .property-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 12px;
+  column-gap: 10px;
   row-gap: 1px;
 }
 
 .property-grid .stat-row {
   grid-template-columns: 18px minmax(0, 1fr);
   gap: 6px;
+  min-height: 24px;
 }
 
 .property-grid .stat-body {
@@ -542,12 +543,17 @@
 
 .property-grid .stat-number {
   width: 44px;
-  padding: 1px 3px;
-  font-size: 10px;
+  height: 23px;
+  padding: 2px 4px;
+  font-size: 10.5px;
+}
+
+.property-grid .stat-controls {
+  gap: 4px;
 }
 
 .property-grid .stat-range-fields {
-  gap: 2px;
+  gap: 3px;
 }
 
 .base-implicit {
@@ -659,7 +665,7 @@
 .affix-footer .stat-row {
   grid-template-columns: 18px minmax(0, 1fr);
   gap: 6px;
-  min-height: 28px;
+  min-height: 24px;
 }
 
 .affix-footer .stat-name {
@@ -667,8 +673,14 @@
 }
 
 .affix-footer .stat-number {
-  width: 46px;
-  height: 26px;
+  width: 44px;
+  height: 23px;
+  padding: 2px 4px;
+  font-size: 10.5px;
+}
+
+.affix-footer .stat-controls {
+  gap: 4px;
 }
 
 .property-grid .check,
@@ -677,15 +689,58 @@
   align-self: center;
 }
 
+.inline-ilvl {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+}
+
+.inline-ilvl-input {
+  width: 3ch;
+  min-width: 1.5ch;
+  max-width: 6ch;
+  field-sizing: content;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.inline-ilvl-input::-webkit-outer-spin-button,
+.inline-ilvl-input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.inline-ilvl-input:hover {
+  color: var(--brass-bright);
+}
+
+.inline-ilvl-input:focus {
+  outline: 1px solid var(--brass-line);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.property-grid .stat-row.is-off,
+.affix-footer .stat-row.is-off {
+  opacity: 0.72;
+}
+
 .property-grid .stat-row {
-  min-height: 28px;
+  min-height: 24px;
 }
 
 .property-grid .stat-number {
-  width: 52px;
-  height: 26px;
-  padding: 3px 5px;
-  font-size: 11px;
+  width: 44px;
+  height: 23px;
+  padding: 2px 4px;
+  font-size: 10.5px;
 }
 
 .header-progress {

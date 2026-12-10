@@ -85,7 +85,7 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
     rows.push({
       id,
       text,
-      display: `${text} ${format(value)}`,
+      display: text,
       roll: value,
       enabled,
       min,
@@ -150,11 +150,6 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
     factor: 0.99,
     step: 0.01,
     format: (v) => `${v}%`
-  });
-  add('misc.ilvl', 'Item Level', item.itemLevel, false, {
-    factor: 1,
-    minValue: item.itemLevel,
-    step: 1
   });
 
   const affixes = item.affixes || {};
@@ -2441,6 +2436,9 @@ async function priceCheck({
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
   const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs });
   const specs = [
+    ...(Number.isFinite(mins['misc.ilvl'])
+      ? [{ id: 'misc.ilvl', min: Math.round(mins['misc.ilvl']), max: Number.isFinite(maxs['misc.ilvl']) ? Math.round(maxs['misc.ilvl']) : null }]
+      : []),
     ...heistGroups
       .filter((group) =>
         enabledIds === undefined

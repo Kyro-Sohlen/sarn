@@ -348,15 +348,17 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       : '';
 
 
-    const numberInput = enabled && hasValue
+    const numberInput = hasValue
       ? uniqueSlider
-        ? dualHandleInput
+        ? enabled
+          ? dualHandleInput
+          : ''
         : `<span class="stat-range-fields">
              <input class="stat-number ${outsideBand ? 'is-custom' : ''}" type="number" step="${filter.step || 1}" value="${value}"
-               data-min="${esc(filter.id)}" placeholder="min"
+               data-min="${esc(filter.id)}" placeholder="min" ${enabled ? '' : 'disabled'}
                title="${outsideBand ? 'Outside this affix tier — the search still uses this value' : 'Minimum accepted value'}" />
              <input class="stat-number" type="number" step="${filter.step || 1}" value="${Number.isFinite(maxValue) ? maxValue : ''}"
-               data-max="${esc(filter.id)}" placeholder="MAX" title="Maximum accepted value (leave empty for unlimited)" />
+               data-max="${esc(filter.id)}" placeholder="MAX" ${enabled ? '' : 'disabled'} title="Maximum accepted value (leave empty for unlimited)" />
            </span>`
       : '';
 
@@ -383,14 +385,18 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
 
     const isBusy = Boolean(busy && (busy.all || busy.id === filter.id));
     const spinner = isBusy ? '<span class="spinner stat-spinner" title="Updating…"></span>' : '';
+    const labelText =
+      filter.property && filter.text
+        ? filter.text
+        : filter.display || filter.mod;
 
     return `
       <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''}">
-        <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(filter.display)}">
+        <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}">
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label"><span class="stat-name">${esc(filter.display || filter.mod)}</span> ${badges}</div>
+          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span> ${badges}</div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;
@@ -552,7 +558,6 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   }
 
   const flags = [
-    item.itemLevel ? `ilvl ${item.itemLevel}` : '',
     item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
@@ -560,8 +565,6 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
     item.visceraSlotLabel ? item.visceraSlotLabel : '',
-    item.affixes?.emptyPrefixes ? `open prefix${item.affixes.emptyPrefixes > 1 ? 'es' : ''} ${item.affixes.emptyPrefixes}` : '',
-    item.affixes?.emptySuffixes ? `open suffix${item.affixes.emptySuffixes > 1 ? 'es' : ''} ${item.affixes.emptySuffixes}` : '',
     item.unidentified ? 'unidentified' : '',
     item.hiveblood ? `${item.hiveblood} Hiveblood` : '',
     item.growsInto ? `grows ${item.growsInto}` : '',
@@ -575,7 +578,11 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const named = item.rarity === 'unique';
   const title = named ? item.name || item.baseType : item.baseType;
   const kind = named ? item.baseType : item.itemClass;
-  const subtitle = [kind, ...flags].filter(Boolean).join(' · ');
+  const ilvlValue = Number.isFinite(ctx.mins?.['misc.ilvl']) ? ctx.mins['misc.ilvl'] : item.itemLevel;
+  const ilvlEditor = Number.isFinite(ilvlValue)
+    ? `<span class="inline-ilvl" title="Click the number to change the item-level filter">ilvl <input class="inline-ilvl-input" type="number" min="1" max="100" step="1" value="${esc(ilvlValue)}" data-min="misc.ilvl" aria-label="Item Level" /></span>`
+    : '';
+  const subtitle = [esc(kind), ilvlEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
   const icon = result.icon
     ? `<img class="item-thumb" src="${esc(result.icon)}" alt="" title="${esc(title)}" />`
     : '';
@@ -597,7 +604,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
         <div class="item-title rarity-${esc(item.rarity)}" title="Base type: ${esc(item.baseType || title)}">${esc(title)}</div>
         ${median}
       </div>
-      <div class="muted small">${esc(subtitle)}</div>
+      <div class="muted small">${subtitle}</div>
       ${stackLine}
       ${
         item.baseImplicit
