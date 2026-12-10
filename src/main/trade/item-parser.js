@@ -152,13 +152,40 @@ function splitRange(text) {
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (!bands.length) return { text: clean, bounds: null };
+  if (!bands.length) return { text: clean, bounds: null, bands: [] };
   return {
     text: clean,
     bounds: {
       min: bands.reduce((sum, band) => Math.min(sum, band.min), Number.POSITIVE_INFINITY),
       max: bands.reduce((sum, band) => Math.max(sum, band.max), Number.NEGATIVE_INFINITY)
+    },
+    bands
+  };
+}
+
+/**
+ * Trade filters for "Adds X to Y" use the average damage, so its range is the
+ * average of the per-endpoint bands. A single band on the high endpoint (the
+ * common "Adds 1 to 230(210-250)" print) must not become a minimum of 210.
+ */
+function effectiveStatBounds(bands, values, text) {
+  if (!Array.isArray(bands) || !bands.length) return null;
+  if (values.length === 1) return bands[0];
+  if (values.length === 2 && /^Adds\b/i.test(text)) {
+    if (bands.length >= 2) {
+      return {
+        min: (bands[0].min + bands[1].min) / 2,
+        max: (bands[0].max + bands[1].max) / 2
+      };
     }
+    return {
+      min: (values[0] + bands[0].min) / 2,
+      max: (values[0] + bands[0].max) / 2
+    };
+  }
+  return {
+    min: bands.reduce((sum, band) => Math.min(sum, band.min), Number.POSITIVE_INFINITY),
+    max: bands.reduce((sum, band) => Math.max(sum, band.max), Number.NEGATIVE_INFINITY)
   };
 }
 
@@ -278,6 +305,11 @@ function parseItem(raw) {
   }
   if (/^Transfigured$/im.test(raw)) item.gemTransfigured = true;
   if (/^Vaal$/im.test(raw)) item.gemVaal = true;
+  const supportLine = /^Supported by Level (\d+) (.+)$/im.exec(raw);
+  if (supportLine) {
+    item.gemImbued = true;
+    item.gemSupport = { level: Number(supportLine[1]), name: supportLine[2].trim() };
+  }
 
   // Item property block: defences for armour and the damage line for weapons.
   // These are not mods, so the trade stat resolver never sees them.
@@ -334,7 +366,7 @@ function parseItem(raw) {
         chaos: weapon.chaos,
         aps,
         crit: weapon.crit,
-        dps: round((physical + elemental + chaos) * aps),
+        dps: round((physical + elemental) * aps),
         pdps: round(physical * aps),
         edps: round(elemental * aps),
         cdps: round(chaos * aps)
@@ -517,7 +549,9 @@ function parseItem(raw) {
           : withoutSuffix;
       const cleaned = cleanedBase.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
 
-      const { text, bounds } = splitRange(cleaned);
+      const { text, bands } = splitRange(cleaned);
+      const values = unscalable ? [] : extractValues(text);
+      const bounds = unscalable ? null : effectiveStatBounds(bands, values, text);
       const sectionType = firstModLine ? 'implicit' : null;
       if (firstModLine) firstModLine = false;
       item.mods.push({
@@ -525,7 +559,7 @@ function parseItem(raw) {
         display: cleaned,
         condition: pendingCondition,
         type: sectionType || (socketedSupport ? 'support' : currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit'),
-        values: unscalable ? [] : extractValues(text),
+        values,
         bounds,
         unscalable,
         tier: currentHeader ? currentHeader.tier : null,

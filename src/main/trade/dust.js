@@ -35,7 +35,8 @@ function uniqueDust(item) {
   const quality = Number.isFinite(item.quality) ? item.quality : 0;
   const influences = Array.isArray(item.influences) ? item.influences.length : 0;
   const corruptedImplicits = Number.isFinite(item.corruptedImplicits) ? item.corruptedImplicits : 0;
-  const factor = 1 + 0.5 * (influences + corruptedImplicits) + (2 * quality) / 100;
+  const corrupted = item.corrupted ? 1 : 0;
+  const factor = 1 + 0.5 * (influences + corruptedImplicits + corrupted) + (2 * quality) / 100;
   const value = 5 * Math.floor(25 * perUnit * (ilvl - 64) * factor + 0.01);
 
   return {

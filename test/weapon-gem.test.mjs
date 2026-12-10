@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { parseItem } = require('../src/main/trade/item-parser.js');
+const { buildGemQuery } = require('../src/main/trade/client.js');
+const { uniqueDust } = require('../src/main/trade/dust.js');
+
+const rebuke = parseItem(fs.readFileSync(path.join(process.cwd(), 'test/fixtures/rebuke-vaal.txt'), 'utf8')).item;
+
+test('trade total DPS excludes chaos; dust counts corruption', () => {
+  assert.equal(rebuke.weapon.dps, 844.7);
+  assert.equal(rebuke.weapon.pdps, 329.2);
+  assert.equal(rebuke.weapon.edps, 515.6);
+  assert.equal(rebuke.weapon.cdps, 161.5);
+  assert.equal(uniqueDust(rebuke).value, 61180);
+});
+
+test('single-ended damage ranges use average damage bounds, not the high endpoint', () => {
+  const lightning = rebuke.mods.find((mod) => /Lightning Damage/.test(mod.text));
+  assert.deepEqual(lightning.values, [1, 230]);
+  assert.deepEqual(lightning.bounds, { min: 105.5, max: 125.5 });
+});
+
+test('transfigured gems query by base skill and the gem filter', () => {
+  const body = buildGemQuery(
+    { baseType: 'Summon Reaper of Revenants', gemLevel: 20, gemLevelMax: true, gemTransfigured: true },
+    { gemBaseType: 'Summon Reaper' }
+  );
+  assert.equal(body.type, 'Summon Reaper');
+  assert.equal(body.filters.misc_filters.filters.gem_transfigured.option, 'true');
+});
+
+test('imbued gems include their built-in support stat', () => {
+  const body = buildGemQuery(
+    { baseType: 'Kinetic Blast', gemLevel: 20, gemLevelMax: true, gemImbued: true },
+    { gemBaseType: 'Kinetic Blast', supportId: 'imbued.pseudo_built_in_support|3674002686' }
+  );
+  assert.equal(body.filters.misc_filters.filters.gem_imbued.option, 'true');
+  assert.equal(body.stats[0].filters[0].id, 'imbued.pseudo_built_in_support|3674002686');
+});

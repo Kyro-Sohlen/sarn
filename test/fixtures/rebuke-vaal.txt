@@ -1,0 +1,41 @@
+Item Class: One Hand Swords
+Rarity: Unique
+Rebuke of the Vaal
+Vaal Blade
+--------
+One Handed Sword
+Quality: +20% (augmented)
+Physical Damage: 163-259 (augmented)
+Elemental Damage: 90-130 (augmented), 92-118 (augmented), 1-230 (augmented)
+Chaos Damage: 89-118 (augmented)
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.56 (augmented)
+Weapon Range: 1.4 (augmented) metres
+--------
+Requirements:
+Level: 64 (unmet)
+Str: 113
+Dex: 113
+--------
+Sockets: W-W-W
+--------
+Item Level: 85
+--------
+{ Corruption Implicit Modifier — Attack }
++0.3(0.2-0.4) metres to Weapon Range
+(Affects Melee Strikes, including the Default Attack. Does not apply to Areas of Effect)
+--------
+{ Unique Modifier — Damage, Physical, Attack }
+Adds 90(49-98) to 130(101-140) Physical Damage
+{ Unique Modifier — Damage, Elemental, Fire, Attack }
+Adds 90(49-98) to 130(101-140) Fire Damage
+{ Unique Modifier — Damage, Elemental, Cold, Attack }
+Adds 92(49-98) to 118(101-140) Cold Damage
+{ Unique Modifier — Damage, Elemental, Lightning, Attack }
+Adds 1 to 230(210-250) Lightning Damage
+{ Unique Modifier — Damage, Chaos, Attack }
+Adds 89(49-98) to 118(101-140) Chaos Damage
+{ Unique Modifier — Attack, Speed }
+20(10-20)% increased Attack Speed
+--------
+Corrupted

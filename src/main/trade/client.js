@@ -269,16 +269,26 @@ function buildMapQuery(item) {
  * comparable to a level-1 one, so the level is searched exactly (min = max) unless
  * the gem is already at its maximum.
  */
-function buildGemQuery(item) {
+function buildGemQuery(item, { gemBaseType = item.baseType, supportId = null } = {}) {
   const misc = { corrupted: { option: item.corrupted ? 'true' : 'false' } };
   const level = Number.isFinite(item.gemLevel) && item.gemLevel > 0 ? item.gemLevel : null;
   if (level) misc.gem_level = item.gemLevelMax ? { min: level } : { min: level, max: level };
   if (Number.isFinite(item.quality) && item.quality > 0) misc.quality = { min: item.quality };
+  if (item.gemTransfigured) misc.gem_transfigured = { option: 'true' };
+  if (item.gemImbued) misc.gem_imbued = { option: 'true' };
+  if (item.gemVaal) misc.gem_vaal = { option: 'true' };
+
+  const stats = [{ type: 'and', filters: [] }];
+  if (supportId) {
+    stats[0].filters.push({ id: supportId, disabled: false, hide: false });
+  }
 
   return {
     status: { option: 'available' },
-    type: item.baseType,
-    stats: [{ type: 'and', filters: [] }],
+    // Alternate and transfigured gems are indexed under their base skill name;
+    // the gem-specific filters select the variant.
+    type: gemBaseType,
+    stats,
     filters: { misc_filters: { filters: misc } }
   };
 }
@@ -1703,12 +1713,37 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
 }
 
 async function priceGem(item, { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
+  let gemBaseType = item.baseType;
+  try {
+    const catalog = await loadItems({ cacheDir });
+    const mapped = catalog.gemBaseTypes?.get(String(item.baseType).toLowerCase());
+    if (mapped) gemBaseType = mapped;
+  } catch {
+    /* fall back to the printed name */
+  }
+
+  let supportId = null;
+  if (item.gemSupport?.name) {
+    try {
+      const stats = await loadStats({ cacheDir });
+      const resolved = resolveMod(
+        { text: `Supported by Level ${item.gemSupport.level} ${item.gemSupport.name}`, type: 'imbued' },
+        stats.index,
+        'imbued',
+        {}
+      );
+      supportId = resolved?.id || null;
+    } catch {
+      supportId = null;
+    }
+  }
+
   return priceWithBody(item, {
     league,
     cacheDir,
     onProgress,
     listingLimit,
-    body: { query: buildGemQuery(item), sort: { price: 'asc' } },
+    body: { query: buildGemQuery(item, { gemBaseType, supportId }), sort: { price: 'asc' } },
     meta: {
       category: 'gem',
       gem: {
@@ -1716,9 +1751,19 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {}, listing
         maxLevel: Boolean(item.gemLevelMax),
         quality: Number.isFinite(item.quality) ? item.quality : null,
         corrupted: Boolean(item.corrupted),
-        transfigured: Boolean(item.gemTransfigured)
+        transfigured: Boolean(item.gemTransfigured),
+        imbued: Boolean(item.gemImbued),
+        support: item.gemSupport || null,
+        note: null
       }
     }
+  }).then((result) => {
+    if (item.gemTransfigured && result.total === 0 && result.gem) {
+      result.gem.note =
+        "GGG's trade API currently returns 0 for a named transfigured gem. " +
+        'Open the trade site, remove the name, and use the Transfigured Gem filter.';
+    }
+    return result;
   });
 }
 
