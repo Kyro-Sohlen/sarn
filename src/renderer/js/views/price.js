@@ -259,6 +259,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           : ''
       }
       ${commerceHtml(result)}
+      ${result.previewOnly ? '<p class="preview-hint">Preview only — adjust the checked filters and values, then press Search.</p>' : ''}
       ${searchButton}
     </section>`;
   }
@@ -499,6 +500,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           : ''
       }
       ${commerceHtml(result)}
+      ${result.previewOnly ? '<p class="preview-hint">Preview only — adjust the checked filters and values, then press Search.</p>' : ''}
       ${searchButton}
     </section>`;
 }
@@ -758,9 +760,13 @@ export function render(ctx) {
     `<section class="card">
       <div class="card-head">
         <span class="eyebrow">Listings</span>
-        <span class="chip">${result.listings.length} shown</span>
+        <span class="chip">${result.previewOnly ? 'not searched' : `${result.listings.length} shown`}</span>
       </div>
-      <div class="listing-list">${listings || `<div class="empty"><span class="small">No priced listings came back.</span></div>`}</div>
+      ${
+        result.previewOnly
+          ? '<div class="empty"><span class="small">Press Search to fetch listings for this built item.</span></div>'
+          : `<div class="listing-list">${listings || `<div class="empty"><span class="small">No priced listings came back.</span></div>`}</div>`
+      }
       ${
         result.canLoadMore
           ? `<div class="listing-more-row"><button class="btn listing-more" data-action="load-more">Load ${result.nextListingCount || 10} more</button></div>`

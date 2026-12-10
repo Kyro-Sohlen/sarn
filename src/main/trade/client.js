@@ -2138,6 +2138,7 @@ async function priceCheck({
   fracturedOnly = false,
   corruptedOnly = false,
   fromOcr = false,
+  previewOnly = false,
   maxs = {},
   listingLimit = LISTING_DEFAULT,
   onParsed = () => {}
@@ -2626,6 +2627,42 @@ async function priceCheck({
     dustUnknown,
     filters
   };
+
+  if (previewOnly) {
+    return {
+      ok: true,
+      previewOnly: true,
+      item,
+      league,
+      category,
+      isWarrant,
+      dust,
+      dustUnknown,
+      listingLimit,
+      canLoadMore: false,
+      nextListingCount: 0,
+      reducedFrom: null,
+      statusOption: 'available',
+      offlineFallback: false,
+      exactBase: useExactBase,
+      fractured: Boolean(item.fractured),
+      fracturedOnly: false,
+      corruptedOnly: false,
+      filters,
+      unmatched: unmatched.map((entry) => entry.mod.text),
+      fromOcr,
+      listings: [],
+      total: null,
+      url: '',
+      margin: attempt.margin,
+      relaxed: false,
+      mapRelaxed: false,
+      mapRollsRelaxed: false,
+      widenLevel: level,
+      canWiden: false,
+      statsCount: stats.count
+    };
+  }
 
   // Recognition is local and instant: publish the parsed item/filters before
   // waiting on the trade request, so the popup can render the item immediately.

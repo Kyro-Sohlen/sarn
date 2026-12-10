@@ -51,6 +51,7 @@ const ctx = {
   manualSetVariant,
   manualCorruptionSearch,
   manualAddCorruption,
+  manualUse,
   manualPrice
 };
 
@@ -345,6 +346,51 @@ function manualPrice() {
   ctx.openListings.clear();
   draw();
   void runCheck();
+}
+
+async function manualUse() {
+  if (!ctx.manual) return;
+  const text = manualItemText(ctx);
+  if (!text) {
+    ctx.manual.error = 'Pick a unique and edit at least one line.';
+    draw();
+    return;
+  }
+  try {
+    const result = await window.sarn.priceCheck({
+      requestId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      previewOnly: true,
+      itemText: text,
+      league: ctx.league || undefined,
+      mins: {},
+      maxs: {},
+      listingLimit: ctx.listingLimit || 20
+    });
+    if (!result || !result.ok) {
+      ctx.manual.error = (result && result.message) || 'Could not build the item preview.';
+      draw();
+      return;
+    }
+    ctx.manualOpen = false;
+    ctx.manual.error = '';
+    ctx.mode = 'stats';
+    ctx.savedStats = null;
+    ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
+    ctx.mins = {};
+    ctx.maxs = {};
+    ctx.parts = {};
+    ctx.exactBase = undefined;
+    ctx.fracturedOnly = false;
+    ctx.fromOcr = false;
+    ctx.lastItemText = text;
+    ctx.trade = result;
+    ctx.tradeStatus = 'idle';
+    ctx.openListings.clear();
+    draw();
+  } catch (error) {
+    ctx.manual.error = error.message;
+    draw();
+  }
 }
 
 manualButton.addEventListener('click', () => {

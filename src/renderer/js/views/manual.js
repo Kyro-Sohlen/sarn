@@ -282,6 +282,7 @@ export function manualHtml(ctx) {
       <p class="manual-hint">Values start at the middle of each roll range. Edit a line directly, or add the missing line from the item card.</p>
       ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
       <div class="manual-actions">
+        <button class="btn" data-manual-use>Add item</button>
         <button class="btn btn-primary" data-manual-price>Price check</button>
       </div>
     </div>
@@ -334,6 +335,7 @@ export function bindManual(root, ctx) {
     manual.quality = event.target.value;
   });
   on('[data-manual-price]', 'click', () => ctx.manualPrice());
+  on('[data-manual-use]', 'click', () => ctx.manualUse());
 
   root.querySelectorAll('[data-manual-pick]').forEach((button) => {
     button.addEventListener('click', () => ctx.manualPick(Number(button.dataset.manualPick)));

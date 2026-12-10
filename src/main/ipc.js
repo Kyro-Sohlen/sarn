@@ -268,6 +268,7 @@ function registerIpc(ctx) {
         }
       }
       const listingLimit = Math.max(10, Math.min(30, Number(payload.listingLimit) || 20));
+      const previewOnly = payload.previewOnly === true;
       // A ceiling below the floor is not a query GGG accepts; treat it as no ceiling.
       for (const id of Object.keys(maxs)) {
         if (Number.isFinite(mins[id]) && maxs[id] < mins[id]) delete maxs[id];
@@ -285,6 +286,7 @@ function registerIpc(ctx) {
         exactBase,
         fracturedOnly,
         corruptedOnly,
+        previewOnly,
         onParsed: (preview) => {
           if (event.sender && !event.sender.isDestroyed()) {
             event.sender.send('sarn:price:parsed', { ...preview, requestId: payload.requestId });
