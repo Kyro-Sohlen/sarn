@@ -2,16 +2,17 @@
   "game": "poe2",
   "schemaVersion": 3,
   "dataEra": "pre-1.0",
-  "builtAt": "2026-12-10T17:54:57.860Z",
+  "gameDataVersion": "0.5.5.10",
+  "builtAt": "2026-12-10T18:07:14.362Z",
   "source": {
     "repository": "repoe-fork/pob-data",
     "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
     "commitDate": "2026-12-09T12:11:14Z"
   },
   "counts": {
-    "items": 3543,
-    "gems": 966,
-    "mods": 13401,
+    "items": 4682,
+    "gems": 2021,
+    "mods": 13642,
     "uniques": 774,
     "tradeItems": 679
   },
@@ -86,5 +87,5 @@
       "Zalatl's Ire"
     ]
   },
-  "databaseSha256": "ef742721d537a9c9fcb3989667c5bb75f13c68b71c72d63375455f9c63e1cec3"
+  "databaseSha256": "601800d7e7898199253fc39fc9a7b55fdad70771c148cbd2d2fa49e5fe91e63a"
 }

@@ -10,8 +10,16 @@ const FINAL_DB = path.join(OUT_DIR, 'sarn-poe2.sqlite');
 const DB_FILE = path.join(OUT_DIR, 'sarn-poe2.build.sqlite');
 const MANIFEST_FILE = path.join(OUT_DIR, 'build-manifest.json');
 const EXPECTED_FILE = path.resolve('data/poe2/expected/1.0-uniques.json');
+const GAME_DATA_DIR = path.resolve(process.env.POE2_GAME_DATA_DIR || 'data/poe2/game');
 const SCHEMA = fs.readFileSync(path.resolve('src/main/data/matrix/schema.sql'), 'utf8');
 const META = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8'));
+const GAME_META = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(GAME_DATA_DIR, 'meta.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+})();
 const CACHE = path.join(process.env.APPDATA || '', 'Sarn', 'cache');
 const DATA_ERA_OVERRIDE = process.env.POE2_DATA_ERA || '';
 
@@ -277,6 +285,80 @@ try {
   /* the trade cache is optional; POB bases still build */
 }
 
+// The normalized game export is authoritative for base items and gems. POB is
+// still the source for unique definitions, whose modifiers are hand-maintained.
+let gameBaseCount = 0;
+try {
+  const gameBases = readJson(path.join(GAME_DATA_DIR, 'base_items.json'));
+  const gameClasses = readJson(path.join(GAME_DATA_DIR, 'item_classes.json'));
+  for (const [metadataId, base] of Object.entries(gameBases)) {
+    if (!base.name || base.release_state === 'unreleased') continue;
+    const className = gameClasses[base.item_class]?.name || base.item_class || 'Other';
+    const properties = base.properties || {};
+    const requirements = base.requirements || {};
+    const range = (value) => {
+      if (!value) return null;
+      if (typeof value === 'number') return { min: value, max: value };
+      return {
+        min: Number.isFinite(value.min) ? value.min : null,
+        max: Number.isFinite(value.max) ? value.max : null
+      };
+    };
+    const armourValue = (key) => {
+      const value = range(properties[key]);
+      return value && Number.isFinite(value.min) ? value.min : null;
+    };
+    const info = {
+      type: className,
+      subType: null,
+      tags: Object.fromEntries((base.tags || []).map((tag) => [tag, true])),
+      req: {
+        level: requirements.level || 0,
+        str: requirements.strength || 0,
+        dex: requirements.dexterity || 0,
+        int: requirements.intelligence || 0
+      },
+      socketLimit: properties.socket_limit,
+      implicit: (base.implicit_text || []).join('\n'),
+      implicitIds: base.implicits || [],
+      armour: {
+        Armour: armourValue('armour'),
+        Evasion: armourValue('evasion'),
+        EnergyShield: armourValue('energy_shield'),
+        Ward: armourValue('ward'),
+        BlockChance: Number.isFinite(properties.block) ? properties.block : null,
+        MovementPenalty: Number.isFinite(properties.movement_speed)
+          ? Math.abs(properties.movement_speed) / 10000
+          : null
+      },
+      weapon: {
+        PhysicalMin: Number.isFinite(properties.physical_damage_min) ? properties.physical_damage_min : null,
+        PhysicalMax: Number.isFinite(properties.physical_damage_max) ? properties.physical_damage_max : null,
+        AttackRateBase: Number.isFinite(properties.attack_time) && properties.attack_time > 0
+          ? 1000 / properties.attack_time
+          : null,
+        CritChanceBase: Number.isFinite(properties.critical_strike_chance)
+          ? properties.critical_strike_chance / 100
+          : null,
+        Range: Number.isFinite(properties.range) ? properties.range : null
+      },
+      properties: { ...base, metadataId }
+    };
+    if (!baseByName.has(base.name)) {
+      insertBaseRow(base.name, info, false);
+      gameBaseCount += 1;
+    }
+    if (/gem/i.test(className) && !db.prepare('SELECT 1 FROM poe2_gems WHERE game_id = ? AND gem_key = ?').get('poe2', metadataId)) {
+      insertGemData.run(
+        'poe2', metadataId, base.name, base.name, className,
+        null, metadataId, JSON.stringify({ ...base, metadataId })
+      );
+    }
+  }
+} catch {
+  /* game export is optional; POB bases still build */
+}
+
 const tradeByHash = new Map();
 try {
   const cache = await readCacheOrFetch(
@@ -458,6 +540,69 @@ for (const [runeName, slots] of Object.entries(runes)) {
       );
     }
   }
+}
+
+// Game data carries the authoritative modifier set. Add item-affix domains that
+// POB does not cover, de-duplicating by normalized text so the manual builder
+// does not show the same modifier twice.
+try {
+  const gameMods = readJson(path.join(GAME_DATA_DIR, 'mods.json'));
+  const existingTexts = new Set(
+    db.prepare(`
+      SELECT mt.normalized || '|' || d.code AS key
+      FROM modifier_texts mt JOIN modifiers m ON m.id = mt.modifier_id
+      JOIN modifier_domains d ON d.id = m.domain_id
+    `).all().map((row) => row.key)
+  );
+  const cleanMarkup = (text) =>
+    String(text || '')
+      .replace(/\[[^\]|]*\|([^\]]+)\]/g, '$1')
+      .replace(/\[([^\]]+)\]/g, '$1')
+      .trim();
+  let gameModCount = 0;
+  for (const [id, mod] of Object.entries(gameMods)) {
+    if (!mod || typeof mod !== 'object' || !mod.text) continue;
+    const generation = String(mod.generation_type || '').toLowerCase();
+    const domain = String(mod.domain || '').toLowerCase();
+    let code = null;
+    if (generation === 'prefix') code = 'explicit_prefix';
+    else if (generation === 'suffix') code = 'explicit_suffix';
+    else if (generation === 'corrupted') code = 'corrupted_implicit';
+    else if (generation === 'crafted' || domain === 'crafted') code = 'crafted';
+    else if (generation === 'veiled' || domain === 'veiled') code = 'veiled';
+    else if (domain === 'desecrated') code = 'desecrated';
+    else if (domain === 'incursion_limb') code = 'base_implicit';
+    if (!code) continue;
+    if (!['item', 'flask', 'desecrated', 'crafted', 'veiled', 'incursion_limb'].includes(domain)) continue;
+    const lines = cleanMarkup(mod.text)
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const texts = lines.filter((line) => !existingTexts.has(`${normalizeStat(line)}|${code}`));
+    if (!texts.length) continue;
+    for (const line of texts) existingTexts.add(`${normalizeStat(line)}|${code}`);
+    insertMod(
+      'GameMods',
+      id,
+      {
+        type: generation === 'prefix' ? 'Prefix' : generation === 'suffix' ? 'Suffix' : generation,
+        affix: mod.name || null,
+        level: Number.isFinite(mod.required_level) ? mod.required_level : null,
+        group: (mod.groups || [])[0] || id,
+        modTags: mod.adds_tags || [],
+        weightKey: (mod.spawn_weights || []).map((entry) => entry.tag),
+        weightVal: (mod.spawn_weights || []).map((entry) => entry.weight),
+        tradeHashes: {},
+        statOrder: (mod.stats || []).map((stat) => stat.id),
+        1: texts.join('\n')
+      },
+      code
+    );
+    gameModCount += 1;
+  }
+  console.log(`game modifiers added: ${gameModCount}`);
+} catch {
+  /* normalized game export is optional */
 }
 
 for (const [key, count] of poolCounts) {
@@ -698,6 +843,7 @@ const manifest = {
   game: 'poe2',
   schemaVersion: 3,
   dataEra: DATA_ERA,
+  gameDataVersion: GAME_META.gameVersion || null,
   builtAt: new Date().toISOString(),
   source: {
     repository: META.source || 'repoe-fork/pob-data',

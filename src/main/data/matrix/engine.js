@@ -532,7 +532,7 @@ class MatrixEngine {
     if (text.length < 2) return [];
     const gameFilter =
       this.game === 'poe2'
-        ? `AND c.name NOT IN ('Skill Gem','Support Gem','Meta Gem','Currency','Divination Card')`
+        ? `AND c.name NOT IN ('Skill Gem','Skill Gems','Support Gem','Support Gems','Meta Gem','Meta Gems','Meta Skill Gem','Active Skill Gem','Support Skill Gem','Currency','Stackable Currency','Divination Card','Divination Cards','Quest Items','Hidden Items','Atlas Upgrade Items')`
         : '';
     return this.db
       .prepare(
