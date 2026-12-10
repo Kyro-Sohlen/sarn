@@ -355,6 +355,8 @@ export function manualHtml(ctx) {
   const variants = unique ? visibleVariants(ctx) : [];
   const dataNotice =
     ctx.state?.settings?.gameProfile === 'poe2' &&
+    ctx.state?.poe2Matrix?.dataEra &&
+    ctx.state.poe2Matrix.dataEra !== '1.0' &&
     Date.now() >= Date.parse('2026-12-11T19:00:00Z')
       ? '<p class="manual-data-notice">PoE2 matrix data is pre-1.0. New 1.0 bases, gems and reworked uniques are missing until the data rebuild; Alt+D can still price items copied from the game.</p>'
       : '';

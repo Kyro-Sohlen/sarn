@@ -1,14 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { normalizeStat } from '../src/main/data/matrix/normalize.js';
 
 const ROOT = path.resolve('data/poe2/pob');
 const OUT_DIR = path.resolve('data/poe2/db');
-const DB_FILE = path.join(OUT_DIR, 'sarn-poe2.sqlite');
+const FINAL_DB = path.join(OUT_DIR, 'sarn-poe2.sqlite');
+const DB_FILE = path.join(OUT_DIR, 'sarn-poe2.build.sqlite');
+const MANIFEST_FILE = path.join(OUT_DIR, 'build-manifest.json');
+const EXPECTED_FILE = path.resolve('data/poe2/expected/1.0-uniques.json');
 const SCHEMA = fs.readFileSync(path.resolve('src/main/data/matrix/schema.sql'), 'utf8');
 const META = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8'));
 const CACHE = path.join(process.env.APPDATA || '', 'Sarn', 'cache');
+const DATA_ERA_OVERRIDE = process.env.POE2_DATA_ERA || '';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 if (fs.existsSync(DB_FILE)) fs.rmSync(DB_FILE);
@@ -75,7 +80,7 @@ const insertGemData = db.prepare('INSERT OR REPLACE INTO poe2_gems(game_id, gem_
 insertGame.run('poe2', 'Path of Exile 2');
 insertMeta.run('schema_version', '3');
 insertMeta.run('game', 'poe2');
-insertMeta.run('data_era', 'pre-1.0');
+insertMeta.run('data_era', DATA_ERA_OVERRIDE || 'pending');
 insertMeta.run('source_repository', META.source || 'repoe-fork/pob-data');
 insertMeta.run('source_commit', META.commit || '');
 insertMeta.run('source_commit_date', META.commitDate || '');
@@ -635,13 +640,81 @@ db.exec(`
 const actualItemCount = db.prepare('SELECT COUNT(*) AS count FROM item_bases').get().count;
 const actualModCount = db.prepare('SELECT COUNT(*) AS count FROM modifiers').get().count;
 const actualUniqueCount = db.prepare('SELECT COUNT(*) AS count FROM unique_items').get().count;
+const actualGemCount = db.prepare('SELECT COUNT(*) AS count FROM poe2_gems').get().count;
+const integrity = db.prepare('PRAGMA integrity_check').get().integrity_check;
+const orphanUniques = db.prepare(
+  'SELECT COUNT(*) AS count FROM unique_items u LEFT JOIN item_bases b ON b.id = u.base_id WHERE b.id IS NULL'
+).get().count;
+const missingTexts = db.prepare(
+  'SELECT COUNT(*) AS count FROM modifiers m WHERE NOT EXISTS (SELECT 1 FROM modifier_texts t WHERE t.modifier_id = m.id)'
+).get().count;
+
+let expectedUniques = [];
+try {
+  expectedUniques = readJson(EXPECTED_FILE);
+} catch {
+  expectedUniques = [];
+}
+const knownUniques = new Set(
+  db.prepare('SELECT DISTINCT name FROM unique_items').all().map((row) => row.name)
+);
+const missingExpected = expectedUniques.filter((name) => !knownUniques.has(name));
+const coverage = {
+  expected: expectedUniques.length,
+  found: expectedUniques.length - missingExpected.length,
+  missing: missingExpected
+};
+const DATA_ERA =
+  DATA_ERA_OVERRIDE || (expectedUniques.length && missingExpected.length === 0 ? '1.0' : 'pre-1.0');
+
+if (integrity !== 'ok') throw new Error(`PoE2 database integrity check failed: ${integrity}`);
+if (orphanUniques) throw new Error(`PoE2 database has ${orphanUniques} uniques with no base.`);
+if (missingTexts) throw new Error(`PoE2 database has ${missingTexts} modifiers with no text.`);
+if (actualItemCount < 3000 || actualModCount < 10000 || actualUniqueCount < 500 || actualGemCount < 900) {
+  throw new Error(
+    `PoE2 database looks incomplete: items=${actualItemCount} mods=${actualModCount} uniques=${actualUniqueCount} gems=${actualGemCount}`
+  );
+}
+if (DATA_ERA === '1.0' && missingExpected.length) {
+  throw new Error(`1.0 build is missing ${missingExpected.length} expected uniques: ${missingExpected.slice(0, 8).join(', ')}`);
+}
+insertMeta.run('data_era', DATA_ERA);
+
 insertMeta.run('count_items', String(actualItemCount));
-insertMeta.run('count_gems', String(gemCount));
+insertMeta.run('count_gems', String(actualGemCount));
 insertMeta.run('count_trade_items', String(tradeItemCount));
 insertMeta.run('count_mods', String(actualModCount));
 insertMeta.run('count_uniques', String(actualUniqueCount));
+insertMeta.run('expected_unique_coverage', JSON.stringify(coverage));
 insertMeta.run('synthetic_bases', JSON.stringify(db.prepare('SELECT name FROM item_bases WHERE is_synthetic = 1 ORDER BY name').all().map((row) => row.name)));
 db.exec('COMMIT');
 db.exec('ANALYZE');
 db.close();
-console.log(JSON.stringify({ db: DB_FILE, items: actualItemCount, gems: gemCount, tradeItems: tradeItemCount, mods: actualModCount, uniques: actualUniqueCount }, null, 2));
+
+// Validate everything in a temporary file, then swap it into place. A failed
+// rebuild must never leave the installed app with a half-written matrix.
+fs.rmSync(FINAL_DB, { force: true });
+fs.renameSync(DB_FILE, FINAL_DB);
+const hash = crypto.createHash('sha256').update(fs.readFileSync(FINAL_DB)).digest('hex');
+const manifest = {
+  game: 'poe2',
+  schemaVersion: 3,
+  dataEra: DATA_ERA,
+  builtAt: new Date().toISOString(),
+  source: {
+    repository: META.source || 'repoe-fork/pob-data',
+    commit: META.commit || '',
+    commitDate: META.commitDate || ''
+  },
+  counts: {
+    items: actualItemCount,
+    gems: actualGemCount,
+    mods: actualModCount,
+    uniques: actualUniqueCount,
+    tradeItems: tradeItemCount
+  },
+  expectedUniques: coverage,
+  databaseSha256: hash
+};
+fs.writeFileSync(MANIFEST_FILE, JSON.stringify(manifest, null, 2) + '\n');
+console.log(JSON.stringify({ db: FINAL_DB, era: DATA_ERA, items: actualItemCount, gems: actualGemCount, tradeItems: tradeItemCount, mods: actualModCount, uniques: actualUniqueCount, expectedUniques: `${coverage.found}/${coverage.expected}` }, null, 2));

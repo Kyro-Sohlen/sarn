@@ -76,6 +76,29 @@ const SMOKE_DIR = (() => {
 
 const PRELOAD = path.join(__dirname, '..', 'preload', 'preload.js');
 
+function readPoe2MatrixManifest() {
+  const candidates = [
+    path.join(__dirname, '..', '..', 'data', 'poe2', 'db', 'build-manifest.json'),
+    path.join(app.getAppPath(), 'data', 'poe2', 'db', 'build-manifest.json')
+  ].flatMap((file) => [file, file.replace('app.asar', 'app.asar.unpacked')]);
+  for (const file of candidates) {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+      return {
+        dataEra: manifest.dataEra || 'unknown',
+        builtAt: manifest.builtAt || null,
+        sourceDate: manifest.source?.commitDate || null,
+        counts: manifest.counts || null
+      };
+    } catch {
+      /* try the next packaged location */
+    }
+  }
+  return null;
+}
+
+const POE2_MATRIX = readPoe2MatrixManifest();
+
 let companionWindow = null;
 let iconWindow = null;
 let gameRunning = SMOKE;
@@ -104,6 +127,7 @@ function snapshot() {
     inputAvailable: inputAvailable(),
     hotkeyFailures,
     platform: process.platform,
+    poe2Matrix: POE2_MATRIX,
     settings: settingsStore.get()
   };
 }
