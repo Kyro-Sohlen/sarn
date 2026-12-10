@@ -821,11 +821,11 @@ function modsByText(mods) {
 
 function compareMods(listingItem, userModsByText, parsedItem) {
   const groups = [
-    ['implicit', listingItem.implicitMods],
-    ['explicit', listingItem.explicitMods],
-    ['crafted', listingItem.craftedMods],
     ['enchant', listingItem.enchantMods],
-    ['fractured', listingItem.fracturedMods]
+    ['implicit', listingItem.implicitMods],
+    ['fractured', listingItem.fracturedMods],
+    ['crafted', listingItem.craftedMods],
+    ['explicit', listingItem.explicitMods]
   ];
 
   const labels = new Map();
