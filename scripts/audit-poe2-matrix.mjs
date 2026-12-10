@@ -11,7 +11,13 @@ const all = (sql) => db.prepare(sql).all();
 const meta = Object.fromEntries(all('SELECT key, value FROM dataset_meta').map((row) => [row.key, row.value]));
 const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
 const expected = JSON.parse(fs.readFileSync(path.resolve('data/poe2/expected/1.0-uniques.json'), 'utf8'));
-const knownUniques = new Set(all('SELECT DISTINCT name FROM unique_items').map((row) => row.name));
+const knownUniques = new Set(
+  all(`
+    SELECT DISTINCT u.name
+    FROM unique_items u
+    WHERE EXISTS (SELECT 1 FROM unique_mods m WHERE m.unique_id = u.id)
+  `).map((row) => row.name)
+);
 const missingExpected = expected.filter((name) => !knownUniques.has(name));
 
 const report = {

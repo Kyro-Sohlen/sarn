@@ -3,7 +3,7 @@
   "schemaVersion": 3,
   "dataEra": "pre-1.0",
   "gameDataVersion": "0.5.5.10",
-  "builtAt": "2026-12-10T18:07:14.362Z",
+  "builtAt": "2026-12-10T18:08:51.033Z",
   "source": {
     "repository": "repoe-fork/pob-data",
     "commit": "ca762e000a8c41af4d2ad887411641dee8b6192d",
@@ -18,7 +18,7 @@
   },
   "expectedUniques": {
     "expected": 67,
-    "found": 2,
+    "found": 0,
     "missing": [
       "Abyssus",
       "Aegis Aurora",
@@ -57,6 +57,7 @@
       "Oro's Sacrifice",
       "Penance",
       "Reach of Night",
+      "Redbeak",
       "Reins of the Lord",
       "Requiem",
       "Riptide",
@@ -84,8 +85,9 @@
       "Torchoak Step",
       "Vile Communion",
       "Windripper",
+      "Winter's Bite",
       "Zalatl's Ire"
     ]
   },
-  "databaseSha256": "601800d7e7898199253fc39fc9a7b55fdad70771c148cbd2d2fa49e5fe91e63a"
+  "databaseSha256": "2d4e83a2523e4f53facd5843645ea80c5d0e0e260e7020d78683c3580b266b5c"
 }

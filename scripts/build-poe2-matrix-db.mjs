@@ -799,7 +799,11 @@ try {
   expectedUniques = [];
 }
 const knownUniques = new Set(
-  db.prepare('SELECT DISTINCT name FROM unique_items').all().map((row) => row.name)
+  db.prepare(`
+    SELECT DISTINCT u.name
+    FROM unique_items u
+    WHERE EXISTS (SELECT 1 FROM unique_mods m WHERE m.unique_id = u.id)
+  `).all().map((row) => row.name)
 );
 const missingExpected = expectedUniques.filter((name) => !knownUniques.has(name));
 const coverage = {
