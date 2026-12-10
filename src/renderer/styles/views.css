@@ -467,6 +467,35 @@
   color: var(--text);
 }
 
+/* Same in-game modifier palette as the filter rows. */
+.mod-row .mod-text.mod-color-explicit,
+.mod-row .mod-text.mod-color-implicit,
+.mod-row .mod-text.mod-color-unique {
+  color: #8888ff;
+}
+
+.mod-row .mod-text.mod-color-rune,
+.mod-row .mod-text.mod-color-corrupted {
+  color: #b0d8e8;
+}
+
+.mod-row .mod-text.mod-color-crafted,
+.mod-row .mod-text.mod-color-enchant {
+  color: #b4b4ff;
+}
+
+.mod-row .mod-text.mod-color-fractured {
+  color: #a29162;
+}
+
+.mod-row .mod-text.mod-color-desecrated {
+  color: #c58be0;
+}
+
+.mod-row .mod-text.mod-color-sanctified {
+  color: #e5c07b;
+}
+
 .delta {
   font-family: var(--mono);
   font-size: 12.5px;

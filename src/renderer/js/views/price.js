@@ -70,8 +70,14 @@ function modRowsHtml(listing) {
           ? `<span class="mod-tag mod-tag-${esc(mod.label)}">${esc(mod.label)}</span>`
           : '';
       const tagAtEnd = /^corrupted/i.test(String(mod.label || ''));
+      const rawLabel = String(mod.label || mod.type || '').toLowerCase();
+      const colorLabel = /^corrupted/.test(rawLabel)
+        ? 'corrupted'
+        : rawLabel === 'prefix' || rawLabel === 'suffix' || rawLabel === 'explicit'
+          ? 'explicit'
+          : rawLabel;
       return `<div class="mod-row mod-${esc(mod.type)}">
-        <span class="mod-text">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
+        <span class="mod-text mod-color-${esc(colorLabel)}">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
         ${delta}
       </div>`;
     })
