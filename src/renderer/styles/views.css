@@ -578,6 +578,28 @@
   color: var(--text);
 }
 
+/* Keep the busy spinner in a reserved slot left of the filter switches. */
+.filter-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.header-progress {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+}
+
+.header-progress .spinner {
+  margin: 0;
+}
+
 /* iPhone-style switch for the gem corruption override. */
 .toggle-switch {
   display: inline-flex;

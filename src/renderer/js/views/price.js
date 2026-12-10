@@ -404,17 +404,19 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       ${headerHtml ? `${headerHtml}<div class="stat-divider"></div>` : ''}
       <div class="card-head">
         <span class="eyebrow">Stat filters</span>
-        ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<div class="mode-switch" role="group" aria-label="Search mode">
-          <span class="mode-thumb ${baseItemMode ? 'is-base' : ''}"></span>
-          <button class="mode-option ${baseItemMode ? '' : 'is-active'}" data-action="mode-stats" title="Search the item's rolled stats">stats</button>
-          <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
-        </div>`}
-        ${result.mapRollsRelaxed ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>' : result.mapRelaxed ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>' : ''}
-        ${result.item.corrupted || result.item.rarity === 'gem' ? (result.item.rarity === 'gem'
-          ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}"><span>Corrupted</span><button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Include corrupted copies"><span class="switch-knob"></span></button></div>`
-          : `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>`) : ''}
-        ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
-        ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
+        <div class="filter-head-actions">
+          <span class="header-progress" aria-live="polite">${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}</span>
+          ${result.item.rarity === 'unique' || result.isWarrant || !result.filters.length ? '' : `<div class="mode-switch" role="group" aria-label="Search mode">
+            <span class="mode-thumb ${baseItemMode ? 'is-base' : ''}"></span>
+            <button class="mode-option ${baseItemMode ? '' : 'is-active'}" data-action="mode-stats" title="Search the item's rolled stats">stats</button>
+            <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
+          </div>`}
+          ${result.mapRollsRelaxed ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>' : result.mapRelaxed ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>' : ''}
+          ${result.item.corrupted || result.item.rarity === 'gem' ? (result.item.rarity === 'gem'
+            ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}"><span>Corrupted</span><button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Include corrupted copies"><span class="switch-knob"></span></button></div>`
+            : `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>`) : ''}
+          ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
+        </div>
       </div>
       <div class="stat-list">${rows}</div>
       ${
