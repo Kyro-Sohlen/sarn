@@ -25,7 +25,7 @@ const { categoryFor, isEquipment, normalizeClass } = require('./categories');
 const { pseudoFor, withValue } = require('./pseudo');
 const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFor, currencyMetaFor } = require('./items-data');
 const { ninjaPrice } = require('./ninja');
-const { getCachedUniqueLayout, applyLayout } = require('./unique-layouts');
+const { getCachedUniqueLayout, getUniqueLayout, applyLayout } = require('./unique-layouts');
 const { getEngine: getMatrixEngine, normalizeStat } = require('../data/matrix/engine');
 const { gameConfig, normalizeGame } = require('./game');
 
@@ -2288,7 +2288,7 @@ async function priceCheck({
   // Authoritative unique layout: names/bases are fixed, but OCR cannot tell an
   // implicit from a gem-support line. The cached layout supplies the real stat ids
   // and domains; OCR only supplies rolls.
-  if (game === 'poe1' && item.rarity === 'unique' && item.name && !item.unidentified) {
+  if (item.rarity === 'unique' && item.name && !item.unidentified) {
     // Some uniques share a name/base but swap one mod by variant (Replica
     // Dragonfang's Flight gem, Watcher's Eye aura). A cached single layout must
     // not overwrite the actual variant; those items use their parsed mods.
@@ -2299,7 +2299,13 @@ async function priceCheck({
       /^(?:Vestigial|Foulborn)\s/i.test(item.baseType || '') ||
       item.mods.some((mod) => /Level of all .*Gems/i.test(mod.text));
     if (!variantSensitive) {
-      const layout = getCachedUniqueLayout(item, { league, cacheDir });
+      let layout = getCachedUniqueLayout(item, { league, cacheDir, game });
+      // PoE2 has no bundled unique layout data; GGG's own identified listings are
+      // the authority. Fetch once, then use the cache. Unsupported lines remain
+      // visible but are not turned into filters.
+      if (!layout && game === 'poe2' && item.mods.length) {
+        layout = await getUniqueLayout(item, { league, cacheDir, game });
+      }
       if (layout) {
         const originalMods = item.mods;
         applyLayout(item, layout, originalMods);
@@ -2548,13 +2554,29 @@ async function priceCheck({
           if (effective.condition) {
             return { mod: effective, stat: null };
           }
+          if (effective.layoutSupported === false) {
+            return { mod: effective, stat: null };
+          }
+          if (game === 'poe2' && effective.type === 'corrupted') {
+            // Corruption enhancements are visible on the item but are not
+            // searchable trade filters. Do not let them filter the market.
+            return { mod: effective, stat: null };
+          }
           if (effective.statId) {
             const stat = stats.byId.get(effective.statId);
             return {
               mod: effective,
+              // A layout stat id comes from an actual GGG listing, so it is
+              // valid even when the local stat table has not cached this
+              // unique-only stat yet.
               stat: stat
                 ? { id: stat.id, text: stat.text, type: effective.type, confidence: 'exact' }
-                : null
+                : {
+                    id: effective.statId,
+                    text: effective.text,
+                    type: effective.type,
+                    confidence: 'exact'
+                  }
             };
           }
           return {

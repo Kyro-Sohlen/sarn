@@ -92,7 +92,13 @@ function parseAdvancedHeader(line) {
 
   let type = 'explicit';
   let label = 'explicit';
-  if (/searing exarch|eater of worlds/i.test(line)) {
+  if (/corruption enhancement/i.test(line)) {
+    // PoE2 corruption enhancements are printed with their own advanced header.
+    // They are not unique modifiers and the trade site does not expose them as
+    // unique filters; keep them visible but out of the unique layout.
+    type = 'corrupted';
+    label = 'corrupted';
+  } else if (/searing exarch|eater of worlds/i.test(line)) {
     // Eldritch implicits are implicit stats on the trade site, but the item card
     // should say which influence they came from.
     type = 'implicit';

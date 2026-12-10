@@ -71,3 +71,30 @@ test('PoE2 gem bases and new 1.0 shield classes are recognised', () => {
   assert.equal(categoryFor('Crest Shields', null, 'poe2'), 'armour.shield');
   assert.equal(categoryFor('Targes', null, 'poe2'), 'armour.shield');
 });
+
+test('classifies a PoE2 corruption enhancement as corruption, not an implicit', () => {
+  const text = `Item Class: Helmets
+Rarity: Unique
+The Hollow Mask
+Hewn Mask
+--------
+Evasion Rating: 20
+Energy Shield: 13
+--------
+Requires: Level 5
+--------
+Item Level: 30
+--------
+{ Corruption Enhancement — Life }
+Regenerate 1.05(1-2)% of maximum Life per second
+--------
+{ Unique Modifier — Life }
++70(60-80) to maximum Life
+--------
+Corrupted
+`;
+  const parsed = parseItem(text);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.item.mods[0].type, 'corrupted');
+  assert.equal(parsed.item.mods[0].label, 'corrupted');
+});

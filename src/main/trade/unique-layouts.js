@@ -12,9 +12,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { request } = require('./http');
+const { gameConfig, normalizeGame } = require('./game');
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const CACHE_FILE = 'unique-layouts.json';
 const stores = new Map();
 
 const GROUPS = [
@@ -38,11 +38,16 @@ function numbersOf(text) {
   return [...String(text || '').matchAll(/[+-]?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
 }
 
-function store(cacheDir) {
-  const key = cacheDir ? path.resolve(cacheDir) : '';
+function cacheFile(game) {
+  return game === 'poe2' ? 'unique-layouts-poe2.json' : 'unique-layouts.json';
+}
+
+function store(cacheDir, game = 'poe1') {
+  game = normalizeGame(game);
+  const key = `${game}|${cacheDir ? path.resolve(cacheDir) : ''}`;
   let value = stores.get(key);
   if (value) return value;
-  value = { file: key ? path.join(key, CACHE_FILE) : null, layouts: {} };
+  value = { file: cacheDir ? path.join(cacheDir, cacheFile(game)) : null, layouts: {} };
   if (value.file) {
     try {
       const disk = JSON.parse(fs.readFileSync(value.file, 'utf8'));
@@ -65,8 +70,8 @@ function save(cacheDir, data) {
   }
 }
 
-function layoutKey(item, league) {
-  return [league || '', item.name || '', item.tradeBase || item.baseType || '', item.variant || '']
+function layoutKey(item, league, game = 'poe1') {
+  return [normalizeGame(game), league || '', item.name || '', item.tradeBase || item.baseType || '', item.variant || '']
     .join('|')
     .toLowerCase();
 }
@@ -76,8 +81,8 @@ function layoutFromListing(raw, item) {
   for (const [group, domain] of GROUPS) {
     for (const mod of raw[group] || []) {
       const description = String(mod.description || '')
-        .replace(/\[[^\]|]*\|([^\]]+)\]/g, '$1')
-        .replace(/\[[^\]]+\]/g, '')
+        .replace(/\[([^\]|]*)\|([^\]]+)\]/g, '$2')
+        .replace(/\[([^\]]+)\]/g, '$1')
         .trim();
       if (!description) continue;
       const statId = String(mod.hash || '').replace(/^stat\./, '') || null;
@@ -133,6 +138,8 @@ function pickIdentified(result, item) {
   const entries = (result.result || []).map((entry) => entry.item || {});
   const wantedName = String(item.name || '').toLowerCase();
   const wantedBase = String(item.tradeBase || item.baseType || '').toLowerCase();
+  // Never fall back to an arbitrary listing: a layout from another unique would
+  // attach the wrong stat ids and silently poison the search.
   return (
     entries.find(
       (entry) =>
@@ -140,16 +147,15 @@ function pickIdentified(result, item) {
         String(entry.name || '').toLowerCase() === wantedName &&
         String(entry.baseType || '').toLowerCase() === wantedBase &&
         (entry.explicitMods || entry.implicitMods || []).length
-    ) ||
-    entries.find((entry) => entry.identified !== false && (entry.explicitMods || entry.implicitMods || []).length) ||
-    null
+    ) || null
   );
 }
 
-async function fetchLayout(item, { league, cacheDir, force = false } = {}) {
+async function fetchLayout(item, { league, cacheDir, force = false, game = 'poe1' } = {}) {
   if (!league || !item.name) return null;
-  const data = store(cacheDir);
-  const key = layoutKey(item, league);
+  game = normalizeGame(game);
+  const data = store(cacheDir, game);
+  const key = layoutKey(item, league, game);
   const cached = data.layouts[key];
   if (!force && cached && cached.schema === 2 && Date.now() - Number(cached.at || 0) < TTL_MS) return cached;
 
@@ -162,14 +168,15 @@ async function fetchLayout(item, { league, cacheDir, force = false } = {}) {
     },
     sort: { price: 'asc' }
   };
+  const endpoints = gameConfig(game);
   const { json: search } = await request(
-    `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+    `${endpoints.search}/${encodeURIComponent(league)}`,
     { method: 'POST', body, policy: 'search' }
   );
   const ids = (search.result || []).slice(0, 10);
   if (!ids.length) return null;
   const { json: fetched } = await request(
-    `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+    `${endpoints.fetch}/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
     { policy: 'fetch' }
   );
   const raw = pickIdentified(fetched, item);
@@ -190,11 +197,12 @@ function applyLayout(item, layout, ocrMods) {
   // legacy cached layout must not hide a real modifier.
   const merged = parsed.map((mod) => {
     const index = remaining.findIndex((entry) => templateOf(mod.text) === entry.template);
-    if (index < 0) return mod;
+    if (index < 0) return { ...mod, layoutSupported: false };
     const entry = remaining.splice(index, 1)[0];
     const values = Array.isArray(mod.values) && mod.values.length ? mod.values : entry.values;
     return {
       ...mod,
+      layoutSupported: true,
       type: entry.support ? 'support' : entry.domain,
       label: entry.support ? mod.label || null : entry.domain,
       values,
@@ -228,10 +236,10 @@ function applyLayout(item, layout, ocrMods) {
   return true;
 }
 
-function getCachedUniqueLayout(item, { league = '', cacheDir } = {}) {
+function getCachedUniqueLayout(item, { league = '', cacheDir, game = 'poe1' } = {}) {
   if (!item || item.rarity !== 'unique' || !item.name) return null;
-  const data = store(cacheDir);
-  return data.layouts[layoutKey(item, league)] || null;
+  const data = store(cacheDir, game);
+  return data.layouts[layoutKey(item, league, game)] || null;
 }
 
 async function getUniqueLayout(item, options = {}) {
@@ -243,4 +251,4 @@ async function getUniqueLayout(item, options = {}) {
   }
 }
 
-module.exports = { getUniqueLayout, getCachedUniqueLayout, applyLayout, templateOf, fetchLayout, CACHE_FILE };
+module.exports = { getUniqueLayout, getCachedUniqueLayout, applyLayout, templateOf, fetchLayout, cacheFile };
