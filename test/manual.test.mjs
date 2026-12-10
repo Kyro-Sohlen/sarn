@@ -26,8 +26,39 @@ test('manual unique exposes current and legacy variants with their real bases', 
   assert.ok(current.mods.some((mod) => /Physical Damage/.test(mod.text)));
 });
 
-test('manual corrupted implicits are searchable and produce valid item text', () => {
-  const engine = getEngine();
+test('an OCR item can be opened as an editable manual item', () => {
+  const ctx = {
+    manual: {
+      item: {
+        name: 'Twyzel',
+        base: 'Blasting Wand',
+        class: 'Wands',
+        rarity: 'unique',
+        corrupted: false,
+        unidentified: false
+      },
+      unique: null,
+      variantId: null,
+      ilvl: 85,
+      quality: 0,
+      mods: [
+        { text: 'Cannot roll Caster Modifiers', implicit: true },
+        { text: '136% increased Physical Damage', implicit: false },
+        { text: 'Adds 8 to 13 Physical Damage', implicit: false }
+      ],
+      corruptions: []
+    }
+  };
+  const text = manualItemText(ctx);
+  assert.match(text, /Rarity: Unique/);
+  assert.match(text, /Twyzel/);
+  assert.match(text, /136% increased Physical Damage/);
+  const parsed = parseItem(text);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.item.mods.length, 3);
+});
+
+test('manual corrupted implicits are searchable and produce valid item text', () => {  const engine = getEngine();
   const corruptions = engine.corruptionMods('lightning');
   assert.ok(corruptions.length > 0);
 

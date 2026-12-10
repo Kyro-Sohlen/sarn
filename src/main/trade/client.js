@@ -2816,6 +2816,7 @@ async function priceCheck({
     corruptedOnly: Boolean(corruptedOnly),
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
+    fromOcr,
     total: typeof search.total === 'number' ? search.total : ids.length,
     url,
     margin: chosen.margin,

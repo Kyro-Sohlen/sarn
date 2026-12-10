@@ -43,6 +43,7 @@ const ctx = {
   switchToStats,
   toggleCorrupted,
   openManual,
+  editManual,
   closeManual,
   redrawManual,
   manualSearch,
@@ -59,7 +60,9 @@ function newManual() {
     query: '',
     results: [],
     searching: false,
+    searchSeq: 0,
     unique: null,
+    item: null,
     variantId: null,
     ilvl: 85,
     quality: 0,
@@ -167,6 +170,35 @@ function openManual() {
   draw();
 }
 
+function editManual() {
+  const item = ctx.trade && ctx.trade.item;
+  if (!item) {
+    openManual();
+    return;
+  }
+  const manual = newManual();
+  manual.item = {
+    name: item.name || '',
+    base: item.baseType || item.tradeBase || '',
+    class: item.itemClass || '',
+    rarity: item.rarity || 'rare',
+    corrupted: Boolean(item.corrupted),
+    unidentified: Boolean(item.unidentified)
+  };
+  manual.ilvl = Number.isFinite(item.itemLevel) ? item.itemLevel : 85;
+  manual.quality = Number.isFinite(item.quality) ? item.quality : 0;
+  manual.mods = (item.mods || [])
+    .filter((mod) => mod && (mod.text || mod.display))
+    .map((mod) => ({
+      text: mod.text || mod.display,
+      original: mod.text || mod.display,
+      implicit: mod.type === 'implicit'
+    }));
+  ctx.manual = manual;
+  ctx.manualOpen = true;
+  draw();
+}
+
 function closeManual() {
   ctx.manualOpen = false;
   draw();
@@ -197,16 +229,19 @@ async function manualSearch() {
   const input = root.querySelector('[data-manual-query]');
   if (input) ctx.manual.query = input.value;
   const query = String(ctx.manual.query || '').trim();
+  const seq = ++ctx.manual.searchSeq;
   ctx.manual.searching = true;
   ctx.manual.error = '';
-  draw();
   try {
     const response = await window.sarn.manualSearch({ query });
+    if (seq !== ctx.manual.searchSeq) return;
     ctx.manual.results = response && response.ok ? response.items || [] : [];
     if (response && !response.ok) ctx.manual.error = response.message || 'Search failed.';
   } catch (error) {
+    if (seq !== ctx.manual.searchSeq) return;
     ctx.manual.error = error.message;
   } finally {
+    if (seq !== ctx.manual.searchSeq) return;
     ctx.manual.searching = false;
     draw();
     const next = root.querySelector('[data-manual-query]');
@@ -219,6 +254,10 @@ async function manualSearch() {
 
 async function manualPick(id) {
   if (!ctx.manual) return;
+  if (ctx.manual.searchTimer) {
+    clearTimeout(ctx.manual.searchTimer);
+    ctx.manual.searchTimer = null;
+  }
   ctx.manual.error = '';
   try {
     const response = await window.sarn.manualUnique({ id });
@@ -228,6 +267,7 @@ async function manualPick(id) {
       return;
     }
     ctx.manual.unique = response.unique;
+    ctx.manual.item = null;
     ctx.manual.variantId = null;
     ctx.manual.corruptions = [];
     ctx.manual.addingCorruption = false;

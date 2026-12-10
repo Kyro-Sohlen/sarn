@@ -79,24 +79,50 @@ export function selectedVariant(ctx) {
 export function manualItemText(ctx) {
   const manual = ctx.manual;
   const unique = manual && manual.unique;
-  const variant = unique && selectedVariant(ctx);
-  if (!unique || !variant) return '';
+  const item = manual && manual.item;
+  if (!manual || (!unique && !item)) return '';
+  const variant = unique ? selectedVariant(ctx) : null;
+  const meta = unique
+    ? {
+        class: classLabel(unique.class),
+        name: unique.name,
+        base: variant && variant.base,
+        rarity: 'unique'
+      }
+    : {
+        class: item.class,
+        name: item.name,
+        base: item.base,
+        rarity: item.rarity || 'rare',
+        corrupted: item.corrupted,
+        unidentified: item.unidentified
+      };
+  if (!meta.base) return '';
   const implicit = manual.corruptions.length
     ? manual.corruptions
     : manual.mods.filter((mod) => mod.implicit);
   const explicit = manual.mods.filter((mod) => !mod.implicit);
-  const lines = ['Item Class: ' + classLabel(unique.class), 'Rarity: Unique', unique.name, variant.base, '--------'];
+  const rarity = String(meta.rarity || 'rare').toLowerCase();
+  const lines = [
+    'Item Class: ' + (meta.class || 'Misc'),
+    'Rarity: ' + rarity.charAt(0).toUpperCase() + rarity.slice(1),
+    ...(meta.name && !meta.unidentified ? [meta.name] : []),
+    meta.base,
+    '--------'
+  ];
   lines.push(`Item Level: ${Math.max(1, Math.round(Number(manual.ilvl) || 85))}`);
   if (Number(manual.quality) > 0) lines.push(`Quality: +${Math.round(Number(manual.quality))}%`);
+  if (meta.unidentified) lines.push('Unidentified');
   if (implicit.length) {
     lines.push('--------', '{ Implicit Modifier }');
     for (const mod of implicit) if (String(mod.text || '').trim()) lines.push(mod.text.trim());
   }
   if (explicit.length) {
-    lines.push('--------', '{ Unique Modifier }');
+    lines.push('--------', rarity === 'unique' ? '{ Unique Modifier }' : '{ Explicit Modifier }');
     for (const mod of explicit) if (String(mod.text || '').trim()) lines.push(mod.text.trim());
   }
-  if (manual.corruptions.length) {
+  const corrupted = Boolean(meta.corrupted) || manual.corruptions.length > 0;
+  if (corrupted) {
     lines.push('--------', manual.corruptions.length > 1 ? 'Twice Corrupted' : 'Corrupted');
   }
   return lines.join('\n');
@@ -120,6 +146,13 @@ function searchHtml(manual) {
       <button class="btn" data-manual-search>Search</button>
     </div>
     ${manual.searching ? '<p class="muted small">Searching…</p>' : ''}
+    ${
+      !manual.searching &&
+      String(manual.query || '').trim().length >= 2 &&
+      !results
+        ? '<p class="muted small">No matching uniques.</p>'
+        : ''
+    }
     ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
     ${results ? `<div class="manual-results">${results}</div>` : ''}
   </div>`;
@@ -187,39 +220,49 @@ function corruptionHtml(manual) {
 export function manualHtml(ctx) {
   const manual = ctx.manual;
   const unique = manual.unique;
-  const variant = selectedVariant(ctx);
-  const variants = visibleVariants(ctx);
+  const item = manual.item;
+  const variant = unique ? selectedVariant(ctx) : null;
+  const variants = unique ? visibleVariants(ctx) : [];
   const header = `<div class="manual-header">
     <div>
       <p class="eyebrow">Manual item</p>
-      <h2>${unique ? 'Item details' : 'Build a unique'}</h2>
+      <h2>${unique ? 'Item details' : item ? 'Edit item' : 'Build a unique'}</h2>
     </div>
     <button class="btn btn-ghost" data-manual-back>Back to price</button>
   </div>`;
 
-  if (!unique) {
+  if (!unique && !item) {
     return `<div class="manual">${header}<div class="manual-scroll">${searchHtml(manual)}</div></div>`;
   }
 
-  const variantHtml = variants
-    .map(
-      (entry) =>
-        `<option value="${entry.id}" ${entry.id === variant.id ? 'selected' : ''}>${
-          entry.current ? 'Current' : 'Legacy'
-        } — ${esc(entry.base)}${entry.label && !/^current$/i.test(entry.label) ? ` (${esc(entry.label)})` : ''}</option>`
-    )
-    .join('');
+  const variantHtml = unique
+    ? variants
+        .map(
+          (entry) =>
+            `<option value="${entry.id}" ${entry.id === variant.id ? 'selected' : ''}>${
+              entry.current ? 'Current' : 'Legacy'
+            } — ${esc(entry.base)}${entry.label && !/^current$/i.test(entry.label) ? ` (${esc(entry.label)})` : ''}</option>`
+        )
+        .join('')
+    : '';
+  const variantField = unique
+    ? `<label class="manual-field">Variant
+          <select class="input" data-manual-variant>${variantHtml}</select>
+        </label>`
+    : '';
+  const title = unique ? unique.name : item.name || item.base;
+  const subtitle = unique
+    ? `${classLabel(unique.class)} · ${variant.base}`
+    : `${item.class || 'Misc'} · ${item.base}${item.rarity ? ` · ${item.rarity}` : ''}`;
 
   return `<div class="manual">${header}
     <div class="manual-scroll">
       <div class="manual-item-head">
-        <div class="manual-item-name">${esc(unique.name)}</div>
-        <div class="manual-item-sub">${esc(classLabel(unique.class))} · ${esc(variant.base)}</div>
+        <div class="manual-item-name">${esc(title)}</div>
+        <div class="manual-item-sub">${esc(subtitle)}</div>
       </div>
       <div class="manual-fields">
-        <label class="manual-field">Variant
-          <select class="input" data-manual-variant>${variantHtml}</select>
-        </label>
+        ${variantField}
         <label class="manual-field">Item level
           <input class="input manual-number" type="number" min="1" max="100" data-manual-ilvl value="${esc(
             manual.ilvl
@@ -233,9 +276,10 @@ export function manualHtml(ctx) {
       </div>
       <p class="manual-section-title">Modifiers</p>
       <div class="manual-mods">${modsHtml(manual)}</div>
+      <button class="btn btn-ghost manual-add-mod" data-manual-add-mod>+ Add modifier</button>
       <p class="manual-section-title">Corruption</p>
       <div class="manual-mods">${corruptionHtml(manual)}</div>
-      <p class="manual-hint">Values start at the middle of each roll range. Edit the line directly; the price check reads it like a copied item.</p>
+      <p class="manual-hint">Values start at the middle of each roll range. Edit a line directly, or add the missing line from the item card.</p>
       ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
       <div class="manual-actions">
         <button class="btn btn-primary" data-manual-price>Price check</button>
@@ -252,9 +296,35 @@ export function bindManual(root, ctx) {
   };
 
   on('[data-manual-back]', 'click', () => ctx.closeManual());
-  on('[data-manual-search]', 'click', () => ctx.manualSearch());
+  on('[data-manual-search]', 'click', () => {
+    if (manual.searchTimer) clearTimeout(manual.searchTimer);
+    manual.searchTimer = null;
+    ctx.manualSearch();
+  });
+  on('[data-manual-query]', 'input', (event) => {
+    manual.query = event.target.value;
+    if (manual.searchTimer) clearTimeout(manual.searchTimer);
+    if (manual.query.trim().length < 2) {
+      manual.results = [];
+      manual.searching = false;
+      const resultsNode = root.querySelector('.manual-results');
+      if (resultsNode) resultsNode.innerHTML = '';
+      return;
+    }
+    manual.searchTimer = setTimeout(() => {
+      manual.searchTimer = null;
+      ctx.manualSearch();
+    }, 180);
+  });
   on('[data-manual-query]', 'keydown', (event) => {
-    if (event.key === 'Enter') ctx.manualSearch();
+    if (event.key === 'Enter') {
+      if (manual.searchTimer) clearTimeout(manual.searchTimer);
+      ctx.manualSearch();
+    }
+  });
+  on('[data-manual-add-mod]', 'click', () => {
+    manual.mods.push({ text: '', original: '', implicit: false });
+    ctx.redrawManual();
   });
   on('[data-manual-variant]', 'change', (event) => ctx.manualSetVariant(Number(event.target.value)));
   on('[data-manual-ilvl]', 'input', (event) => {

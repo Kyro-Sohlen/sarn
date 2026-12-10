@@ -453,6 +453,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
       </div>`;
   const topChips = [
+    result.fromOcr || (Array.isArray(result.unmatched) && result.unmatched.length)
+      ? '<button class="chip chip-btn" data-action="edit-item" title="Edit the recognised item before pricing it">Edit</button>'
+      : '',
     result.mapRollsRelaxed
       ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>'
       : result.mapRelaxed
@@ -786,6 +789,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="mode-stats"]').forEach((button) => {
     button.addEventListener('click', () => ctx.switchToStats && ctx.switchToStats());
+  });
+
+  panel.querySelectorAll('[data-action="edit-item"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.editManual && ctx.editManual());
   });
 
   panel.querySelectorAll('[data-action="mode-base"]').forEach((button) => {
