@@ -226,6 +226,8 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   opacity: 0;
   transform: translateY(-4px) scale(0.98);
+  -webkit-app-region: no-drag;
+  pointer-events: auto;
   transform-origin: top right;
   transition: opacity 120ms ease, transform 120ms ease;
 }
