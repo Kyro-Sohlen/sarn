@@ -377,11 +377,13 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
            </span>`
       : '';
 
+    const label = String(filter.label || '');
+    const labelClass = /^corrupted/i.test(label) ? 'corrupted' : label;
     const badges = [
-      filter.label && filter.label !== 'explicit'
-        ? `<span class="stat-tier ${filter.label === 'fractured' ? 'stat-tier-warn' : `stat-tier-${esc(filter.label)}`}">${esc(filter.label)}</span>`
+      label && label !== 'explicit'
+        ? `<span class="stat-tier stat-tier-${esc(labelClass)}">${esc(label)}</span>`
         : filter.fractured
-          ? '<span class="stat-tier stat-tier-warn">fractured</span>'
+          ? '<span class="stat-tier stat-tier-fractured">fractured</span>'
           : filter.implicit
             ? '<span class="stat-tier">implicit</span>'
             : '',
@@ -406,7 +408,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         : filter.display || filter.mod;
 
     return `
-      <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''}">
+      <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''} ${filter.label ? `stat-row-${esc(filter.label)}` : ''}">
         <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}">
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
@@ -426,8 +428,14 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     : result.filters;
   const propertyFilters = shownFilters.filter((filter) => filter.property && !filter.footer);
   const footerFilters = baseItemMode ? [] : shownFilters.filter((filter) => filter.footer);
-  const implicit = shownFilters.filter((filter) => !filter.property && filter.implicit);
-  const explicit = shownFilters.filter((filter) => !filter.property && !filter.implicit);
+  const corruptedFilters = shownFilters.filter(
+    (filter) => !filter.property && /^corrupted/i.test(String(filter.label || ''))
+  );
+  const normalFilters = shownFilters.filter(
+    (filter) => !filter.property && !/^corrupted/i.test(String(filter.label || ''))
+  );
+  const implicit = normalFilters.filter((filter) => !filter.property && filter.implicit);
+  const explicit = normalFilters.filter((filter) => !filter.property && !filter.implicit);
   const propertyRows = propertyFilters.length
     ? `<div class="property-grid">${propertyFilters.map(rowHtml).join('')}</div>`
     : '';
@@ -439,12 +447,21 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
   ]
     .filter(Boolean)
     .join('');
+  const corruptedRows = corruptedFilters.length
+    ? `<div class="stat-list corrupted-mod-list">${corruptedFilters.map(rowHtml).join('')}</div>`
+    : '';
   const footerRows = footerFilters.length
     ? `<div class="stat-divider"></div><div class="affix-footer">${footerFilters.map(rowHtml).join('')}</div>`
     : '';
   const divider =
-    propertyFilters.length && (implicit.length || explicit.length) ? '<div class="stat-divider"></div>' : '';
-  const rows = `${propertyRows}${divider}${modifierRows}${footerRows}`;
+    propertyFilters.length && (corruptedFilters.length || implicit.length || explicit.length)
+      ? '<div class="stat-divider"></div>'
+      : '';
+  const corruptedDivider =
+    corruptedFilters.length && (implicit.length || explicit.length)
+      ? '<div class="stat-divider"></div>'
+      : '';
+  const rows = `${propertyRows}${divider}${corruptedRows}${corruptedDivider}${modifierRows}${footerRows}`;
 
   const modeSwitch = result.item.rarity === 'unique' || result.isWarrant || !result.filters.length
     ? ''

@@ -1171,6 +1171,40 @@
   border-color: rgba(141, 180, 255, 0.4);
 }
 
+.stat-tier-corrupted {
+  color: #ef7373;
+  border-color: rgba(239, 115, 115, 0.5);
+}
+
+.stat-tier-fractured {
+  color: #c69a63;
+  border-color: rgba(198, 154, 99, 0.48);
+}
+
+.stat-tier-rune {
+  color: #d8b56a;
+  border-color: rgba(216, 181, 106, 0.46);
+}
+
+.stat-tier-desecrated,
+.stat-tier-sanctified {
+  color: #c58be0;
+  border-color: rgba(197, 139, 224, 0.44);
+}
+
+.stat-tier-essence {
+  color: #d18aff;
+  border-color: rgba(209, 138, 255, 0.44);
+}
+
+.stat-row-corrupted .stat-name {
+  color: #ef8f8f;
+}
+
+.stat-row-fractured .stat-name {
+  color: #cfa776;
+}
+
 .stat-tier-enchant {
   color: #8fd6c0;
   border-color: rgba(143, 214, 192, 0.4);
