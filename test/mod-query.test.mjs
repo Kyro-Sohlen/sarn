@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
 const { groupFilters } = require('../src/main/trade/client.js');
+const { normalizeText } = require('../src/main/trade/stats.js');
 
 test('reduced modifiers query the increased stat as a negative max', () => {
   const item = {
@@ -59,6 +60,39 @@ test('cluster jewels use the inline item level in the query', () => {
   const plan = buildClusterPlan(item, { index: new Map() }, { mins: { 'misc.ilvl': 85 } });
   assert.equal(plan.query.type, 'Large Cluster Jewel');
   assert.equal(plan.query.filters.misc_filters.filters.ilvl.min, 85);
+});
+
+test('cluster base mode pins the enchant grant and passive count', () => {
+  const grantText = 'Added Small Passive Skills grant: 12% increased Attack Damage while holding a Shield';
+  const stats = {
+    index: new Map([
+      [
+        normalizeText(grantText),
+        [{ type: 'enchant', id: 'enchant.stat_3948993189|123', text: grantText }]
+      ]
+    ])
+  };
+  const item = {
+    itemClass: 'Jewels',
+    rarity: 'rare',
+    baseType: 'Large Cluster Jewel',
+    itemLevel: 82,
+    raw: [
+      'Adds 8 Passive Skills',
+      '2 Added Passive Skills are Jewel Sockets',
+      grantText,
+      'Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate',
+      '1 Added Passive Skill is Fuel the Fight'
+    ].join('\n'),
+    mods: []
+  };
+  const plan = buildClusterPlan(item, stats, { baseMode: true, mins: { 'misc.ilvl': 82 } });
+  const ids = plan.query.stats[0].filters.map((filter) => filter.id);
+  assert.deepEqual(ids, ['enchant.stat_3086156145', 'enchant.stat_3948993189']);
+  assert.equal(plan.query.stats[0].filters[1].value.option, 123);
+  assert.equal(plan.query.filters.misc_filters.filters.ilvl.min, 82);
+  assert.equal(plan.filters.length, 2);
+  assert.ok(plan.filters.every((filter) => filter.baseIdentity && filter.enabled));
 });
 
 test('a single energy-shield roll stays explicit, not pseudo', () => {

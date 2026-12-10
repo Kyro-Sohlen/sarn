@@ -401,7 +401,10 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
 
   // Base properties (defences/DPS) are not affixes; keep them visually separate.
   const shownFilters = baseItemMode
-    ? result.filters.filter((filter) => (filter.property && !filter.footer) || filter.fractured)
+    ? result.filters.filter(
+        (filter) =>
+          filter.baseIdentity || (filter.property && !filter.footer) || filter.fractured
+      )
     : result.filters;
   const propertyFilters = shownFilters.filter((filter) => filter.property && !filter.footer);
   const footerFilters = baseItemMode ? [] : shownFilters.filter((filter) => filter.footer);

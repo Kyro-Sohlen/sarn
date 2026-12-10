@@ -94,7 +94,7 @@ function passiveBounds(size) {
  * - 8/5/2-passive notables and 12/6/3-passive ilvl-84 bases are different products;
  * - Voices' "grant nothing" count is explicit.stat_1085446536.
  */
-function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}) {
+function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {}, baseMode = false } = {}) {
   const size = clusterSize(item);
   const lines = rawLines(item);
   const filters = [];
@@ -115,7 +115,7 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
     const max = Number.isFinite(maxs['enchant.stat_3086156145'])
       ? Math.round(maxs['enchant.stat_3086156145'])
       : rule.max;
-    const enabled = enabledFor(enabledIds, 'enchant.stat_3086156145', true);
+    const enabled = baseMode || enabledFor(enabledIds, 'enchant.stat_3086156145', true);
     const bounds = passiveBounds(size);
     filters.push({
       id: 'enchant.stat_3086156145',
@@ -135,7 +135,8 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
       fractured: false,
       pseudo: false,
       tier: null,
-      cluster: true
+      cluster: true,
+      baseIdentity: true
     });
     if (enabled) {
       const value = {};
@@ -161,7 +162,7 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
       continue;
     }
     const id = `${grant.id}|${grant.option}`;
-    const enabled = enabledFor(enabledIds, id, true);
+    const enabled = baseMode || enabledFor(enabledIds, id, true);
     filters.push({
       id,
       text: 'Small Passive Grant',
@@ -175,12 +176,14 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
       pseudo: false,
       tier: null,
       cluster: true,
-      clusterOption: grant.option
+      clusterOption: grant.option,
+      baseIdentity: true
     });
     if (enabled) addStat(grant.id, { option: grant.option });
   }
 
-  const notables = lines
+  if (!baseMode) {
+    const notables = lines
     .map((line) => /^1 Added Passive Skill is\s+(.+)$/i.exec(line))
     .filter(Boolean)
     .map((match) => match[1].replace(/\s*—\s*Unscalable Value.*$/i, '').trim())
@@ -290,6 +293,7 @@ function buildClusterPlan(item, stats, { enabledIds, mins = {}, maxs = {} } = {}
       cluster: true
     });
     if (enabled) addStat(id, { min: count, max: count });
+  }
   }
 
   const ilvlMin = Number.isFinite(mins['misc.ilvl'])

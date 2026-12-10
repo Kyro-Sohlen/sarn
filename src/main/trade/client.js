@@ -2255,7 +2255,12 @@ async function priceCheck({
   const stats = await loadStats({ cacheDir });
 
   if (isClusterJewel(item)) {
-    const plan = buildClusterPlan(item, stats, { enabledIds, mins, maxs });
+    const plan = buildClusterPlan(item, stats, {
+      enabledIds,
+      mins,
+      maxs,
+      baseMode: Boolean(exactBase)
+    });
     return priceWithBody(item, {
       league,
       cacheDir,
