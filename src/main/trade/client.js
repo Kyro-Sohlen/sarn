@@ -1223,7 +1223,7 @@ function defaultEnabledIds(grouped, item = {}, limit = 4) {
     .filter((group) => archetype === 'viscera' || item.rarity === 'unique' || !group.mods.every((mod) => mod.type === 'implicit'))
     // Map mods can be numberless (chilled ground, charge stealing) and still change
     // what the map is; keep them as presence filters.
-    .filter((group) => archetype === 'map' || group.roll > 0 || group.bounds)
+    .filter((group) => archetype === 'map' || group.roll > 0 || group.bounds || group.presence)
     .map((group) => {
       const quality =
         group.bounds && group.bounds.max > 0 ? Math.min(1, group.roll / group.bounds.max) : 0.6;
@@ -2526,7 +2526,6 @@ async function priceCheck({
     ? []
     : item.mods
         .filter((mod) => {
-          if (mod.unscalable) return false;
           if (
             specialBase &&
             mod.type === 'implicit' &&
@@ -2583,6 +2582,7 @@ async function priceCheck({
           }
           return {
             mod: effective,
+            presence: Boolean(effective.unscalable && !effective.values?.length && !effective.bounds),
             // Pure Talent and similar uniques print one combined trade stat
             // ("While your Passive Skill Tree connects…") with no individual
             // effect filters. Keep every effect line visible as read-only.
@@ -2657,7 +2657,12 @@ async function priceCheck({
               const fractured = grouped
                 .filter((group) => group.mods.some((mod) => mod.sourceType === 'fractured'))
                 .map((group) => group.id);
-              return [...new Set([...ids, ...fractured])];
+              // Corruption enhancements are a distinct, valuable part of the
+              // item and must be part of the default search.
+              const corrupted = grouped
+                .filter((group) => group.mods.some((mod) => mod.label === 'corrupted'))
+                .map((group) => group.id);
+              return [...new Set([...corrupted, ...ids, ...fractured])];
             })()
           : []
       : enabledIds;
