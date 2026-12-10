@@ -13,6 +13,12 @@ const GAME_DATA_DIR = path.resolve(process.env.POE1_GAME_DATA_DIR || 'data/poe1/
 const SCHEMA = fs.readFileSync(path.resolve('src/main/data/matrix/schema.sql'), 'utf8');
 const META = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8'));
 
+if (!fs.existsSync(path.join(GAME_DATA_DIR, 'base_items.json'))) {
+  throw new Error(
+    `Actual PoE1 game data is missing from ${GAME_DATA_DIR}. Run scripts/export-poe1-game-data.ps1 first.`
+  );
+}
+
 fs.mkdirSync(OUT_DIR, { recursive: true });
 for (const suffix of ['', '-journal', '-wal', '-shm']) fs.rmSync(`${DB_FILE}${suffix}`, { force: true });
 const db = new DatabaseSync(DB_FILE);

@@ -23,6 +23,12 @@ const GAME_META = (() => {
 const CACHE = path.join(process.env.APPDATA || '', 'Sarn', 'cache');
 const DATA_ERA_OVERRIDE = process.env.POE2_DATA_ERA || '';
 
+if (!fs.existsSync(path.join(GAME_DATA_DIR, 'base_items.json'))) {
+  throw new Error(
+    `Actual PoE2 game data is missing from ${GAME_DATA_DIR}. Run scripts/export-poe2-game-data.ps1 or scripts/pull-poe2-game-data.mjs first.`
+  );
+}
+
 fs.mkdirSync(OUT_DIR, { recursive: true });
 for (const suffix of ['', '-journal', '-wal', '-shm']) fs.rmSync(`${DB_FILE}${suffix}`, { force: true });
 const db = new DatabaseSync(DB_FILE);
