@@ -137,19 +137,8 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
     const linkRow = rows[rows.length - 1];
     if (linkRow) linkRow.max = item.links;
   }
-  if (game === 'poe2' && item.sockets?.length) {
-    // GGG exposes two fields: rune_sockets = augmentable sockets and
-    // total_augment_sockets = every socket, including socket-bound augments.
-    // The card counts total sockets, so filter on the total.
-    add('socket.count', 'Sockets', item.sockets.length, true, {
-      factor: 1,
-      minValue: item.sockets.length,
-      step: 1,
-      format: (v) => String(v)
-    });
-    const socketRow = rows[rows.length - 1];
-    if (socketRow) socketRow.max = item.sockets.length;
-  }
+  // PoE2 sockets are edited inline beside the item level; no separate row.
+
 
   const weapon = item.weapon || {};
   const weaponDefault = !ocr;
@@ -2583,6 +2572,7 @@ async function priceCheck({
             game === 'poe2' &&
             effective.type === 'implicit' &&
             !effective.statId &&
+            !effective.label &&
             !(baseImplicitText && baseImplicitKey(effective.text) === baseImplicitText)
           ) {
             const runeStat = resolveMod(effective, stats.index, 'rune', {
@@ -2724,6 +2714,13 @@ async function priceCheck({
   const specs = [
     ...(Number.isFinite(mins['misc.ilvl'])
       ? [{ id: 'misc.ilvl', min: Math.round(mins['misc.ilvl']), max: Number.isFinite(maxs['misc.ilvl']) ? Math.round(maxs['misc.ilvl']) : null }]
+      : []),
+    ...(item.sockets?.length
+      ? [{
+          id: 'socket.count',
+          min: Number.isFinite(mins['socket.count']) ? Math.round(mins['socket.count']) : item.sockets.length,
+          max: Number.isFinite(mins['socket.count']) ? Math.round(mins['socket.count']) : item.sockets.length
+        }]
       : []),
     ...heistGroups
       .filter((group) =>

@@ -15,7 +15,7 @@
  */
 
 const SEPARATOR = /^-{4,}$/;
-const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|perfect)\)\s*$/i;
+const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|perfect|rune|augment|sanctified|desecrated)\)\s*$/i;
 const RANGE = /^(.*?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)(.*)$/;
 const ADVANCED_HEADER = /^\{.*\}$/;
 const { classifyModHeader } = require('./mod-headers');
@@ -159,6 +159,9 @@ function splitRange(text) {
       }
       return '';
     })
+    // A single parenthesised number is an annotation, not a range:
+    // "+1(50)% Surpassing chance…" prints the roll followed by the threshold.
+    .replace(/\(\s*\d+(?:\.\d+)?\s*\)/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -510,6 +513,9 @@ function parseItem(raw) {
       if (/^(Shaper|Elder|Crusader|Hunter|Redeemer|Warlord|Searing Exarch|Eater of Worlds) Item$/i.test(trimmed)) continue;
       if (/^(Place into|Right click|Can be exchanged|This item|Grand Spectrum)/i.test(trimmed)) continue;
       const socketedSupport = /^Socketed Gems are Supported by Level \d+/i.test(trimmed);
+      // Rune lines can sit before the first advanced header (a socketed rune's
+      // explicit stat, e.g. "48% increased Physical Damage (rune)").
+      const socketedRune = /\(rune\)\s*$/i.test(trimmed);
 
       if (ADVANCED_HEADER.test(trimmed)) {
         currentHeader = { ...parseAdvancedHeader(trimmed), group: affixGroup++ };
@@ -536,7 +542,7 @@ function parseItem(raw) {
 
       // Socketed support lines are printed without an advanced header even in
       // advanced item text. Keep them; they are real trade stats.
-      if (advanced && !currentHeader && !socketedSupport) continue;
+      if (advanced && !currentHeader && !socketedSupport && !socketedRune) continue;
       if (/^["']/.test(trimmed)) continue;
 
       // Without advanced descriptions there is no reliable way to tell a mod

@@ -409,7 +409,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       .filter(Boolean)
       .join(', ');
     const hoverMeta = badgeBits.length
-      ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join(' | ')})</span>`
+      ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join('·')})</span>`
       : '';
     const badges = [
       filter.mercenary === 'skill' ? '<span class="stat-tier" title="Skill">skill</span>' : '',
@@ -495,18 +495,18 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
       </div>`;
   const topChips = [
-    result.fromOcr || (Array.isArray(result.unmatched) && result.unmatched.length)
-      ? '<button class="chip chip-btn" data-action="edit-item" title="Edit the recognised item before pricing it">Edit</button>'
-      : '',
     result.mapRollsRelaxed
       ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>'
       : result.mapRelaxed
         ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>'
         : '',
     result.item.corrupted || result.item.rarity === 'gem'
-      ? result.item.rarity === 'gem'
-        ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}"><span>Corrupted</span><button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Include corrupted copies"><span class="switch-knob"></span></button></div>`
-        : `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>`
+      ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}">
+           <span>Corrupted only</span>
+           <button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Search only corrupted copies">
+             <span class="switch-knob"></span>
+           </button>
+         </div>`
       : '',
     result.reducedFrom
       ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>`
@@ -627,7 +627,6 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
-    item.sockets?.length ? `${item.sockets.length} socket${item.sockets.length === 1 ? '' : 's'}` : '',
     item.links >= 5 ? `${item.links}L` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
@@ -649,7 +648,13 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const ilvlEditor = Number.isFinite(ilvlValue)
     ? `<span class="inline-ilvl" title="Click the number to change the item-level filter">ilvl <input class="inline-ilvl-input" type="number" min="1" max="100" step="1" value="${esc(ilvlValue)}" data-min="misc.ilvl" aria-label="Item Level" /></span>`
     : '';
-  const subtitle = [esc(kind), ilvlEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
+  const socketValue = Number.isFinite(ctx.mins?.['socket.count'])
+    ? ctx.mins['socket.count']
+    : item.sockets?.length;
+  const socketEditor = Number.isFinite(socketValue)
+    ? `<span class="inline-ilvl" title="Click the number to change the socket filter">sockets <input class="inline-ilvl-input" type="number" min="0" max="10" step="1" value="${esc(socketValue)}" data-min="socket.count" aria-label="Socket Count" /></span>`
+    : '';
+  const subtitle = [esc(kind), ilvlEditor, socketEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
   const icon = result.icon
     ? `<img class="item-thumb" src="${esc(result.icon)}" alt="" title="${esc(title)}" />`
     : '';

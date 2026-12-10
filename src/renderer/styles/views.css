@@ -1108,11 +1108,17 @@
    end of the roll text without permanently crowding the list. */
 .stat-hover-meta {
   display: none;
-  margin-left: 6px;
+  flex: none;
+  margin-left: 5px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.28);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 10px;
+  line-height: 1.5;
   color: var(--faint);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   cursor: help;
 }
 

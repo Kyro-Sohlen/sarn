@@ -243,7 +243,11 @@ function signVariants(text) {
   const variants = [key];
   if (key.startsWith('+')) variants.push(key.slice(1).trim());
   else variants.push(`+${key}`);
-  return variants;
+  // "15% reduced Attribute Requirements" is the same trade stat as
+  // "15% increased Attribute Requirements", with a negative value.
+  if (/\breduced\b/.test(key)) variants.push(key.replace(/\breduced\b/, 'increased'));
+  if (/\bincreased\b/.test(key)) variants.push(key.replace(/\bincreased\b/, 'reduced'));
+  return [...new Set(variants)];
 }
 
 /**
