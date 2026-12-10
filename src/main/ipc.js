@@ -5,14 +5,13 @@
  * never gets a general-purpose bridge to the filesystem or the network.
  */
 
-const { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, clipboard, ipcMain, screen, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
-const { priceCheck, getLeagues, resolveLeague, probeScopes, listingSearchUrl } = require('./trade/client');
-const { cooldownFor, setSession, lastRateFor } = require('./trade/http');
-const tradeSession = require('./trade/session');
+const { priceCheck, getLeagues, resolveLeague, listingSearchUrl } = require('./trade/client');
+const { cooldownFor, lastRateFor } = require('./trade/http');
 const library = require('./library');
 const { getEngine: getMatrixEngine } = require('./data/matrix/engine');
 
@@ -35,7 +34,7 @@ async function readClipboardText() {
   return typeof value === 'string' ? value : await value;
 }
 
-const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'appearance', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
+const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;
@@ -51,30 +50,12 @@ function registerIpc(ctx) {
     }
     ctx.settings.update(known);
     onSettingsChanged?.();
-    ctx.applyAppearance?.();
     return getState();
   });
 
   ipcMain.handle('sarn:log:inspect', () => {
     const settings = ctx.settings.get();
     return inspect(settings.clientLogPath, settings.gameProfile);
-  });
-
-  ipcMain.handle('sarn:log:pick', async () => {
-    const result = await dialog.showOpenDialog(getWindow(), {
-      title: 'Select Path of Exile Client.txt',
-      defaultPath: ctx.settings.get().clientLogPath || undefined,
-      properties: ['openFile'],
-      filters: [
-        { name: 'Client log', extensions: ['txt'] },
-        { name: 'All files', extensions: ['*'] }
-      ]
-    });
-    if (result.canceled || !result.filePaths.length) return { ok: false, reason: 'canceled' };
-    const picked = result.filePaths[0];
-    ctx.settings.update({ clientLogPath: picked });
-    onSettingsChanged?.();
-    return { ok: true, path: picked };
   });
 
   ipcMain.handle('sarn:campaign:get', (_event, game) => {
@@ -332,7 +313,7 @@ function registerIpc(ctx) {
 
   ipcMain.handle('sarn:manual:unique', (_event, payload = {}) => {
     const id = Number(payload.id);
-    if (!Number.isInteger(id) || id <= 0) return { ok: false, reason: 'bad-id' };
+    if (!Number.isInteger(id) || id === 0) return { ok: false, reason: 'bad-id' };
     try {
       const unique = getMatrixEngine().manualUnique(id);
       return unique ? { ok: true, unique } : { ok: false, reason: 'not-found' };
@@ -400,31 +381,6 @@ function registerIpc(ctx) {
     search: describePolicy('search'),
     fetch: describePolicy('fetch')
   }));
-
-  ipcMain.handle('sarn:session:test', async () => {
-    try {
-      const settings = ctx.settings.get();
-      const league = await resolveLeague(settings.trade?.league);
-      return await probeScopes(league);
-    } catch (error) {
-      return { ok: false, message: error.message, retryAfter: error.retryAfter || 0 };
-    }
-  });
-
-  ipcMain.handle('sarn:session:status', () => tradeSession.status());
-
-  ipcMain.handle('sarn:session:set', async (_event, value) => {
-    if (typeof value !== 'string') return { ok: false, reason: 'format', status: tradeSession.status() };
-    const saved = await tradeSession.save(value);
-    if (saved.ok) setSession(tradeSession.getToken());
-    return { ...saved, status: tradeSession.status() };
-  });
-
-  ipcMain.handle('sarn:session:clear', async () => {
-    await tradeSession.clear();
-    setSession(null);
-    return { ok: true, status: tradeSession.status() };
-  });
 }
 
 module.exports = { registerIpc };

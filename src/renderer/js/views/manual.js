@@ -115,6 +115,40 @@ export function manualItemText(ctx) {
     meta.base,
     '--------'
   ];
+  const props = manual.props || {};
+  const propertyLines = [];
+  if (Number.isFinite(Number(props.armour)) && Number(props.armour) > 0) {
+    propertyLines.push(`Armour: ${Math.round(Number(props.armour))}`);
+  }
+  if (Number.isFinite(Number(props.evasion)) && Number(props.evasion) > 0) {
+    propertyLines.push(`Evasion Rating: ${Math.round(Number(props.evasion))}`);
+  }
+  if (Number.isFinite(Number(props.energyShield)) && Number(props.energyShield) > 0) {
+    propertyLines.push(`Energy Shield: ${Math.round(Number(props.energyShield))}`);
+  }
+  if (Number.isFinite(Number(props.ward)) && Number(props.ward) > 0) {
+    propertyLines.push(`Ward: ${Math.round(Number(props.ward))}`);
+  }
+  if (Number.isFinite(Number(props.block)) && Number(props.block) > 0) {
+    propertyLines.push(`Chance to Block: ${Number(props.block)}%`);
+  }
+  if (
+    Number.isFinite(Number(props.damageMin)) &&
+    Number.isFinite(Number(props.damageMax)) &&
+    Number(props.damageMin) > 0 &&
+    Number(props.damageMax) > 0
+  ) {
+    propertyLines.push(
+      `Physical Damage: ${Math.round(Number(props.damageMin))}-${Math.round(Number(props.damageMax))}`
+    );
+  }
+  if (Number.isFinite(Number(props.aps)) && Number(props.aps) > 0) {
+    propertyLines.push(`Attacks per Second: ${Number(props.aps)}`);
+  }
+  if (Number.isFinite(Number(props.crit)) && Number(props.crit) > 0) {
+    propertyLines.push(`Critical Strike Chance: ${Number(props.crit)}%`);
+  }
+  if (propertyLines.length) lines.push(...propertyLines, '--------');
   lines.push(`Item Level: ${Math.max(1, Math.round(Number(manual.ilvl) || 85))}`);
   if (Number(manual.quality) > 0) lines.push(`Quality: +${Math.round(Number(manual.quality))}%`);
   if (meta.unidentified) lines.push('Unidentified');
@@ -131,6 +165,27 @@ export function manualItemText(ctx) {
     lines.push('--------', manual.corruptions.length > 1 ? 'Twice Corrupted' : 'Corrupted');
   }
   return lines.join('\n');
+}
+
+function propertyFieldsHtml(manual) {
+  const props = manual.props || {};
+  const field = (key, label, step = '1') => `<label class="manual-field manual-prop-field">${label}
+      <input class="input manual-number" type="number" step="${step}" min="0" data-manual-prop="${key}" value="${esc(
+        props[key] ?? ''
+      )}" />
+    </label>`;
+  return `<p class="manual-section-title">Base stats</p>
+    <div class="manual-props-grid">
+      ${field('armour', 'Armour')}
+      ${field('evasion', 'Evasion')}
+      ${field('energyShield', 'Energy Shield')}
+      ${field('ward', 'Ward')}
+      ${field('block', 'Block %', '0.1')}
+      ${field('damageMin', 'Physical min')}
+      ${field('damageMax', 'Physical max')}
+      ${field('aps', 'Atk. speed', '0.01')}
+      ${field('crit', 'Crit. chance %', '0.01')}
+    </div>`;
 }
 
 function searchHtml(manual) {
@@ -331,6 +386,7 @@ export function manualHtml(ctx) {
           )}" />
         </label>
       </div>
+      ${propertyFieldsHtml(manual)}
       <p class="manual-section-title">Modifiers</p>
       <div class="manual-mods">${modsHtml(manual)}</div>
       <button class="btn btn-ghost manual-add-mod" data-manual-add-mod>${
@@ -447,6 +503,12 @@ export function bindManual(root, ctx) {
   });
   on('[data-manual-quality]', 'input', (event) => {
     manual.quality = event.target.value;
+  });
+  root.querySelectorAll('[data-manual-prop]').forEach((input) => {
+    input.addEventListener('input', () => {
+      if (!manual.props) manual.props = {};
+      manual.props[input.dataset.manualProp] = input.value;
+    });
   });
   on('[data-manual-price]', 'click', () => ctx.manualPrice());
   on('[data-manual-use]', 'click', () => ctx.manualUse());

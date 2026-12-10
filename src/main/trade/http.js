@@ -48,24 +48,11 @@ let statePath = process.env.APPDATA
   ? path.join(process.env.APPDATA, 'Sarn', 'rate-limit.json')
   : null;
 let chain = Promise.resolve();
-let session = null;
 const lastRates = new Map();
 
 /** The most recent rate-limit description a policy returned, for diagnostics. */
 function lastRateFor(policy) {
   return lastRates.get(policy) || null;
-}
-
-/**
- * Attach or remove the optional POESESSID. Never logged, never persisted here —
- * storage and encryption live in session.js.
- */
-function setSession(value) {
-  session = value || null;
-}
-
-function hasSession() {
-  return Boolean(session);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -262,10 +249,6 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
     if (wait > 0) await sleep(wait);
 
     const headers = { 'User-Agent': USER_AGENT, Accept: 'application/json' };
-    // Defence in depth: the session cookie must never travel to any other host.
-    if (session && new URL(url).hostname === 'www.pathofexile.com') {
-      headers.Cookie = `POESESSID=${session}`;
-    }
     const payload = body ? JSON.stringify(body) : null;
     if (payload) headers['Content-Type'] = 'application/json';
 
@@ -336,8 +319,6 @@ module.exports = {
   request,
   configure,
   cooldownFor,
-  setSession,
-  hasSession,
   lastRateFor,
   HttpError,
   USER_AGENT,

@@ -45,7 +45,6 @@ protocol.registerSchemesAsPrivileged([
 
 const settingsStore = require('./settings');
 const tradeHttp = require('./trade/http');
-const tradeSession = require('./trade/session');
 const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown, onMouseUp, onMouseMove } = require('./input');
 const {
   createCompanionWindow,
@@ -102,7 +101,6 @@ function snapshot() {
     electron: process.versions.electron,
     clickThrough,
     companionOpen: Boolean(companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()),
-    session: tradeSession.status(),
     inputAvailable: inputAvailable(),
     hotkeyFailures,
     platform: process.platform,
@@ -454,18 +452,6 @@ function moveIcon(position) {
   iconWindow.setPosition(nextX, nextY);
 }
 
-/** Re-apply appearance values that can change at runtime. */
-function applyAppearance() {
-  if (!iconWindow || iconWindow.isDestroyed()) return;
-  const value = Number(settingsStore.get().appearance && settingsStore.get().appearance.iconOpacity);
-  if (!Number.isFinite(value)) return;
-  if (value < 1) {
-    iconWindow.setOpacity(Math.min(1, Math.max(0.3, value)));
-  } else if (iconWindow.getOpacity() !== 1) {
-    iconWindow.setOpacity(1);
-  }
-}
-
 function toggleCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   // With the task panel pinned, the lens toggles between the full panel and the mini.
@@ -513,7 +499,7 @@ async function openPriceCheck(options = {}) {
   const focused = BrowserWindow.getFocusedWindow();
   const ownWindow =
     focused && [iconWindow, companionWindow, tasksWindow, priceWindow].includes(focused);
-  if (!fromScreen && !itemText && settings.trade && settings.trade.autoCopy && !SMOKE) {
+  if (!fromScreen && !itemText && settings.trade && !SMOKE) {
     // On the normal Alt+D path the game is already foreground; calling the Win32
     // focus helper anyway costs ~100ms. Only focus when the watcher says the game
     // is not focused (or a Sarn window is active, e.g. after Alt+S).
@@ -655,7 +641,7 @@ function registerHotkeys() {
   const hotkeys = settingsStore.get().hotkeys;
   const signature = JSON.stringify(hotkeys);
 
-  if (signature === lastHotkeySignature) {
+  if (signature === lastHotkeySignature && hotkeyFailures.length === 0) {
     broadcast();
     return;
   }
@@ -779,10 +765,11 @@ async function start() {
 
   // A GGG rate-limit block is per IP and outlives the process; remember it.
   tradeHttp.configure({ stateFile: path.join(app.getPath('userData'), 'rate-limit.json') });
-
-  // Optional POESESSID: encrypted on disk, decrypted only into memory here.
-  await tradeSession.init();
-  tradeHttp.setSession(tradeSession.getToken());
+  try {
+    fs.rmSync(path.join(app.getPath('userData'), 'trade-session.bin'), { force: true });
+  } catch {
+    /* no stored session */
+  }
 
   // Start the input hook now, not inside the hotkey handler: the first
   // synthetic keystroke is lost while the hook thread spins up.
@@ -862,7 +849,6 @@ async function start() {
     hideCompanion,
     openNote: openNoteWindow,
     moveIcon,
-    applyAppearance,
     closePrice,
     campaign: () => campaignService,
     tasksPin: setTasksPinned,
@@ -984,8 +970,6 @@ async function runSmoke() {
   let homeReady = false;
   let tasksShown = false;
   let taskToggleWorks = false;
-  let sessionRoundTrip = false;
-  let limitScopes = '';
 
   const capture = async (win, name) => {
     const image = await win.webContents.capturePage();
@@ -1022,7 +1006,7 @@ async function runSmoke() {
     await capture(companionWindow, 'feed');
 
     homeReady = await companionWindow.webContents.executeJavaScript(
-      "!!document.querySelector('#view-feed .campaign-hero')"
+      "!!document.querySelector('#view-feed .guide-area-card')"
     );
 
     // Manual tick path: IPC toggle must round-trip and persist, then be undone.
@@ -1058,7 +1042,6 @@ async function runSmoke() {
     await wait(300);
     await capture(companionWindow, 'settings');
 
-    // Lens opacity: the slider must exist, persist, and change the real window.
     const closeAwayToggleWorks = await companionWindow.webContents.executeJavaScript(`(() => {
       const el = document.querySelector('#close-on-click-away');
       if (!el) return false;
@@ -1071,61 +1054,19 @@ async function runSmoke() {
     settingsStore.update({ companion: { closeOnClickAway: true } });
     await wait(200);
 
-    const opacityPresent = await companionWindow.webContents.executeJavaScript(
-      "Boolean(document.querySelector('#icon-opacity'))"
-    );
-    await companionWindow.webContents.executeJavaScript(`(() => {
-      const el = document.querySelector('#icon-opacity');
-      if (!el) return false;
-      el.value = '60';
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-      return true;
-    })()`);
-    await wait(500);
-    const opacityStored = Math.abs((settingsStore.get().appearance.iconOpacity || 1) - 0.6) < 0.02;
-    const opacityWindow = Math.abs(iconWindow.getOpacity() - 0.6) < 0.02;
-    settingsStore.update({ appearance: { iconOpacity: 1 } });
-    applyAppearance();
-    await wait(200);
-
-    // Bring the appearance card into view for the screenshot.
-    await companionWindow.webContents.executeJavaScript(`(() => {
-      const scroller = [...document.querySelectorAll('*')].find(
-        (el) => el.scrollHeight > el.clientHeight + 40 && getComputedStyle(el).overflowY !== 'visible'
-      );
-      if (scroller) scroller.scrollTop = scroller.scrollHeight;
-      return true;
-    })()`);
-    await wait(250);
-    await capture(companionWindow, 'settings-appearance');
-
-
-    // Session storage round trip through the real UI: save an encrypted token,
-    // confirm the UI flips to "set", then remove it.
-    const sessionSaved = await companionWindow.webContents.executeJavaScript(`(() => {
-      const input = document.querySelector('#poesessid');
-      const button = document.querySelector('[data-action="save-session"]');
-      if (!input || !button) return false;
-      input.value = 'abcdef0123456789abcdef0123456789';
-      button.click();
-      return true;
-    })()`);
-    await wait(700);
-    const sessionConfigured = await companionWindow.webContents.executeJavaScript(
-      "Boolean(document.querySelector('[data-action=\"clear-session\"]'))"
-    );
+    // A rebind must replace the live global shortcut, not only the saved text.
+    const originalHotkey = settingsStore.get().hotkeys.refresh;
+    await click(companionWindow, '[data-rebind="refresh"]');
+    await wait(150);
     await companionWindow.webContents.executeJavaScript(
-      "document.querySelector('[data-action=\"clear-session\"]')?.click(); true"
+      "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F9', code: 'F9', ctrlKey: true, shiftKey: true, bubbles: true }))"
     );
-    await wait(600);
-    sessionRoundTrip = Boolean(sessionSaved && sessionConfigured);
-
-    // Ask GGG which scopes apply to this client (one real search).
-    await click(companionWindow, '[data-action="test-session"]');
-    await wait(4500);
-    limitScopes = await companionWindow.webContents.executeJavaScript(
-      "(document.querySelector('#session-test-line') || {}).textContent || ''"
-    );
+    await wait(500);
+    const hotkeyStored = settingsStore.get().hotkeys.refresh === 'Control+Shift+F9';
+    const hotkeyRegistered = globalShortcut.isRegistered('Control+Shift+F9');
+    settingsStore.update({ hotkeys: { refresh: originalHotkey } });
+    registerHotkeys();
+    await wait(150);
 
     await click(companionWindow, '[data-game="poe2"]');
     await wait(700);
@@ -1256,12 +1197,9 @@ async function runSmoke() {
       moveIconWorks,
       closeAwayToggleWorks,
       closeAwayStored,
-      opacityPresent,
-      opacityStored,
-      opacityWindow,
+      hotkeyStored,
+      hotkeyRegistered,
       clickThroughRecovered,
-      sessionRoundTrip,
-      limitScopes,
       inputAvailable: inputAvailable(),
       clickThrough,
       hotkeyFailures,
@@ -1288,8 +1226,7 @@ async function runSmoke() {
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');
-    if (!opacityPresent) throw new Error('lens opacity slider missing');
-    if (!opacityStored || !opacityWindow) throw new Error('lens opacity did not apply');
+    if (!hotkeyStored || !hotkeyRegistered) throw new Error('hotkey rebind did not apply');
     if (!lensRestored) throw new Error('lens did not come back after the panel closed');
     if (!clickThroughRecovered) throw new Error('opening the panel left click-through on');
 

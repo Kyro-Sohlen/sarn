@@ -172,10 +172,6 @@ function createIconWindow({ preloadPath, settings, onBoundsChange, autoShow = tr
   });
 
   win.setAlwaysOnTop(true, 'screen-saver');
-  const lensOpacity = Number(settings.appearance && settings.appearance.iconOpacity);
-  if (Number.isFinite(lensOpacity) && lensOpacity < 1) {
-    win.setOpacity(Math.min(1, Math.max(0.3, lensOpacity)));
-  }
   win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());

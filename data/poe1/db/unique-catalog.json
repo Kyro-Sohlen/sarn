@@ -1,0 +1,7792 @@
+[
+  {
+    "name": "Abberath's Hooves",
+    "base": "Goathide Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Abberath's Horn",
+    "base": "Goat's Horn",
+    "class": "Weapons"
+  },
+  {
+    "name": "Abhorrent Interrogation",
+    "base": "Ambush Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Abyssus",
+    "base": "Ezomyte Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "Acton's Nightmare",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Actum",
+    "base": "Butcher Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Admiral's Arrogance",
+    "base": "Antique Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Advancing Fortress",
+    "base": "Gut Ripper",
+    "class": "Weapons"
+  },
+  {
+    "name": "Aegis Aurora",
+    "base": "Champion Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Agnerod",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Agnerod East",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Agnerod North",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Agnerod South",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Agnerod West",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ahkeli's Meadow",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ahkeli's Mountain",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ahkeli's Valley",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ahn's Contempt",
+    "base": "Praetor Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Ahn's Heritage",
+    "base": "Colossal Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Ahn's Might",
+    "base": "Midnight Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ahuana's Bite",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Ahuana's Bite",
+    "base": "Sharktooth Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Akoya's Gaze",
+    "base": "Regicide Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Al Dhih",
+    "base": "Timeworn Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Alberon's Warpath",
+    "base": "Soldier Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Algor Mortis",
+    "base": "Carnal Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Allelopathy",
+    "base": "Satin Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Allelopathy",
+    "base": "Sorcerer Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Allure",
+    "base": "Vaal Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Alpha's Howl",
+    "base": "Sinner Tricorne",
+    "class": "Armour"
+  },
+  {
+    "name": "Altered Distant Memory",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Amanamu's Gaze",
+    "base": "Ghastly Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Ambition",
+    "base": "Vaal Aspect",
+    "class": "Currency"
+  },
+  {
+    "name": "Ambu's Charge",
+    "base": "Crusader Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Amplification Rod",
+    "base": "Spiraled Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Anathema",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Anatomical Knowledge",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Ancestral Vision",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Ancient Skull",
+    "base": "Bone Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Ancient Waystones",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Andvarius",
+    "base": "Gold Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Angler's Plait",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Annihilation's Approach",
+    "base": "Dragonscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Apep's Rage",
+    "base": "Omen Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Apep's Rage",
+    "base": "Opal Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Apep's Slumber",
+    "base": "Ancient Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Apep's Slumber",
+    "base": "Vaal Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Apep's Supremacy",
+    "base": "Vaal Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Apex Mode",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Apparitions",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Arakaali's Fang",
+    "base": "Fiend Dagger",
+    "class": "Weapons"
+  },
+  {
+    "name": "Araku Tiki",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Arbitrary Tenets",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Arborix",
+    "base": "Assassin Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Architect's Hand",
+    "base": "Ambush Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Architect's Hand",
+    "base": "Strapped Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Arn's Anguish",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ascent From Flesh",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Asenath's Chant",
+    "base": "Iron Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Asenath's Gentle Touch",
+    "base": "Silk Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Asenath's Mark",
+    "base": "Iron Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Ashcaller",
+    "base": "Carved Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ashcaller",
+    "base": "Goat's Horn",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ashcaller",
+    "base": "Quartz Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ashes of the Stars",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ashes of the Sun",
+    "base": "Driftwood Club",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ashrend",
+    "base": "Buckskin Tunic",
+    "class": "Armour"
+  },
+  {
+    "name": "Asphyxia's Wrath",
+    "base": "Feathered Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Asphyxia's Wrath",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Asphyxia's Wrath",
+    "base": "Two-Point Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Assailum",
+    "base": "Sinner Tricorne",
+    "class": "Armour"
+  },
+  {
+    "name": "Assassin's Haste",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Astral Projector",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Astramentis",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Atziri's Acuity",
+    "base": "Vaal Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Atziri's Disfavour",
+    "base": "Vaal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Atziri's Foible",
+    "base": "Paua Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Atziri's Mirror",
+    "base": "Golden Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Atziri's Promise",
+    "base": "Amethyst Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Atziri's Reflection",
+    "base": "Golden Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Atziri's Reign",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Atziri's Rule",
+    "base": "Judgement Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Atziri's Splendour",
+    "base": "Sacrificial Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Atziri's Step",
+    "base": "Slink Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Augmented Distant Memory",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Augyre",
+    "base": "Void Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Aukuna's Will",
+    "base": "Clasped Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Aul's Uprising",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Aurseize",
+    "base": "Steelscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Aurumvorax",
+    "base": "Basket Rapier",
+    "class": "Weapons"
+  },
+  {
+    "name": "Auxium",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Auxium",
+    "base": "Crystal Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Axiom Perpetuum",
+    "base": "Bronze Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Azadi Crest",
+    "base": "Lacquered Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Badge of the Brotherhood",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Balefire",
+    "base": "Opal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Baleful Dominion",
+    "base": "Hypnotic Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Bane of the Apostate",
+    "base": "Judgement Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Bated Breath",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Beacon of Madness",
+    "base": "Two-Toned Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Bear's Girdle",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Beauty",
+    "base": "Vaal Aspect",
+    "class": "Currency"
+  },
+  {
+    "name": "Belly of the Beast",
+    "base": "Full Wyrmscale",
+    "class": "Armour"
+  },
+  {
+    "name": "Belt of the Deceiver",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Beltimber Blade",
+    "base": "Eternal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Berek's Grip",
+    "base": "Two-Stone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Berek's Pass",
+    "base": "Two-Stone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Berek's Respite",
+    "base": "Two-Stone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Betrayal's Sting",
+    "base": "Steel Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Binds of Bloody Vengeance",
+    "base": "Vanguard Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bino's Kitchen Knife",
+    "base": "Slaughter Knife",
+    "class": "Weapons"
+  },
+  {
+    "name": "Bisco's Collar",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bisco's Leash",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bitter Instinct",
+    "base": "Spiny Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Bitterbind Point",
+    "base": "Titanium Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Bitterdream",
+    "base": "Shadow Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Black Sun Crest",
+    "base": "Lacquered Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Black Thumb",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Black Zenith",
+    "base": "Fingerless Silk Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Blackflame",
+    "base": "Amethyst Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Blackgleam",
+    "base": "Blazing Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Blackgleam",
+    "base": "Cured Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Blackgleam",
+    "base": "Fire Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Blackgleam",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Blackheart",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Blasphemer's Grasp",
+    "base": "Assassin's Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Blightwell",
+    "base": "Clutching Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Blightwell",
+    "base": "Shield Crab Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Blood of Corruption",
+    "base": "Amber Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Blood of Summer",
+    "base": "Rusted Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Blood of the Karui",
+    "base": "Sanctified Life Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Blood Price",
+    "base": "Reaver Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Blood Sacrifice",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Bloodboil",
+    "base": "Coral Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bloodbond",
+    "base": "Bone Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "Bloodgrip",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bloodgrip",
+    "base": "Marble Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bloodnotch",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Bloodplay",
+    "base": "Stiletto",
+    "class": "Weapons"
+  },
+  {
+    "name": "Bloodseeker",
+    "base": "Hellion's Paw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Bloodsoaked Medallion",
+    "base": "Amber Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Blunderbore",
+    "base": "Astral Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Bold Undertakings",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Bonemeld",
+    "base": "Marble Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Bones of Ullr",
+    "base": "Silk Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Bottled Faith",
+    "base": "Sulphur Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Bound By Destiny",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Bound Fate",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Brain Rattler",
+    "base": "Meatgrinder",
+    "class": "Weapons"
+  },
+  {
+    "name": "Bramblejack",
+    "base": "Plate Vest",
+    "class": "Armour"
+  },
+  {
+    "name": "Brawn",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Breath of the Council",
+    "base": "Carnal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Breathstealer",
+    "base": "Hydrascale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Brightbeak",
+    "base": "War Hammer",
+    "class": "Weapons"
+  },
+  {
+    "name": "Brinerot Flag",
+    "base": "Tarnished Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Brinerot Mark",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Brinerot Whalers",
+    "base": "Trapper Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Briskwrap",
+    "base": "Strapped Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Briskwrap",
+    "base": "Sun Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Brittle Barrier",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Broadstroke",
+    "base": "Heavy Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Broken Faith",
+    "base": "Archon Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Bronn's Lithe",
+    "base": "Cutthroat's Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Brutal Restraint",
+    "base": "Timeless Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Brute Force Solution",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Brutus' Lead Sprinkler",
+    "base": "Ritual Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Bubonic Trail",
+    "base": "Murder Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Cadigan's Authority",
+    "base": "Platinum Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cadigan's Crown",
+    "base": "Runic Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Caer Blaidd, Wolfpack's Den",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Calamitous Visions",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Call of the Brotherhood",
+    "base": "Two-Stone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Call of the Void",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Callinellus Malleus",
+    "base": "Auric Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cameria's Avarice",
+    "base": "Gavel",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cameria's Maul",
+    "base": "Gavel",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cane of Kulemak",
+    "base": "Serpentine Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cane of Unravelling",
+    "base": "Ezomyte Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Carcass Jack",
+    "base": "Varnished Coat",
+    "class": "Armour"
+  },
+  {
+    "name": "Careful Planning",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Carnage Heart",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Cassia's Pride",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Ceaseless Feast",
+    "base": "Spiked Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Ceinture of Benevolence",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Cerberus Limb",
+    "base": "Blood Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Chaber Cairn",
+    "base": "Great Mallet",
+    "class": "Weapons"
+  },
+  {
+    "name": "Chain of Endurance",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Chains of Command",
+    "base": "Saintly Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Chains of Emancipation",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Chalice of Horrors",
+    "base": "War Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Cheap Construction",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Chernobog's Pillar",
+    "base": "Ebony Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Cherrubim's Maleficence",
+    "base": "Triumphant Lamellar",
+    "class": "Armour"
+  },
+  {
+    "name": "Chill of Corruption",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Chin Sol",
+    "base": "Assassin Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Chitus' Apex",
+    "base": "Necromancer Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Chitus' Needle",
+    "base": "Elegant Foil",
+    "class": "Weapons"
+  },
+  {
+    "name": "Chober Chaber",
+    "base": "Great Mallet",
+    "class": "Weapons"
+  },
+  {
+    "name": "Choir of the Storm",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Cinderswallow Urn",
+    "base": "Silver Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Circle of Ambition",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Circle of Anguish",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Circle of Fear",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Circle of Guilt",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Circle of Nostalgia",
+    "base": "Amethyst Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Circle of Regret",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Clayshaper",
+    "base": "Rock Breaker",
+    "class": "Weapons"
+  },
+  {
+    "name": "Clear Mind",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Cloak of Defiance",
+    "base": "Lacquered Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Cloak of Flame",
+    "base": "Scholar's Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Cloak of Tawm'r Isley",
+    "base": "Savant's Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Coated Shrapnel",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Coiling Whisper",
+    "base": "Amethyst Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Cold Iron Point",
+    "base": "Ezomyte Dagger",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cold Steel",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Collateral Damage",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Combat Focus",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Combat Focus",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Combat Focus",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Combustibles",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Command of the Pit",
+    "base": "Riveted Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Conqueror's Efficiency",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Conqueror's Longevity",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Conqueror's Potency",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Contract: Breaking the Unbreakable",
+    "base": "Preventative Contract",
+    "class": "Heist Mission"
+  },
+  {
+    "name": "Contract: Death to Darnaw",
+    "base": "Naval Contract",
+    "class": "Heist Mission"
+  },
+  {
+    "name": "Contract: Heart of Glory",
+    "base": "Familial Contract",
+    "class": "Heist Mission"
+  },
+  {
+    "name": "Contract: The Slaver King",
+    "base": "Vigilante Contract",
+    "class": "Heist Mission"
+  },
+  {
+    "name": "Contract: The Twins",
+    "base": "Vengeful Contract",
+    "class": "Heist Mission"
+  },
+  {
+    "name": "Cooperation",
+    "base": "Vaal Aspect",
+    "class": "Currency"
+  },
+  {
+    "name": "Coralito's Signature",
+    "base": "Diamond Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Corona Solaris",
+    "base": "Crystal Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Corpse Rose",
+    "base": "Imbued Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Corpsewalker",
+    "base": "Carnal Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Corrupted Energy",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Cortex",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Coruscating Elixir",
+    "base": "Ruby Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Cospri's Malice",
+    "base": "Jewelled Foil",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cospri's Will",
+    "base": "Assassin's Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Coward's Chains",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Coward's Legacy",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Cowards' Wail",
+    "base": "Ezomyte Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Cowl of the Ceraunophile",
+    "base": "Solaris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Cowl of the Cryophile",
+    "base": "Silken Hood",
+    "class": "Armour"
+  },
+  {
+    "name": "Cowl of the Thermophile",
+    "base": "Ezomyte Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "Cragfall",
+    "base": "Serrated Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Craghead",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Craghead",
+    "base": "Serrated Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Craiceann's Carapace",
+    "base": "Golden Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Craiceann's Chitin",
+    "base": "Magistrate Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Craiceann's Pincers",
+    "base": "Titan Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Craiceann's Tracks",
+    "base": "Goliath Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Crest of Desire",
+    "base": "Fluted Bascinet",
+    "class": "Armour"
+  },
+  {
+    "name": "Crest of Perandus",
+    "base": "Pine Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Crop Rotation",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Crown of Eyes",
+    "base": "Hubris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Crown of the Inward Eye",
+    "base": "Prophet Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Crown of the Pale King",
+    "base": "Regicide Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Crown of the Tyrant",
+    "base": "Magistrate Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Crown of Thorns",
+    "base": "Vine Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Crystal Vault",
+    "base": "Latticed Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Crystallised Omniscience",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Crystallised Power",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Curio of Absorption",
+    "base": "Primordial Fragment",
+    "class": "Currency"
+  },
+  {
+    "name": "Curio of Consumption",
+    "base": "Primordial Fragment",
+    "class": "Currency"
+  },
+  {
+    "name": "Curio of Decay",
+    "base": "Primordial Fragment",
+    "class": "Currency"
+  },
+  {
+    "name": "Curio of Potential",
+    "base": "Primordial Fragment",
+    "class": "Currency"
+  },
+  {
+    "name": "Curiosity",
+    "base": "Vaal Aspect",
+    "class": "Currency"
+  },
+  {
+    "name": "Curtain Call",
+    "base": "Plague Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Cybil's Paw",
+    "base": "Thresher Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Cyclopean Coil",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Dance of Destruction",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Dance of the Offered",
+    "base": "Carnal Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Dance of the Offered",
+    "base": "Shackled Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Daresso's Courage",
+    "base": "Baroque Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Daresso's Defiance",
+    "base": "Full Dragonscale",
+    "class": "Armour"
+  },
+  {
+    "name": "Daresso's Passion",
+    "base": "Estoc",
+    "class": "Weapons"
+  },
+  {
+    "name": "Daresso's Salute",
+    "base": "Citrine Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Darkness Enthroned",
+    "base": "Stygian Vise",
+    "class": "Accessories"
+  },
+  {
+    "name": "Darkray Vectors",
+    "base": "Dragonscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Darkscorn",
+    "base": "Assassin Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dawnbreaker",
+    "base": "Colossal Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Dawnstrider",
+    "base": "Vaal Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Dead Reckoning",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Death and Taxes",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Death Rush",
+    "base": "Amethyst Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Death's Door",
+    "base": "Crusader Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Death's Hand",
+    "base": "Karui Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Death's Harp",
+    "base": "Death Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Death's Oath",
+    "base": "Astral Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Death's Opus",
+    "base": "Death Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Debeon's Dirge",
+    "base": "Despot Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Deerstalker",
+    "base": "Deerskin Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Defiance of Destiny",
+    "base": "Paua Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Deidbell",
+    "base": "Gilded Sallet",
+    "class": "Armour"
+  },
+  {
+    "name": "Deidbellow",
+    "base": "Gilded Sallet",
+    "class": "Armour"
+  },
+  {
+    "name": "Demigod's Authority",
+    "base": "Golden Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Demigod's Beacon",
+    "base": "Golden Flame",
+    "class": "Armour"
+  },
+  {
+    "name": "Demigod's Bounty",
+    "base": "Golden Obi",
+    "class": "Accessories"
+  },
+  {
+    "name": "Demigod's Dominance",
+    "base": "Golden Mantle",
+    "class": "Armour"
+  },
+  {
+    "name": "Demigod's Eye",
+    "base": "Golden Hoop",
+    "class": "Accessories"
+  },
+  {
+    "name": "Demigod's Immortality",
+    "base": "Golden Visage",
+    "class": "Armour"
+  },
+  {
+    "name": "Demigod's Presence",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Demigod's Stride",
+    "base": "Golden Caligae",
+    "class": "Armour"
+  },
+  {
+    "name": "Demigod's Touch",
+    "base": "Golden Bracers",
+    "class": "Armour"
+  },
+  {
+    "name": "Demigod's Triumph",
+    "base": "Golden Wreath",
+    "class": "Armour"
+  },
+  {
+    "name": "Demon Stitcher",
+    "base": "Satin Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Dendrobate",
+    "base": "Sentinel Jacket",
+    "class": "Armour"
+  },
+  {
+    "name": "Deshret's Vise",
+    "base": "Steel Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Destructive Aspiration",
+    "base": "Ghastly Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Destructive Play",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Devoto's Devotion",
+    "base": "Nightmare Bascinet",
+    "class": "Armour"
+  },
+  {
+    "name": "Dialla's Malefaction",
+    "base": "Sage's Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Dimensional Barrier",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Disintegrator",
+    "base": "Maelström Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dissolution of the Flesh",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Divinarius",
+    "base": "Imperial Skean",
+    "class": "Weapons"
+  },
+  {
+    "name": "Divination Distillate",
+    "base": "Large Hybrid Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Divine Inferno",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Doedre's Damning",
+    "base": "Paua Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Doedre's Elixir",
+    "base": "Greater Mana Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Doedre's Malevolence",
+    "base": "Velvet Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Doedre's Scorn",
+    "base": "Lunaris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Doedre's Skin",
+    "base": "Widowsilk Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Doedre's Tenure",
+    "base": "Velvet Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Doedre's Tongue",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Doomfletch",
+    "base": "Royal Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Doomfletch's Prism",
+    "base": "Royal Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Doomsower",
+    "base": "Lion Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Doon Cuebiyari",
+    "base": "Vaal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Doppelgänger Guise",
+    "base": "Sadist Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Catalyst",
+    "base": "Vaal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Doryani's Delusion",
+    "base": "Leviathan Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Delusion",
+    "base": "Slink Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Delusion",
+    "base": "Sorcerer Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Delusion",
+    "base": "Titan Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Delusion",
+    "base": "Velour Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Delusion",
+    "base": "Warlock Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Fist",
+    "base": "Vaal Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Doryani's Invitation",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Doryani's Machinarium",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Doryani's Prototype",
+    "base": "Saint's Hauberk",
+    "class": "Armour"
+  },
+  {
+    "name": "Dread Captain's Cutlass",
+    "base": "Ghostflame Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dreadarc",
+    "base": "Cleaver",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dreadbeak",
+    "base": "Rusted Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dreadmaidens' Sacrament",
+    "base": "Basalt Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Dreadsurge",
+    "base": "Cleaver",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dream Fragments",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Dreamfeather",
+    "base": "Eternal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Drillneck",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Drillneck",
+    "base": "Penetrating Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Duskblight",
+    "base": "Ironscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Duskblight",
+    "base": "Leatherscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Duskdawn",
+    "base": "Maelström Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dusktoe",
+    "base": "Ironscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Dusktoe",
+    "base": "Leatherscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Dyadian Dawn",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Dyadus",
+    "base": "Infernal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dying Breath",
+    "base": "Coiled Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dying Breath",
+    "base": "Iron Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Dying Sun",
+    "base": "Ruby Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Earendel's Embrace",
+    "base": "Grinning Fetish",
+    "class": "Weapons"
+  },
+  {
+    "name": "Eber's Unification",
+    "base": "Hubris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Echoes of Creation",
+    "base": "Royal Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "Echoforge",
+    "base": "Infernal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Eclipse Solaris",
+    "base": "Crystal Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Eclipse Solaris",
+    "base": "Engraved Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Eclipse Solaris",
+    "base": "Faun's Horn",
+    "class": "Weapons"
+  },
+  {
+    "name": "Edge of Madness",
+    "base": "Etched Greatsword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Efficient Training",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "El'Abin's Visage",
+    "base": "Fencer Helm",
+    "class": "Armour"
+  },
+  {
+    "name": "Eldritch Gaze",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Eldritch Knowledge",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Elegant Hubris",
+    "base": "Timeless Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Elevore",
+    "base": "Wolf Pelt",
+    "class": "Armour"
+  },
+  {
+    "name": "Elixir of the Unbroken Circle",
+    "base": "Iron Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Emberwake",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Emperor's Cunning",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Emperor's Mastery",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Emperor's Might",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Emperor's Vigilance",
+    "base": "Steel Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Emperor's Wit",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Empire's Grasp",
+    "base": "Goliath Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Endless Misery",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Endless Tide",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Energised Armour",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Energy From Within",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Enmity's Embrace",
+    "base": "Vermillion Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Entropic Devastation",
+    "base": "Assassin's Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Ephemeral Edge",
+    "base": "Dusk Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Esh's Mirror",
+    "base": "Thorium Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Esh's Mirror",
+    "base": "Vaal Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Esh's Visage",
+    "base": "Vaal Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Essence Worm",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Essentia Sanguis",
+    "base": "Eye Gouger",
+    "class": "Weapons"
+  },
+  {
+    "name": "Essentia Sanguis",
+    "base": "Vaal Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Eternal Damnation",
+    "base": "Agate Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ewar's Mirage",
+    "base": "Antique Rapier",
+    "class": "Weapons"
+  },
+  {
+    "name": "Expedition's End",
+    "base": "Sentinel Jacket",
+    "class": "Armour"
+  },
+  {
+    "name": "Extinguishing Grasp",
+    "base": "Searching Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Extractor Mentis",
+    "base": "Agate Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Extreme Archaeology",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Eye of Chayula",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Eye of Innocence",
+    "base": "Citrine Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Eye of Malice",
+    "base": "Callous Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Eyes of the Greatwolf",
+    "base": "Greatwolf Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ezomyte Hold",
+    "base": "Iron Hat",
+    "class": "Armour"
+  },
+  {
+    "name": "Ezomyte Peak",
+    "base": "Iron Hat",
+    "class": "Armour"
+  },
+  {
+    "name": "Facebreaker",
+    "base": "Strapped Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Fairgraves' Tricorne",
+    "base": "Tricorne",
+    "class": "Armour"
+  },
+  {
+    "name": "Faithguard",
+    "base": "Runic Helm",
+    "class": "Armour"
+  },
+  {
+    "name": "Faminebind",
+    "base": "Rustic Sash",
+    "class": "Accessories"
+  },
+  {
+    "name": "Farrul's Bite",
+    "base": "Harlequin Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Farrul's Chase",
+    "base": "Slink Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Farrul's Fur",
+    "base": "Triumphant Lamellar",
+    "class": "Armour"
+  },
+  {
+    "name": "Farrul's Pounce",
+    "base": "Hydrascale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Fate of the Vaal",
+    "base": "Gemstone Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Fated End",
+    "base": "Paua Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Feastbind",
+    "base": "Rustic Sash",
+    "class": "Accessories"
+  },
+  {
+    "name": "Femurs of the Saints",
+    "base": "Primordial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Fencoil",
+    "base": "Gnarled Branch",
+    "class": "Weapons"
+  },
+  {
+    "name": "Fenumus' Shroud",
+    "base": "Widowsilk Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Fenumus' Spinnerets",
+    "base": "Assassin's Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Fenumus' Toxins",
+    "base": "Necromancer Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Fenumus' Weave",
+    "base": "Carnal Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Fertile Mind",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Festering Resentment",
+    "base": "Demon Dagger",
+    "class": "Weapons"
+  },
+  {
+    "name": "Festering Vengeance",
+    "base": "Murderous Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fevered Mind",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fidelitas' Spike",
+    "base": "Jagged Foil",
+    "class": "Weapons"
+  },
+  {
+    "name": "Fight for Survival",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fireborn",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Firesong",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "First Piece of Brutality",
+    "base": "Imperial Staff Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "First Piece of Directions",
+    "base": "Blunt Arrow Quiver Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "First Piece of Focus",
+    "base": "Archon Kite Shield Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "First Piece of Storms",
+    "base": "Callous Mask Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "First Piece of the Arcane",
+    "base": "Legion Sword Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "First Piece of Time",
+    "base": "Cloth Belt Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "First Snow",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Flamesight",
+    "base": "Solaris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Flesh and Spirit",
+    "base": "Ironscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Flesh-Eater",
+    "base": "Dream Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "Fleshcrafter",
+    "base": "Necromancer Silks",
+    "class": "Armour"
+  },
+  {
+    "name": "Fleshrender",
+    "base": "Exquisite Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Fluid Motion",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Font of Thunder",
+    "base": "Mirrored Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Forbidden Flame",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Forbidden Flesh",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Forbidden Shako",
+    "base": "Great Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Forbidden Taste",
+    "base": "Quartz Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Fortified Legion",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fortress Covenant",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fourth Piece of Focus",
+    "base": "Archon Kite Shield Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Fox's Fortune",
+    "base": "Wild Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Foxshade",
+    "base": "Wild Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Fractal Thoughts",
+    "base": "Vaal Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Fragile Bloom",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fragility",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fragment of Eternity",
+    "base": "Glass Shank",
+    "class": "Weapons"
+  },
+  {
+    "name": "From Dust",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Frostbreath",
+    "base": "Ornate Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "Frostferno",
+    "base": "Leather Hood",
+    "class": "Armour"
+  },
+  {
+    "name": "Frozen Trail",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Fungal Remission",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Fury Valve",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Galesight",
+    "base": "Solaris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Gamblesprint",
+    "base": "Hydrascale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Gang's Momentum",
+    "base": "Legion Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Garb of the Ephemeral",
+    "base": "Savant's Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Garukhan's Flight",
+    "base": "Stealth Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Geofri's Baptism",
+    "base": "Brass Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Geofri's Crest",
+    "base": "Great Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Geofri's Devotion",
+    "base": "Brass Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Geofri's Legacy",
+    "base": "Great Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Geofri's Sanctuary",
+    "base": "Elegant Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Ghostwrithe",
+    "base": "Silken Vest",
+    "class": "Armour"
+  },
+  {
+    "name": "Giantsbane",
+    "base": "Bronze Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Gifts from Above",
+    "base": "Diamond Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Glimpse of Chaos",
+    "base": "Vaal Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Glitterdisc",
+    "base": "Burnished Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Gloomfang",
+    "base": "Blue Pearl Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Glorious Vanity",
+    "base": "Timeless Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Gluttony",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Goblinedge",
+    "base": "Ambusher",
+    "class": "Weapons"
+  },
+  {
+    "name": "Goldrim",
+    "base": "Leather Cap",
+    "class": "Armour"
+  },
+  {
+    "name": "Goldwyrm",
+    "base": "Nubuck Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Gorebreaker",
+    "base": "Spiked Club",
+    "class": "Weapons"
+  },
+  {
+    "name": "Goredrill",
+    "base": "Skinning Knife",
+    "class": "Weapons"
+  },
+  {
+    "name": "Gorgon's Gaze",
+    "base": "Regicide Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Grace of the Goddess",
+    "base": "Prophecy Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Grand Spectrum",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Grand Spectrum",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Grand Spectrum",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Grasping Nightshade",
+    "base": "Sporebloom Tincture",
+    "class": "Tincture"
+  },
+  {
+    "name": "Grattus Signet",
+    "base": "Diamond Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Gravebind",
+    "base": "Hydrascale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Graven's Secret",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Great Old One's Tentacles",
+    "base": "Eelskin Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Great Old One's Ward",
+    "base": "Corrugated Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Greed's Embrace",
+    "base": "Golden Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Greedtrap",
+    "base": "Velvet Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Grelwood Shank",
+    "base": "Eternal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Grip of the Council",
+    "base": "Arcanist Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Growing Agony",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Gruelling Gauntlet",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Gruthkul's Pelt",
+    "base": "Wyrmscale Doublet",
+    "class": "Armour"
+  },
+  {
+    "name": "Haemophilia",
+    "base": "Serpentscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Hair Trigger",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Hale Negator",
+    "base": "Mind Cage",
+    "class": "Armour"
+  },
+  {
+    "name": "Hall of Grandmasters",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Hallowed Ground",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Hand of Heresy",
+    "base": "Martyr Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Hand of the Fervent",
+    "base": "Zealot Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Hand of the Lords",
+    "base": "Carnal Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Hand of Thought and Motion",
+    "base": "Blinder",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hand of Thought and Motion",
+    "base": "Imperial Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hand of Wisdom and Action",
+    "base": "Imperial Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hands of the High Templar",
+    "base": "Crusader Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Hateforge",
+    "base": "Ancient Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Haunting Memories",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Hazardous Research",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Headhunter",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Healthy Mind",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Heartbound Loop",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Heartbreaker",
+    "base": "Royal Skean",
+    "class": "Weapons"
+  },
+  {
+    "name": "Heatshiver",
+    "base": "Leather Hood",
+    "class": "Armour"
+  },
+  {
+    "name": "Hegemony's Era",
+    "base": "Judgement Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hellbringer",
+    "base": "Conjurer Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Heretic's Veil",
+    "base": "Deicide Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Heroic Tragedy",
+    "base": "Timeless Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Hezmana's Bloodlust",
+    "base": "Vaal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hidden Potential",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Hide of the Vendigo",
+    "base": "Exquisite Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Hiltless",
+    "base": "Reaver Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hinekora's Sight",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Honoured Alliance",
+    "base": "Coral Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Honourhome",
+    "base": "Soldier Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Hopeshredder",
+    "base": "Ranger Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hotheaded",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Howlcrack",
+    "base": "Ezomyte Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "Hrimburn",
+    "base": "Goathide Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Hrimnor's Dirge",
+    "base": "Sledgehammer",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hrimnor's Hymn",
+    "base": "Sledgehammer",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hrimnor's Resolve",
+    "base": "Samnite Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Hrimsorrow",
+    "base": "Goathide Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Hungry Abyss",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Hyaon's Fury",
+    "base": "Legion Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Hyperboreus",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Hyrri's Bite",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Hyrri's Bite",
+    "base": "Sharktooth Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Hyrri's Demise",
+    "base": "Sharktooth Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Hyrri's Ire",
+    "base": "Zodiac Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Hyrri's Truth",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Icefang Orbit",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Icetomb",
+    "base": "Latticed Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Ichimonji",
+    "base": "Corsair Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ikiaho's Promise",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Immortal Flesh",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Immutable Dogma",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Immutable Force",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Impossible Escape",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Impresence",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Incandescent Heart",
+    "base": "Saintly Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Indigon",
+    "base": "Hubris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Inertia",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Inevitability",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Inextricable Fate",
+    "base": "Fugitive Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Infernal Mantle",
+    "base": "Occultist's Vestment",
+    "class": "Armour"
+  },
+  {
+    "name": "Infernal Mantle",
+    "base": "Widowsilk Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Infractem",
+    "base": "Decimation Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Infused Beachhead",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Innsbury Edge",
+    "base": "Elder Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Inpulsa's Broken Heart",
+    "base": "Sadist Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Inspired Learning",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Intuitive Leap",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Invictus Solaris",
+    "base": "Archon Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Inya's Epiphany",
+    "base": "Arcanist Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Iron Commander",
+    "base": "Death Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Iron Heart",
+    "base": "Crusader Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Ixchel's Temptation",
+    "base": "Gold Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Izaro's Dilemma",
+    "base": "Imperial Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Izaro's Turmoil",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Jack, the Axe",
+    "base": "Vaal Hatchet",
+    "class": "Weapons"
+  },
+  {
+    "name": "Jaws of Agony",
+    "base": "Supreme Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Jiquani's Potential",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Jorrhast's Blacksteel",
+    "base": "Steelhead",
+    "class": "Weapons"
+  },
+  {
+    "name": "Kahuturoa's Certainty",
+    "base": "Ancient Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Kalandra's Touch",
+    "base": "Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Kalisa's Grace",
+    "base": "Samite Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaltenhalt",
+    "base": "Painted Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaltensoul",
+    "base": "Painted Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaom's Binding",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Kaom's Command",
+    "base": "Siege Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaom's Heart",
+    "base": "Glorious Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaom's Primacy",
+    "base": "Karui Chopper",
+    "class": "Weapons"
+  },
+  {
+    "name": "Kaom's Roots",
+    "base": "Titan Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaom's Sign",
+    "base": "Coral Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Kaom's Spirit",
+    "base": "Titan Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Kaom's Way",
+    "base": "Coral Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Karui Charge",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Karui Ward",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Khatal's Geyser",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Khatal's Weeping",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Kiara's Determination",
+    "base": "Silver Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Kikazaru",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Kiloava's Bluster",
+    "base": "Ironwood Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Kingmaker",
+    "base": "Despot Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Kingsguard",
+    "base": "Conquest Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Kintsugi",
+    "base": "Exquisite Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Kitava's Feast",
+    "base": "Void Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Kitava's Teachings",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Kitava's Thirst",
+    "base": "Zealot Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Kondo's Pride",
+    "base": "Ezomyte Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Kongming's Stratagem",
+    "base": "Ancient Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Kongming's Stratagem",
+    "base": "Ivory Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Kongor's Undying Rage",
+    "base": "Terror Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Kurgal's Gaze",
+    "base": "Hypnotic Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Lakishu's Blade",
+    "base": "Elegant Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Last Resort",
+    "base": "Nailed Fist",
+    "class": "Weapons"
+  },
+  {
+    "name": "Lavianga's Spirit",
+    "base": "Sanctified Mana Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Lavianga's Wisdom",
+    "base": "War Hammer",
+    "class": "Weapons"
+  },
+  {
+    "name": "Law of the Wilds",
+    "base": "Hellion's Paw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Le Heup of All",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Leadership's Price",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Leash of Oblation",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Leer Cast",
+    "base": "Festival Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Legacy of Fury",
+    "base": "Wyrmscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Legacy of the Rose",
+    "base": "Judgement Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Leper's Alms",
+    "base": "Mirrored Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Lethal Pride",
+    "base": "Timeless Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Lifesprig",
+    "base": "Driftwood Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Light of Lunaris",
+    "base": "Jingling Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Lightbane Raiment",
+    "base": "Ornate Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Lightning Coil",
+    "base": "Desert Brigandine",
+    "class": "Armour"
+  },
+  {
+    "name": "Lightpoacher",
+    "base": "Great Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Limbsplit",
+    "base": "Woodsplitter",
+    "class": "Weapons"
+  },
+  {
+    "name": "Lion's Roar",
+    "base": "Granite Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Lioneye's Fall",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Lioneye's Glare",
+    "base": "Imperial Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Lioneye's Paws",
+    "base": "Bronzescale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Lioneye's Remorse",
+    "base": "Pinnacle Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Lioneye's Vision",
+    "base": "Crusader Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Lochtonial Caress",
+    "base": "Iron Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Lord of Steel",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Loreweave",
+    "base": "Elegant Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Lori's Lantern",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Lost Unity",
+    "base": "Formless Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Loved by the Sun",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Lucid Dreams",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Lycosidae",
+    "base": "Rawhide Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Maata's Teaching",
+    "base": "Karui Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Machina Mitts",
+    "base": "Murder Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Maelström of Chaos",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Mageblood",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Magna Eclipsis",
+    "base": "Pinnacle Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Mahuxotl's Machination",
+    "base": "Steel Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Malachai's Artifice",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Malachai's Awakening",
+    "base": "Iron Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Malachai's Loop",
+    "base": "Harmonic Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Malachai's Mark",
+    "base": "Murder Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Malachai's Simula",
+    "base": "Iron Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Malachai's Vision",
+    "base": "Praetor Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Malicious Intent",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Maligaro's Cruelty",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Maligaro's Lens",
+    "base": "Compound Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Maligaro's Restraint",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Maligaro's Virtuosity",
+    "base": "Deerskin Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Maloney's Mechanism",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Maloney's Nightfall",
+    "base": "Blunt Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Maloney's Nightfall",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Maloney's Nightfall",
+    "base": "Vile Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Manastorm",
+    "base": "Fossilised Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Manastorm",
+    "base": "Lacewood Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Mantle of Dreams",
+    "base": "Twilight Regalia",
+    "class": "Armour"
+  },
+  {
+    "name": "Mantra of Flames",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Mao Kun",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "March of the Legion",
+    "base": "Legion Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Mark of Submission",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mark of the Doubting Knight",
+    "base": "Platinum Kris",
+    "class": "Weapons"
+  },
+  {
+    "name": "Mark of the Elder",
+    "base": "Steel Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mark of the Red Covenant",
+    "base": "Tribal Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Mark of the Shaper",
+    "base": "Opal Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Marohi Erqi",
+    "base": "Karui Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Martial Artistry",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Martyr of Innocence",
+    "base": "Highborn Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Martyr's Crown",
+    "base": "Vine Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Marylene's Fallacy",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mask of the Spirit Drinker",
+    "base": "Crusader Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Mask of the Spirit Drinker",
+    "base": "Magistrate Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Mask of the Stitched Demon",
+    "base": "Magistrate Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Mask of the Tribunal",
+    "base": "Magistrate Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Matua Tupuna",
+    "base": "Tarnished Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Maw of Conquest",
+    "base": "Steel Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Maw of Mischief",
+    "base": "Bone Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Medved's Challenge",
+    "base": "Runic Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Megalomaniac",
+    "base": "Medium Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Meginord's Girdle",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Meginord's Vise",
+    "base": "Steel Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Melding of the Flesh",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Memory Vault",
+    "base": "Praetor Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Mercenary's Lot",
+    "base": "Slink Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Meticulous Appraiser",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Midnight Bargain",
+    "base": "Calling Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Midnight Bargain",
+    "base": "Engraved Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Might and Influence",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Might in All Forms",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Might of the Meek",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Mightblood Ire",
+    "base": "Ironwood Tincture",
+    "class": "Tincture"
+  },
+  {
+    "name": "Mightflay",
+    "base": "Flaying Knife",
+    "class": "Weapons"
+  },
+  {
+    "name": "Militant Faith",
+    "base": "Timeless Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Mind of the Council",
+    "base": "Harlequin Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Mindspiral",
+    "base": "Aventail Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Ming's Heart",
+    "base": "Amethyst Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mirebough",
+    "base": "Gnarled Branch",
+    "class": "Weapons"
+  },
+  {
+    "name": "Mistwall",
+    "base": "Lacquered Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Mjölner",
+    "base": "Gavel",
+    "class": "Weapons"
+  },
+  {
+    "name": "Mokou's Embrace",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mon'tregul's Grasp",
+    "base": "Void Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Moonbender's Wing",
+    "base": "Tomahawk",
+    "class": "Weapons"
+  },
+  {
+    "name": "Moonsorrow",
+    "base": "Imbued Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Moonsorrow",
+    "base": "Kinetic Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Mortem Morsu",
+    "base": "Fright Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Mother's Embrace",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mutated Growth",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Mutewind Pennant",
+    "base": "Enameled Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Mutewind Seal",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Mutewind Whispersteps",
+    "base": "Serpentscale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Mystic Refractor",
+    "base": "Pagan Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Nadir Mode",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Nametaker",
+    "base": "Graceful Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Natural Affinity",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Natural Hierarchy",
+    "base": "Rhex Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Natural Hierarchy",
+    "base": "Rotfeather Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Nebulis",
+    "base": "Void Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Nebuloch",
+    "base": "Nightmare Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "Nevalius Inheritance",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ngamahu Tiki",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ngamahu's Flame",
+    "base": "Abyssal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ngamahu's Sign",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Night's Hold",
+    "base": "Black Maw Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Nightgrip",
+    "base": "Runic Gages",
+    "class": "Armour"
+  },
+  {
+    "name": "Nimis",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Nomic's Storm",
+    "base": "Strapped Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Null and Void",
+    "base": "Legion Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Null's Inclination",
+    "base": "Ranger Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Nuro's Harp",
+    "base": "Harbinger Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Nycta's Lantern",
+    "base": "Crystal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Oba's Cursed Trove",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Obliteration",
+    "base": "Demon's Horn",
+    "class": "Weapons"
+  },
+  {
+    "name": "Obliteration",
+    "base": "Imbued Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Obliteration",
+    "base": "Omen Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Obscurantis",
+    "base": "Lion Pelt",
+    "class": "Armour"
+  },
+  {
+    "name": "Offering to the Serpent",
+    "base": "Legion Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Olesya's Delight",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Olmec's Sanctum",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Olroth's Charge",
+    "base": "Runic Sollerets",
+    "class": "Armour"
+  },
+  {
+    "name": "Olroth's Resolve",
+    "base": "Iron Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Omen on the Winds",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Omeyocan",
+    "base": "Carnal Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Ominous Silence",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Ondar's Clasp",
+    "base": "Wrapped Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "One With Nothing",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Oni-Goroshi",
+    "base": "Charan's Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Orbala's Stand",
+    "base": "Eelskin Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Ordered Fate",
+    "base": "Walnut Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Oriath's End",
+    "base": "Bismuth Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Original Sin",
+    "base": "Amethyst Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ornament of the East",
+    "base": "Gut Ripper",
+    "class": "Weapons"
+  },
+  {
+    "name": "Oro's Sacrifice",
+    "base": "Infernal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Oskarm",
+    "base": "Nubuck Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Overwhelming Odds",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Pacifism",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Painseeker",
+    "base": "Shagreen Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Panquetzaliztli",
+    "base": "Jagged Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Paradoxica",
+    "base": "Vaal Rapier",
+    "class": "Weapons"
+  },
+  {
+    "name": "Pearl of Tsoatha",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Perandus Blazon",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Perandus Signet",
+    "base": "Paua Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Perceived Greatness",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Perepiteia",
+    "base": "Ezomyte Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Perfidy",
+    "base": "Glorious Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Perquil's Toe",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Perseverance",
+    "base": "Vanguard Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Pillar of the Caged God",
+    "base": "Iron Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Pillar of the Caged God",
+    "base": "Long Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Pillars of Arun",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Piscator's Vigil",
+    "base": "Imbued Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Piscator's Vigil",
+    "base": "Kinetic Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Piscator's Vigil",
+    "base": "Tornado Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Pitch Darkness",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Pledge of Hands",
+    "base": "Judgement Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Plume of Pursuit",
+    "base": "Bone Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Poacher's Aim",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Polaric Devastation",
+    "base": "Opal Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Poorjoy's Asylum",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Powerlessness",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Pragmatism",
+    "base": "Colosseum Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Praxis",
+    "base": "Paua Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Precursor's Emblem",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Precursor's Emblem",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Precursor's Emblem",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Precursor's Emblem",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Precursor's Emblem",
+    "base": "Two-Stone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Presence of Chayula",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Primordial Eminence",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Primordial Harmony",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Primordial Might",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Prism Guardian",
+    "base": "Archon Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Prismatic Eclipse",
+    "base": "Twilight Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Prismweave",
+    "base": "Rustic Sash",
+    "class": "Accessories"
+  },
+  {
+    "name": "Profane Proxy",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Progenesis",
+    "base": "Amethyst Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Prospero's Protection",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Pugilist",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Pure Talent",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Putembo's Meadow",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Putembo's Mountain",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Putembo's Valley",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Putrid Seed",
+    "base": "Mycelium Core",
+    "class": "Jewels"
+  },
+  {
+    "name": "Pyre",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Pyroshock Clasp",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Qotra's Regulator",
+    "base": "Sovereign Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Quecholli",
+    "base": "Jagged Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Queen of the Forest",
+    "base": "Destiny Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Queen's Decree",
+    "base": "Ornate Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Queen's Escape",
+    "base": "Ornate Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Quickening Covenant",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Quill Rain",
+    "base": "Short Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rain of Splinters",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Rainbowstride",
+    "base": "Conjurer Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Rakiata's Dance",
+    "base": "Engraved Greatsword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ralakesh's Impatience",
+    "base": "Riveted Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Rapid Expansion",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Rashkaldor's Patience",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rat's Nest",
+    "base": "Ursine Pelt",
+    "class": "Armour"
+  },
+  {
+    "name": "Rathpith Globe",
+    "base": "Titanium Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Rational Doctrine",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Ravenous Passion",
+    "base": "Zealot Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Razor of the Seventh Sun",
+    "base": "Midnight Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Reach of the Council",
+    "base": "Spine Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Realm Ender",
+    "base": "Iron Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Realmshaper",
+    "base": "Iron Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Reaper's Pursuit",
+    "base": "Shadow Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rearguard",
+    "base": "Blunt Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Rearguard",
+    "base": "Broadhead Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Rearguard",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Rebuke of the Vaal",
+    "base": "Vaal Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Reckless Defence",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Reclaimed Malevolence",
+    "base": "Assembled Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Redbeak",
+    "base": "Rusted Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Redblade Band",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Redblade Banner",
+    "base": "Painted Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Redblade Tramplers",
+    "base": "Ancient Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Reefbane",
+    "base": "Fishing Rod",
+    "class": "Weapons"
+  },
+  {
+    "name": "Refiner's Bargain",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Refuge in Isolation",
+    "base": "Paladin Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Relentless Fury",
+    "base": "Decorative Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Relic of the Cycle",
+    "base": "Crude Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Relic of the Pact",
+    "base": "Sage Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Relic of the Pact",
+    "base": "Spiraled Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Remnant of Empires",
+    "base": "Goathide Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Repentance",
+    "base": "Crusader Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Abyssus",
+    "base": "Ezomyte Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Advancing Fortress",
+    "base": "Gut Ripper",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Alberon's Warpath",
+    "base": "Soldier Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Allelopathy",
+    "base": "Satin Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Allelopathy",
+    "base": "Sorcerer Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Allure",
+    "base": "Vaal Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Alpha's Howl",
+    "base": "Sinner Tricorne",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Ambu's Charge",
+    "base": "Crusader Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Atziri's Acuity",
+    "base": "Vaal Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Atziri's Foible",
+    "base": "Paua Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Badge of the Brotherhood",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Bated Breath",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Bitterdream",
+    "base": "Shadow Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Blood Sacrifice",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Blood Thorn",
+    "base": "Gnarled Branch",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Bloodplay",
+    "base": "Stiletto",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Bones of Ullr",
+    "base": "Silk Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Cheap Construction",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Cold Iron Point",
+    "base": "Ezomyte Dagger",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Conqueror's Efficiency",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Cortex",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Replica Covenant",
+    "base": "Spidersilk Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Doedre's Damning",
+    "base": "Paua Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Dragonfang's Flight",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Dreamfeather",
+    "base": "Eternal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Duskdawn",
+    "base": "Maelström Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Earendel's Embrace",
+    "base": "Grinning Fetish",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Emberwake",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Eternity Shroud",
+    "base": "Blood Raiment",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Farrul's Fur",
+    "base": "Triumphant Lamellar",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Fencoil",
+    "base": "Gnarled Branch",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Forbidden Shako",
+    "base": "Great Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Fragile Bloom",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Fragility",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Frostbreath",
+    "base": "Ornate Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Gifts from Above",
+    "base": "Diamond Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Grip of the Council",
+    "base": "Arcanist Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Harvest",
+    "base": "Jasper Chopper",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Headhunter",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Heartbreaker",
+    "base": "Royal Skean",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Heatshiver",
+    "base": "Leather Hood",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Hinekora's Sight",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Hotheaded",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Hyrri's Ire",
+    "base": "Zodiac Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Hyrri's Truth",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Infractem",
+    "base": "Decimation Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Innsbury Edge",
+    "base": "Elder Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Inya's Epiphany",
+    "base": "Arcanist Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Iron Commander",
+    "base": "Death Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Kalisa's Grace",
+    "base": "Samite Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Kaom's Heart",
+    "base": "Glorious Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Karui Ward",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Kongor's Undying Rage",
+    "base": "Terror Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Last Resort",
+    "base": "Nailed Fist",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Lavianga's Spirit",
+    "base": "Sanctified Mana Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Replica Leer Cast",
+    "base": "Festival Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Lioneye's Paws",
+    "base": "Bronzescale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Loreweave",
+    "base": "Elegant Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Maata's Teaching",
+    "base": "Karui Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Malachai's Artifice",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Maloney's Mechanism",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Midnight Bargain",
+    "base": "Calling Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Midnight Bargain",
+    "base": "Engraved Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Mistwall",
+    "base": "Lacquered Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Nebulis",
+    "base": "Void Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Oro's Sacrifice",
+    "base": "Infernal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Pacifism",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Paradoxica",
+    "base": "Vaal Rapier",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Perfect Form",
+    "base": "Zodiac Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Pillars of Arun",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Replica Poorjoy's Asylum",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Replica Powerlessness",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Primordial Might",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Prismweave",
+    "base": "Rustic Sash",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Pure Talent",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Quill Rain",
+    "base": "Short Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Reckless Defence",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Red Trail",
+    "base": "Titan Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Restless Ward",
+    "base": "Carnal Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Rumi's Concoction",
+    "base": "Granite Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Replica Shroud of the Lightless",
+    "base": "Carnal Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Siegebreaker",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Sorrow of the Divine",
+    "base": "Sulphur Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Replica Soul Strike",
+    "base": "Spike-Point Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Soul Taker",
+    "base": "Siege Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Soul Tether",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Stampede",
+    "base": "Assassin's Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Tasalio's Sign",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Tempestuous Steel",
+    "base": "War Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Three-step Assault",
+    "base": "Shagreen Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Trypanon",
+    "base": "Great Mallet",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Tukohama's Fortress",
+    "base": "Ebony Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Tulfall",
+    "base": "Opal Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Tulfall",
+    "base": "Tornado Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Twyzel",
+    "base": "Blasting Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Twyzel",
+    "base": "Sage Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Ungil's Gauche",
+    "base": "Boot Knife",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Unstable Payload",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Replica Veil of the Night",
+    "base": "Great Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Victario's Charity",
+    "base": "Laminated Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Voideye",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Voidwalker",
+    "base": "Murder Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Volkuur's Guidance",
+    "base": "Zealot Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Replica Windripper",
+    "base": "Imperial Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Wings of Entropy",
+    "base": "Ezomyte Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Replica Winterheart",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Replica Witchfire Brew",
+    "base": "Stibnite Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Retaliation Charm",
+    "base": "Citrine Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Reverberation Rod",
+    "base": "Spiraled Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rewritten Distant Memory",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Rigwald's Charge",
+    "base": "Highland Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rigwald's Command",
+    "base": "Midnight Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rigwald's Crest",
+    "base": "Two-Stone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rigwald's Curse",
+    "base": "Wereclaw Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rigwald's Curse",
+    "base": "Wolf Alpha Talisman",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rigwald's Hunt",
+    "base": "General's Brigandine",
+    "class": "Armour"
+  },
+  {
+    "name": "Rigwald's Quills",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Rigwald's Quills",
+    "base": "Two-Point Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Rigwald's Savagery",
+    "base": "Royal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rime Gaze",
+    "base": "Mind Cage",
+    "class": "Armour"
+  },
+  {
+    "name": "Ring of Blades",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Rise of the Phoenix",
+    "base": "Mosaic Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Rive",
+    "base": "Terror Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rolling Flames",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Romira's Banquet",
+    "base": "Diamond Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rotblood Promise",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rotgut",
+    "base": "Quicksilver Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Roth's Reach",
+    "base": "Recurve Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Rotmother's Mutiny",
+    "base": "Pearlescent Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Rotting Legion",
+    "base": "Loricated Ringmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Ruinous Wager",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Rumi's Concoction",
+    "base": "Granite Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Rust of Winter",
+    "base": "Rusted Hatchet",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ryslatha's Coil",
+    "base": "Studded Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Sacrificial Harvest",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Sacrificial Heart",
+    "base": "Paua Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Sadima's Touch",
+    "base": "Wool Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Saemus' Gift",
+    "base": "Feathered Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Saemus' Gift",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Saemus' Gift",
+    "base": "Spike-Point Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Saffell's Frame",
+    "base": "Branded Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Sandstorm Visage",
+    "base": "Necromancer Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Sanguine Gambol",
+    "base": "Skinning Knife",
+    "class": "Weapons"
+  },
+  {
+    "name": "Sap of the Seasons",
+    "base": "Prismatic Tincture",
+    "class": "Tincture"
+  },
+  {
+    "name": "Saqawal's Flock",
+    "base": "Silken Hood",
+    "class": "Armour"
+  },
+  {
+    "name": "Saqawal's Nest",
+    "base": "Blood Raiment",
+    "class": "Armour"
+  },
+  {
+    "name": "Saqawal's Talons",
+    "base": "Hydrascale Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Saqawal's Winds",
+    "base": "Soldier Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Saresh's Darkness",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Scaeva",
+    "base": "Gladius",
+    "class": "Weapons"
+  },
+  {
+    "name": "Scar of Fate",
+    "base": "Nailed Fist",
+    "class": "Weapons"
+  },
+  {
+    "name": "Scold's Bridle",
+    "base": "Mind Cage",
+    "class": "Armour"
+  },
+  {
+    "name": "Scornflux",
+    "base": "Satin Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Scorpion's Call",
+    "base": "Broadhead Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Scorpion's Call",
+    "base": "Heavy Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Scorpion's Call",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Screams of the Desiccated",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Seablister",
+    "base": "Spiny Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Sealed Domain",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Second Piece of Brutality",
+    "base": "Imperial Staff Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Second Piece of Directions",
+    "base": "Blunt Arrow Quiver Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Second Piece of Focus",
+    "base": "Archon Kite Shield Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Second Piece of Storms",
+    "base": "Callous Mask Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Second Piece of the Arcane",
+    "base": "Legion Sword Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Second Piece of Time",
+    "base": "Cloth Belt Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Secular Focus",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Seething Fury",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Self-Flagellation",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Sentari's Answer",
+    "base": "Brass Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Serle's Masterwork",
+    "base": "Phantom Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "Servant of Decay",
+    "base": "Torturer Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Servant of Order",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Seven Teachings",
+    "base": "Waxed Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Seven-League Step",
+    "base": "Rawhide Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Severed in Sleep",
+    "base": "Cutlass",
+    "class": "Weapons"
+  },
+  {
+    "name": "Shackles of the Wretched",
+    "base": "Chain Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Shade of Solaris",
+    "base": "Sage Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Shadow Shaping",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Shadows and Dust",
+    "base": "Clasped Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Shadowstitch",
+    "base": "Sacrificial Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Shaper's Seed",
+    "base": "Agate Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Shaper's Touch",
+    "base": "Crusader Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Shattered Chains",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Shattershard",
+    "base": "Crimson Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Shavronne's Gambit",
+    "base": "Scholar Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Shavronne's Pace",
+    "base": "Scholar Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Shavronne's Revelation",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Shavronne's Wrappings",
+    "base": "Occultist's Vestment",
+    "class": "Armour"
+  },
+  {
+    "name": "Shimmeron",
+    "base": "Tornado Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Shiversting",
+    "base": "Bastard Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Shroud of the Lightless",
+    "base": "Carnal Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "Sibyl's Lament",
+    "base": "Coral Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Sidhebreath",
+    "base": "Paua Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Siegebreaker",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Sign of the Sin Eater",
+    "base": "Tyrant's Sekhem",
+    "class": "Weapons"
+  },
+  {
+    "name": "Silverbough",
+    "base": "Crude Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Silverbranch",
+    "base": "Crude Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Sin Trek",
+    "base": "Stealth Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Sin's Rebirth",
+    "base": "Stibnite Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Singular Focus",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Singularity",
+    "base": "Platinum Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Sinvicta's Mettle",
+    "base": "Ezomyte Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Sire of Shards",
+    "base": "Serpentine Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Skin of the Lords",
+    "base": "Simple Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Skin of the Loyal",
+    "base": "Simple Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Skirmish",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Skirmish",
+    "base": "Two-Point Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Skullhead",
+    "base": "Secutor Helm",
+    "class": "Armour"
+  },
+  {
+    "name": "Skyforth",
+    "base": "Sorcerer Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Skysunder",
+    "base": "Exquisite Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Slavedriver's Hand",
+    "base": "Ambush Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Slitherpinch",
+    "base": "Bronzescale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Slivers of Providence",
+    "base": "Serrated Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Slivertongue",
+    "base": "Harbinger Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Smash and Grab",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Snakebite",
+    "base": "Assassin's Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Snakepit",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Solaris Lorica",
+    "base": "Copper Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Solerai's Radiance",
+    "base": "Chain Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Solstice Vigil",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Song of the Sirens",
+    "base": "Fishing Rod",
+    "class": "Weapons"
+  },
+  {
+    "name": "Soul Ascension",
+    "base": "Carnal Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Soul Catcher",
+    "base": "Quartz Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Soul Mantle",
+    "base": "Spidersilk Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Soul Ripper",
+    "base": "Quartz Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Soul Strike",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Soul Strike",
+    "base": "Spike-Point Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Soul Taker",
+    "base": "Siege Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Soul Tether",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Soul's Wick",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Soulbound",
+    "base": "Paua Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Soulthirst",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Soulwrest",
+    "base": "Ezomyte Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Southbound",
+    "base": "Soldier Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Speaker of the Dead",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Speaker's Wreath",
+    "base": "Prophet Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Spine of the First Claimant",
+    "base": "Iron Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Spinehail",
+    "base": "Vile Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Spinesnatch",
+    "base": "Fleshripper",
+    "class": "Weapons"
+  },
+  {
+    "name": "Spire of Stone",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Spirit Guards",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Spirited Response",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Splinter of the Moon",
+    "base": "Driftwood Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Split Personality",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Sporeguard",
+    "base": "Saint's Hauberk",
+    "class": "Armour"
+  },
+  {
+    "name": "Spreading Rot",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Springleaf",
+    "base": "Plank Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Squirming Terror",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Star of Wraeclast",
+    "base": "Ruby Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Starcaller",
+    "base": "Abyssal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Starforge",
+    "base": "Infernal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Starkonja's Head",
+    "base": "Silken Hood",
+    "class": "Armour"
+  },
+  {
+    "name": "Starlight Chalice",
+    "base": "Iron Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Stasis Prison",
+    "base": "Carnal Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "Static Electricity",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Steel Spirit",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Steelworm",
+    "base": "Broadhead Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Steppan Eard",
+    "base": "Sorcerer Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Stone of Lazhwar",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Storm Cloud",
+    "base": "Long Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Storm Prison",
+    "base": "Carved Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Storm Prison",
+    "base": "Spiraled Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Storm Secret",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Storm's Gift",
+    "base": "Assassin's Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Stormblood",
+    "base": "Sapphire Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Stormblood",
+    "base": "Topaz Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Stormcharger",
+    "base": "Plated Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Stormfire",
+    "base": "Opal Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Stormseeker",
+    "base": "Ambush Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Stormshroud",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Story of the Vaal",
+    "base": "Gemstone Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Story of the Vaal",
+    "base": "Variscite Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Straight and Narrow",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Stranglegasp",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "String of Servitude",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Sublime Vision",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Subsume the Source",
+    "base": "Faithful Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Sudden Dawn",
+    "base": "Steel Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Sudden Ignition",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Sunblast",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Sundance",
+    "base": "Clasped Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Sunspite",
+    "base": "Clasped Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Surgebinders",
+    "base": "Dragonscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Survival Instincts",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Survival Secrets",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Survival Skills",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Survivor's Guilt",
+    "base": "Heavy Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Svalinn",
+    "base": "Girded Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Tabula Rasa",
+    "base": "Simple Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Tainted Pact",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Talisman of the Victor",
+    "base": "Jet Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Tanu Ahi",
+    "base": "Wyrmscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Taproot",
+    "base": "Ambusher",
+    "class": "Weapons"
+  },
+  {
+    "name": "Taryn's Shiver",
+    "base": "Maelström Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Tasalio's Sign",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Taste of Hate",
+    "base": "Sapphire Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Tavukai",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Tawhanuku's Timing",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Tawhoa's Felling",
+    "base": "Piledriver",
+    "class": "Weapons"
+  },
+  {
+    "name": "Tear of Purity",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Tecrod's Gaze",
+    "base": "Murderous Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Tempered Flesh",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Tempered Mind",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Tempered Spirit",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Temptation Step",
+    "base": "Shagreen Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Terminus Est",
+    "base": "Tiger Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "That Which Was Taken",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Admiral",
+    "base": "Varnished Coat",
+    "class": "Armour"
+  },
+  {
+    "name": "The Adorned",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Anima Stone",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Annihilating Light",
+    "base": "Quarterstaff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Anticipation",
+    "base": "Ezomyte Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Anvil",
+    "base": "Amber Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Apostate",
+    "base": "Cabalist Regalia",
+    "class": "Armour"
+  },
+  {
+    "name": "The Arkhon's Tools",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Ascetic",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Aylardex",
+    "base": "Agate Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Balance of Terror",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Bandit Lord's Band",
+    "base": "Gold Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Bane of Hope",
+    "base": "Maraketh Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Baron",
+    "base": "Close Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Battle Within",
+    "base": "Oakbranch Tincture",
+    "class": "Tincture"
+  },
+  {
+    "name": "The Beachhead",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Beast Fur Shawl",
+    "base": "Vaal Regalia",
+    "class": "Armour"
+  },
+  {
+    "name": "The Black Cane",
+    "base": "Royal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Blood Dance",
+    "base": "Sharkskin Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "The Blood of Innocence",
+    "base": "Censer Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Blood Reaper",
+    "base": "Headsman Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Blood Thorn",
+    "base": "Gnarled Branch",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Blue Dream",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Blue Nightmare",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Brass Dome",
+    "base": "Gladiator Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "The Brine Crown",
+    "base": "Prophet Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "The Bringer of Rain",
+    "base": "Nightmare Bascinet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Broken Censer",
+    "base": "Tome Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Broken Crown",
+    "base": "Prophet Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "The Broken Elegy",
+    "base": "Foul Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Burden of Shadows",
+    "base": "Primordial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Burden of Truth",
+    "base": "Crystal Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Caged Mammoth",
+    "base": "Antique Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "The Cauteriser",
+    "base": "Woodsplitter",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Celestial Brace",
+    "base": "Goliath Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "The Chains of Castigation",
+    "base": "Processional Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Coming Calamity",
+    "base": "Destroyer Regalia",
+    "class": "Armour"
+  },
+  {
+    "name": "The Consuming Dark",
+    "base": "Fiend Dagger",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Covenant",
+    "base": "Spidersilk Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "The Covetous Dark",
+    "base": "Eye Gouger",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Coward's Trial",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Crimson Storm",
+    "base": "Steelwood Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Crustacean's Call",
+    "base": "Primordial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Dancing Dervish",
+    "base": "Reaver Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Dancing Duo",
+    "base": "Reaver Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Dark Monarch",
+    "base": "Lich's Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Dark Seer",
+    "base": "Shadow Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Deep One's Hide",
+    "base": "Studded Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Desecrated Chalice",
+    "base": "Coronal Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Devourer of Minds",
+    "base": "Pig-Faced Bascinet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Devouring Diadem",
+    "base": "Necromancer Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Draugur's Lantern",
+    "base": "Ancient Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Druggery",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Effigon",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Embalmer",
+    "base": "Carnal Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "The Enmity Divine",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Ephemeral Bond",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Eternal Apple",
+    "base": "Chiming Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Eternal Struggle",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Eternity Shroud",
+    "base": "Blood Raiment",
+    "class": "Armour"
+  },
+  {
+    "name": "The Felbog Fang",
+    "base": "Citrine Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The First Crest",
+    "base": "Coffer Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Flame of Hope",
+    "base": "Maraketh Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Flawed Refuge",
+    "base": "Maple Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Fledgling",
+    "base": "Lacquered Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Flow Untethered",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Formless Flame",
+    "base": "Royal Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Formless Flame",
+    "base": "Siege Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Formless Inferno",
+    "base": "Royal Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Fourth Vow",
+    "base": "Devout Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "The Fracturing Spinner",
+    "base": "Blunt Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Front Line",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Fulcrum",
+    "base": "Ezomyte Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Geomantic Gyre",
+    "base": "Highborn Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Ghastly Theatre",
+    "base": "Teak Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Gilded Chalice",
+    "base": "Processional Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Gluttonous Tide",
+    "base": "Citadel Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Goddess Bound",
+    "base": "Whalebone Rapier",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Goddess Scorned",
+    "base": "Elegant Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Goddess Unleashed",
+    "base": "Eternal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Golden Charlatan",
+    "base": "Lion Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Golden Rule",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Green Dream",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Green Nightmare",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Grey Spire",
+    "base": "Judgement Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Grey Wind",
+    "base": "Spectral Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Gryphon",
+    "base": "Jade Hatchet",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Gull",
+    "base": "Raven Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "The Halcyon",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Hallowed Monarch",
+    "base": "Faithful Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Hand of Phrecia",
+    "base": "Mesh Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "The Harvest",
+    "base": "Jasper Chopper",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Hateful Accuser",
+    "base": "Nameless Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Hidden Blade",
+    "base": "Ambusher",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Highwayman",
+    "base": "Gold Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Hour of Divinity",
+    "base": "Censer Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Hungry Loop",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Ignomon",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Immortal Will",
+    "base": "Archon Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Infinite Pursuit",
+    "base": "Goliath Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "The Infinite Pursuit",
+    "base": "Titan Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "The Interrogation",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Iron Fortress",
+    "base": "Crusader Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "The Iron Mass",
+    "base": "Gladius",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Ivory Tower",
+    "base": "Saint's Hauberk",
+    "class": "Armour"
+  },
+  {
+    "name": "The Jinxed Juju",
+    "base": "Citrine Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Light of Meaning",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Living Blade",
+    "base": "Ezomyte Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Long Winter",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Magnate",
+    "base": "Studded Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Monastery Bell",
+    "base": "Dream Mace",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Night Lamp",
+    "base": "Urn Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Nomad",
+    "base": "Studded Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Oak",
+    "base": "Plank Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Oppressor",
+    "base": "Elegant Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Original Scripture",
+    "base": "Papyrus Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Overflowing Chalice",
+    "base": "Sulphur Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "The Pandemonius",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Pariah",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Perandus Manor",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Perandus Manor",
+    "base": "Valdo Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Perandus Pact",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Peregrine",
+    "base": "Visored Sallet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Perfect Form",
+    "base": "Zodiac Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "The Poet's Pen",
+    "base": "Carved Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Poet's Pen",
+    "base": "Somatic Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Poised Prism",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Poised Prism",
+    "base": "Primal Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Power and the Promise",
+    "base": "Tome Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Primordial Chain",
+    "base": "Coral Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Princess",
+    "base": "Sabre",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Putrid Cloister",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Queen's Hunger",
+    "base": "Vaal Regalia",
+    "class": "Armour"
+  },
+  {
+    "name": "The Queller of Minds",
+    "base": "Nameless Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Rat Cage",
+    "base": "Sharkskin Tunic",
+    "class": "Armour"
+  },
+  {
+    "name": "The Red Dream",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Red Nightmare",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Red Trail",
+    "base": "Titan Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "The Redblade",
+    "base": "Gladius",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Restless Ward",
+    "base": "Carnal Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "The Retch",
+    "base": "Rustic Sash",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Rippling Thoughts",
+    "base": "Legion Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Sacred Chalice",
+    "base": "Coronal Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Sands of Time",
+    "base": "Tyrant's Sekhem",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Saviour",
+    "base": "Legion Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Scales of Justice",
+    "base": "Chiming Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Scourge",
+    "base": "Terror Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Screaming Eagle",
+    "base": "Jade Hatchet",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Searing Touch",
+    "base": "Lathi",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Searing Touch",
+    "base": "Long Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Second Sacrament",
+    "base": "Candlestick Relic",
+    "class": "Sanctum"
+  },
+  {
+    "name": "The Selfish Shepherd",
+    "base": "Nameless Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Shattered Divinity",
+    "base": "Blunt Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Shattered Divinity",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Siege",
+    "base": "Small Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Signal Fire",
+    "base": "Blazing Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Signal Fire",
+    "base": "Cured Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Signal Fire",
+    "base": "Fire Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "The Snowblind Grace",
+    "base": "Coronal Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "The Snowblind Grace",
+    "base": "Zodiac Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "The Sorrow of the Divine",
+    "base": "Sulphur Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "The Squire",
+    "base": "Elegant Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Stampede",
+    "base": "Assassin's Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "The Stormheart",
+    "base": "Royal Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Stormwall",
+    "base": "Royal Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Sundered Will",
+    "base": "Fugitive Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Supreme Truth",
+    "base": "Crystal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Surging Thoughts",
+    "base": "Legion Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Surrender",
+    "base": "Ezomyte Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Sword of Ages",
+    "base": "Exquisite Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Tactician",
+    "base": "Studded Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Taming",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Tempest",
+    "base": "Long Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Tempest Rising",
+    "base": "Goliath Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "The Tempest's Binding",
+    "base": "Callous Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "The Tempest's Liberation",
+    "base": "Callous Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "The Tempestuous Steel",
+    "base": "War Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Three Dragons",
+    "base": "Golden Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "The Tides of Time",
+    "base": "Vanguard Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Torrent's Reclamation",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Tower of Ordeals",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Trickster's Smile",
+    "base": "Visored Sallet",
+    "class": "Armour"
+  },
+  {
+    "name": "The Twilight Temple",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Unblinking Eye",
+    "base": "Harlequin Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "The Unseen Hue",
+    "base": "Opal Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Unshattered Will",
+    "base": "Archon Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "The Untouched Soul",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Utmost",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Vertex",
+    "base": "Vaal Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "The Vigil",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "The Vinktar Square",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "The Warden's Brand",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Wasp Nest",
+    "base": "Throat Stabber",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Wellhook",
+    "base": "Fishing Rod",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Whispering Ice",
+    "base": "Vile Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Will of Esh",
+    "base": "Synaptic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Will of Tul",
+    "base": "Cryonic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Will of Uul-Netol",
+    "base": "Organic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Will of Xoph",
+    "base": "Enthalpic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "The Winds of Fate",
+    "base": "Foul Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "The Wise Oak",
+    "base": "Bismuth Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "The Writhing Jar",
+    "base": "Hallowed Hybrid Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "The Yielding Mortality",
+    "base": "Imperial Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Thief's Torment",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Third Piece of Brutality",
+    "base": "Imperial Staff Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Third Piece of Directions",
+    "base": "Blunt Arrow Quiver Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Third Piece of Focus",
+    "base": "Archon Kite Shield Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Third Piece of Storms",
+    "base": "Callous Mask Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Third Piece of the Arcane",
+    "base": "Legion Sword Piece",
+    "class": "Currency"
+  },
+  {
+    "name": "Thirst for Horrors",
+    "base": "War Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Thorough Exploration",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Thousand Ribbons",
+    "base": "Simple Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Thousand Teeth Temu",
+    "base": "Vaal Buckler",
+    "class": "Armour"
+  },
+  {
+    "name": "Thread of Hope",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Three-step Assault",
+    "base": "Shagreen Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Thrillsteel",
+    "base": "Barbute Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Thunder of the Dawn",
+    "base": "Corroded Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Thunderfist",
+    "base": "Murder Mitts",
+    "class": "Armour"
+  },
+  {
+    "name": "Thundersight",
+    "base": "Solaris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Tidebreaker",
+    "base": "Imperial Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Timeclasp",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Timeless Conflict",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Timetwist",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Tinkerskin",
+    "base": "Sadist Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Tipua Kaikohuru",
+    "base": "Whalebone Rapier",
+    "class": "Weapons"
+  },
+  {
+    "name": "Titucius' Span",
+    "base": "Reinforced Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Titucus Span",
+    "base": "Reinforced Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "To Dust",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Tombfist",
+    "base": "Steelscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Torchoak Step",
+    "base": "Antique Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Touch of Anguish",
+    "base": "Imperial Claw",
+    "class": "Weapons"
+  },
+  {
+    "name": "Trade Embargo",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Transcendent Flesh",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Transcendent Mind",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Transcendent Spirit",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Tremor Rod",
+    "base": "Military Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Triad Grip",
+    "base": "Mesh Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Triumvirate Authority",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Trolltimber Spire",
+    "base": "Cedar Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Trypanon",
+    "base": "Great Mallet",
+    "class": "Weapons"
+  },
+  {
+    "name": "Tukohama's Fortress",
+    "base": "Ebony Tower Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Tulborn",
+    "base": "Opal Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Tulborn",
+    "base": "Spiraled Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Tulfall",
+    "base": "Opal Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Tulfall",
+    "base": "Tornado Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Twist of Fate",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Twisted Distant Memory",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Twisted Wish",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Twyzel",
+    "base": "Blasting Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Twyzel",
+    "base": "Sage Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ulaman's Gaze",
+    "base": "Searching Eye Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Umbilicus Immortalis",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Unending Hunger",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Unending Nightmare",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Ungil's Gauche",
+    "base": "Boot Knife",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ungil's Harmony",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Unholy Accomplice",
+    "base": "Cloth Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "United in Dream",
+    "base": "Cutlass",
+    "class": "Weapons"
+  },
+  {
+    "name": "Unlight Extant",
+    "base": "Sage Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Unnatural Instinct",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Unstable Payload",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Untainted Paradise",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Unwilling Embrace",
+    "base": "Bone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Unyielding Flame",
+    "base": "Archon Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Usurper's Penance",
+    "base": "Eternal Burgonet",
+    "class": "Armour"
+  },
+  {
+    "name": "Utula's Hunger",
+    "base": "Majestic Plate",
+    "class": "Armour"
+  },
+  {
+    "name": "Uul-Netol's Embrace",
+    "base": "Vaal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Uul-Netol's Kiss",
+    "base": "Labrys",
+    "class": "Weapons"
+  },
+  {
+    "name": "Uul-Netol's Kiss",
+    "base": "Vaal Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Uul-Netol's Vow",
+    "base": "Unset Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Uzaza's Meadow",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Uzaza's Mountain",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Uzaza's Valley",
+    "base": "Sapphire Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Vaal Caress",
+    "base": "Bronzescale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Vaal Sentencing",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Valako's Sign",
+    "base": "Topaz Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Valyrium",
+    "base": "Moonstone Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Varunastra",
+    "base": "Vaal Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Vaults of Atziri",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Veil of Flesh",
+    "base": "Callous Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Veil of the Night",
+    "base": "Great Helmet",
+    "class": "Armour"
+  },
+  {
+    "name": "Venarius' Astrolabe",
+    "base": "Astrolabe Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Venopuncture",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Ventor's Gamble",
+    "base": "Gold Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Veruso's Ambition",
+    "base": "Shackled Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Veruso's Battering Rams",
+    "base": "Titan Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Vessel of Vinktar",
+    "base": "Topaz Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Vestige of Divinity",
+    "base": "Gnarled Branch",
+    "class": "Weapons"
+  },
+  {
+    "name": "Victario's Acuity",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Victario's Charity",
+    "base": "Laminated Kite Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Victario's Flight",
+    "base": "Goathide Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Victario's Influence",
+    "base": "Lacquered Garb",
+    "class": "Armour"
+  },
+  {
+    "name": "Violent Dead",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Viper's Scales",
+    "base": "Full Scale Armour",
+    "class": "Armour"
+  },
+  {
+    "name": "Viridi's Veil",
+    "base": "Praetor Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Vis Mortis",
+    "base": "Necromancer Silks",
+    "class": "Armour"
+  },
+  {
+    "name": "Vivinsect",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Vix Lunaris",
+    "base": "Cardinal Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Vixen's Entrapment",
+    "base": "Embroidered Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Voice of the Storm",
+    "base": "Lapis Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Voices",
+    "base": "Large Cluster Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Void Battery",
+    "base": "Prophecy Wand",
+    "class": "Weapons"
+  },
+  {
+    "name": "Voidbringer",
+    "base": "Conjurer Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Voideye",
+    "base": "Unset Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Voidfletcher",
+    "base": "Ornate Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Voidfletcher",
+    "base": "Penetrating Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Voidfletcher",
+    "base": "Primal Arrow Quiver",
+    "class": "Armour"
+  },
+  {
+    "name": "Voidforge",
+    "base": "Infernal Sword",
+    "class": "Weapons"
+  },
+  {
+    "name": "Voidheart",
+    "base": "Iron Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Voidhome",
+    "base": "Dread Maul",
+    "class": "Weapons"
+  },
+  {
+    "name": "Voidwalker",
+    "base": "Murder Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Volkuur's Guidance",
+    "base": "Zealot Gloves",
+    "class": "Armour"
+  },
+  {
+    "name": "Voll's Devotion",
+    "base": "Agate Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Voll's Protector",
+    "base": "Holy Chainmail",
+    "class": "Armour"
+  },
+  {
+    "name": "Voll's Vision",
+    "base": "Praetor Crown",
+    "class": "Armour"
+  },
+  {
+    "name": "Volley Fire",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Voltaxic Rift",
+    "base": "Spine Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Vorana's March",
+    "base": "Runic Sabatons",
+    "class": "Armour"
+  },
+  {
+    "name": "Vorana's Preparation",
+    "base": "Iron Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Vulconus",
+    "base": "Demon Dagger",
+    "class": "Weapons"
+  },
+  {
+    "name": "Wake of Destruction",
+    "base": "Mesh Boots",
+    "class": "Armour"
+  },
+  {
+    "name": "Wall of Brambles",
+    "base": "Plate Vest",
+    "class": "Armour"
+  },
+  {
+    "name": "Wanderlust",
+    "base": "Wool Shoes",
+    "class": "Armour"
+  },
+  {
+    "name": "Warlord's Reach",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Warped Timepiece",
+    "base": "Turquoise Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Warrior's Legacy",
+    "base": "Ruby Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Warrior's Tale",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Watcher's Eye",
+    "base": "Prismatic Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Waxen Soul",
+    "base": "Saint's Hauberk",
+    "class": "Armour"
+  },
+  {
+    "name": "Weight of Sin",
+    "base": "Viridian Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Weight of the Empire",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Well Supplied",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Wellspring of Creation",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Wellwater Phylactery",
+    "base": "Colossal Mana Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Whakatutuki o Matua",
+    "base": "Tarnished Spirit Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Whakawairua Tuahu",
+    "base": "Map",
+    "class": "Maps"
+  },
+  {
+    "name": "Wheel of the Stormsail",
+    "base": "Rotted Round Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Whispers of Infinity",
+    "base": "Seaglass Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "White Wind",
+    "base": "Imperial Skean",
+    "class": "Weapons"
+  },
+  {
+    "name": "Wideswing",
+    "base": "Poleaxe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Widowhail",
+    "base": "Crude Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Widowmaker",
+    "base": "Boot Blade",
+    "class": "Weapons"
+  },
+  {
+    "name": "Wildfire",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Wildfire Phloem",
+    "base": "Ashbark Tincture",
+    "class": "Tincture"
+  },
+  {
+    "name": "Wildslash",
+    "base": "Awl",
+    "class": "Weapons"
+  },
+  {
+    "name": "Wildwrap",
+    "base": "Strapped Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Willclash",
+    "base": "Golden Mask",
+    "class": "Armour"
+  },
+  {
+    "name": "Willowgift",
+    "base": "Jade Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Wilma's Requital",
+    "base": "Solaris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Windripper",
+    "base": "Imperial Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Winds of Change",
+    "base": "Ancient Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Windscream",
+    "base": "Reinforced Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Windshriek",
+    "base": "Reinforced Greaves",
+    "class": "Armour"
+  },
+  {
+    "name": "Wine of the Prophet",
+    "base": "Gold Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Wing of the Wyvern",
+    "base": "Imperial Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Wings of Entropy",
+    "base": "Ezomyte Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Wings of Entropy",
+    "base": "Sundering Axe",
+    "class": "Weapons"
+  },
+  {
+    "name": "Winter Burial",
+    "base": "Crimson Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Winter's Bounty",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Winterheart",
+    "base": "Gold Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Winterweave",
+    "base": "Coral Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Witchbane",
+    "base": "Cobalt Jewel",
+    "class": "Jewels"
+  },
+  {
+    "name": "Witchfire Brew",
+    "base": "Stibnite Flask",
+    "class": "Flasks"
+  },
+  {
+    "name": "Witchhunter's Judgment",
+    "base": "Highborn Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Woespike",
+    "base": "Steel Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Wondertrap",
+    "base": "Velvet Slippers",
+    "class": "Armour"
+  },
+  {
+    "name": "Worldcarver",
+    "base": "Dragonscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Wraithlord",
+    "base": "Bone Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Wrath of the Cosmos",
+    "base": "Minor Idol",
+    "class": "Idol"
+  },
+  {
+    "name": "Wreath of Phrecia",
+    "base": "Iron Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Wurm's Molt",
+    "base": "Leather Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Wyrmsign",
+    "base": "Wyrmscale Gauntlets",
+    "class": "Armour"
+  },
+  {
+    "name": "Xirgil's Crank",
+    "base": "Coiled Staff",
+    "class": "Weapons"
+  },
+  {
+    "name": "Xoph's Blood",
+    "base": "Amber Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Xoph's Heart",
+    "base": "Amber Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Xoph's Inception",
+    "base": "Bone Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Xoph's Inception",
+    "base": "Citadel Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Xoph's Nurture",
+    "base": "Citadel Bow",
+    "class": "Weapons"
+  },
+  {
+    "name": "Yaomac's Accord",
+    "base": "Vaal Sceptre",
+    "class": "Weapons"
+  },
+  {
+    "name": "Ylfeban's Trickery",
+    "base": "Hubris Circlet",
+    "class": "Armour"
+  },
+  {
+    "name": "Ynda's Stand",
+    "base": "Studded Belt",
+    "class": "Accessories"
+  },
+  {
+    "name": "Yoke of Suffering",
+    "base": "Onyx Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Yriel's Fostering",
+    "base": "Exquisite Leather",
+    "class": "Armour"
+  },
+  {
+    "name": "Zahndethus' Cassock",
+    "base": "Sage's Robe",
+    "class": "Armour"
+  },
+  {
+    "name": "Zana's Ingenuity",
+    "base": "Prismatic Ring",
+    "class": "Accessories"
+  },
+  {
+    "name": "Zeel's Amplifier",
+    "base": "Polished Spiked Shield",
+    "class": "Armour"
+  },
+  {
+    "name": "Zerphi's Heart",
+    "base": "Paua Amulet",
+    "class": "Accessories"
+  },
+  {
+    "name": "Zerphi's Last Breath",
+    "base": "Grand Mana Flask",
+    "class": "Flasks"
+  }
+]

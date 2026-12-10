@@ -14,6 +14,11 @@ test('manual search finds uniques and accepts base names', () => {
   assert.equal(byName[0].hasCurrent, true);
   const byBase = engine.searchUniques('blasting wand');
   assert.ok(byBase.some((item) => item.name === 'Twyzel'));
+  const catalogOnly = engine.searchUniques('watcher');
+  assert.ok(catalogOnly.some((item) => item.name === "Watcher's Eye"));
+  const watcher = catalogOnly.find((item) => item.name === "Watcher's Eye");
+  assert.ok(watcher.id < 0);
+  assert.equal(engine.manualUnique(watcher.id).base, 'Prismatic Jewel');
 });
 
 test('manual unique exposes current and legacy variants with their real bases', () => {
@@ -83,15 +88,20 @@ test('a built rare uses a base line and is parseable', () => {
       ilvl: 85,
       quality: 0,
       mods: [{ text: '100% increased Spell Damage', implicit: false }],
-      corruptions: []
+      corruptions: [],
+      props: { armour: 1000, evasion: 250, energyShield: 0, ward: 0, block: 0 }
     }
   };
   const text = manualItemText(ctx);
   assert.match(text, /Rarity: Rare/);
   assert.match(text, /Opal Wand/);
+  assert.match(text, /Armour: 1000/);
+  assert.match(text, /Evasion Rating: 250/);
   const parsed = parseItem(text);
   assert.equal(parsed.ok, true);
   assert.equal(parsed.item.baseType, 'Opal Wand');
+  assert.equal(parsed.item.defences.armour, 1000);
+  assert.equal(parsed.item.defences.evasion, 250);
   assert.equal(parsed.item.mods.length, 1);
 });
 

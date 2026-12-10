@@ -5,6 +5,13 @@ import { regexView, notesView } from './views/library.js';
 
 const VIEWS = { feed: feedView, regex: regexView, notes: notesView, settings: settingsView };
 const TITLES = { feed: 'Companion', regex: 'Regex', notes: 'Notes', settings: 'Settings' };
+const HOTKEY_NAMES = {
+  toggleClickThrough: 'click-through',
+  toggleVisibility: 'show / hide overlay',
+  refresh: 'refresh',
+  priceCheck: 'price check',
+  screenCheck: 'screen check'
+};
 
 const panels = {
   feed: document.getElementById('view-feed'),
@@ -27,7 +34,6 @@ const ctx = {
   toast,
   save,
   refresh,
-  pickLog,
   setGame,
   toggleQuest,
   setCampaignCharacter,
@@ -38,10 +44,6 @@ const ctx = {
   toggleObjective,
   refreshCampaign,
   openExternal,
-  saveSession,
-  clearSession,
-  testSession,
-  sessionTest: null,
   capturing: null,
   startCapture,
   onNotesChanged,
@@ -237,10 +239,10 @@ async function refresh() {
       else toast('Log read — no zone line in the tail.', 'info');
     } else {
       const reason = {
-        'no-path': 'No Client.txt path set — open Settings.',
-        missing: 'Client.txt not found at the configured path.',
+        'no-path': 'Sarn could not find Client.txt automatically.',
+        missing: 'Client.txt is no longer at the detected path.',
         denied: 'Windows denied access to Client.txt.',
-        'not-a-file': 'That path points at a folder.'
+        'not-a-file': 'The detected Client.txt path points at a folder.'
       }[result.reason] || 'Could not read Client.txt.';
       toast(reason, 'error');
     }
@@ -248,15 +250,6 @@ async function refresh() {
   } finally {
     if (button) button.disabled = false;
   }
-}
-
-async function pickLog() {
-  const result = await window.sarn.pickLog();
-  if (!result.ok) return;
-  ctx.state = await window.sarn.getState();
-  renderChrome();
-  renderActive();
-  await refresh();
 }
 
 async function setGame(game) {
@@ -286,43 +279,6 @@ function toggleQuest(questId) {
 function openExternal(url) {
   if (!url) return;
   window.sarn.openExternal(url);
-}
-
-async function saveSession(value) {
-  const result = await window.sarn.sessionSet(value);
-  if (!result.ok) {
-    const reasons = {
-      format: 'That does not look like a POESESSID (16+ letters and digits).',
-      'no-encryption': 'Windows encryption is unavailable, so the session was not stored.',
-      empty: 'Paste the value first.'
-    };
-    toast(reasons[result.reason] || 'Could not save the session.', 'error');
-    return;
-  }
-  ctx.state = await window.sarn.getState();
-  renderActive();
-  toast('Trade session saved', 'good');
-}
-
-async function clearSession() {
-  await window.sarn.sessionClear();
-  ctx.sessionTest = null;
-  ctx.state = await window.sarn.getState();
-  renderActive();
-  toast('Session removed');
-}
-
-async function testSession() {
-  ctx.sessionTest = { ok: false, message: 'Testing…' };
-  renderActive();
-
-  const result = await window.sarn.sessionTest();
-  ctx.sessionTest = result;
-  renderActive();
-
-  if (!result.ok) toast('Could not reach the trade API.', 'error');
-  else if ((result.scopes || []).includes('Account')) toast('Account limits active', 'good');
-  // No toast for the ordinary "IP limits" case — the line in the card already says it.
 }
 
 const notesSaver = debounce(async (value) => {
@@ -379,11 +335,25 @@ document.addEventListener('keydown', async (event) => {
 
   const accelerator = acceleratorFromEvent(event);
   if (!accelerator) return;
+  if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
+    toast('Use at least one modifier key.', 'error');
+    return;
+  }
+
+  const action = ctx.capturing;
+  const conflict = Object.entries(ctx.state.settings.hotkeys || {}).find(
+    ([name, value]) => name !== action && value === accelerator
+  );
+  if (conflict) {
+    ctx.capturing = null;
+    renderActive();
+    toast(`${accelerator} is already used by ${HOTKEY_NAMES[conflict[0]] || conflict[0]}.`, 'error');
+    return;
+  }
 
   event.preventDefault();
   event.stopPropagation();
 
-  const action = ctx.capturing;
   ctx.capturing = null;
   await save({ hotkeys: { [action]: accelerator } });
 
@@ -408,6 +378,7 @@ function bindChrome() {
   });
 
   document.getElementById('btn-hide').addEventListener('click', () => window.sarn.hideWindow());
+  document.getElementById('btn-close-companion')?.addEventListener('click', () => window.sarn.hideWindow());
   document.getElementById('btn-refresh').addEventListener('click', () => refresh());
 
   const pinButton = document.getElementById('btn-pin');

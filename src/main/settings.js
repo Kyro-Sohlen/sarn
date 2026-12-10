@@ -23,13 +23,6 @@ const DEFAULTS = {
     priceCheck: 'Alt+D',
     screenCheck: 'Alt+S'
   },
-  appearance: {
-    // Windows 11 native acrylic. Off by default: on a transparent always-on-top
-    // window it is a coin flip whether DWM samples the game or nothing at all.
-    nativeAcrylic: false,
-    // Lens opacity: 1 is fully solid, 0.3 keeps the S visible but unobtrusive.
-    iconOpacity: 1
-  },
   // Companion panel behaviour. closeOnClickAway: clicking in the game hides it.
   companion: { closeOnClickAway: true, tasksPinned: false },
   // Pinned mini task panel position (per machine).
@@ -40,7 +33,7 @@ const DEFAULTS = {
   ui: { notes: '', lastView: 'feed' },
   // Quest ids the player has ticked off, per game. Survives restarts.
   progress: { poe1: {}, poe2: {} },
-  trade: { league: '', autoCopy: true, restoreClipboard: true, hideOnBlur: true },
+  trade: { league: '', restoreClipboard: true, hideOnBlur: true },
   updates: { manifestUrl: '', checkedAt: null }
 };
 
@@ -131,17 +124,6 @@ function sanitize(patch) {
     if (Object.keys(tasks).length) clean.tasks = tasks;
   }
 
-  if (patch.appearance && typeof patch.appearance === 'object') {
-    const appearance = {};
-    if (typeof patch.appearance.nativeAcrylic === 'boolean') {
-      appearance.nativeAcrylic = patch.appearance.nativeAcrylic;
-    }
-    if (Number.isFinite(patch.appearance.iconOpacity)) {
-      appearance.iconOpacity = Math.min(1, Math.max(0.3, Math.round(patch.appearance.iconOpacity * 100) / 100));
-    }
-    if (Object.keys(appearance).length) clean.appearance = appearance;
-  }
-
   if (patch.ui && typeof patch.ui === 'object') {
     const ui = {};
     if (typeof patch.ui.notes === 'string') ui.notes = patch.ui.notes.slice(0, 200_000);
@@ -166,7 +148,6 @@ function sanitize(patch) {
   if (patch.trade && typeof patch.trade === 'object') {
     const trade = {};
     if (typeof patch.trade.league === 'string' && patch.trade.league.length <= 64) trade.league = patch.trade.league;
-    if (typeof patch.trade.autoCopy === 'boolean') trade.autoCopy = patch.trade.autoCopy;
     if (typeof patch.trade.restoreClipboard === 'boolean') trade.restoreClipboard = patch.trade.restoreClipboard;
     if (typeof patch.trade.hideOnBlur === 'boolean') trade.hideOnBlur = patch.trade.hideOnBlur;
     if (Object.keys(trade).length) clean.trade = trade;

@@ -10,8 +10,7 @@
  *   x-rate-limit-account: 15:10:60,...
  *
  * A request counts against every scope at once, so the limiter keeps one bucket per
- * (policy, rule) and waits for the strictest one. With a POESESSID the account
- * bucket is the user's own; without it only the IP bucket exists.
+ * (policy, rule) and waits for the strictest one. Sarn uses the shared IP scope.
  *
  * Pure logic, injectable clock — no I/O, no Electron. Tested by
  * scripts/rate-limit-test.mjs.

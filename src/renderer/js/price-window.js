@@ -74,6 +74,17 @@ function newManual() {
     variantId: null,
     ilvl: 85,
     quality: 0,
+    props: {
+      armour: '',
+      evasion: '',
+      energyShield: '',
+      ward: '',
+      block: '',
+      damageMin: '',
+      damageMax: '',
+      aps: '',
+      crit: ''
+    },
     mods: [],
     corruptions: [],
     addingCorruption: false,
@@ -215,6 +226,20 @@ async function editManual() {
   }
   manual.ilvl = Number.isFinite(item.itemLevel) ? item.itemLevel : 85;
   manual.quality = Number.isFinite(item.quality) ? item.quality : 0;
+  const defences = item.defences || {};
+  const weapon = item.weapon || {};
+  const physical = Array.isArray(weapon.physical) ? weapon.physical[0] : null;
+  manual.props = {
+    armour: Number.isFinite(defences.armour) ? defences.armour : '',
+    evasion: Number.isFinite(defences.evasion) ? defences.evasion : '',
+    energyShield: Number.isFinite(defences.energyShield) ? defences.energyShield : '',
+    ward: Number.isFinite(defences.ward) ? defences.ward : '',
+    block: Number.isFinite(defences.block) ? defences.block : '',
+    damageMin: Array.isArray(physical) ? physical[0] : '',
+    damageMax: Array.isArray(physical) ? physical[1] : '',
+    aps: Number.isFinite(weapon.aps) ? weapon.aps : '',
+    crit: Number.isFinite(weapon.crit) ? weapon.crit : ''
+  };
   manual.mods = (item.mods || [])
     .filter((mod) => mod && (mod.text || mod.display))
     .map((mod) => ({
@@ -337,6 +362,17 @@ function manualPickBase(id) {
     unidentified: false
   };
   ctx.manual.variantId = null;
+  ctx.manual.props = {
+    armour: '',
+    evasion: '',
+    energyShield: '',
+    ward: '',
+    block: '',
+    damageMin: '',
+    damageMax: '',
+    aps: '',
+    crit: ''
+  };
   ctx.manual.mods = [];
   ctx.manual.corruptions = [];
   ctx.manual.addingCorruption = false;

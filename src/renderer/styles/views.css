@@ -1884,3 +1884,28 @@
   font-size: 11px;
   padding: 4px 8px;
 }
+.manual-props-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.manual-prop-field {
+  min-width: 0;
+}
+
+.manual-prop-field .input {
+  width: 100%;
+}
+.topbar-close {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.topbar-close:hover {
+  color: #ffb3b3;
+  border-color: rgba(255, 120, 120, 0.35);
+}

@@ -25,6 +25,8 @@
     "warrant:test": "node scripts/warrant-test.mjs",
     "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs",
     "data:matrix": "node scripts/build-matrix-db.mjs",
+    "data:catalog": "node scripts/build-unique-catalog.mjs",
+    "audit:uniques": "node scripts/audit-unique-catalog.mjs",
     "data:update": "node scripts/update-poe-data.mjs"
   },
   "build": {

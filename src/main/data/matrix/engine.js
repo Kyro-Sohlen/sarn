@@ -19,6 +19,7 @@ const { normalizeStat } = require('./normalize');
 const PACKED_DB = path.join(__dirname, '..', '..', '..', '..', 'data', 'poe1', 'db', 'sarn-poe1.sqlite');
 const UNPACKED_DB = PACKED_DB.replace('app.asar', 'app.asar.unpacked');
 const DEFAULT_DB = fs.existsSync(UNPACKED_DB) ? UNPACKED_DB : PACKED_DB;
+const UNIQUE_CATALOG = path.join(path.dirname(DEFAULT_DB), 'unique-catalog.json');
 
 const DOMAIN_PRIORITY = [
   'socketed_gem_or_rune',
@@ -361,13 +362,31 @@ class MatrixEngine {
          LIMIT ?`
       )
       .all(`%${text}%`, `%${text}%`, `%${text}%`, text, `${text}%`, capped);
-    return rows.map((row) => ({
+    const results = rows.map((row) => ({
       id: row.id,
       name: row.name,
       base: row.base_name,
       class: row.class_name,
       hasCurrent: Boolean(row.current_label)
     }));
+    const seen = new Set(results.map((row) => `${row.name}\u0000${row.base}`));
+    for (const [index, entry] of uniqueCatalog().entries()) {
+      if (results.length >= capped) break;
+      const key = `${entry.name}\u0000${entry.base}`;
+      if (seen.has(key)) continue;
+      if (!String(entry.name).toLowerCase().includes(text) && !String(entry.base).toLowerCase().includes(text)) {
+        continue;
+      }
+      seen.add(key);
+      results.push({
+        id: -(index + 1),
+        name: entry.name,
+        base: entry.base,
+        class: entry.class,
+        hasCurrent: true
+      });
+    }
+    return results.slice(0, capped);
   }
 
   /**
@@ -375,6 +394,26 @@ class MatrixEngine {
    * variants, the base each variant uses, and only that variant's modifier rows.
    */
   manualUnique(uniqueId) {
+    if (Number(uniqueId) < 0) {
+      const entry = uniqueCatalog()[-Number(uniqueId) - 1];
+      if (!entry) return null;
+      return {
+        id: Number(uniqueId),
+        name: entry.name,
+        base: entry.base,
+        class: entry.class,
+        variants: [
+          {
+            id: null,
+            label: 'Current',
+            current: true,
+            base: entry.base,
+            fixed: false,
+            mods: []
+          }
+        ]
+      };
+    }
     const unique = this.db
       .prepare(
         `SELECT u.id, u.name, b.name AS base_name, c.name AS class_name
@@ -616,6 +655,19 @@ class MatrixEngine {
 }
 
 let shared = null;
+let catalogCache = null;
+
+function uniqueCatalog() {
+  if (catalogCache) return catalogCache;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(UNIQUE_CATALOG, 'utf8'));
+    catalogCache = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    catalogCache = [];
+  }
+  return catalogCache;
+}
+
 function getEngine(dbFile) {
   if (!shared || (dbFile && dbFile !== shared.dbFile)) {
     if (shared) {
