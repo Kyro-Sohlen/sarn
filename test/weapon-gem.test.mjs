@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { parseItem } = require('../src/main/trade/item-parser.js');
-const { buildGemQuery } = require('../src/main/trade/client.js');
+const { buildGemQuery, gemFilterRows } = require('../src/main/trade/client.js');
 const { uniqueDust } = require('../src/main/trade/dust.js');
 
 const rebuke = parseItem(fs.readFileSync(path.join(process.cwd(), 'test/fixtures/rebuke-vaal.txt'), 'utf8')).item;
@@ -32,6 +32,19 @@ test('transfigured gems query by base skill and the gem discriminator', () => {
   );
   assert.deepEqual(body.type, { discriminator: 'alt_x', option: 'Summon Reaper' });
   assert.equal(body.filters.misc_filters.filters.gem_transfigured, undefined);
+});
+
+test('gem level and quality are editable minimum filters', () => {
+  const rows = gemFilterRows(
+    { gemLevel: 19, quality: 20 },
+    { mins: { 'gem.level': 20 }, maxs: {} }
+  );
+  const level = rows.find((row) => row.id === 'gem.level');
+  assert.equal(level.min, 20);
+  assert.equal(level.max, null);
+  assert.equal(level.enabled, true);
+  const quality = rows.find((row) => row.id === 'gem.quality');
+  assert.equal(quality.min, 20);
 });
 
 test('imbued gems include their built-in support stat', () => {

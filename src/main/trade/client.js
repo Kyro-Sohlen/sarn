@@ -271,17 +271,25 @@ function buildMapQuery(item) {
  */
 function buildGemQuery(
   item,
-  { gemBaseType = item.baseType, discriminator = null, supportIds = [] } = {}
+  {
+    gemBaseType = item.baseType,
+    discriminator = null,
+    supportIds = [],
+    level = Number.isFinite(item.gemLevel) ? item.gemLevel : null,
+    levelMax = null,
+    quality = Number.isFinite(item.quality) ? item.quality : null
+  } = {}
 ) {
   const misc = { corrupted: { option: item.corrupted ? 'true' : 'false' } };
-  const level = Number.isFinite(item.gemLevel) && item.gemLevel > 0 ? item.gemLevel : null;
   // Match Awakened: a gem at level N is compared against level N or higher.
   // Low-level gems are not sealed to exactly their current level.
-  if (level) misc.gem_level = { min: level };
+  if (Number.isFinite(level)) {
+    misc.gem_level = Number.isFinite(levelMax) ? { min: level, max: levelMax } : { min: level };
+  }
   if (Number.isFinite(item.gemExperience) && item.gemExperience > 0) {
     misc.gem_level_progress = { min: item.gemExperience };
   }
-  if (Number.isFinite(item.quality) && item.quality > 0) misc.quality = { min: item.quality };
+  if (Number.isFinite(quality) && quality > 0) misc.quality = { min: quality };
   if (item.gemImbued) misc.gem_imbued = { option: 'true' };
   if (item.gemVaal) misc.gem_vaal = { option: 'true' };
   if (item.twiceCorrupted) misc.twice_corrupted = { option: 'true' };
@@ -300,6 +308,32 @@ function buildGemQuery(
     stats,
     filters: { misc_filters: { filters: misc } }
   };
+}
+
+function gemFilterRows(item, { enabledIds, mins = {}, maxs = {} } = {}) {
+  const rows = [];
+  const add = (id, display, value, enabledByDefault = true, step = 1) => {
+    if (!Number.isFinite(value) || value <= 0) return;
+    const enabled =
+      enabledIds === undefined ? enabledByDefault : enabledIds.includes(id);
+    rows.push({
+      id,
+      display,
+      property: true,
+      enabled,
+      min: Number.isFinite(mins[id]) ? mins[id] : value,
+      max: Number.isFinite(maxs[id]) ? maxs[id] : null,
+      bounds: null,
+      tier: null,
+      pseudo: false,
+      implicit: false,
+      fractured: false,
+      step
+    });
+  };
+  add('gem.level', 'Gem Level', item.gemLevel, true);
+  add('gem.quality', 'Quality', item.quality, Number(item.quality) > 0);
+  return rows;
 }
 
 function medianOf(sorted) {
@@ -1721,7 +1755,17 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
   };
 }
 
-async function priceGem(item, { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
+async function priceGem(
+  item,
+  { league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT, enabledIds, mins = {}, maxs = {} } = {}
+) {
+  const gemRows = gemFilterRows(item, { enabledIds, mins, maxs });
+  const levelRow = gemRows.find((row) => row.id === 'gem.level');
+  const qualityRow = gemRows.find((row) => row.id === 'gem.quality');
+  const level = levelRow && levelRow.enabled ? levelRow.min : null;
+  const levelMax = levelRow && levelRow.enabled && Number.isFinite(levelRow.max) ? levelRow.max : null;
+  const quality = qualityRow && qualityRow.enabled ? qualityRow.min : null;
+
   let gemBaseType = item.baseType;
   let discriminator = null;
   try {
@@ -1763,7 +1807,17 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {}, listing
     cacheDir,
     onProgress,
     listingLimit,
-    body: { query: buildGemQuery(item, { gemBaseType, discriminator, supportIds }), sort: { price: 'asc' } },
+    body: {
+      query: buildGemQuery(item, {
+        gemBaseType,
+        discriminator,
+        supportIds,
+        level,
+        levelMax,
+        quality
+      }),
+      sort: { price: 'asc' }
+    },
     meta: {
       category: 'gem',
       gem: {
@@ -1777,6 +1831,9 @@ async function priceGem(item, { league, cacheDir, onProgress = () => {}, listing
         support: supports[0] || null
       }
     }
+  }).then((result) => {
+    result.filters = gemRows;
+    return result;
   });
 }
 
@@ -1993,7 +2050,15 @@ async function priceCheck({
   // routing below, which would otherwise swallow every warrant.
   const isWarrant = isMercenaryWarrant(item);
   if (item.rarity === 'gem') {
-    return priceGem(item, { league, cacheDir, onProgress, listingLimit });
+    return priceGem(item, {
+      league,
+      cacheDir,
+      onProgress,
+      listingLimit,
+      enabledIds,
+      mins,
+      maxs
+    });
   }
   if (/^wombgifts$/i.test(item.itemClass || '')) {
     return priceWombgift(item, { league, cacheDir, onProgress, listingLimit });
@@ -2579,6 +2644,7 @@ module.exports = {
   getLeagues,
   unsupportedKind,
   buildGemQuery,
+  gemFilterRows,
   buildMapQuery,
   resolveLeague,
   pickDefaultLeague,
