@@ -151,3 +151,23 @@ test('classifies every advanced header family from the game data', () => {
   ];
   for (const [line, type] of cases) assert.equal(classifyModHeader(line).type, type, line);
 });
+
+
+test('an unidentified item with no mods is still parseable', () => {
+  const text = [
+    'Item Class: Body Armours',
+    'Rarity: Normal',
+    'Feathered Robe',
+    '--------',
+    'Energy Shield: 35',
+    '--------',
+    'Requires: Level 11, 22 Int',
+    '--------',
+    'Unidentified'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.item.unidentified, true);
+  assert.equal(parsed.item.baseType, 'Feathered Robe');
+  assert.equal(parsed.item.mods.length, 0);
+});

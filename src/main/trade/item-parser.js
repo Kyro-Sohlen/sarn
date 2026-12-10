@@ -622,6 +622,7 @@ function parseItem(raw) {
   // Gems, currency, cards and fragments carry their information in properties and
   // description blocks, not in mod lines — an empty mod list is normal for them.
   const emptyModsAllowed =
+    item.unidentified ||
     ['unique', 'normal', 'gem', 'currency', 'divination card'].includes(item.rarity) ||
     /currency|fragment|divination|map item|gem/i.test(item.itemClass || '') ||
     /^(Large|Medium|Small) Cluster Jewel$/i.test(item.baseType || '');
