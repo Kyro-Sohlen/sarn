@@ -578,6 +578,53 @@
   color: var(--text);
 }
 
+/* iPhone-style switch for the gem corruption override. */
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.toggle-switch.is-on {
+  color: var(--text);
+}
+
+.switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.switch.is-on {
+  border-color: rgba(216, 178, 106, 0.55);
+  background: var(--brass);
+}
+
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f4efe2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 160ms ease;
+}
+
+.switch.is-on .switch-knob {
+  transform: translateX(16px);
+}
+
 .stat-row.is-off {
   opacity: 0.5;
 }

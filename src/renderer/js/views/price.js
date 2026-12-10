@@ -410,7 +410,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           <button class="mode-option ${baseItemMode ? 'is-active' : ''}" data-action="mode-base" title="Search the base type, keeping only fractured stats">base</button>
         </div>`}
         ${result.mapRollsRelaxed ? '<span class="chip chip-warn" title="No listing matched this exact roll combination; the search fell back to the tier market">rolls relaxed</span>' : result.mapRelaxed ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>' : ''}
-        ${result.item.corrupted || result.item.rarity === 'gem' ? `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Toggle corrupted copies">${result.item.rarity === 'gem' ? (result.corruptedOnly ? 'corrupted only' : 'include corrupted') : result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>` : ''}
+        ${result.item.corrupted || result.item.rarity === 'gem' ? (result.item.rarity === 'gem'
+          ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}"><span>Corrupted</span><button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Include corrupted copies"><span class="switch-knob"></span></button></div>`
+          : `<button class="chip ${result.corruptedOnly ? 'chip-warn' : ''}" data-action="corrupted" title="Search only corrupted copies">${result.item.twiceCorrupted ? 'twice corrupted' : 'corrupted'}</button>`) : ''}
         ${result.reducedFrom ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>` : ''}
         ${ctx.busy && ctx.busy.all ? '<span class="spinner stat-spinner" title="Updating…"></span>' : ''}
       </div>

@@ -409,6 +409,7 @@ function switchToStats() {
 function toggleCorrupted() {
   ctx.corruptedOnly = !ctx.corruptedOnly;
   markDirty();
+  void runCheck();
 }
 
 function toggleListing(id) {
