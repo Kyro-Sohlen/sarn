@@ -508,10 +508,10 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
           ${
             result.priceWarning
               ? `<div class="price-alert">
-                   <strong>poe.ninja and trade disagree.</strong>
-                   ninja ${esc(result.priceWarning.ninja)} chaos each vs live median
-                   ${esc(result.priceWarning.trade)} chaos from ${esc(result.priceWarning.count)} offers.
-                   Check the listings before trusting the stack value.
+                   <strong>Price sources disagree.</strong>
+                   poe.ninja: ${esc(result.priceWarning.ninja)} chaos each ·
+                   live median: ${esc(result.priceWarning.trade)} chaos from ${esc(result.priceWarning.count)} offers.
+                   Check the listings before using the stack value.
                  </div>`
               : ''
           }
