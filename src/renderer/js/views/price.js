@@ -77,12 +77,17 @@ function listingHtml(listing, openSet) {
         .filter(Boolean)
         .join(' · ')
     : '';
-  const primary = gemLabel || listing.name || listing.typeLine;
+  const cardLabel = listing.card
+    ? `Stock ${Number.isFinite(listing.stackSize) ? `×${listing.stackSize}` : '—'}`
+    : '';
+  const primary = gemLabel || cardLabel || listing.name || listing.typeLine;
   const meta = listing.gem
     ? [listing.corrupted ? 'corrupted' : '', age].filter(Boolean).join(' · ')
-    : [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
-        .filter(Boolean)
-        .join(' · ');
+    : listing.card
+      ? [age].filter(Boolean).join(' · ')
+      : [`ilvl ${listing.ilvl ?? '?'}`, age, listing.corrupted ? 'corrupted' : '']
+          .filter(Boolean)
+          .join(' · ');
 
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
@@ -443,9 +448,12 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   if (result.currency) {
     const c = result.currency;
     const title = item.baseType || item.name || c.name;
-    const useDivine = Number.isFinite(c.divine) && c.divine >= 1;
+    const useDivine = c.base === 'divine' || (Number.isFinite(c.divine) && c.divine >= 1);
+    const shownValue = c.base === 'divine' ? c.lowest : useDivine ? c.divine : c.lowest;
     const value = useDivine
-      ? c.divine.toFixed(2)
+      ? Number.isFinite(shownValue)
+        ? Number(shownValue).toFixed(2)
+        : '—'
       : Number.isFinite(c.lowest)
         ? c.lowest < 1
           ? c.lowest.toFixed(2)
@@ -453,6 +461,16 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
         : '—';
     const unitIcon = useDivine ? c.divineIcon : c.chaosIcon;
     const unitName = useDivine ? 'Divine Orb' : 'Chaos Orb';
+    const unitLabel = useDivine ? 'divine' : c.base || 'chaos';
+    const stackSize = Number(result.stack?.size || item.stackSize);
+    const stackTotal =
+      Number.isFinite(stackSize) && stackSize > 0 && Number.isFinite(Number(value))
+        ? Math.round(Number(value) * stackSize * 100) / 100
+        : null;
+    const stackLine =
+      stackTotal !== null
+        ? `<div class="muted small stack-worth">You have ×${stackSize} · ≈ <strong>${stackTotal}</strong> ${esc(unitLabel)}</div>`
+        : '';
     const detail =
       c.source === 'poe.ninja'
         ? `${Number(c.volume || 0).toLocaleString('en-US')} chaos traded/hour${
@@ -463,7 +481,9 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
               : ''
           }`
         : c.source === 'live'
-          ? `${c.offers.length} live offer${c.offers.length === 1 ? '' : 's'} · ${c.stock} in stock`
+          ? `${(c.offers || []).length || (result.listings || []).length} live offer${
+              ((c.offers || []).length || (result.listings || []).length) === 1 ? '' : 's'
+            }${c.stock ? ` · ${c.stock} in stock` : ''}`
           : '';
 
     return `
@@ -481,6 +501,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
                     : ''
                 } <span class="muted small">each</span></div>`
           }
+          ${stackLine}
           ${detail ? `<div class="muted small">${detail}</div>` : ''}
         </div>
       </div>
@@ -516,6 +537,15 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     ? `<img class="item-thumb" src="${esc(result.icon)}" alt="" title="${esc(title)}" />`
     : '';
   const summary = result.priceSummary;
+  const stackSize = Number(result.stack?.size || item.stackSize);
+  const stackTotal =
+    summary && Number.isFinite(stackSize) && stackSize > 0 && Number.isFinite(Number(summary.amount))
+      ? Math.round(Number(summary.amount) * stackSize * 100) / 100
+      : null;
+  const stackLine =
+    stackTotal !== null
+      ? `<div class="muted small stack-worth">You have ×${stackSize} · ≈ <strong>${stackTotal}</strong> ${esc(summary.currency || '')}</div>`
+      : '';
   const median = summary
     ? `<span class="item-median" title="Lowest of ${summary.count} listings from ${summary.sellers} seller${
         summary.sellers === 1 ? '' : 's'
@@ -532,6 +562,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
         ${median}
       </div>
       <div class="muted small">${esc(subtitle)}</div>
+      ${stackLine}
       ${
         item.baseImplicit
           ? `<div class="base-implicit"><span class="base-implicit-label">Base implicit</span><span class="base-implicit-text">${esc(item.baseImplicit)}</span></div>`
@@ -633,9 +664,21 @@ export function render(ctx) {
   const summary = summaryHtml(result, Boolean(ctx.compact), ctx, Boolean(result.item) && !result.currency);
   const filters = filtersHtml(result, ctx, Boolean(result.item) && !result.currency ? summary : '');
 
-  // A currency check has no item listings: the merged bulk card carries everything.
+  // A currency check has no item stat filters; the bulk card carries the summary.
   if (result.currency) {
-    return layout(summary, filters);
+    const currencyListings = (result.listings || [])
+      .map((listing) => listingHtml(listing, ctx.openListings))
+      .join('');
+    const listingCard = currencyListings
+      ? `<section class="card">
+          <div class="card-head">
+            <span class="eyebrow">Exchange listings</span>
+            <span class="chip">${result.listings.length} shown</span>
+          </div>
+          <div class="listing-list">${currencyListings}</div>
+        </section>`
+      : '';
+    return layout(summary, `${filters}${listingCard}`);
   }
 
   const listings = result.listings

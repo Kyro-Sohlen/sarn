@@ -1429,7 +1429,8 @@ async function liveBuyOffers({ league, wantId, payId, cacheDir }) {
         get: offer.item.amount,
         stock: offer.item.stock || 0,
         unit: offer.exchange.amount / offer.item.amount,
-        account: entry.listing?.account?.name || null
+        account: entry.listing?.account?.name || null,
+        indexed: entry.listing?.indexed || null
       });
     }
   }
@@ -1446,6 +1447,7 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
     currencyIdFor(name, { cacheDir }),
     currencyMetaFor(name, { cacheDir })
   ]);
+  const isDivinationCard = /divination card/i.test(item.itemClass || '');
 
   const base = {
     ok: true,
@@ -1460,6 +1462,9 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
     filters: [],
     unmatched: [],
     total: 0,
+    stack: Number.isFinite(item.stackSize)
+      ? { size: item.stackSize, max: item.stackMax ?? null }
+      : null,
     url: `https://www.pathofexile.com/trade/exchange/${encodeURIComponent(league || '')}`,
     margin: 1,
     relaxed: false,
@@ -1540,26 +1545,74 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
           icon: icons[entry.id] || null
         }));
 
+      // Divination cards are traded on the bulk exchange. Fetch the live offers
+      // so the popup can show sellers/stock, not just the ninja average.
+      let cardMarket = {};
+      if (isDivinationCard) {
+        try {
+          const wantId = id || ninja.id || String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const offers = [];
+          for (const payId of ['chaos', 'divine']) {
+            try {
+              const live = await liveBuyOffers({ league, wantId, payId, cacheDir });
+              offers.push(...live.offers);
+            } catch {
+              /* try the next currency */
+            }
+          }
+          offers.sort((a, b) => a.unit - b.unit);
+          if (offers.length) {
+            cardMarket = {
+              total: offers.length,
+              unit: { amount: round2(offers[0].unit), currency: offers[0].currency },
+              listings: offers.slice(0, LISTING_DEFAULT).map((offer, index) => ({
+                id: `card-${index}-${offer.account || 'seller'}`,
+                price: { amount: round2(offer.unit), currency: offer.currency, type: offer.currency },
+                account: offer.account || '',
+                indexed: offer.indexed || null,
+                rarity: 'divination',
+                card: true,
+                stackSize: offer.stock,
+                name: '',
+                typeLine: name,
+                baseType: name,
+                ilvl: null,
+                corrupted: false,
+                quality: null,
+                mods: []
+              })),
+              url: `https://www.pathofexile.com/trade/exchange/${encodeURIComponent(league || '')}`
+            };
+          }
+        } catch {
+          /* keep the bulk price */
+        }
+      }
+
       return {
         ...base,
+        ...cardMarket,
         currency: {
           id,
           name,
-          base: ninja.primary,
-          lowest: round2(ninja.chaos),
-          highest: round2(ninja.chaos),
+          base: cardMarket.unit?.currency || ninja.primary,
+          lowest: cardMarket.unit?.amount ?? round2(ninja.chaos),
+          highest:
+            cardMarket.unit?.amount ?? round2(ninja.chaos),
           volume: Math.round(ninja.volume),
           change: ninja.change,
           divine:
-            Number.isFinite(ninja.chaos) && Number.isFinite(ninja.divineRate)
-              ? round2(ninja.chaos * ninja.divineRate)
-              : null,
+            cardMarket.unit
+              ? null
+              : Number.isFinite(ninja.chaos) && Number.isFinite(ninja.divineRate)
+                ? round2(ninja.chaos * ninja.divineRate)
+                : null,
           category: ninja.type,
           icon: icons[id] || null,
           chaosIcon,
           divineIcon,
           siblings,
-          source: 'poe.ninja'
+          source: cardMarket.unit ? 'live' : 'poe.ninja'
         }
       };
     }
@@ -1672,6 +1725,9 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
     fractured: false,
     fracturedOnly: false,
     corruptedOnly: Boolean(item.corrupted),
+    stack: Number.isFinite(item.stackSize)
+      ? { size: item.stackSize, max: item.stackMax ?? null }
+      : null,
     filters: [],
     unmatched: [],
     total: 0,

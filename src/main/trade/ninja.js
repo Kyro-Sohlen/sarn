@@ -132,6 +132,7 @@ async function ninjaPrice(name, { league, cacheDir, itemClass = '' } = {}) {
       .sort((a, b) => b.chaos - a.chaos);
 
     return {
+      id: wanted,
       chaos: line.primaryValue,
       volume: Number.isFinite(line.volumePrimaryValue) ? line.volumePrimaryValue : 0,
       change: line.sparkline && Number.isFinite(line.sparkline.totalChange) ? line.sparkline.totalChange : null,
