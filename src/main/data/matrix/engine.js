@@ -66,6 +66,14 @@ function chooseDomain(candidates, context = {}) {
     if (foulborn && !explicit) return foulborn;
   }
   if (context.type === 'implicit') {
+    // An uncorrupted item's implicit is its base implicit. A corruption implicit
+    // only wins when the item is actually corrupted (or no base implicit exists).
+    if (context.corrupted) {
+      const corrupted = candidates.find((candidate) => candidate.code === 'corrupted_implicit');
+      if (corrupted) return corrupted;
+    }
+    const base = candidates.find((candidate) => candidate.code === 'base_implicit');
+    if (base) return base;
     const implicit = candidates.find((candidate) => candidate.kind === 'implicit');
     if (implicit) return implicit;
   }
@@ -628,7 +636,11 @@ class MatrixEngine {
   recognize(item) {
     const base = this.base(item.baseType);
     const stats = (item.mods || []).map((mod) => {
-      const classification = this.classify(mod.text, { type: mod.type, variant: item.variant });
+      const classification = this.classify(mod.text, {
+        type: mod.type,
+        variant: item.variant,
+        corrupted: Boolean(item.corrupted)
+      });
       return { ...mod, classification };
     });
     const uniqueCandidates = this.uniqueCandidates(

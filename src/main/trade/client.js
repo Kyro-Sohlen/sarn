@@ -1413,6 +1413,13 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
  */
 function uniqueDefaultMin(roll, bounds) {
   if (!Number.isFinite(roll)) return null;
+  // Negative resistance/attribute rolls are not "at least 1". The trade stat is
+  // stored as a signed number, so keep the sign and start at the item's roll.
+  if (roll < 0) {
+    const negative = Math.ceil(roll);
+    if (!bounds || !Number.isFinite(bounds.min) || !Number.isFinite(bounds.max)) return negative;
+    return Math.min(bounds.max, Math.max(bounds.min, negative));
+  }
   if (!bounds || !Number.isFinite(bounds.min) || !Number.isFinite(bounds.max) || bounds.max <= bounds.min) {
     return Math.max(1, Math.floor(roll));
   }
@@ -2328,7 +2335,12 @@ async function priceCheck({
     const domains = game === 'poe1' ? poeDb.classifyText(mod.text) : [];
     if (domains.length) mod.domains = domains;
     const matrixStat = matrixRecognition
-      ? matrixRecognition.stats.find((stat) => normalizeStat(stat.text) === normalizeStat(mod.text))
+      ? matrixRecognition.stats.find(
+          (stat) =>
+            normalizeStat(stat.text) === normalizeStat(mod.text) &&
+            String(stat.type || 'explicit') === String(mod.type || 'explicit')
+        ) ||
+        matrixRecognition.stats.find((stat) => normalizeStat(stat.text) === normalizeStat(mod.text))
       : null;
     if (matrixStat?.classification) {
       const classification = matrixStat.classification;

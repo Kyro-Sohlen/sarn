@@ -306,7 +306,7 @@ const simpleModFiles = [
   'ModIncursionLimb'
 ];
 
-const baseRows = db.prepare('SELECT id, name, tags_json FROM item_bases WHERE game_id = ?').all('poe2')
+const baseRows = db.prepare('SELECT id, name, tags_json, implicit FROM item_bases WHERE game_id = ?').all('poe2')
   .map((row) => ({ ...row, tags: JSON.parse(row.tags_json || '{}') }));
 const poolCounts = new Map();
 let modCount = 0;
@@ -394,6 +394,32 @@ for (const file of simpleModFiles) {
   for (const [key, mod] of Object.entries(data)) {
     if (!mod || typeof mod !== 'object') continue;
     insertMod(file, key, mod, domainFor(file, mod));
+  }
+}
+
+// PoE2 stores base implicits on the base rather than in the mod files. Import
+// them as base_implicit modifiers so classification does not mistake a normal
+// implicit for a corrupted implicit.
+for (const base of baseRows) {
+  const lines = String(base.implicit || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  for (const [index, text] of lines.entries()) {
+    insertMod(
+      'BaseImplicit',
+      `${base.name}:${index}`,
+      {
+        type: 'Implicit',
+        group: 'BaseImplicit',
+        1: text,
+        statOrder: [],
+        tradeHashes: {},
+        weightKey: [],
+        weightVal: []
+      },
+      'base_implicit'
+    );
   }
 }
 
