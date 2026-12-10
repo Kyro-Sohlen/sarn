@@ -1660,8 +1660,9 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
     /* ninja is optional; fall through to live offers */
   }
 
-  // 2. Live bulk exchange needs a trade id the exchange knows.
-  if (!meta || !id) {
+  // Meta is only used for display/exchange metadata; the id is enough to query
+  // the live exchange. New cards may not be in the static meta list yet.
+  if (!id) {
     return { ...base, ok: false, reason: 'unsupported-kind', kind: 'currency' };
   }
   const exchangeWait = cooldownFor('exchange');
@@ -1684,8 +1685,28 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
       // The cheapest five are a fair range; a single joke listing should not
       // stretch it.
       const shown = live.offers.slice(0, 5);
+      const liveListings = isDivinationCard
+        ? shown.map((offer, index) => ({
+            id: `card-live-${index}-${offer.account || 'seller'}`,
+            price: { amount: round2(offer.unit), currency: offer.currency, type: offer.currency },
+            account: offer.account || '',
+            indexed: offer.indexed || null,
+            rarity: 'divination',
+            card: true,
+            stackSize: offer.stock,
+            name: '',
+            typeLine: name,
+            baseType: name,
+            ilvl: null,
+            corrupted: false,
+            quality: null,
+            mods: []
+          }))
+        : [];
       return {
         ...base,
+        total: live.total,
+        listings: liveListings,
         currency: {
           id,
           name,

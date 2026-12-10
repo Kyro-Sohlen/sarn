@@ -646,7 +646,7 @@ export function render(ctx) {
     const reasons = {
       'not-an-item': 'That clipboard text is not an item. Hover an item in game and press the hotkey again.',
       'no-mods': 'That item has no mods to compare — nothing to search for.',
-      'unsupported-kind': 'Gems, currency and divination cards are not priced yet.',
+      'unsupported-kind': 'That item kind has no trade market Sarn can read.',
       'unsupported-base': 'GGG has no trade category for this item type, so there is nothing to search.',
       'unknown-item': result.message || 'GGG does not know this item — it may be untradeable or renamed.',
       'rate-limited': result.message || 'GGG rate limit reached. Wait a bit and try again.',
