@@ -119,7 +119,13 @@ function listingHtml(listing, openSet) {
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
       </button>
       <div class="listing-detail" ${isOpen ? '' : 'hidden'}>
-        <div class="listing-account">${esc(listing.account)} · ${esc(listing.typeLine)}</div>
+        <div class="listing-detail-head">
+          <div class="listing-account">${esc(listing.account)} · ${esc(listing.typeLine)}</div>
+          <button class="btn listing-trade" data-listing-trade="${esc(listing.id)}" title="Open this listing's base and exact rolls on the trade site">
+            <svg class="icon"><use href="#i-external" /></svg>
+            <span>Open in trade</span>
+          </button>
+        </div>
         ${
           listing.affixes && (listing.affixes.emptyPrefixes || listing.affixes.emptySuffixes)
             ? `<div class="listing-affixes">
@@ -988,6 +994,43 @@ export function bind(panel, ctx) {
     input.addEventListener('change', () => {
       const value = Number(input.value);
       if (Number.isFinite(value) && ctx.setMin) ctx.setMin(input.dataset.min, value);
+    });
+  });
+
+  panel.querySelectorAll('[data-listing-trade]').forEach((button) => {
+    button.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      const listing = (ctx.trade?.listings || []).find((entry) => entry.id === button.dataset.listingTrade);
+      if (!listing || button.disabled) return;
+      const label = button.querySelector('span');
+      const previous = label ? label.textContent : '';
+      button.disabled = true;
+      if (label) label.textContent = 'Opening…';
+      try {
+        const result = await window.sarn.listingUrl({
+          listing: {
+            baseType: listing.baseType,
+            typeLine: listing.typeLine,
+            name: listing.name,
+            itemClass: listing.itemClass,
+            rarity: listing.rarity,
+            mods: listing.mods
+          },
+          league: ctx.league || ctx.trade?.league || ctx.state?.settings?.trade?.league || undefined
+        });
+        if (result?.ok && result.url) {
+          await window.sarn.openExternal(result.url);
+        } else if (label) {
+          label.textContent = result?.message || 'No trade result';
+        }
+      } catch {
+        if (label) label.textContent = 'Could not open';
+      } finally {
+        setTimeout(() => {
+          button.disabled = false;
+          if (label) label.textContent = previous;
+        }, 1800);
+      }
     });
   });
 

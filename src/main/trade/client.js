@@ -802,6 +802,69 @@ async function resolveLeague(preferred) {
   }
 }
 
+/**
+ * Build a trade search for one fetched listing's exact base and rolls. The trade
+ * site has no stable per-listing URL, so this is the closest one-click view:
+ * a query that should contain that listing (and only matching rolls).
+ */
+async function listingSearchUrl(listing, { league, cacheDir } = {}) {
+  const stats = await loadStats({ cacheDir });
+  const baseInfo = poeDb.baseInfo(listing.baseType || listing.typeLine);
+  const item = {
+    itemClass: listing.itemClass || baseInfo?.type || '',
+    rarity: listing.rarity || 'rare',
+    baseType: listing.baseType || listing.typeLine,
+    name: listing.name || '',
+    tradeBase: listing.baseType || listing.typeLine
+  };
+  const filters = [];
+  const seen = new Set();
+  for (const mod of (listing.mods || []).slice(0, 24)) {
+    if (!mod || !mod.text) continue;
+    const type = mod.type === 'enchant' || mod.type === 'implicit' || mod.type === 'fractured' || mod.type === 'crafted'
+      ? mod.type
+      : 'explicit';
+    const value = Number(mod.value);
+    const resolved = resolveMod(
+      {
+        text: mod.text,
+        type,
+        values: Number.isFinite(value) ? [value] : []
+      },
+      stats.index,
+      type,
+      { preferLocal: isEquipment(item.itemClass) }
+    );
+    if (!resolved) continue;
+    let id = resolved.id;
+    let filterValue = {};
+    const pipe = String(id).indexOf('|');
+    if (pipe > 0) {
+      const option = Number(id.slice(pipe + 1));
+      id = id.slice(0, pipe);
+      if (Number.isFinite(option)) filterValue.option = option;
+    } else if (Number.isFinite(value)) {
+      filterValue = { min: value, max: value };
+    }
+    const key = `${id}|${JSON.stringify(filterValue)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    filters.push({ id, disabled: false, hide: false, ...(Object.keys(filterValue).length ? { value: filterValue } : {}) });
+  }
+
+  const query = {
+    status: { option: 'available' },
+    type: item.tradeBase,
+    stats: [{ type: 'and', filters }]
+  };
+  if (item.rarity === 'unique' && item.name) query.name = item.name;
+  if (!query.type) throw new Error('This listing has no base type to search.');
+  const search = await runSearch(item, [], league, null, {
+    body: { query, sort: { price: 'asc' } }
+  });
+  return tradeUrl(league, search.id);
+}
+
 /* ---------------- listings ---------------- */
 
 function averageValue(values) {
@@ -2829,6 +2892,7 @@ module.exports = {
   buildMapQuery,
   resolveLeague,
   pickDefaultLeague,
+  listingSearchUrl,
   mapListing,
   widenSteps,
   probeScopes,

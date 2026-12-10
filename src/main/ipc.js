@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { inspect } = require('./log/tail');
 const campaigns = require('./data/campaigns');
-const { priceCheck, getLeagues, resolveLeague, probeScopes } = require('./trade/client');
+const { priceCheck, getLeagues, resolveLeague, probeScopes, listingSearchUrl } = require('./trade/client');
 const { cooldownFor, setSession, lastRateFor } = require('./trade/http');
 const tradeSession = require('./trade/session');
 const library = require('./library');
@@ -320,6 +320,24 @@ function registerIpc(ctx) {
       return { ok: true, leagues: await getLeagues() };
     } catch (error) {
       return { ok: false, message: error.message };
+    }
+  });
+
+  ipcMain.handle('sarn:trade:listing-url', async (_event, payload = {}) => {
+    const settings = ctx.settings.get();
+    const requestedLeague =
+      typeof payload.league === 'string' && payload.league.length <= 64 ? payload.league : null;
+    const listing = payload.listing && typeof payload.listing === 'object' ? payload.listing : null;
+    if (!listing || typeof listing.baseType !== 'string') {
+      return { ok: false, reason: 'bad-listing' };
+    }
+    try {
+      const league = await resolveLeague(requestedLeague || settings.trade?.league);
+      const cacheDir = path.join(app.getPath('userData'), 'cache');
+      const url = await listingSearchUrl(listing, { league, cacheDir });
+      return { ok: true, url };
+    } catch (error) {
+      return { ok: false, reason: error.code || 'error', message: error.message };
     }
   });
 

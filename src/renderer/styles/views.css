@@ -414,6 +414,35 @@
   margin-bottom: 6px;
 }
 
+.listing-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.listing-detail-head .listing-account {
+  min-width: 0;
+  margin-bottom: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listing-trade {
+  flex: none;
+  min-height: 22px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  gap: 4px;
+}
+
+.listing-trade .icon {
+  width: 11px;
+  height: 11px;
+}
+
 .mod-list {
   display: flex;
   flex-direction: column;
