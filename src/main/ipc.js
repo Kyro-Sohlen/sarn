@@ -233,6 +233,7 @@ function registerIpc(ctx) {
       const fracturedOnly = payload.fracturedOnly === true;
       const corruptedOnly = payload.corruptedOnly === true;
       const socketEnabled = payload.socketEnabled === true;
+      const skillEnabled = payload.skillEnabled === true;
       const mins = {};
       if (payload.mins && typeof payload.mins === 'object') {
         for (const [id, value] of Object.entries(payload.mins).slice(0, 30)) {
@@ -270,6 +271,7 @@ function registerIpc(ctx) {
         fracturedOnly,
         corruptedOnly,
         socketEnabled,
+        skillEnabled,
         previewOnly,
         onParsed: (preview) => {
           if (event.sender && !event.sender.isDestroyed()) {

@@ -626,11 +626,6 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
-    ...(Array.isArray(item.grantedSkills)
-      ? item.grantedSkills.map((skill) =>
-          skill.level ? `grants L${skill.level} ${skill.name}` : `grants ${skill.name}`
-        )
-      : []),
     item.links >= 5 ? `${item.links}L` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
@@ -666,6 +661,21 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
        </span>`
     : '';
   const subtitle = [esc(kind), ilvlEditor, socketEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
+  const grantedSkills = Array.isArray(item.grantedSkills) ? item.grantedSkills : [];
+  const grantedLabel = grantedSkills
+    .map((skill) => `${skill.level ? `Level ${skill.level} ` : ''}${skill.name}`)
+    .join(', ');
+  const skillOn = Boolean(ctx.skillEnabled);
+  const grantedSkillHtml = grantedSkills.length
+    ? `<div class="granted-skill ${skillOn ? 'is-on' : ''}">
+         <button class="socket-check granted-check" data-action="skill-filter" aria-pressed="${skillOn}" title="${skillOn ? 'Search only this granted skill' : 'Enable exact granted-skill search'}">
+           <svg class="icon"><use href="#i-check" /></svg>
+         </button>
+         <span class="granted-skill-label">Granted skill</span>
+         <strong>${esc(grantedLabel)}</strong>
+         <span class="granted-skill-note">${skillOn ? 'searching exact base' : 'stats only'}</span>
+       </div>`
+    : '';
   const icon = result.icon
     ? `<img class="item-thumb" src="${esc(result.icon)}" alt="" title="${esc(title)}" />`
     : '';
@@ -688,6 +698,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
         ${median}
       </div>
       <div class="muted small">${subtitle}</div>
+      ${grantedSkillHtml}
       ${stackLine}
       ${
         item.baseImplicit
@@ -857,6 +868,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="edit-item"]').forEach((button) => {
     button.addEventListener('click', () => ctx.editManual && ctx.editManual());
+  });
+
+  panel.querySelectorAll('[data-action="skill-filter"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleSkillFilter && ctx.toggleSkillFilter());
   });
 
   panel.querySelectorAll('[data-action="socket-filter"]').forEach((button) => {

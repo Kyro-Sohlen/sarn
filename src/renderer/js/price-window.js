@@ -15,6 +15,7 @@ const ctx = {
   disabledFilters: [],
   enabledIds: [],
   socketEnabled: false,
+  skillEnabled: false,
   mins: {},
   openListings: new Set(),
   busy: null,
@@ -36,6 +37,7 @@ const ctx = {
   loadMore,
   toggleFilter,
   toggleSocketFilter,
+  toggleSkillFilter,
   toggleListing,
   setMin,
   setMinLive,
@@ -498,6 +500,7 @@ function manualPrice() {
   ctx.savedStats = null;
   ctx.enabledIds = undefined;
   ctx.socketEnabled = false;
+  ctx.skillEnabled = false;
   ctx.mins = {};
   ctx.maxs = {};
   ctx.parts = {};
@@ -659,6 +662,7 @@ function applyOptions(opts) {
   if ('fracturedOnly' in opts) ctx.fracturedOnly = Boolean(opts.fracturedOnly);
   if ('corruptedOnly' in opts) ctx.corruptedOnly = Boolean(opts.corruptedOnly);
   if ('socketEnabled' in opts) ctx.socketEnabled = Boolean(opts.socketEnabled);
+  if ('skillEnabled' in opts) ctx.skillEnabled = Boolean(opts.skillEnabled);
   if ('widenLevel' in opts) ctx.widenLevel = Number(opts.widenLevel) || 0;
   if ('listingLimit' in opts) ctx.listingLimit = Number(opts.listingLimit) || 20;
   if (typeof opts.itemText === 'string') ctx.lastItemText = opts.itemText;
@@ -719,7 +723,8 @@ async function runCheck() {
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly,
-      socketEnabled: ctx.socketEnabled
+      socketEnabled: ctx.socketEnabled,
+      skillEnabled: ctx.skillEnabled
     });
 
     ctx.trade = result;
@@ -806,6 +811,12 @@ function toggleFilter(id) {
 
 function toggleSocketFilter() {
   ctx.socketEnabled = !ctx.socketEnabled;
+  markDirty();
+  void runCheck();
+}
+
+function toggleSkillFilter() {
+  ctx.skillEnabled = !ctx.skillEnabled;
   markDirty();
   void runCheck();
 }
@@ -963,6 +974,7 @@ window.sarn.onPriceBegin((payload) => {
   ctx.maxs = {};
   ctx.enabledIds = undefined;
   ctx.socketEnabled = false;
+  ctx.skillEnabled = false;
   ctx.exactBase = undefined;
   ctx.mode = 'stats';
   ctx.savedStats = undefined;

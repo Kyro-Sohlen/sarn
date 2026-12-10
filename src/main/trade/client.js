@@ -2249,6 +2249,7 @@ async function priceCheck({
   fracturedOnly = false,
   corruptedOnly = false,
   socketEnabled = false,
+  skillEnabled = false,
   fromOcr = false,
   previewOnly = false,
   maxs = {},
@@ -2756,9 +2757,9 @@ async function priceCheck({
         item.rarity === 'normal' ||
         specialBase ||
         /jewel/i.test(item.itemClass || '') ||
-        // A base's granted skill is part of its identity: Withered Wand is
-        // Chaos Bolt, a different wand base is a different skill.
-        (game === 'poe2' && Array.isArray(item.grantedSkills) && item.grantedSkills.length > 0)
+        // A granted skill is part of the base identity, but only constrain to
+        // the exact base when the user explicitly enables that search.
+        (game === 'poe2' && skillEnabled && Array.isArray(item.grantedSkills) && item.grantedSkills.length > 0)
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot, game);
   const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, game };

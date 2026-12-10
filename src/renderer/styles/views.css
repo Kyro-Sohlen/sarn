@@ -800,6 +800,41 @@
   opacity: 0.45;
 }
 
+.granted-skill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(176, 216, 232, 0.22);
+  background: rgba(176, 216, 232, 0.05);
+  font-size: 11px;
+}
+
+.granted-skill-label {
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 9px;
+}
+
+.granted-skill strong {
+  color: #b0d8e8;
+  font-weight: 600;
+}
+
+.granted-skill-note {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.granted-skill.is-on {
+  border-color: rgba(176, 216, 232, 0.5);
+  background: rgba(176, 216, 232, 0.1);
+}
+
 .inline-ilvl {
   display: inline-flex;
   align-items: center;
