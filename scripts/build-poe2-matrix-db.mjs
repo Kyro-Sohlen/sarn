@@ -75,6 +75,7 @@ const insertGemData = db.prepare('INSERT OR REPLACE INTO poe2_gems(game_id, gem_
 insertGame.run('poe2', 'Path of Exile 2');
 insertMeta.run('schema_version', '3');
 insertMeta.run('game', 'poe2');
+insertMeta.run('data_era', 'pre-1.0');
 insertMeta.run('source_repository', META.source || 'repoe-fork/pob-data');
 insertMeta.run('source_commit', META.commit || '');
 insertMeta.run('source_commit_date', META.commitDate || '');

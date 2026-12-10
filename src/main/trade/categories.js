@@ -119,6 +119,9 @@ const POE2_CATEGORY_BY_CLASS = {
   Boots: 'armour.boots',
   Quivers: 'armour.quiver',
   Shields: 'armour.shield',
+  'Tower Shields': 'armour.shield',
+  'Crest Shields': 'armour.shield',
+  Targes: 'armour.shield',
   Foci: 'armour.focus',
   Bucklers: 'armour.buckler',
   Amulets: 'accessory.amulet',
@@ -152,7 +155,7 @@ const POE2_EQUIPMENT = new Set([
   'Spears', 'Flails', 'Two Hand Swords', 'Two Hand Axes', 'Two Hand Maces',
   'Quarterstaves', 'Talismans', 'Bows', 'Crossbows', 'Wands', 'Sceptres',
   'Staves', 'Fishing Rods', 'Helmets', 'Body Armours', 'Gloves', 'Boots',
-  'Quivers', 'Shields', 'Foci', 'Bucklers'
+  'Quivers', 'Shields', 'Tower Shields', 'Crest Shields', 'Targes', 'Foci', 'Bucklers'
 ]);
 
 function categoryFor(itemClass, visceraSlot, game = 'poe1') {

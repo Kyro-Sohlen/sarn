@@ -19,6 +19,9 @@ const CLASS_LABEL = {
   Ring: 'Rings',
   Sceptre: 'Sceptres',
   Shield: 'Shields',
+  'Tower Shield': 'Tower Shields',
+  'Crest Shield': 'Crest Shields',
+  Targe: 'Targes',
   Staff: 'Staves',
   Tincture: 'Tinctures',
   'Two Handed Axe': 'Two Hand Axes',
@@ -350,13 +353,18 @@ export function manualHtml(ctx) {
   const item = manual.item;
   const variant = unique ? selectedVariant(ctx) : null;
   const variants = unique ? visibleVariants(ctx) : [];
+  const dataNotice =
+    ctx.state?.settings?.gameProfile === 'poe2' &&
+    Date.now() >= Date.parse('2026-12-11T19:00:00Z')
+      ? '<p class="manual-data-notice">PoE2 matrix data is pre-1.0. New 1.0 bases, gems and reworked uniques are missing until the data rebuild; Alt+D can still price items copied from the game.</p>'
+      : '';
   const header = `<div class="manual-header">
     <div>
       <p class="eyebrow">Manual item</p>
       <h2>${unique ? 'Item details' : item ? 'Edit item' : 'Build a unique'}</h2>
     </div>
     <button class="btn btn-ghost" data-manual-back>Back to price</button>
-  </div>`;
+  </div>${dataNotice}`;
 
   if (!unique && !item) {
     return `<div class="manual">${header}<div class="manual-scroll">${searchHtml(manual)}</div></div>`;

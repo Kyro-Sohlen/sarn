@@ -186,8 +186,11 @@ function writeCache(cacheDir, payload, game = 'poe1') {
  */
 async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false, game = 'poe1' } = {}) {
   game = normalizeGame(game);
+  // PoE2 patches change stat ids and texts; never keep a pre-patch stat table
+  // for a week after a content update.
+  const effectiveMaxAge = game === 'poe2' ? Math.min(maxAge, 12 * 60 * 60 * 1000) : maxAge;
   const cached = force ? null : readCache(cacheDir, game);
-  const fresh = cached && Date.now() - cached.fetchedAt < maxAge;
+  const fresh = cached && Date.now() - cached.fetchedAt < effectiveMaxAge;
 
   if (fresh) {
     const index = buildIndex(cached.groups);

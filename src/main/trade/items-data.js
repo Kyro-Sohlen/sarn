@@ -49,13 +49,14 @@ function writeCache(cacheDir, payload, game = 'poe1') {
 }
 
 /** @returns {Promise<{bases: Set<string>, uniques: Set<string>, fetchedAt: number}>} */
-async function loadItems({ cacheDir, force = false, game = 'poe1' } = {}) {
+async function loadItems({ cacheDir, force = false, game = 'poe1', maxAge = MAX_AGE_MS } = {}) {
   game = normalizeGame(game);
+  const effectiveMaxAge = game === 'poe2' ? Math.min(maxAge, 12 * 60 * 60 * 1000) : maxAge;
   const memory = memories[game];
-  if (!force && memory && Date.now() - memory.fetchedAt < MAX_AGE_MS) return memory;
+  if (!force && memory && Date.now() - memory.fetchedAt < effectiveMaxAge) return memory;
 
   const cached = force ? null : readCache(cacheDir, game);
-  if (cached && Date.now() - cached.at < MAX_AGE_MS) {
+  if (cached && Date.now() - cached.at < effectiveMaxAge) {
     memories[game] = build(cached.result, cached.at);
     return memories[game];
   }
