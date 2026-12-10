@@ -391,8 +391,10 @@ function switchToBase() {
   if (ctx.mode !== 'base') ctx.savedStats = Array.isArray(ctx.enabledIds) ? [...ctx.enabledIds] : null;
   ctx.mode = 'base';
   ctx.enabledIds = filters.filter((filter) => filter.fractured).map((filter) => filter.id);
-  ctx.mins = {};
+  const ilvl = ctx.mins && ctx.mins['misc.ilvl'];
+  ctx.mins = Number.isFinite(ilvl) ? { 'misc.ilvl': ilvl } : {};
   ctx.maxs = {};
+  ctx.parts = {};
   ctx.exactBase = true;
   void runCheck();
 }
@@ -401,8 +403,10 @@ function switchToStats() {
   ctx.mode = 'stats';
   ctx.enabledIds = Array.isArray(ctx.savedStats) ? ctx.savedStats : undefined;
   ctx.exactBase = undefined;
-  ctx.mins = {};
+  const ilvl = ctx.mins && ctx.mins['misc.ilvl'];
+  ctx.mins = Number.isFinite(ilvl) ? { 'misc.ilvl': ilvl } : {};
   ctx.maxs = {};
+  ctx.parts = {};
   void runCheck();
 }
 

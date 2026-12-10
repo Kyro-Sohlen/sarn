@@ -35,6 +35,16 @@ test('item level is a miscellaneous filter, not a stat', () => {
   assert.deepEqual(body.query.filters.misc_filters.filters.ilvl, { min: 70, max: 80 });
 });
 
+test('base mode searches the exact base type, not the category', () => {
+  const body = buildQuery(
+    { rarity: 'rare', baseType: 'Opal Wand', tradeBase: 'Opal Wand', itemClass: 'Wands', mods: [] },
+    [],
+    { exactBase: true, category: 'weapon.wand' }
+  );
+  assert.equal(body.query.type, 'Opal Wand');
+  assert.equal(body.query.filters, undefined);
+});
+
 test('normal modifiers keep positive ranges', () => {
   const item = {
     rarity: 'unique',
