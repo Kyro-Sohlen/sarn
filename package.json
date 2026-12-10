@@ -1,7 +1,7 @@
 {
   "name": "sarn",
   "productName": "Sarn",
-  "version": "0.77.38",
+  "version": "0.78.0",
   "private": true,
   "description": "Campaign companion & price lens for Path of Exile 1 & 2",
   "license": "GPL-3.0-only",
@@ -23,7 +23,7 @@
     "dust:test": "node scripts/dust-test.mjs",
     "cluster:test": "node scripts/cluster-test.mjs",
     "warrant:test": "node scripts/warrant-test.mjs",
-    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs",
+    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs test/poe2.test.mjs",
     "data:matrix": "node scripts/build-matrix-db.mjs",
     "data:catalog": "node scripts/build-unique-catalog.mjs",
     "audit:uniques": "node scripts/audit-unique-catalog.mjs",

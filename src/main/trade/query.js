@@ -34,19 +34,23 @@ function buildQuery(
     miscFilters = true,
     fracturedOnly = false,
     corruptedOnly = false,
-    mapBonuses = true
+    mapBonuses = true,
+    game = 'poe1'
   } = {}
 ) {
   const heist = {};
   const misc = {};
   const propertyGroups = { armour: {}, weapon: {}, socket: {} };
+  let typeIlvl = null;
   for (const filter of filters) {
     const miscProperty = /^misc\.([a-z_]+)$/.exec(filter.id);
     if (miscProperty) {
       const value = {};
       if (Number.isFinite(filter.min)) value.min = filter.min;
       if (Number.isFinite(filter.max)) value.max = filter.max;
-      if (Object.keys(value).length) misc[miscProperty[1]] = value;
+      if (!Object.keys(value).length) continue;
+      if (game === 'poe2' && miscProperty[1] === 'ilvl') typeIlvl = value;
+      else misc[miscProperty[1]] = value;
       continue;
     }
     const property = /^(armour|weapon|socket)\.([a-z_]+)$/.exec(filter.id);
@@ -102,9 +106,9 @@ function buildQuery(
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
     if (withBase && tradeBase && !isMap) query.type = tradeBase;
 
-    if (variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
-    else if (variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
-    else if (variantFlag) misc.foulborn_item = { option: 'false' };
+    if (game === 'poe1' && variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
+    else if (game === 'poe1' && variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
+    else if (game === 'poe1' && variantFlag) misc.foulborn_item = { option: 'false' };
   } else if (exactBase && tradeBase) {
     query.type = tradeBase;
   } else if (category) {
@@ -177,6 +181,13 @@ function buildQuery(
     query.filters.misc_filters = { filters: misc };
   }
 
+  if (typeIlvl) {
+    query.filters = query.filters || {};
+    query.filters.type_filters = query.filters.type_filters || { filters: {} };
+    query.filters.type_filters.filters = query.filters.type_filters.filters || {};
+    query.filters.type_filters.filters.ilvl = typeIlvl;
+  }
+
   if (Object.keys(heist).length) {
     query.filters = query.filters || {};
     query.filters.heist_filters = { filters: heist };
@@ -184,8 +195,11 @@ function buildQuery(
 
   for (const [group, groupFilters] of Object.entries(propertyGroups)) {
     if (!Object.keys(groupFilters).length) continue;
+    if (game === 'poe2' && group === 'socket') continue;
     query.filters = query.filters || {};
-    query.filters[`${group}_filters`] = { filters: groupFilters };
+    const groupName = game === 'poe2' && group !== 'socket' ? 'equipment_filters' : `${group}_filters`;
+    query.filters[groupName] = query.filters[groupName] || { filters: {} };
+    Object.assign(query.filters[groupName].filters, groupFilters);
   }
 
   // Corruption is deliberately NOT filtered: it would hide most of the market.
@@ -194,7 +208,10 @@ function buildQuery(
   return { query, sort: { price: 'asc' } };
 }
 
-function tradeUrl(league, searchId) {
+function tradeUrl(league, searchId, game = 'poe1') {
+  if (game === 'poe2') {
+    return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}/${encodeURIComponent(searchId)}`;
+  }
   return `https://www.pathofexile.com/trade/search/${encodeURIComponent(league)}/${encodeURIComponent(searchId)}`;
 }
 

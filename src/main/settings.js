@@ -234,7 +234,11 @@ function save() {
 
 function update(patch) {
   const clean = sanitize(patch);
-  cache = merge(load(), clean);
+  const previous = load();
+  cache = merge(previous, clean);
+
+  // Leagues are per game; never carry a PoE1 league into PoE2 or vice versa.
+  if (previous.gameProfile !== cache.gameProfile) cache.trade.league = '';
 
   // Switching game profile should not leave the other game's log wired up.
   const detected = gameOfPath(cache.clientLogPath);

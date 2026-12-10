@@ -11,6 +11,7 @@
 
 const { request } = require('./http');
 const { resolveIcon, warmIcons } = require('./icon-store');
+const { gameConfig, normalizeGame } = require('./game');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -20,50 +21,57 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const FILE = 'trade-items-poe1.json';
 const STATIC_FILE = 'trade-static-poe1.json';
 
-let memory = null;
-let currencyMemory = null;
+const memories = { poe1: null, poe2: null };
+const currencyMemories = { poe1: null, poe2: null };
 
-function readCache(cacheDir) {
+function cacheName(base, game) {
+  return base.replace('poe1', gameConfig(game).cache);
+}
+
+function readCache(cacheDir, game = 'poe1') {
   if (!cacheDir) return null;
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(cacheDir, FILE), 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(path.join(cacheDir, cacheName(FILE, game)), 'utf8'));
     return raw && Array.isArray(raw.result) ? raw : null;
   } catch {
     return null;
   }
 }
 
-function writeCache(cacheDir, payload) {
+function writeCache(cacheDir, payload, game = 'poe1') {
   if (!cacheDir) return;
   try {
     fs.mkdirSync(cacheDir, { recursive: true });
-    fs.writeFileSync(path.join(cacheDir, FILE), JSON.stringify(payload), 'utf8');
+    fs.writeFileSync(path.join(cacheDir, cacheName(FILE, game)), JSON.stringify(payload), 'utf8');
   } catch {
     /* cache is best effort */
   }
 }
 
 /** @returns {Promise<{bases: Set<string>, uniques: Set<string>, fetchedAt: number}>} */
-async function loadItems({ cacheDir, force = false } = {}) {
+async function loadItems({ cacheDir, force = false, game = 'poe1' } = {}) {
+  game = normalizeGame(game);
+  const memory = memories[game];
   if (!force && memory && Date.now() - memory.fetchedAt < MAX_AGE_MS) return memory;
 
-  const cached = force ? null : readCache(cacheDir);
+  const cached = force ? null : readCache(cacheDir, game);
   if (cached && Date.now() - cached.at < MAX_AGE_MS) {
-    memory = build(cached.result, cached.at);
-    return memory;
+    memories[game] = build(cached.result, cached.at);
+    return memories[game];
   }
 
-  const { json } = await request(ITEMS_URL, { policy: 'data' });
+  const { json } = await request(`${gameConfig(game).data}/items`, { policy: 'data' });
   const result = json.result || [];
-  writeCache(cacheDir, { at: Date.now(), result });
-  memory = build(result, Date.now());
-  return memory;
+  writeCache(cacheDir, { at: Date.now(), result }, game);
+  memories[game] = build(result, Date.now());
+  return memories[game];
 }
 
 function build(groups, fetchedAt) {
   const bases = new Set();
   const uniques = new Set();
   const uniquesByBase = new Map();
+  const baseDisplay = new Map();
   const gemBaseTypes = new Map();
   const gemVariants = new Map();
   const meta = new Map();
@@ -72,6 +80,7 @@ function build(groups, fetchedAt) {
       const type = entry.type || '';
       if (type) {
         bases.add(type);
+        baseDisplay.set(type.toLowerCase(), type);
         if (!meta.has(type.toLowerCase())) {
           meta.set(type.toLowerCase(), { group: group.id, label: group.label || group.id });
         }
@@ -93,7 +102,7 @@ function build(groups, fetchedAt) {
       }
     }
   }
-  return { bases, uniques, uniquesByBase, gemBaseTypes, gemVariants, meta, fetchedAt };
+  return { bases, uniques, uniquesByBase, baseDisplay, gemBaseTypes, gemVariants, meta, fetchedAt };
 }
 
 /**
@@ -140,16 +149,20 @@ function metadataPath(image) {
  * what the bulk exchange endpoint expects ("opalescent-oil", "chaos", "divine"),
  * the icons are what the price list shows. Cached for a day like the item index.
  */
-async function loadStaticData({ cacheDir, force = false } = {}) {
+async function loadStaticData({ cacheDir, force = false, game = 'poe1' } = {}) {
+  game = normalizeGame(game);
+  const currencyMemory = currencyMemories[game];
   if (!force && currencyMemory && Date.now() - currencyMemory.fetchedAt < MAX_AGE_MS) {
     return currencyMemory;
   }
 
   if (!force && cacheDir) {
     try {
-      const cached = JSON.parse(fs.readFileSync(path.join(cacheDir, STATIC_FILE), 'utf8'));
+      const cached = JSON.parse(
+        fs.readFileSync(path.join(cacheDir, cacheName(STATIC_FILE, game)), 'utf8')
+      );
       if (cached && cached.icons && cached.images && cached.ids && cached.meta && cached.names && Date.now() - cached.at < MAX_AGE_MS) {
-        currencyMemory = {
+        currencyMemories[game] = {
           fetchedAt: cached.at,
           icons: cached.icons,
           images: cached.images || {},
@@ -157,15 +170,15 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
           names: cached.names || {},
           meta: cached.meta || {}
         };
-        setImmediate(() => warmStaticIcons({ cacheDir }).catch(() => {}));
-        return currencyMemory;
+        setImmediate(() => warmStaticIcons({ cacheDir, game }).catch(() => {}));
+        return currencyMemories[game];
       }
     } catch {
       /* no cache */
     }
   }
 
-  const { json } = await request(STATIC_URL, { policy: 'data' });
+  const { json } = await request(`${gameConfig(game).data}/static`, { policy: 'data' });
   const icons = {};
   const images = {};
   const ids = {};
@@ -187,13 +200,13 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
     }
   }
 
-  currencyMemory = { fetchedAt: Date.now(), icons, images, ids, names, meta };
-  setImmediate(() => warmStaticIcons({ cacheDir }).catch(() => {}));
+  currencyMemories[game] = { fetchedAt: Date.now(), icons, images, ids, names, meta };
+  setImmediate(() => warmStaticIcons({ cacheDir, game }).catch(() => {}));
   if (cacheDir) {
     try {
       fs.mkdirSync(cacheDir, { recursive: true });
       fs.writeFileSync(
-        path.join(cacheDir, STATIC_FILE),
+        path.join(cacheDir, cacheName(STATIC_FILE, game)),
         JSON.stringify({ at: Date.now(), icons, images, ids, names, meta }),
         'utf8'
       );
@@ -201,7 +214,7 @@ async function loadStaticData({ cacheDir, force = false } = {}) {
       /* cache is best effort */
     }
   }
-  return currencyMemory;
+  return currencyMemories[game];
 }
 
 async function loadCurrencyIcons(options = {}) {
@@ -218,7 +231,7 @@ const WARM_ICONS = !process.argv.includes('--smoke');
 
 function warmStaticIcons(options = {}) {
   if (!WARM_ICONS) return Promise.resolve(0);
-  const data = currencyMemory;
+  const data = currencyMemories[normalizeGame(options.game)];
   if (!data) return Promise.resolve(0);
   const entries = Object.entries(data.images || {}).map(([id, image]) => ({ id, image }));
   return warmIcons(entries, options).catch(() => 0);

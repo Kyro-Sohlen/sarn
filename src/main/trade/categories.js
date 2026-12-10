@@ -94,8 +94,66 @@ function normalizeClass(itemClass) {
   return CLASS_ALIASES[itemClass] || itemClass;
 }
 
-function categoryFor(itemClass, visceraSlot) {
+const POE2_CATEGORY_BY_CLASS = {
+  Claws: 'weapon.claw',
+  Daggers: 'weapon.dagger',
+  'One Hand Swords': 'weapon.onesword',
+  'One Hand Axes': 'weapon.oneaxe',
+  'One Hand Maces': 'weapon.onemace',
+  Spears: 'weapon.spear',
+  Flails: 'weapon.flail',
+  'Two Hand Swords': 'weapon.twosword',
+  'Two Hand Axes': 'weapon.twoaxe',
+  'Two Hand Maces': 'weapon.twomace',
+  Quarterstaves: 'weapon.warstaff',
+  Talismans: 'weapon.talisman',
+  Bows: 'weapon.bow',
+  Crossbows: 'weapon.crossbow',
+  Wands: 'weapon.wand',
+  Sceptres: 'weapon.sceptre',
+  Staves: 'weapon.staff',
+  'Fishing Rods': 'weapon.rod',
+  Helmets: 'armour.helmet',
+  'Body Armours': 'armour.chest',
+  Gloves: 'armour.gloves',
+  Boots: 'armour.boots',
+  Quivers: 'armour.quiver',
+  Shields: 'armour.shield',
+  Foci: 'armour.focus',
+  Bucklers: 'armour.buckler',
+  Amulets: 'accessory.amulet',
+  Belts: 'accessory.belt',
+  Rings: 'accessory.ring',
+  Jewels: 'jewel',
+  'Life Flasks': 'flask.life',
+  'Mana Flasks': 'flask.mana',
+  Charms: 'flask.charm',
+  Waystones: 'map.waystone',
+  Tablets: 'map.tablet',
+  'Map Fragments': 'map.fragment',
+  Logbooks: 'map.logbook',
+  Breachstones: 'map.breachstone',
+  Baryas: 'map.barya',
+  'Pinnacle Keys': 'map.bosskey',
+  'Ultimatum Keys': 'map.ultimatum',
+  'Sanctum Relics': 'sanctum.relic',
+  'Skill Gems': 'gem.activegem',
+  'Support Gems': 'gem.supportgem',
+  'Meta Gems': 'gem.metagem',
+  'Divination Cards': 'card'
+};
+
+const POE2_EQUIPMENT = new Set([
+  'Claws', 'Daggers', 'One Hand Swords', 'One Hand Axes', 'One Hand Maces',
+  'Spears', 'Flails', 'Two Hand Swords', 'Two Hand Axes', 'Two Hand Maces',
+  'Quarterstaves', 'Talismans', 'Bows', 'Crossbows', 'Wands', 'Sceptres',
+  'Staves', 'Fishing Rods', 'Helmets', 'Body Armours', 'Gloves', 'Boots',
+  'Quivers', 'Shields', 'Foci', 'Bucklers'
+]);
+
+function categoryFor(itemClass, visceraSlot, game = 'poe1') {
   const normalized = normalizeClass(itemClass);
+  if (game === 'poe2') return POE2_CATEGORY_BY_CLASS[normalized] || null;
   if (normalized === 'Viscera') return VISCERA_CATEGORY[visceraSlot] || 'viscera';
   return CATEGORY_BY_CLASS[normalized] || null;
 }
@@ -129,14 +187,18 @@ const EQUIPMENT_CLASSES = new Set([
   'Fishing Rods'
 ]);
 
-function isEquipment(itemClass) {
-  return EQUIPMENT_CLASSES.has(normalizeClass(itemClass));
+function isEquipment(itemClass, game = 'poe1') {
+  const normalized = normalizeClass(itemClass);
+  if (game === 'poe2') return POE2_EQUIPMENT.has(normalized);
+  return EQUIPMENT_CLASSES.has(normalized);
 }
 
 module.exports = {
   categoryFor,
   isEquipment,
   normalizeClass,
+  POE2_CATEGORY_BY_CLASS,
+  POE2_EQUIPMENT,
   CATEGORY_BY_CLASS,
   EQUIPMENT_CLASSES,
   VISCERA_CATEGORY

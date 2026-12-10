@@ -27,6 +27,7 @@ const { loadItems, baseFromName, loadCurrencyIcons, loadStaticData, currencyIdFo
 const { ninjaPrice } = require('./ninja');
 const { getCachedUniqueLayout, applyLayout } = require('./unique-layouts');
 const { getEngine: getMatrixEngine, normalizeStat } = require('../data/matrix/engine');
+const { gameConfig, normalizeGame } = require('./game');
 
 const LEAGUES_URL = 'https://www.pathofexile.com/api/trade/data/leagues';
 const FETCH_BATCH = 10;
@@ -42,7 +43,7 @@ function clampListingLimit(value) {
 const SEARCH_POLICY = 'search';
 const FETCH_POLICY = 'fetch';
 
-let leaguesCache = null;
+let leaguesCache = { poe1: null, poe2: null };
 
 const SEARCH_TTL_MS = 300_000;
 const searchCache = new TtlCache({ ttlMs: SEARCH_TTL_MS });
@@ -63,7 +64,7 @@ function unsupportedKind(item) {
 }
 
 /** Defence/weapon properties are trade filters, not stat ids. */
-function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = false } = {}) {
+function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = false, game = 'poe1' } = {}) {
   const rows = [];
   const add = (
     id,
@@ -123,9 +124,9 @@ function propertyFilterRows(item, { enabledIds, mins = {}, maxs = {}, ocr = fals
 
   // Links only matter where a five- or six-link is possible. A one-hand weapon,
   // gloves, helmet or boots cannot produce that market; the row is just noise.
-  const baseInfo = poeDb.baseInfo(item.baseType);
+  const baseInfo = game === 'poe1' ? poeDb.baseInfo(item.baseType) : null;
   const socketLimit = Number.isFinite(baseInfo?.socketLimit) ? baseInfo.socketLimit : null;
-  const linkEligible = socketLimit !== null ? socketLimit >= 5 : item.links >= 5;
+  const linkEligible = game === 'poe1' && (socketLimit !== null ? socketLimit >= 5 : item.links >= 5);
   if (item.links > 0 && linkEligible) {
     add('socket.links', 'Links', item.links, item.links >= 5, {
       factor: 1,
@@ -530,12 +531,13 @@ function saveBaseIconStore(store) {
  * only other bases, so look up the exact base once and cache the icon forever.
  * Unique items are deliberately excluded: their art comes from the unique name.
  */
-async function resolveBaseIcon(item, { league, cacheDir } = {}) {
+async function resolveBaseIcon(item, { league, cacheDir, game = 'poe1' } = {}) {
+  game = normalizeGame(game);
   const rarity = String(item.rarity || '').toLowerCase();
   const base = String(item.baseType || '').trim();
   if (!base || !league || rarity === 'unique') return null;
 
-  const key = `${league}|${base.toLowerCase()}`;
+  const key = `${game}|${league}|${base.toLowerCase()}`;
   const store = baseIconStore(cacheDir);
   if (store.icons[key]) return store.icons[key];
 
@@ -549,14 +551,14 @@ async function resolveBaseIcon(item, { league, cacheDir } = {}) {
       sort: { price: 'asc' }
     };
     const { json: search } = await request(
-      `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+      `${gameConfig(game).search}/${encodeURIComponent(league)}`,
       { method: 'POST', body, policy: SEARCH_POLICY }
     );
     const ids = (search.result || []).slice(0, 10);
     if (!ids.length) return null;
 
     const { json: fetched } = await request(
-      `https://www.pathofexile.com/api/trade/fetch/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+      `${gameConfig(game).fetch}/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
       { policy: FETCH_POLICY }
     );
     const candidates = (fetched.result || [])
@@ -768,22 +770,24 @@ function augmentUniquePropertyBounds(filters, entries, mins = {}, maxs = {}, wan
   }
 }
 
-async function getLeagues() {
-  if (leaguesCache && Date.now() - leaguesCache.at < 60 * 60 * 1000) return leaguesCache.list;
-  const { json } = await request(LEAGUES_URL, { policy: 'leagues' });
+async function getLeagues(game = 'poe1') {
+  game = normalizeGame(game);
+  const cached = leaguesCache[game];
+  if (cached && Date.now() - cached.at < 60 * 60 * 1000) return cached.list;
+  const { json } = await request(`${gameConfig(game).data}/leagues`, { policy: 'leagues' });
 
-  // The endpoint lists every platform realm (pc, xbox, sony), so the same league
-  // appears three times. Keep the PC realm and de-duplicate by id.
   const seen = new Set();
   const list = [];
   for (const league of json.result || []) {
-    if (league.realm && league.realm !== 'pc') continue;
+    // PoE2 leagues report their own realm; PoE1 reports pc/xbox/sony.
+    if (game === 'poe1' && league.realm && league.realm !== 'pc') continue;
+    if (game === 'poe2' && league.realm && league.realm !== 'poe2') continue;
     if (!league.id || seen.has(league.id)) continue;
     seen.add(league.id);
-    list.push({ id: league.id, text: league.text || league.id, realm: league.realm || 'pc' });
+    list.push({ id: league.id, text: league.text || league.id, realm: league.realm || (game === 'poe2' ? 'poe2' : 'pc') });
   }
 
-  leaguesCache = { at: Date.now(), list };
+  leaguesCache[game] = { at: Date.now(), list };
   return list;
 }
 
@@ -794,9 +798,10 @@ function pickDefaultLeague(list) {
   return (softcore[0] || list[0] || { id: 'Standard' }).id;
 }
 
-async function resolveLeague(preferred) {
+async function resolveLeague(preferred, game = 'poe1') {
+  game = normalizeGame(game);
   try {
-    const list = await getLeagues();
+    const list = await getLeagues(game);
     if (preferred && list.some((league) => league.id === preferred)) return preferred;
     return pickDefaultLeague(list);
   } catch (error) {
@@ -810,15 +815,17 @@ async function resolveLeague(preferred) {
  * site has no stable per-listing URL, so this is the closest one-click view:
  * a query that should contain that listing (and only matching rolls).
  */
-async function listingSearchUrl(listing, { league, cacheDir } = {}) {
-  const stats = await loadStats({ cacheDir });
-  const baseInfo = poeDb.baseInfo(listing.baseType || listing.typeLine);
+async function listingSearchUrl(listing, { league, cacheDir, game = 'poe1' } = {}) {
+  game = normalizeGame(game);
+  const stats = await loadStats({ cacheDir, game });
+  const baseInfo = game === 'poe1' ? poeDb.baseInfo(listing.baseType || listing.typeLine) : null;
   const item = {
     itemClass: normalizeClass(listing.itemClass || baseInfo?.type || ''),
     rarity: listing.rarity || 'rare',
     baseType: listing.baseType || listing.typeLine,
     name: listing.name || '',
-    tradeBase: listing.baseType || listing.typeLine
+    tradeBase: listing.baseType || listing.typeLine,
+    game
   };
   const filters = [];
   const seen = new Set();
@@ -836,7 +843,7 @@ async function listingSearchUrl(listing, { league, cacheDir } = {}) {
       },
       stats.index,
       type,
-      { preferLocal: isEquipment(item.itemClass) }
+      { preferLocal: isEquipment(item.itemClass, game), game }
     );
     if (!resolved) continue;
     let id = resolved.id;
@@ -863,9 +870,10 @@ async function listingSearchUrl(listing, { league, cacheDir } = {}) {
   if (item.rarity === 'unique' && item.name) query.name = item.name;
   if (!query.type) throw new Error('This listing has no base type to search.');
   const search = await runSearch(item, [], league, null, {
-    body: { query, sort: { price: 'asc' } }
+    body: { query, sort: { price: 'asc' } },
+    game
   });
-  return tradeUrl(league, search.id);
+  return tradeUrl(league, search.id, game);
 }
 
 /* ---------------- listings ---------------- */
@@ -1466,17 +1474,18 @@ function widenSteps(item, active) {
 /* ---------------- search ---------------- */
 
 async function runSearch(item, specs, league, category, options = {}) {
+  const game = normalizeGame(options.game || item.game);
   const body = options.body || buildQuery(item, specs, { category, ...options });
   lastBody = body;
 
-  const key = TtlCache.key('search', league, body);
+  const key = TtlCache.key('search', game, league, body);
   const cached = searchCache.get(key);
   if (cached) return { ...cached, __cached: true };
 
   let json;
   try {
     ({ json } = await request(
-      `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+      `${gameConfig(game).search}/${encodeURIComponent(league)}`,
       { method: 'POST', body, policy: SEARCH_POLICY }
     ));
   } catch (error) {
@@ -1864,17 +1873,18 @@ async function priceCurrency(item, { league, cacheDir, onProgress = () => {} } =
  * than by stat filters (gems, maps). Both use the same limiter, cache and listing
  * mapping as normal checks.
  */
-async function fetchListingResults(ids, queryId) {
+async function fetchListingResults(ids, queryId, game = 'poe1') {
+  game = normalizeGame(game);
   const entries = [];
   let allCached = true;
   for (let offset = 0; offset < ids.length; offset += FETCH_BATCH) {
     const chunk = ids.slice(offset, offset + FETCH_BATCH);
-    const key = TtlCache.key('fetch', queryId, chunk);
+    const key = TtlCache.key('fetch', game, queryId, chunk);
     let fetched = fetchCache.get(key);
     if (!fetched) {
       allCached = false;
       const { json } = await request(
-        `https://www.pathofexile.com/api/trade/fetch/${chunk.join(',')}?query=${encodeURIComponent(queryId)}`,
+        `${gameConfig(game).fetch}/${chunk.join(',')}?query=${encodeURIComponent(queryId)}`,
         { policy: FETCH_POLICY }
       );
       fetched = fetchCache.set(key, json);
@@ -1884,9 +1894,11 @@ async function fetchListingResults(ids, queryId) {
   return { entries, cached: allCached };
 }
 
-async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
+async function priceWithBody(item, { body, meta = {}, league, cacheDir, game = 'poe1', onProgress = () => {}, listingLimit = LISTING_DEFAULT } = {}) {
+  game = normalizeGame(game);
   const base = {
     ok: true,
+    game,
     item,
     league,
     category: 'item',
@@ -1929,7 +1941,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
   onProgress('search');
   let search;
   try {
-    search = await runSearch(item, [], league, null, { body });
+    search = await runSearch(item, [], league, null, { body, game });
   } catch (error) {
     if (error.code === 'rate-limited') {
       return {
@@ -1948,7 +1960,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
   const result = {
     ...base,
     total: typeof search.total === 'number' ? search.total : 0,
-    url: tradeUrl(league, search.id),
+    url: tradeUrl(league, search.id, game),
     listingLimit: limit,
     canLoadMore: (search.result || []).length > limit && limit < LISTING_MAX,
     nextListingCount: Math.min(FETCH_BATCH, LISTING_MAX - limit)
@@ -1960,7 +1972,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
   onProgress('fetch');
   let fetched;
   try {
-    fetched = await fetchListingResults(ids, search.id);
+    fetched = await fetchListingResults(ids, search.id, game);
   } catch (error) {
     if (error.code === 'rate-limited') {
       return {
@@ -1976,7 +1988,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
 
   const listings = fetched.entries.map((entry) => mapListing(entry, new Map())).filter(Boolean);
   try {
-    const icons = await loadCurrencyIcons({ cacheDir });
+    const icons = await loadCurrencyIcons({ cacheDir, game });
     for (const listing of listings) {
       listing.price.icon = icons[listing.price.currency] || null;
     }
@@ -1985,7 +1997,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, onProgre
   }
 
   const presentation = listingPresentation(listings, item);
-  const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
+  const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir, game }));
   return {
     ...result,
     cached: Boolean(search.__cached),
@@ -2139,6 +2151,7 @@ async function priceCheck({
   itemText,
   league,
   cacheDir,
+  game = 'poe1',
   onProgress = () => {},
   enabledIds,
   widenLevel = 0,
@@ -2152,16 +2165,24 @@ async function priceCheck({
   listingLimit = LISTING_DEFAULT,
   onParsed = () => {}
 }) {
+  game = normalizeGame(game);
   const parsed = parseItem(itemText);
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
+  item.game = game;
+  // Currency and the PoE1 gem pipeline use different trade APIs and item models.
+  // PoE2 support starts with equipment; do not run them through PoE1 paths.
+  if (game === 'poe2' && (item.rarity === 'gem' || shouldPriceAsCurrency(item))) {
+    return { ok: false, reason: 'unsupported-kind', item, kind: 'poe2-unsupported' };
+  }
+
   // GGG does not have a trade base called "Vestigial Astral Plate"; the type is
   // Astral Plate and the variant is a modifier flag. Keep the display name but
   // query the real base.
   const variantBase = /^(?:Vestigial|Foulborn)\s+(.+)$/i.exec(String(item.baseType || '').trim());
   const lookupBase = variantBase ? variantBase[1] : item.baseType;
-  const baseInfo = poeDb.baseInfo(lookupBase);
+  const baseInfo = game === 'poe1' ? poeDb.baseInfo(lookupBase) : null;
   if (baseInfo) {
     item.tradeBase = baseInfo.name;
     item.baseClass = baseInfo.type || null;
@@ -2187,19 +2208,22 @@ async function priceCheck({
   // Local SQLite matrix: base, unique candidates and exact stat domains, before
   // any trade request. Recognition only attaches metadata; parsed mods stay.
   let matrixRecognition = null;
-  try {
-    matrixRecognition = getMatrixEngine().recognize(item);
-    if (matrixRecognition.selectedUnique && !item.variant) {
-      item.identifiedByStats = matrixRecognition.selectedUnique.name;
-      item.name = matrixRecognition.selectedUnique.name;
+  if (game === 'poe1') {
+    try {
+      matrixRecognition = getMatrixEngine().recognize(item);
+      if (matrixRecognition.selectedUnique && !item.variant) {
+        item.identifiedByStats = matrixRecognition.selectedUnique.name;
+        item.name = matrixRecognition.selectedUnique.name;
+      }
+      item.matrixBase = matrixRecognition.base
+        ? { name: matrixRecognition.base.name, class: matrixRecognition.base.class }
+        : null;
+    } catch {
+      matrixRecognition = null;
     }
-    item.matrixBase = matrixRecognition.base
-      ? { name: matrixRecognition.base.name, class: matrixRecognition.base.class }
-      : null;
-  } catch {
-    matrixRecognition = null;
   }
   if (
+    game === 'poe1' &&
     item.rarity === 'unique' &&
     !item.unidentified &&
     !item.variant &&
@@ -2215,7 +2239,7 @@ async function priceCheck({
   // Authoritative unique layout: names/bases are fixed, but OCR cannot tell an
   // implicit from a gem-support line. The cached layout supplies the real stat ids
   // and domains; OCR only supplies rolls.
-  if (item.rarity === 'unique' && item.name && !item.unidentified) {
+  if (game === 'poe1' && item.rarity === 'unique' && item.name && !item.unidentified) {
     // Some uniques share a name/base but swap one mod by variant (Replica
     // Dragonfang's Flight gem, Watcher's Eye aura). A cached single layout must
     // not overwrite the actual variant; those items use their parsed mods.
@@ -2254,7 +2278,7 @@ async function priceCheck({
       }
     }
   }
-  if (item.rarity === 'unique' && !item.variant) {
+  if (game === 'poe1' && item.rarity === 'unique' && !item.variant) {
     if (/^Vestigial\s/i.test(item.baseType || '')) item.variant = 'vestigial';
     else if (/^Foulborn\s/i.test(item.baseType || '')) item.variant = 'foulborn';
   }
@@ -2298,12 +2322,12 @@ async function priceCheck({
       mod.label = domains[0];
     }
   }
-  const dust = item.rarity === 'unique' ? uniqueDust(item) : null;
-  const dustUnknown = item.rarity === 'unique' && !Number.isFinite(item.itemLevel);
+  const dust = game === 'poe1' && item.rarity === 'unique' ? uniqueDust(item) : null;
+  const dustUnknown = game === 'poe1' && item.rarity === 'unique' && !Number.isFinite(item.itemLevel);
   // Mercenary Warrants print "Item Class: Map Fragments", but they are searched as
   // items (skill/support filters), not bulk currency. Check this before the fragment
   // routing below, which would otherwise swallow every warrant.
-  const isWarrant = isMercenaryWarrant(item);
+  const isWarrant = game === 'poe1' && isMercenaryWarrant(item);
   if (item.rarity === 'gem') {
     return priceGem(item, {
       league,
@@ -2316,7 +2340,7 @@ async function priceCheck({
       corruptedOnly
     });
   }
-  if (/^wombgifts$/i.test(item.itemClass || '')) {
+  if (game === 'poe1' && /^wombgifts$/i.test(item.itemClass || '')) {
     return priceWombgift(item, { league, cacheDir, onProgress, listingLimit });
   }
   // Maps go through the stat pipeline like any other item: their mods are the price.
@@ -2339,9 +2363,9 @@ async function priceCheck({
 
   onProgress('stats');
   debugDir = cacheDir || null;
-  const stats = await loadStats({ cacheDir });
+  const stats = await loadStats({ cacheDir, game });
 
-  if (isClusterJewel(item)) {
+  if (game === 'poe1' && isClusterJewel(item)) {
     const plan = buildClusterPlan(item, stats, {
       enabledIds,
       mins,
@@ -2367,7 +2391,7 @@ async function priceCheck({
   // line that is not a base at all. Resolve the real base from GGG's item list.
   if (item.rarity === 'magic' || item.rarity === 'rare') {
     try {
-      const items = await loadItems({ cacheDir });
+      const items = await loadItems({ cacheDir, game });
       if (!items.bases.has(item.baseType)) {
         const resolved = baseFromName(item.name, items.bases) || baseFromName(item.baseType, items.bases);
         if (resolved) item.baseType = resolved;
@@ -2380,11 +2404,12 @@ async function priceCheck({
   // A Mercenary Warrant has no affixes at all: its skills and support gems are the
   // only meaningful lines, so skip the affix pipeline entirely for it.
   const fixedConditionalUnique =
-    (matrixRecognition?.selectedUnique && matrixRecognition.unique?.fixed === true) ||
-    (item.rarity === 'unique' &&
-      item.mods.length > 0 &&
-      item.mods.some((mod) => mod.condition) &&
-      item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1)));
+    game === 'poe1' &&
+    ((matrixRecognition?.selectedUnique && matrixRecognition.unique?.fixed === true) ||
+      (item.rarity === 'unique' &&
+        item.mods.length > 0 &&
+        item.mods.some((mod) => mod.condition) &&
+        item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1))));
   if (fixedConditionalUnique) item.fixedMods = true;
 
   // A unique mod that never varies is always present on every copy. Keep it
@@ -2461,7 +2486,7 @@ async function priceCheck({
             /gloves|boots|helmet|body|armour|quiver/i.test(item.itemClass || '') &&
             /Attack Speed|Cast Speed/i.test(effective.text);
           const preferLocal =
-            isEquipment(item.itemClass) &&
+            isEquipment(item.itemClass, game) &&
             (effective.type === 'explicit' || effective.type === 'implicit') &&
             !localSpeedOnArmour;
 
@@ -2486,6 +2511,7 @@ async function priceCheck({
               ? null
               : resolveMod(effective, stats.index, effective.type, {
                   preferLocal,
+                  game,
                   ocr: fromOcr,
                   fuzzyPool: ocrFuzzyPool
                 })
@@ -2510,7 +2536,7 @@ async function priceCheck({
 
   const fixedTexts = new Set();
   const grouped = groupFilters(resolutions, stats, {
-    pseudo: item.rarity !== 'unique',
+    pseudo: game === 'poe1' && item.rarity !== 'unique',
     fixedTexts
   });
   const heistGroups = blueprintGroups(item);
@@ -2570,9 +2596,9 @@ async function priceCheck({
     : exactBase === undefined
       ? item.rarity === 'magic' || item.rarity === 'normal' || specialBase || /jewel/i.test(item.itemClass || '')
       : Boolean(exactBase);
-  const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot);
-  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly };
-  const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs, ocr: fromOcr });
+  const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot, game);
+  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, game };
+  const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs, ocr: fromOcr, game });
   const specs = [
     ...(Number.isFinite(mins['misc.ilvl'])
       ? [{ id: 'misc.ilvl', min: Math.round(mins['misc.ilvl']), max: Number.isFinite(maxs['misc.ilvl']) ? Math.round(maxs['misc.ilvl']) : null }]
@@ -2846,7 +2872,7 @@ async function priceCheck({
 
   const usedIds = new Set((chosen.mods || []).map((group) => group.id));
   const appliedIds = new Set(appliedSpecs.map((spec) => spec.id));
-  const url = tradeUrl(league, search.id);
+  const url = tradeUrl(league, search.id, game);
 
   // Only the filters that actually ran stay ticked, and explicit values win.
   // The first unique OCR pass deliberately searches name/base only; keep those
@@ -2910,7 +2936,7 @@ async function priceCheck({
   onProgress('fetch');
   let fetched;
   try {
-    fetched = await fetchListingResults(ids, search.id);
+    fetched = await fetchListingResults(ids, search.id, game);
   } catch (error) {
     if (error.code === 'rate-limited') return rateLimitPreview(error);
     throw error;

@@ -12,23 +12,46 @@ public class SarnForeground {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
 }
 "@
+function SarnGame([string]$n) {
+  if ($n -match 'Launcher|CrashHandler') { return '' }
+  if ($n -match '^PathOfExile2') { return 'poe2' }
+  if ($n -match '^PathOfExile') { return 'poe1' }
+  return ''
+}
 while ($true) {
   $handle = [SarnForeground]::GetForegroundWindow()
   $procId = [uint32]0
   [void][SarnForeground]::GetWindowThreadProcessId($handle, [ref]$procId)
   $name = ''
   try { $name = (Get-Process -Id $procId -ErrorAction Stop).ProcessName } catch {}
-  $procs = @(Get-Process -Name 'PathOfExile*' -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -notmatch 'Launcher' })
+  $procs = @(Get-Process -Name 'PathOfExile*' -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -notmatch 'Launcher|CrashHandler' })
   $running = $procs.Count -gt 0
-  $focused = $running -and ($name -match '^PathOfExile') -and ($name -notmatch 'Launcher')
-  Write-Output ("{0}|{1}" -f [int]$running, [int]$focused)
+  $focusGame = SarnGame $name
+  $focused = $running -and [bool]$focusGame
+  $runningGames = @($procs | ForEach-Object { SarnGame $_.ProcessName } | Where-Object { $_ } | Select-Object -Unique)
+  $game = if ($running) { $focusGame } else { '' }
+  if (-not $game -and $runningGames.Count -eq 1) { $game = $runningGames[0] }
+  Write-Output ("{0}|{1}|{2}" -f [int]$running, [int]$focused, $game)
   Start-Sleep -Milliseconds 800
 }
 `;
 
 /**
- * Persistent foreground watcher: emits { running, focused } when either changes.
- * Returns a stop function.
+ * Which game a process belongs to. Kept in JS so the detection rules are
+ * testable; the PowerShell watcher mirrors them.
+ */
+function gameForProcess(processName) {
+  const name = String(processName || '');
+  if (/Launcher|CrashHandler/i.test(name)) return '';
+  if (/^PathOfExile2/i.test(name)) return 'poe2';
+  if (/^PathOfExile/i.test(name)) return 'poe1';
+  return '';
+}
+
+/**
+ * Persistent foreground watcher: emits { running, focused, game } when any
+ * changes. The game is whichever client has focus, or the only running client
+ * when Sarn itself has focus. Returns a stop function.
  */
 function startGameWatch(onChange) {
   let stopped = false;
@@ -47,29 +70,33 @@ function startGameWatch(onChange) {
         { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }
       );
     } catch {
-      onChange({ running: false, focused: false });
+      onChange({ running: false, focused: false, game: '' });
       return;
     }
 
     lines = readline.createInterface({ input: child.stdout });
     lines.on('line', (line) => {
-      const match = /^([01])\|([01])$/.exec(line.trim());
+      const match = /^([01])\|([01])\|(poe1|poe2)?$/.exec(line.trim());
       if (!match) return;
-      const state = { running: match[1] === '1', focused: match[2] === '1' };
-      const key = `${Number(state.running)}${Number(state.focused)}`;
+      const state = {
+        running: match[1] === '1',
+        focused: match[2] === '1',
+        game: match[3] || ''
+      };
+      const key = `${Number(state.running)}${Number(state.focused)}${state.game}`;
       if (key === last) return;
       last = key;
       onChange(state);
     });
 
     child.on('error', () => {
-      if (!stopped) onChange({ running: false, focused: false });
+      if (!stopped) onChange({ running: false, focused: false, game: '' });
     });
     child.on('exit', () => {
       if (stopped) return;
       // The helper should not take the overlay down with it; restart after a beat.
       lines?.close();
-      onChange({ running: false, focused: false });
+      onChange({ running: false, focused: false, game: '' });
       restartTimer = setTimeout(launch, 1500);
     });
   };
@@ -84,4 +111,4 @@ function startGameWatch(onChange) {
   };
 }
 
-module.exports = { startGameWatch };
+module.exports = { startGameWatch, gameForProcess };

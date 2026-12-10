@@ -204,6 +204,11 @@
   border-color: var(--stroke);
 }
 
+.popup-actions .chip-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .popup-actions .chip-btn::after {
   content: '▾';
   margin-left: 5px;

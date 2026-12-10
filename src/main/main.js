@@ -119,6 +119,22 @@ function broadcast() {
   }
 }
 
+/**
+ * The running game owns the profile. Switching clears the other game's league,
+ * reloads its campaign and Client.txt, and closes any price result from the old
+ * game so the two cannot visually mix.
+ */
+function adoptDetectedGame(game) {
+  if (game !== 'poe1' && game !== 'poe2') return;
+  if (settingsStore.get().gameProfile === game) return;
+  settingsStore.update({ gameProfile: game });
+  registerHotkeys();
+  campaignService?.restartIfNeeded();
+  if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) closePrice();
+  broadcast();
+  writeHotkeyDebug({ event: 'game-profile-auto', game });
+}
+
 function reportRendererError(payload) {
   const entry = { at: new Date().toISOString(), ...payload };
   rendererErrors.push(entry);
@@ -927,10 +943,13 @@ async function start() {
     stopGameWatch = startGameWatch((status) => {
       gameRunning = status.running;
       gameFocused = status.focused;
+      if (status.game) adoptDetectedGame(status.game);
       writeHotkeyDebug({
         event: 'game-focus',
         running: gameRunning,
-        focused: gameFocused
+        focused: gameFocused,
+        game: status.game || null,
+        profile: settingsStore.get().gameProfile
       });
       updateTray(status, { onOpen: showCompanion, onExit: () => app.quit() });
 

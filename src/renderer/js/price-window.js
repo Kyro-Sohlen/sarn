@@ -104,6 +104,10 @@ function draw() {
   const scroller = root.querySelector('.price-scroll');
   const scroll = scroller ? scroller.scrollTop : 0;
   leagueChip.textContent = currentLeague() || '—';
+  if (manualButton) {
+    manualButton.disabled = false;
+    manualButton.title = 'Build an item manually';
+  }
   manualButton.classList.toggle('is-active', ctx.manualOpen);
   if (ctx.manualOpen) {
     root.innerHTML = manualHtml(ctx);
@@ -975,6 +979,17 @@ window.sarn.onPriceBegin((payload) => {
     }
   });
 });window.sarn.onState((state) => {
+  const previousGame = ctx.state && ctx.state.settings && ctx.state.settings.gameProfile;
+  const nextGame = state && state.settings && state.settings.gameProfile;
+  if (previousGame && nextGame && previousGame !== nextGame) {
+    leagueListPromise = null;
+    ctx.league = '';
+    ctx.manualOpen = false;
+    ctx.manual = null;
+    ctx.trade = null;
+    ctx.tradeStatus = 'idle';
+    ctx.lastItemText = '';
+  }
   ctx.state = state;
   draw();
 });

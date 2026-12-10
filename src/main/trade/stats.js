@@ -14,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { request } = require('./http');
+const { gameConfig, normalizeGame } = require('./game');
 
 const STATS_URL = 'https://www.pathofexile.com/api/trade/data/stats';
 const CACHE_FILE = 'trade-stats-poe1.json';
@@ -155,13 +156,13 @@ function buildIndex(groups) {
   return { byText, byId, mercenary: buildMercenaryIndex(groups) };
 }
 
-function cachePath(cacheDir) {
-  return path.join(cacheDir, CACHE_FILE);
+function cachePath(cacheDir, game = 'poe1') {
+  return path.join(cacheDir, `trade-stats-${gameConfig(game).cache}.json`);
 }
 
-function readCache(cacheDir) {
+function readCache(cacheDir, game = 'poe1') {
   try {
-    const file = cachePath(cacheDir);
+    const file = cachePath(cacheDir, game);
     if (!fs.existsSync(file)) return null;
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!parsed || !Array.isArray(parsed.groups)) return null;
@@ -171,20 +172,21 @@ function readCache(cacheDir) {
   }
 }
 
-function writeCache(cacheDir, payload) {
+function writeCache(cacheDir, payload, game = 'poe1') {
   try {
     fs.mkdirSync(cacheDir, { recursive: true });
-    fs.writeFileSync(cachePath(cacheDir), JSON.stringify(payload), 'utf8');
+    fs.writeFileSync(cachePath(cacheDir, game), JSON.stringify(payload), 'utf8');
   } catch (error) {
     console.warn('[sarn] could not cache trade stats:', error.message);
   }
 }
 
 /**
- * @returns {Promise<{groups: object[], fetchedAt: number, index: Map, count: number, fromCache: boolean}>}
+ * @returns {Promise<{groups: object[], fetchedAt: number, index: Map, count: number, fromCache: boolean, game: string}>}
  */
-async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) {
-  const cached = force ? null : readCache(cacheDir);
+async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false, game = 'poe1' } = {}) {
+  game = normalizeGame(game);
+  const cached = force ? null : readCache(cacheDir, game);
   const fresh = cached && Date.now() - cached.fetchedAt < maxAge;
 
   if (fresh) {
@@ -196,15 +198,16 @@ async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) 
       byId: index.byId,
       mercenary: index.mercenary,
       count: count(index.byText),
-      fromCache: true
+      fromCache: true,
+      game
     };
   }
 
-  const { json } = await request(STATS_URL, { policy: 'data' });
+  const { json } = await request(`${gameConfig(game).data}/stats`, { policy: 'data' });
   const groups = json.result || [];
   if (!groups.length) throw new Error('Trade stat list came back empty.');
   const payload = { fetchedAt: Date.now(), groups };
-  writeCache(cacheDir, payload);
+  writeCache(cacheDir, payload, game);
   const index = buildIndex(groups);
   return {
     groups,
@@ -213,7 +216,8 @@ async function loadStats({ cacheDir, maxAge = MAX_AGE_MS, force = false } = {}) 
     byId: index.byId,
     mercenary: index.mercenary,
     count: count(index.byText),
-    fromCache: false
+    fromCache: false,
+    game
   };
 }
 
@@ -262,7 +266,7 @@ function preferLocalVariant(hit, index) {
  * @param {object} mod parsed mod
  * @param {Map} index stats index
  * @param {string|null} prefer mod type preference
- * @param {{preferLocal?: boolean}} options
+ * @param {{preferLocal?: boolean, game?: 'poe1'|'poe2', ocr?: boolean, fuzzyPool?: Set}} options
  */
 function resolveMod(mod, index, prefer = null, options = {}) {
   const local = Boolean(options.preferLocal);
@@ -307,11 +311,15 @@ function resolveMod(mod, index, prefer = null, options = {}) {
   // Offline alias pass: PoB mod text -> trade stat id, built from tradeHashes
   // and the cached trade stat table. This catches worded/legacy variants without
   // any additional GGG request.
-  const aliases = loadAliases();
-  for (const key of signVariants(mod.text)) {
-    for (const type of preferred) {
-      const alias = aliases[`${key}|${type}`];
-      if (alias) return { ...alias, confidence: 'local' };
+  // Offline aliases are generated for PoE1's Path of Building data. Never let
+  // them resolve a PoE2 modifier.
+  if (options.game !== 'poe2') {
+    const aliases = loadAliases();
+    for (const key of signVariants(mod.text)) {
+      for (const type of preferred) {
+        const alias = aliases[`${key}|${type}`];
+        if (alias) return { ...alias, confidence: 'local' };
+      }
     }
   }
 
