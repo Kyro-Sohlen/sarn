@@ -1319,8 +1319,8 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
   // roll. A single +32 maximum Energy Shield is an explicit affix, not a pseudo.
   const pseudoCounts = new Map();
   if (usePseudoGrouping) {
-    for (const { stat } of resolutions) {
-      if (!stat) continue;
+    for (const { mod, stat } of resolutions) {
+      if (!stat || mod.fixedUnique) continue;
       const rule = pseudoFor(stat.text);
       if (!rule || !stats.byId.has(rule.id)) continue;
       pseudoCounts.set(rule.id, (pseudoCounts.get(rule.id) || 0) + 1);

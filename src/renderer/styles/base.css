@@ -22,6 +22,10 @@ body {
   user-select: none;
 }
 
+body.transparent-window {
+  background: transparent;
+}
+
 .sprite {
   position: absolute;
   width: 0;
@@ -45,7 +49,7 @@ body {
   background:
     radial-gradient(120% 70% at 100% -10%, rgba(201, 169, 106, 0.1), transparent 58%),
     radial-gradient(90% 60% at -10% 110%, rgba(92, 112, 146, 0.12), transparent 62%),
-    linear-gradient(178deg, rgba(22, 25, 31, 0.95), rgba(9, 10, 13, 0.97));
+    linear-gradient(178deg, #16191f, #090a0d);
   box-shadow: none;
   backdrop-filter: blur(18px) saturate(112%);
 }
