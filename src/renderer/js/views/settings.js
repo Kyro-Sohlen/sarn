@@ -1,8 +1,8 @@
 import { esc, kbdHtml } from '../lib.js';
 
 const LINKS = {
-  repository: '', // set once the GitHub repo exists
-  support: '' // optional Buy Me a Coffee URL
+  repository: 'https://github.com/Kyro-Sohlen/sarn',
+  support: ''
 };
 
 const HOTKEY_LABELS = {
@@ -52,7 +52,7 @@ export function render(ctx) {
     <div class="about">
       <span><strong>Sarn</strong> v${esc(state.version)} · Electron ${esc(state.electron || '')} · GPL-3.0</span>
       <span>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</span>
-      <span>Sarn reads only <strong>logs/Client.txt</strong> (when you press Refresh) and your clipboard (when you press the hotkey). It never reads game memory or game files, and it never sends input to the game.</span>
+      <span>Sarn reads Path of Exile's <strong>Client.txt</strong> automatically to track your current area, and your clipboard when you press the hotkey. It never reads game memory or game files, and it never sends input to the game.</span>
       ${LINKS.repository ? `<span><a data-action="open-link" data-url="${esc(LINKS.repository)}">Repository</a></span>` : `<span class="faint">Repository not published yet.</span>`}
       ${LINKS.support ? `<span><a data-action="open-link" data-url="${esc(LINKS.support)}">Buy me a coffee</a></span>` : ''}
     </div>`;
@@ -67,7 +67,7 @@ export function render(ctx) {
           <button class="seg" role="tab" data-game="poe2" aria-selected="${settings.gameProfile === 'poe2'}">Path of Exile 2</button>
         </div>
         <p class="muted small" style="margin:8px 0 0">
-          Profile switches campaign data, the log path and later the trade endpoint (PoE 2 uses <span class="mono">/api/trade2</span>).
+          Profile switches campaign data and the trade endpoint (PoE 2 uses <span class="mono">/api/trade2</span>).
         </p>
       </section>
 

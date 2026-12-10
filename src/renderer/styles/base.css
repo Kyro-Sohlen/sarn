@@ -41,12 +41,12 @@ body {
   grid-template-columns: 56px minmax(0, 1fr);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid var(--stroke);
+  border: 0;
   background:
     radial-gradient(120% 70% at 100% -10%, rgba(201, 169, 106, 0.1), transparent 58%),
     radial-gradient(90% 60% at -10% 110%, rgba(92, 112, 146, 0.12), transparent 62%),
     linear-gradient(178deg, rgba(22, 25, 31, 0.95), rgba(9, 10, 13, 0.97));
-  box-shadow: var(--shadow), var(--inset-hi);
+  box-shadow: none;
   backdrop-filter: blur(18px) saturate(112%);
 }
 
@@ -153,6 +153,7 @@ body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
+  position: relative;
 }
 
 .topbar {
@@ -160,7 +161,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 16px 10px;
+  padding: 16px 38px 10px 16px;
   -webkit-app-region: drag;
 }
 

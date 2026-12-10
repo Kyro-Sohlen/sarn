@@ -1303,9 +1303,17 @@ function mercenaryMods(item, stats) {
  * Collapse resolved mods into filter rows. Aggregatable stats become one pseudo
  * filter (sum of every matching roll); everything else stays explicit.
  */
-function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } = {}) {
+function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fixedTexts = null } = {}) {
   const groups = new Map();
   let explicitIndex = 0;
+
+  // Fixed unique modifiers are identical on every copy. They are informative,
+  // not selectable filters, even when the trade site exposes a stat for them.
+  const fixed = (mod) => {
+    if (!mod.fixedUnique) return false;
+    if (fixedTexts) fixedTexts.add(mod.text);
+    return true;
+  };
 
   // Pseudo totals only make sense when they actually aggregate more than one
   // roll. A single +32 maximum Energy Shield is an explicit affix, not a pseudo.
@@ -1320,6 +1328,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
   }
 
   for (const { mod, stat, presence } of resolutions) {
+    if (fixed(mod)) continue;
     if (!stat) continue;
 
     const pseudoRule = usePseudoGrouping ? pseudoFor(stat.text) : null;
@@ -2378,6 +2387,23 @@ async function priceCheck({
       item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1)));
   if (fixedConditionalUnique) item.fixedMods = true;
 
+  // A unique mod that never varies is always present on every copy. Keep it
+  // visible as a read-only line instead of pretending it is a selectable filter.
+  const fixedUnique = new Set();
+  if (item.rarity === 'unique' && Array.isArray(matrixRecognition?.unique?.rows)) {
+    const states = new Map();
+    for (const row of matrixRecognition.unique.rows) {
+      const key = normalizeStat(row.text);
+      if (!key) continue;
+      const list = states.get(key) || [];
+      list.push(Boolean(row.variable));
+      states.set(key, list);
+    }
+    for (const [key, list] of states) {
+      if (list.every((variable) => variable === false)) fixedUnique.add(key);
+    }
+  }
+
   // OCR-only fuzzy matching is restricted to templates that can actually spawn
   // on this base. Clipboard items never use the fuzzy fallback.
   let ocrFuzzyPool = null;
@@ -2428,6 +2454,9 @@ async function priceCheck({
               : mod.type === 'fractured' || mod.type === 'crafted'
                 ? { ...mod, type: 'explicit', label: null, sourceType: 'fractured' }
                 : mod;
+          if (item.rarity === 'unique' && fixedUnique.has(normalizeStat(effective.text))) {
+            effective.fixedUnique = true;
+          }
           const localSpeedOnArmour =
             /gloves|boots|helmet|body|armour|quiver/i.test(item.itemClass || '') &&
             /Attack Speed|Cast Speed/i.test(effective.text);
@@ -2479,7 +2508,11 @@ async function priceCheck({
     }
   }
 
-  const grouped = groupFilters(resolutions, stats, { pseudo: item.rarity !== 'unique' });
+  const fixedTexts = new Set();
+  const grouped = groupFilters(resolutions, stats, {
+    pseudo: item.rarity !== 'unique',
+    fixedTexts
+  });
   const heistGroups = blueprintGroups(item);
   grouped.push(...heistGroups);
 
@@ -2514,6 +2547,13 @@ async function priceCheck({
   // is unticked — the user's ticks are the truth.
   const active = grouped.filter((group) => defaultIds.includes(group.id));
   const unmatched = resolutions.filter((entry) => !entry.stat);
+  const unmatchedSeen = new Set(unmatched.map((entry) => normalizeText(entry.mod.text)));
+  for (const text of fixedTexts) {
+    const key = normalizeText(text);
+    if (unmatchedSeen.has(key)) continue;
+    unmatchedSeen.add(key);
+    unmatched.push({ mod: { text } });
+  }
 
   onProgress('search');
   const steps = widenSteps(item, active);

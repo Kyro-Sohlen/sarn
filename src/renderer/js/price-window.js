@@ -923,13 +923,22 @@ window.sarn.onPriceBegin((payload) => {
   ctx.fromOcr = Boolean(payload && payload.fromScreen);
 
   if (payload && payload.copyFailed) {
+    // Nothing usable was copied: open the Manual builder instead of a dead error
+    // card. Alt+D still works as a price check when an item is present.
     ctx.trade = null;
-    ctx.tradeStatus = 'error';
-    ctx.tradeError =
-      (payload && payload.errorText) ||
-      'Nothing was copied — hover an item in game and press the hotkey again.';
+    ctx.tradeStatus = 'idle';
+    ctx.tradeError = '';
     ctx.lastItemText = '';
+    ctx.manual = newManual();
+    ctx.manualOpen = true;
     draw();
+    requestAnimationFrame(() => {
+      try {
+        window.sarn.priceReady();
+      } catch {
+        /* older preload */
+      }
+    });
     return;
   }
 
