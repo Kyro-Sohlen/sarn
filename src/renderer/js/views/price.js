@@ -379,23 +379,47 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
 
     const label = String(filter.label || '');
     const labelClass = /^corrupted/i.test(label) ? 'corrupted' : label;
+    const labelNames = {
+      prefix: ['P', 'Prefix'],
+      suffix: ['S', 'Suffix'],
+      corrupted: ['C', 'Corruption'],
+      fractured: ['F', 'Fractured'],
+      crafted: ['C', 'Crafted'],
+      implicit: ['I', 'Implicit'],
+      enchant: ['E', 'Enchant'],
+      rune: ['R', 'Rune'],
+      desecrated: ['D', 'Desecrated'],
+      sanctified: ['S', 'Sanctified'],
+      essence: ['E', 'Essence'],
+      unique: ['U', 'Unique'],
+      scourge: ['S', 'Scourge'],
+      veiled: ['V', 'Veiled'],
+      delve: ['D', 'Delve']
+    };
+    const labelInfo = labelNames[labelClass] || null;
+    const badgeBits = [];
+    if (labelInfo) badgeBits.push(labelInfo[0]);
+    else if (filter.fractured) badgeBits.push('F');
+    else if (filter.implicit) badgeBits.push('I');
+    if (filter.tier) badgeBits.push(`T${filter.tier}`);
+    const badgeTitle = [
+      labelInfo ? labelInfo[1] : filter.fractured ? 'Fractured' : filter.implicit ? 'Implicit' : null,
+      filter.tier ? `Tier ${filter.tier}` : null
+    ]
+      .filter(Boolean)
+      .join(', ');
     const badges = [
-      label && label !== 'explicit'
-        ? `<span class="stat-tier stat-tier-${esc(labelClass)}">${esc(label)}</span>`
-        : filter.fractured
-          ? '<span class="stat-tier stat-tier-fractured">fractured</span>'
-          : filter.implicit
-            ? '<span class="stat-tier">implicit</span>'
-            : '',
-      filter.mercenary === 'skill' ? '<span class="stat-tier">skill</span>' : '',
-      filter.mercenary === 'support' ? '<span class="stat-tier">support</span>' : '',
+      badgeBits.length
+        ? `<span class="stat-tier stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join(' | ')})</span>`
+        : '',
+      filter.mercenary === 'skill' ? '<span class="stat-tier" title="Skill">skill</span>' : '',
+      filter.mercenary === 'support' ? '<span class="stat-tier" title="Support">support</span>' : '',
       filter.fuzzy
         ? '<span class="stat-tier stat-tier-warn" title="OCR text was fuzzy-matched to this stat. Check the roll.">fuzzy OCR</span>'
         : '',
       filter.pseudo
         ? `<span class="stat-tier stat-tier-pseudo" title="Pseudo total — ${filter.pseudoCount > 1 ? `sum of ${filter.pseudoCount} modifiers` : 'not a single affix roll'}. The individual rolls are hidden.">pseudo${filter.pseudoCount > 1 ? ` ×${filter.pseudoCount}` : ''}</span>`
-        : '',
-      filter.tier ? `<span class="stat-tier">T${esc(filter.tier)}</span>` : ''
+        : ''
     ]
       .filter(Boolean)
       .join(' ');
