@@ -10,6 +10,8 @@ is read by the PoE1 matrix engine.
 - `db/sarn-poe2.sqlite` — the installed matrix
 - `db/build-manifest.json` — source, counts, data era and database hash
 - `expected/1.0-uniques.json` — the new unique names announced for 1.0
+- `poe2_game_ids` — original game IDs for bases, mods, uniques and stats
+- `poe2_gems` — one row per gem export entry, preserving its game id
 
 ## Rebuild
 

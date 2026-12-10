@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const REPO = 'repoe-fork/poe2';
 const OUT = path.resolve('data/poe2/game');
-const FILES = ['base_items.json', 'item_classes.json', 'uniques.json', 'mods.json'];
+const FILES = ['base_items.json', 'item_classes.json', 'uniques.json', 'mods.json', 'stats.json'];
 
 fs.mkdirSync(OUT, { recursive: true });
 const meta = { source: REPO, downloaded: new Date().toISOString(), files: [] };

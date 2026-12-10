@@ -41,6 +41,7 @@ const report = {
   basesWithoutClass: one('SELECT COUNT(*) AS n FROM item_bases WHERE class_id IS NULL').n,
   uniquesWithoutBase: one('SELECT COUNT(*) AS n FROM unique_items u LEFT JOIN item_bases b ON b.id = u.base_id WHERE b.id IS NULL').n,
   modifiersWithoutText: one('SELECT COUNT(*) AS n FROM modifiers m WHERE NOT EXISTS (SELECT 1 FROM modifier_texts t WHERE t.modifier_id = m.id)').n,
+  gameIds: all('SELECT kind, COUNT(*) AS n FROM poe2_game_ids GROUP BY kind ORDER BY kind'),
   expectedUniques: {
     expected: expected.length,
     found: expected.length - missingExpected.length,

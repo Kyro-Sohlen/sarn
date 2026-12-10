@@ -39,6 +39,14 @@ db.exec(`
     data_json TEXT NOT NULL,
     PRIMARY KEY (game_id, gem_key)
   );
+  CREATE TABLE IF NOT EXISTS poe2_game_ids (
+    kind TEXT NOT NULL,
+    game_key TEXT NOT NULL,
+    name TEXT,
+    data_json TEXT NOT NULL,
+    PRIMARY KEY (kind, game_key)
+  );
+  CREATE INDEX IF NOT EXISTS idx_poe2_game_ids_name ON poe2_game_ids(kind, name);
 `);
 db.exec('BEGIN');
 
@@ -87,6 +95,26 @@ const insertUniqueMod = db.prepare('INSERT INTO unique_mods(unique_id, variant_i
 const insertSignature = db.prepare('INSERT OR REPLACE INTO unique_signatures(unique_id, normalized, weight) VALUES (?, ?, ?)');
 const insertCluster = db.prepare('INSERT OR REPLACE INTO cluster_rules(game_id, base_name, size, min_passives, max_passives, notables_json, small_passives_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
 const insertGemData = db.prepare('INSERT OR REPLACE INTO poe2_gems(game_id, gem_key, name, base_type, gem_type, tier, game_item_id, data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+const insertGameId = db.prepare('INSERT OR REPLACE INTO poe2_game_ids(kind, game_key, name, data_json) VALUES (?, ?, ?, ?)');
+
+// Preserve the game's own IDs for bases, mods, uniques and stats. Display names
+// change between patches; importer and diagnostics use these keys.
+try {
+  const gameUniques = readJson(path.join(GAME_DATA_DIR, 'uniques.json'));
+  for (const [id, unique] of Object.entries(gameUniques)) {
+    insertGameId.run('unique', id, unique.name || unique.id || id, JSON.stringify(unique));
+  }
+} catch {
+  /* optional */
+}
+try {
+  const gameStats = readJson(path.join(GAME_DATA_DIR, 'stats.json'));
+  for (const [id, stat] of Object.entries(gameStats)) {
+    insertGameId.run('stat', id, null, JSON.stringify(stat));
+  }
+} catch {
+  /* optional */
+}
 
 insertGame.run('poe2', 'Path of Exile 2');
 insertMeta.run('schema_version', '3');
@@ -293,6 +321,17 @@ try {
   const gameClasses = readJson(path.join(GAME_DATA_DIR, 'item_classes.json'));
   for (const [metadataId, base] of Object.entries(gameBases)) {
     if (!base.name || base.release_state === 'unreleased') continue;
+    insertGameId.run(
+      'base',
+      metadataId,
+      base.name,
+      JSON.stringify({
+        item_class: base.item_class,
+        release_state: base.release_state,
+        tags: base.tags || [],
+        implicits: base.implicits || []
+      })
+    );
     const className = gameClasses[base.item_class]?.name || base.item_class || 'Other';
     const properties = base.properties || {};
     const requirements = base.requirements || {};
@@ -562,6 +601,18 @@ try {
   let gameModCount = 0;
   for (const [id, mod] of Object.entries(gameMods)) {
     if (!mod || typeof mod !== 'object' || !mod.text) continue;
+    insertGameId.run(
+      'mod',
+      id,
+      mod.name || null,
+      JSON.stringify({
+        domain: mod.domain,
+        generation_type: mod.generation_type,
+        required_level: mod.required_level,
+        stats: mod.stats || [],
+        groups: mod.groups || []
+      })
+    );
     const generation = String(mod.generation_type || '').toLowerCase();
     const domain = String(mod.domain || '').toLowerCase();
     let code = null;
