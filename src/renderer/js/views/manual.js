@@ -227,7 +227,7 @@ function modPickerHtml(manual) {
       )}" autocomplete="off" />
       <button class="btn" data-manual-mod-search>Find</button>
     </div>
-    ${results ? `<div class="manual-results">${results}</div>` : '<p class="muted small">Type a stat, then pick the matching line.</p>'}
+    ${results ? `<div class="manual-results">${results}</div>` : String(manual.modQuery || '').trim().length >= 2 ? '<p class="muted small">No modifier matches.</p>' : '<p class="muted small">Type a stat, then pick the matching line.</p>'}
     <button class="btn btn-ghost manual-blank-mod" data-manual-blank-mod>+ Blank line instead</button>
   </div>`;
 }
@@ -398,9 +398,28 @@ export function bindManual(root, ctx) {
       }, 0);
     }
   });
-  on('[data-manual-mod-search]', 'click', () => ctx.manualModSearch());
+  on('[data-manual-mod-search]', 'click', () => {
+    if (manual.modTimer) clearTimeout(manual.modTimer);
+    manual.modTimer = null;
+    ctx.manualModSearch();
+  });
+  on('[data-manual-mod-query]', 'input', (event) => {
+    manual.modQuery = event.target.value;
+    if (manual.modTimer) clearTimeout(manual.modTimer);
+    if (manual.modQuery.trim().length < 2) {
+      manual.modResults = [];
+      return;
+    }
+    manual.modTimer = setTimeout(() => {
+      manual.modTimer = null;
+      ctx.manualModSearch();
+    }, 180);
+  });
   on('[data-manual-mod-query]', 'keydown', (event) => {
-    if (event.key === 'Enter') ctx.manualModSearch();
+    if (event.key === 'Enter') {
+      if (manual.modTimer) clearTimeout(manual.modTimer);
+      ctx.manualModSearch();
+    }
   });
   on('[data-manual-blank-mod]', 'click', () => ctx.manualBlankMod());
   root.querySelectorAll('[data-manual-mod-pick]').forEach((button) => {
@@ -467,9 +486,28 @@ export function bindManual(root, ctx) {
     if (manual.addingCorruption) ctx.manualCorruptionSearch();
     else ctx.redrawManual();
   });
-  on('[data-manual-corrupt-search]', 'click', () => ctx.manualCorruptionSearch());
+  on('[data-manual-corrupt-search]', 'click', () => {
+    if (manual.corruptionTimer) clearTimeout(manual.corruptionTimer);
+    manual.corruptionTimer = null;
+    ctx.manualCorruptionSearch();
+  });
+  on('[data-manual-corrupt-query]', 'input', (event) => {
+    manual.corruptionQuery = event.target.value;
+    if (manual.corruptionTimer) clearTimeout(manual.corruptionTimer);
+    if (manual.corruptionQuery.trim().length < 2) {
+      manual.corruptionResults = [];
+      return;
+    }
+    manual.corruptionTimer = setTimeout(() => {
+      manual.corruptionTimer = null;
+      ctx.manualCorruptionSearch();
+    }, 180);
+  });
   on('[data-manual-corrupt-query]', 'keydown', (event) => {
-    if (event.key === 'Enter') ctx.manualCorruptionSearch();
+    if (event.key === 'Enter') {
+      if (manual.corruptionTimer) clearTimeout(manual.corruptionTimer);
+      ctx.manualCorruptionSearch();
+    }
   });
   root.querySelectorAll('[data-manual-corrupt-pick]').forEach((button) => {
     button.addEventListener('click', () => ctx.manualAddCorruption(Number(button.dataset.manualCorruptPick)));

@@ -79,9 +79,11 @@ function newManual() {
     addingCorruption: false,
     corruptionQuery: '',
     corruptionResults: [],
+    corruptionSearchSeq: 0,
     addingMod: false,
     modQuery: '',
     modResults: [],
+    modSearchSeq: 0,
     optionsIndex: null,
     error: ''
   };
@@ -182,7 +184,7 @@ function openManual() {
   draw();
 }
 
-function editManual() {
+async function editManual() {
   const item = ctx.trade && ctx.trade.item;
   if (!item) {
     openManual();
@@ -197,6 +199,20 @@ function editManual() {
     corrupted: Boolean(item.corrupted),
     unidentified: Boolean(item.unidentified)
   };
+  if (manual.item.base && (!manual.item.class || /^misc$/i.test(manual.item.class))) {
+    try {
+      const response = await window.sarn.manualBases({ query: manual.item.base });
+      const match =
+        response &&
+        response.ok &&
+        (response.items || []).find(
+          (base) => String(base.name).toLowerCase() === String(manual.item.base).toLowerCase()
+        );
+      if (match && match.class) manual.item.class = match.class;
+    } catch {
+      /* keep the parsed class */
+    }
+  }
   manual.ilvl = Number.isFinite(item.itemLevel) ? item.itemLevel : 85;
   manual.quality = Number.isFinite(item.quality) ? item.quality : 0;
   manual.mods = (item.mods || [])
@@ -335,11 +351,14 @@ async function manualModSearch() {
   if (!ctx.manual || !ctx.manual.addingMod) return;
   const input = root.querySelector('[data-manual-mod-query]');
   if (input) ctx.manual.modQuery = input.value;
+  const seq = ++ctx.manual.modSearchSeq;
   try {
     const response = await window.sarn.manualMods({ query: ctx.manual.modQuery || '' });
+    if (seq !== ctx.manual.modSearchSeq) return;
     ctx.manual.modResults = response && response.ok ? response.items || [] : [];
     if (response && !response.ok) ctx.manual.error = response.message || 'Could not load modifiers.';
   } catch (error) {
+    if (seq !== ctx.manual.modSearchSeq) return;
     ctx.manual.error = error.message;
   }
   draw();
@@ -361,6 +380,7 @@ function manualAddMod(payload) {
   ctx.manual.addingMod = false;
   ctx.manual.modQuery = '';
   ctx.manual.modResults = [];
+  ctx.manual.modSearchSeq += 1;
   draw();
 }
 
@@ -389,11 +409,14 @@ async function manualCorruptionSearch() {
   if (!ctx.manual || !ctx.manual.addingCorruption) return;
   const input = root.querySelector('[data-manual-corrupt-query]');
   if (input) ctx.manual.corruptionQuery = input.value;
+  const seq = ++ctx.manual.corruptionSearchSeq;
   try {
     const response = await window.sarn.manualCorruptions({ query: ctx.manual.corruptionQuery || '' });
+    if (seq !== ctx.manual.corruptionSearchSeq) return;
     ctx.manual.corruptionResults = response && response.ok ? response.items || [] : [];
     if (response && !response.ok) ctx.manual.error = response.message || 'Could not load corrupted implicits.';
   } catch (error) {
+    if (seq !== ctx.manual.corruptionSearchSeq) return;
     ctx.manual.error = error.message;
   }
   draw();
@@ -415,6 +438,7 @@ function manualAddCorruption(id) {
   ctx.manual.addingCorruption = false;
   ctx.manual.corruptionQuery = '';
   ctx.manual.corruptionResults = [];
+  ctx.manual.corruptionSearchSeq += 1;
   draw();
 }
 
