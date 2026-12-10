@@ -1037,6 +1037,7 @@ function mapListing(entry, userModsByText) {
     quality: qualityMatch ? Number(qualityMatch[1]) : null,
     gemLevel: isGem && levelMatch ? Number(levelMatch[1]) : null,
     gemLevelMax: isGem && /\(max\)/i.test(levelText),
+    sockets: Array.isArray(item.sockets) ? item.sockets.length : null,
     affixes: parsedItem?.affixes || affixesFromTradeItem(item),
     mods: compareMods(item, userModsByText, parsedItem)
   };
@@ -2207,6 +2208,24 @@ async function priceMap(item, { league, cacheDir, onProgress = () => {}, listing
 
 /* ---------------- price check ---------------- */
 
+function normalSocketLimit(item) {
+  const cls = String(item?.itemClass || '');
+  if (/body|bow|crossbow|staff|quarterstaff|two.?hand/i.test(cls)) return 2;
+  return 1;
+}
+
+function requiresCorruption(item, mins = {}) {
+  if (!item) return false;
+  if (item.corrupted || item.twiceCorrupted) return true;
+  const sockets = Number.isFinite(mins['socket.count'])
+    ? mins['socket.count']
+    : item.sockets?.length;
+  if (Number.isFinite(sockets) && sockets > normalSocketLimit(item)) return true;
+  const level = Number.isFinite(mins['gem.level']) ? mins['gem.level'] : item.gemLevel;
+  const quality = Number.isFinite(mins['gem.quality']) ? mins['gem.quality'] : item.quality;
+  return (Number.isFinite(level) && level > 20) || (Number.isFinite(quality) && quality > 20);
+}
+
 async function priceCheck({
   itemText,
   league,
@@ -2231,6 +2250,10 @@ async function priceCheck({
 
   const item = parsed.item;
   item.game = game;
+  // Corruption is item state, not a search preference. It is also inferred from
+  // values that are only possible on a corrupted item (gem level/quality above
+  // 20, or a socket count above the base limit).
+  corruptedOnly = requiresCorruption(item, mins);
   // Currency uses a different API. PoE2 gems are searchable by type and gem
   // level through the normal item search; they are routed below.
 
@@ -3140,5 +3163,6 @@ module.exports = {
   mercenaryMods,
   defaultEnabledIds,
   archetypeFor,
-  uniqueDefaultMin
+  uniqueDefaultMin,
+  requiresCorruption
 };

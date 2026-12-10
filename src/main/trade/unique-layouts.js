@@ -204,7 +204,9 @@ function applyLayout(item, layout, ocrMods) {
       ...mod,
       layoutSupported: true,
       type: entry.support ? 'support' : entry.domain,
-      label: entry.support ? mod.label || null : entry.domain,
+      // The listing supplies the stat domain/id; the clipboard advanced header
+      // supplies the semantic label (unique, prefix, suffix, corrupted…).
+      label: entry.support ? mod.label || null : mod.label || entry.domain,
       values,
       parts:
         Array.isArray(entry.parts) && entry.parts.length

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
-const { groupFilters, groupMin, propertyFilterRows } = require('../src/main/trade/client.js');
+const { groupFilters, groupMin, propertyFilterRows, requiresCorruption } = require('../src/main/trade/client.js');
 const { normalizeText } = require('../src/main/trade/stats.js');
 const { categoryFor, isEquipment, normalizeClass } = require('../src/main/trade/categories.js');
 
@@ -250,4 +250,14 @@ test('PoE2 socket count is parsed and queried as an equipment filter', () => {
   );
   assert.equal(query.query.filters.equipment_filters.filters.total_augment_sockets.min, 3);
   assert.equal(query.query.filters.equipment_filters.filters.total_augment_sockets.max, 3);
+});
+
+
+test('corruption is inferred from values only possible on a corrupted item', () => {
+  assert.equal(requiresCorruption({ itemClass: 'Bows', sockets: ['S','S','S'] }), true);
+  assert.equal(requiresCorruption({ itemClass: 'Gloves', sockets: ['S','S'] }), true);
+  assert.equal(requiresCorruption({ itemClass: 'Body Armours', sockets: ['S','S'] }), false);
+  assert.equal(requiresCorruption({ itemClass: 'Skill Gems', gemLevel: 21 }), true);
+  assert.equal(requiresCorruption({ itemClass: 'Skill Gems', gemLevel: 20 }), false);
+  assert.equal(requiresCorruption({ itemClass: 'Bows' }, { 'socket.count': 3 }), true);
 });

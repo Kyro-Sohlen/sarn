@@ -312,7 +312,7 @@
 
 .listing-head {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) 54px 86px 16px;
+  grid-template-columns: 70px minmax(0, 1fr) 58px 54px 86px 16px;
   align-items: center;
   gap: 7px;
   width: 100%;
@@ -326,6 +326,7 @@
 }
 
 .listing-ilvl,
+.listing-sockets,
 .listing-age {
   color: var(--faint);
   font-size: 11px;
@@ -335,7 +336,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.listing-ilvl {
+.listing-ilvl,
+.listing-sockets {
   text-align: right;
 }
 

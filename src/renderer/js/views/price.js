@@ -107,6 +107,9 @@ function listingHtml(listing, openSet) {
           ? listing.baseType || listing.typeLine
           : listing.name || listing.typeLine);
   const ilvlLabel = Number.isFinite(listing.ilvl) ? `ilvl ${listing.ilvl}` : '';
+  const socketLabel = Number.isFinite(listing.sockets)
+    ? `${listing.sockets} socket${listing.sockets === 1 ? '' : 's'}`
+    : '';
   const ageLabel = `${listing.corrupted ? 'corrupted · ' : ''}${age}`;
 
   return `
@@ -114,6 +117,7 @@ function listingHtml(listing, openSet) {
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
         <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(primary || listing.baseType || listing.typeLine)}">${esc(primary)}</span>
+        <span class="listing-sockets">${esc(socketLabel)}</span>
         <span class="listing-ilvl">${esc(ilvlLabel)}</span>
         <span class="listing-age" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(ageLabel)}</span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
@@ -500,14 +504,6 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       : result.mapRelaxed
         ? '<span class="chip chip-warn" title="No map matched this map\'s IIR/packsize/Atlas floors; the search kept the tier and the mod filters but dropped the bonus floors">bonuses relaxed</span>'
         : '',
-    result.item.corrupted || result.item.rarity === 'gem'
-      ? `<div class="toggle-switch ${result.corruptedOnly ? 'is-on' : ''}">
-           <span>Corrupted only</span>
-           <button class="switch ${result.corruptedOnly ? 'is-on' : ''}" data-action="corrupted" role="switch" aria-checked="${result.corruptedOnly ? 'true' : 'false'}" title="Search only corrupted copies">
-             <span class="switch-knob"></span>
-           </button>
-         </div>`
-      : '',
     result.reducedFrom
       ? `<span class="chip chip-warn" title="GGG rejects queries with this many filters; the search kept the first ${result.filters.filter((filter) => filter.enabled).length} of ${result.reducedFrom}">reduced</span>`
       : ''
