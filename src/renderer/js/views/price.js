@@ -128,12 +128,9 @@ function listingHtml(listing, openSet) {
 }
 
 function filtersHtml(result, ctx = {}, headerHtml = '') {
-  // Base-item mode: every enabled filter is a fractured one (or none at all), i.e. the
-  // search is the base market, optionally narrowed by its unrerollable stats.
-  const baseItemMode =
-    Array.isArray(result.filters) &&
-    result.filters.length > 0 &&
-    result.filters.every((filter) => !filter.enabled || filter.fractured);
+  // Base mode is driven by the actual switch, not inferred from whichever rows
+  // happen to be enabled: base searches show properties + fractured affixes only.
+  const baseItemMode = ctx.mode === 'base';
   const busy = ctx.tradeStatus === 'loading' || Boolean(ctx.busy);
   const hasItem = Boolean(ctx.lastItemText) || Boolean(result.item);
   const searchDisabled = busy || !hasItem;
@@ -403,10 +400,13 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
   };
 
   // Base properties (defences/DPS) are not affixes; keep them visually separate.
-  const propertyFilters = result.filters.filter((filter) => filter.property && !filter.footer);
-  const footerFilters = result.filters.filter((filter) => filter.footer);
-  const implicit = result.filters.filter((filter) => !filter.property && filter.implicit);
-  const explicit = result.filters.filter((filter) => !filter.property && !filter.implicit);
+  const shownFilters = baseItemMode
+    ? result.filters.filter((filter) => (filter.property && !filter.footer) || filter.fractured)
+    : result.filters;
+  const propertyFilters = shownFilters.filter((filter) => filter.property && !filter.footer);
+  const footerFilters = baseItemMode ? [] : shownFilters.filter((filter) => filter.footer);
+  const implicit = shownFilters.filter((filter) => !filter.property && filter.implicit);
+  const explicit = shownFilters.filter((filter) => !filter.property && !filter.implicit);
   const propertyRows = propertyFilters.length
     ? `<div class="property-grid">${propertyFilters.map(rowHtml).join('')}</div>`
     : '';

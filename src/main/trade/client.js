@@ -2496,7 +2496,9 @@ async function priceCheck({
         pseudo: group.pseudo,
         pseudoCount: group.pseudo ? group.mods.length : 0,
         implicit: group.heist ? false : group.mods.every((mod) => mod.type === 'implicit'),
-        fractured: group.heist ? false : group.mods.every((mod) => mod.type === 'fractured'),
+        fractured: group.heist
+          ? false
+          : group.mods.some((mod) => mod.type === 'fractured' || mod.sourceType === 'fractured'),
         mercenary: group.mercenary || null,
         linkGroup: group.linkGroup === null || group.linkGroup === undefined ? null : group.linkGroup,
         enabled: group.heist

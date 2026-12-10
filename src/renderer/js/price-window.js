@@ -390,7 +390,9 @@ function switchToBase() {
   const filters = ctx.trade && Array.isArray(ctx.trade.filters) ? ctx.trade.filters : [];
   if (ctx.mode !== 'base') ctx.savedStats = Array.isArray(ctx.enabledIds) ? [...ctx.enabledIds] : null;
   ctx.mode = 'base';
-  ctx.enabledIds = filters.filter((filter) => filter.fractured).map((filter) => filter.id);
+  const isFractured = (filter) =>
+    filter.fractured === true || String(filter.label || '').toLowerCase() === 'fractured';
+  ctx.enabledIds = filters.filter(isFractured).map((filter) => filter.id);
   const ilvl = ctx.mins && ctx.mins['misc.ilvl'];
   ctx.mins = Number.isFinite(ilvl) ? { 'misc.ilvl': ilvl } : {};
   ctx.maxs = {};
