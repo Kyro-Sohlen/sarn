@@ -1233,11 +1233,26 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
   const groups = new Map();
   let explicitIndex = 0;
 
+  // Pseudo totals only make sense when they actually aggregate more than one
+  // roll. A single +32 maximum Energy Shield is an explicit affix, not a pseudo.
+  const pseudoCounts = new Map();
+  if (usePseudoGrouping) {
+    for (const { stat } of resolutions) {
+      if (!stat) continue;
+      const rule = pseudoFor(stat.text);
+      if (!rule || !stats.byId.has(rule.id)) continue;
+      pseudoCounts.set(rule.id, (pseudoCounts.get(rule.id) || 0) + 1);
+    }
+  }
+
   for (const { mod, stat, presence } of resolutions) {
     if (!stat) continue;
 
     const pseudoRule = usePseudoGrouping ? pseudoFor(stat.text) : null;
-    const pseudoId = pseudoRule && stats.byId.has(pseudoRule.id) ? pseudoRule.id : null;
+    const pseudoId =
+      pseudoRule && stats.byId.has(pseudoRule.id) && (pseudoCounts.get(pseudoRule.id) || 0) > 1
+        ? pseudoRule.id
+        : null;
     const usePseudo = Boolean(pseudoId);
     const factor = usePseudo ? pseudoRule.factor : 1;
     const id = usePseudo ? pseudoId : `${stat.id}#${explicitIndex++}`;

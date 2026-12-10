@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
+const { groupFilters } = require('../src/main/trade/client.js');
 
 test('reduced modifiers query the increased stat as a negative max', () => {
   const item = {
@@ -58,6 +59,30 @@ test('cluster jewels use the inline item level in the query', () => {
   const plan = buildClusterPlan(item, { index: new Map() }, { mins: { 'misc.ilvl': 85 } });
   assert.equal(plan.query.type, 'Large Cluster Jewel');
   assert.equal(plan.query.filters.misc_filters.filters.ilvl.min, 85);
+});
+
+test('a single energy-shield roll stays explicit, not pseudo', () => {
+  const pseudoId = 'pseudo.pseudo_total_energy_shield';
+  const stats = { byId: new Map([[pseudoId, { text: '+# total maximum Energy Shield' }]]) };
+  const mod = { text: '+32 to maximum Energy Shield', values: [32], type: 'explicit' };
+  const stat = { id: 'explicit.stat_es', text: '+# to maximum Energy Shield', type: 'explicit' };
+  const [filter] = groupFilters([{ mod, stat }], stats);
+  assert.equal(filter.pseudo, false);
+  assert.equal(filter.id, 'explicit.stat_es');
+});
+
+test('multiple life rolls still combine into a pseudo total', () => {
+  const pseudoId = 'pseudo.pseudo_total_life';
+  const stats = { byId: new Map([[pseudoId, { text: '+# total maximum Life' }]]) };
+  const stat = { id: 'explicit.stat_life', text: '+# to maximum Life', type: 'explicit' };
+  const mods = [32, 15].map((value) => ({
+    text: `+${value} to maximum Life`,
+    values: [value],
+    type: 'explicit'
+  }));
+  const [filter] = groupFilters(mods.map((mod) => ({ mod, stat })), stats);
+  assert.equal(filter.pseudo, true);
+  assert.equal(filter.id, pseudoId);
 });
 
 test('normal modifiers keep positive ranges', () => {

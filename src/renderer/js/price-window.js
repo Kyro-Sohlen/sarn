@@ -279,6 +279,12 @@ async function runCheck() {
     if (result.ok) ctx.listingLimit = result.listingLimit || ctx.listingLimit || 20;
     if (result.ok && Array.isArray(result.filters)) {
       ctx.enabledIds = result.filters.filter((filter) => filter.enabled).map((filter) => filter.id);
+      if (ctx.mode === 'base') {
+        const fractured = result.filters
+          .filter((filter) => filter.fractured || /fractured/i.test(`${filter.label || ''} ${filter.display || ''}`))
+          .map((filter) => filter.id);
+        ctx.enabledIds = [...new Set([...ctx.enabledIds, ...fractured])];
+      }
       if (result.item && result.item.rarity === 'unique') {
         // Carry the band floors into the next explicit search, so the visible
         // sliders and the query agree.
@@ -391,9 +397,15 @@ function switchToBase() {
   if (ctx.mode !== 'base') ctx.savedStats = Array.isArray(ctx.enabledIds) ? [...ctx.enabledIds] : null;
   ctx.mode = 'base';
   const isFractured = (filter) =>
-    filter.fractured === true || String(filter.label || '').toLowerCase() === 'fractured';
+    filter.fractured === true || /fractured/i.test(`${filter.label || ''} ${filter.display || ''}`);
   ctx.enabledIds = filters.filter(isFractured).map((filter) => filter.id);
-  const ilvl = ctx.mins && ctx.mins['misc.ilvl'];
+  const existingIlvl = ctx.mins && ctx.mins['misc.ilvl'];
+  const itemLevel = ctx.trade && ctx.trade.item && ctx.trade.item.itemLevel;
+  const ilvl = Number.isFinite(existingIlvl)
+    ? existingIlvl
+    : Number.isFinite(itemLevel)
+      ? itemLevel
+      : null;
   ctx.mins = Number.isFinite(ilvl) ? { 'misc.ilvl': ilvl } : {};
   ctx.maxs = {};
   ctx.parts = {};
@@ -405,8 +417,7 @@ function switchToStats() {
   ctx.mode = 'stats';
   ctx.enabledIds = Array.isArray(ctx.savedStats) ? ctx.savedStats : undefined;
   ctx.exactBase = undefined;
-  const ilvl = ctx.mins && ctx.mins['misc.ilvl'];
-  ctx.mins = Number.isFinite(ilvl) ? { 'misc.ilvl': ilvl } : {};
+  ctx.mins = {};
   ctx.maxs = {};
   ctx.parts = {};
   void runCheck();
@@ -487,6 +498,9 @@ window.sarn.onPriceBegin((payload) => {
   ctx.maxs = {};
   ctx.enabledIds = undefined;
   ctx.exactBase = undefined;
+  ctx.mode = 'stats';
+  ctx.savedStats = undefined;
+  ctx.parts = {};
   // New item: never treat this as a background refresh. Without clearing the old
   // trade the popup keeps the previous item's cards visible while the new search
   // runs, which reads as opening the wrong item.
