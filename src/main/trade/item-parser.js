@@ -605,7 +605,11 @@ function parseItem(raw) {
         affix: currentHeader ? currentHeader.affix : null,
         affixType: currentHeader ? currentHeader.affixType : null,
         affixId: currentHeader && currentHeader.group !== undefined ? currentHeader.group : null,
-        label: currentHeader ? currentHeader.label : null
+        label: currentHeader
+          ? currentHeader.label
+          : suffixMatch
+            ? suffixMatch[1].toLowerCase()
+            : null
       });
     }
   }
