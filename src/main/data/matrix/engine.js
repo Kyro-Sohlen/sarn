@@ -407,6 +407,21 @@ class MatrixEngine {
         baseNames.has(String(row.text || '').toLowerCase())
       );
       const seen = new Set();
+      const alternativesByNorm = new Map();
+      for (const row of rows) {
+        const alternatives = alternativesByNorm.get(row.normalized) || [];
+        const key = `${row.text}|${row.condition || ''}|${row.parts_json || ''}`;
+        if (!alternatives.some((entry) => entry.key === key)) {
+          alternatives.push({
+            key,
+            text: row.text,
+            condition: row.condition || null,
+            minValue: row.min_value,
+            maxValue: row.max_value
+          });
+        }
+        alternativesByNorm.set(row.normalized, alternatives);
+      }
       const mods = [];
       for (const row of rows) {
         const key = `${row.normalized}|${row.condition || ''}|${row.parts_json || ''}`;
@@ -429,6 +444,7 @@ class MatrixEngine {
               return [];
             }
           })(),
+          alternatives: (alternativesByNorm.get(row.normalized) || []).map(({ key: _key, ...entry }) => entry),
           variable: Boolean(row.variable)
         });
       }
@@ -454,6 +470,51 @@ class MatrixEngine {
       class: unique.class_name,
       variants: list
     };
+  }
+
+  searchBases(query, limit = 18) {
+    const text = String(query || '').trim().toLowerCase();
+    if (text.length < 2) return [];
+    return this.db
+      .prepare(
+        `SELECT b.id, b.name, c.name AS class_name
+         FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
+         WHERE lower(b.name) LIKE ?
+         ORDER BY CASE WHEN lower(b.name) = ? THEN 0 WHEN lower(b.name) LIKE ? THEN 1 ELSE 2 END,
+                  b.name
+         LIMIT ?`
+      )
+      .all(`%${text}%`, text, `${text}%`, Math.max(1, Math.min(30, Number(limit) || 18)))
+      .map((row) => ({ id: row.id, name: row.name, class: row.class_name }));
+  }
+
+  manualMods(query, limit = 30) {
+    const text = String(query || '').trim().toLowerCase();
+    if (text.length < 2) return [];
+    return this.db
+      .prepare(
+        `SELECT mt.text, GROUP_CONCAT(DISTINCT d.code) AS domains
+         FROM modifier_texts mt
+         JOIN modifiers m ON m.id = mt.modifier_id
+         JOIN modifier_domains d ON d.id = m.domain_id
+         WHERE d.code IN (
+           'explicit_prefix','explicit_suffix','base_implicit','fractured',
+           'crafted','veiled','delve_implicit','scourge','eldritch_searing','eldritch_eater'
+         )
+           AND lower(mt.text) LIKE ?
+         GROUP BY mt.text
+         ORDER BY CASE WHEN lower(mt.text) = ? THEN 0 ELSE 1 END, mt.text
+         LIMIT ?`
+      )
+      .all(`%${text}%`, text, Math.max(1, Math.min(60, Number(limit) || 30)))
+      .map((row) => {
+        const domains = String(row.domains || '').split(',').filter(Boolean);
+        return {
+          text: row.text,
+          implicit: domains.includes('base_implicit'),
+          domains
+        };
+      });
   }
 
   corruptionMods(query, limit = 40) {

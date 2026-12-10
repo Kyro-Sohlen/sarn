@@ -47,10 +47,16 @@ const ctx = {
   closeManual,
   redrawManual,
   manualSearch,
+  manualSetMode,
   manualPick,
+  manualPickBase,
   manualSetVariant,
   manualCorruptionSearch,
   manualAddCorruption,
+  manualModSearch,
+  manualAddMod,
+  manualBlankMod,
+  manualOptionSelect,
   manualUse,
   manualPrice
 };
@@ -58,6 +64,7 @@ const ctx = {
 function newManual() {
   return {
     open: true,
+    mode: 'unique',
     query: '',
     results: [],
     searching: false,
@@ -72,6 +79,10 @@ function newManual() {
     addingCorruption: false,
     corruptionQuery: '',
     corruptionResults: [],
+    addingMod: false,
+    modQuery: '',
+    modResults: [],
+    optionsIndex: null,
     error: ''
   };
 }
@@ -221,7 +232,8 @@ function applyVariant(variantId) {
     key: `${variant.id}-${index}`,
     text: rollText(mod.text),
     original: mod.text,
-    implicit: Boolean(mod.implicit)
+    implicit: Boolean(mod.implicit),
+    alternatives: mod.alternatives || []
   }));
 }
 
@@ -234,7 +246,10 @@ async function manualSearch() {
   ctx.manual.searching = true;
   ctx.manual.error = '';
   try {
-    const response = await window.sarn.manualSearch({ query });
+    const response =
+      ctx.manual.mode === 'rare'
+        ? await window.sarn.manualBases({ query })
+        : await window.sarn.manualSearch({ query });
     if (seq !== ctx.manual.searchSeq) return;
     ctx.manual.results = response && response.ok ? response.items || [] : [];
     if (response && !response.ok) ctx.manual.error = response.message || 'Search failed.';
@@ -280,6 +295,88 @@ async function manualPick(id) {
     ctx.manual.error = error.message;
     draw();
   }
+}
+
+function manualSetMode(mode) {
+  if (!ctx.manual) return;
+  ctx.manual.mode = mode === 'rare' ? 'rare' : 'unique';
+  ctx.manual.query = '';
+  ctx.manual.results = [];
+  ctx.manual.searchSeq += 1;
+  ctx.manual.searching = false;
+  draw();
+}
+
+function manualPickBase(id) {
+  if (!ctx.manual) return;
+  const base = (ctx.manual.results || []).find((entry) => entry.id === id);
+  if (!base) return;
+  ctx.manual.unique = null;
+  ctx.manual.item = {
+    name: '',
+    base: base.name,
+    class: base.class || '',
+    rarity: 'rare',
+    corrupted: false,
+    unidentified: false
+  };
+  ctx.manual.variantId = null;
+  ctx.manual.mods = [];
+  ctx.manual.corruptions = [];
+  ctx.manual.addingCorruption = false;
+  ctx.manual.addingMod = false;
+  ctx.manual.modResults = [];
+  ctx.manual.optionsIndex = null;
+  ctx.manual.error = '';
+  draw();
+}
+
+async function manualModSearch() {
+  if (!ctx.manual || !ctx.manual.addingMod) return;
+  const input = root.querySelector('[data-manual-mod-query]');
+  if (input) ctx.manual.modQuery = input.value;
+  try {
+    const response = await window.sarn.manualMods({ query: ctx.manual.modQuery || '' });
+    ctx.manual.modResults = response && response.ok ? response.items || [] : [];
+    if (response && !response.ok) ctx.manual.error = response.message || 'Could not load modifiers.';
+  } catch (error) {
+    ctx.manual.error = error.message;
+  }
+  draw();
+  const next = root.querySelector('[data-manual-mod-query]');
+  if (next) {
+    next.focus();
+    next.setSelectionRange(next.value.length, next.value.length);
+  }
+}
+
+function manualAddMod(payload) {
+  if (!ctx.manual) return;
+  ctx.manual.mods.push({
+    text: payload && payload.text ? rollText(payload.text) : '',
+    original: payload && payload.text ? payload.text : '',
+    implicit: Boolean(payload && payload.implicit),
+    alternatives: payload && payload.alternatives ? payload.alternatives : []
+  });
+  ctx.manual.addingMod = false;
+  ctx.manual.modQuery = '';
+  ctx.manual.modResults = [];
+  draw();
+}
+
+function manualBlankMod() {
+  manualAddMod({ text: '', implicit: false });
+}
+
+function manualOptionSelect(index, altIndex) {
+  if (!ctx.manual) return;
+  const mod = ctx.manual.mods[index];
+  const alternative = mod && mod.alternatives && mod.alternatives[altIndex];
+  if (!alternative) return;
+  mod.text = rollText(alternative.text);
+  mod.original = alternative.text;
+  ctx.manual.optionsIndex = null;
+  draw();
 }
 
 function manualSetVariant(id) {

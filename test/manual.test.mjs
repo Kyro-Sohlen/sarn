@@ -58,6 +58,51 @@ test('an OCR item can be opened as an editable manual item', () => {
   assert.equal(parsed.item.mods.length, 3);
 });
 
+test('manual rare bases and modifiers are searchable', () => {
+  const engine = getEngine();
+  const bases = engine.searchBases('opal wand');
+  assert.ok(bases.some((base) => base.name === 'Opal Wand'));
+  const mods = engine.manualMods('increased physical damage');
+  assert.ok(mods.length > 0);
+  assert.ok(mods.some((mod) => /Physical Damage/i.test(mod.text)));
+});
+
+test('a built rare uses a base line and is parseable', () => {
+  const ctx = {
+    manual: {
+      item: {
+        name: '',
+        base: 'Opal Wand',
+        class: 'Wand',
+        rarity: 'rare',
+        corrupted: false,
+        unidentified: false
+      },
+      unique: null,
+      variantId: null,
+      ilvl: 85,
+      quality: 0,
+      mods: [{ text: '100% increased Spell Damage', implicit: false }],
+      corruptions: []
+    }
+  };
+  const text = manualItemText(ctx);
+  assert.match(text, /Rarity: Rare/);
+  assert.match(text, /Opal Wand/);
+  const parsed = parseItem(text);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.item.baseType, 'Opal Wand');
+  assert.equal(parsed.item.mods.length, 1);
+});
+
+test('unique rows expose alternative modifier forms', () => {
+  const unique = getEngine().manualUnique(665);
+  const current = unique.variants.find((variant) => variant.current);
+  const row = current.mods.find((mod) => mod.alternatives.length > 1);
+  assert.ok(row);
+  assert.ok(row.alternatives.length > 1);
+});
+
 test('manual corrupted implicits are searchable and produce valid item text', () => {  const engine = getEngine();
   const corruptions = engine.corruptionMods('lightning');
   assert.ok(corruptions.length > 0);

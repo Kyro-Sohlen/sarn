@@ -312,6 +312,24 @@ function registerIpc(ctx) {
     }
   });
 
+  ipcMain.handle('sarn:manual:bases', (_event, payload = {}) => {
+    const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
+    try {
+      return { ok: true, items: getMatrixEngine().searchBases(query, 18) };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  });
+
+  ipcMain.handle('sarn:manual:mods', (_event, payload = {}) => {
+    const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
+    try {
+      return { ok: true, items: getMatrixEngine().manualMods(query, 30) };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  });
+
   ipcMain.handle('sarn:manual:unique', (_event, payload = {}) => {
     const id = Number(payload.id);
     if (!Number.isInteger(id) || id <= 0) return { ok: false, reason: 'bad-id' };

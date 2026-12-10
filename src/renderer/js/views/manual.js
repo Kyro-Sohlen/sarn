@@ -31,6 +31,8 @@ function classLabel(value) {
   return CLASS_LABEL[value] || value || 'Misc';
 }
 
+export { classLabel };
+
 function midpoint(value) {
   const number = Math.round(Number(value) * 10) / 10;
   return Number.isInteger(number) ? String(number) : number.toFixed(1);
@@ -90,7 +92,7 @@ export function manualItemText(ctx) {
         rarity: 'unique'
       }
     : {
-        class: item.class,
+        class: classLabel(item.class),
         name: item.name,
         base: item.base,
         rarity: item.rarity || 'rare',
@@ -103,10 +105,13 @@ export function manualItemText(ctx) {
     : manual.mods.filter((mod) => mod.implicit);
   const explicit = manual.mods.filter((mod) => !mod.implicit);
   const rarity = String(meta.rarity || 'rare').toLowerCase();
+  const nameLine =
+    meta.name ||
+    (rarity === 'rare' ? 'Sarn Rare' : rarity === 'magic' ? 'Sarn Magic' : '');
   const lines = [
     'Item Class: ' + (meta.class || 'Misc'),
     'Rarity: ' + rarity.charAt(0).toUpperCase() + rarity.slice(1),
-    ...(meta.name && !meta.unidentified ? [meta.name] : []),
+    ...(nameLine && !meta.unidentified ? [nameLine] : []),
     meta.base,
     '--------'
   ];
@@ -129,20 +134,30 @@ export function manualItemText(ctx) {
 }
 
 function searchHtml(manual) {
+  const rare = manual.mode === 'rare';
   const results = (manual.results || [])
-    .map(
-      (item) => `<button class="manual-result" data-manual-pick="${item.id}">
-        <strong>${esc(item.name)}</strong>
-        <span>${esc(item.base || '')}${item.class ? ` · ${esc(item.class)}` : ''}</span>
-      </button>`
+    .map((item) =>
+      rare
+        ? `<button class="manual-result" data-manual-base="${item.id}">
+            <strong>${esc(item.name)}</strong>
+            <span>${esc(item.class || '')}</span>
+          </button>`
+        : `<button class="manual-result" data-manual-pick="${item.id}">
+            <strong>${esc(item.name)}</strong>
+            <span>${esc(item.base || '')}${item.class ? ` · ${esc(item.class)}` : ''}</span>
+          </button>`
     )
     .join('');
   return `<div class="manual-search-card">
-    <label class="manual-label" for="manual-query">Unique name or base</label>
+    <div class="manual-tabs" role="tablist" aria-label="Manual item type">
+      <button class="manual-tab ${rare ? '' : 'is-active'}" data-manual-mode="unique" role="tab" aria-selected="${!rare}">Unique</button>
+      <button class="manual-tab ${rare ? 'is-active' : ''}" data-manual-mode="rare" role="tab" aria-selected="${rare}">Rare base</button>
+    </div>
+    <label class="manual-label" for="manual-query">${rare ? 'Base type' : 'Unique name or base'}</label>
     <div class="manual-search-line">
-      <input class="input manual-input" id="manual-query" data-manual-query placeholder="Twyzel, Cloak of Flame, …" value="${esc(
-        manual.query || ''
-      )}" autocomplete="off" />
+      <input class="input manual-input" id="manual-query" data-manual-query placeholder="${
+        rare ? 'Opal Wand, Vaal Regalia, …' : 'Twyzel, Cloak of Flame, …'
+      }" value="${esc(manual.query || '')}" autocomplete="off" />
       <button class="btn" data-manual-search>Search</button>
     </div>
     ${manual.searching ? '<p class="muted small">Searching…</p>' : ''}
@@ -150,7 +165,7 @@ function searchHtml(manual) {
       !manual.searching &&
       String(manual.query || '').trim().length >= 2 &&
       !results
-        ? '<p class="muted small">No matching uniques.</p>'
+        ? `<p class="muted small">No matching ${rare ? 'bases' : 'uniques'}.</p>`
         : ''
     }
     ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
@@ -161,18 +176,60 @@ function searchHtml(manual) {
 function modsHtml(manual) {
   return manual.mods
     .filter((mod) => !(manual.corruptions.length && mod.implicit))
-    .map((mod, index) => {
+    .map((mod) => {
       const sourceIndex = manual.mods.indexOf(mod);
-      const kind = mod.implicit ? 'implicit' : 'unique';
-      return `<div class="manual-mod">
-        <span class="manual-mod-kind">${kind}</span>
-        <input class="input manual-mod-input" data-manual-mod="${sourceIndex}" value="${esc(mod.text)}" title="${esc(
-          mod.original || mod.text
-        )}" spellcheck="false" />
-        <button class="manual-remove" data-manual-mod-remove="${sourceIndex}" title="Remove">×</button>
+      const kind = mod.implicit ? 'implicit' : manual.unique ? 'unique' : 'mod';
+      const alternatives = Array.isArray(mod.alternatives) ? mod.alternatives : [];
+      const optionsButton =
+        alternatives.length > 1
+          ? `<button class="manual-options" data-manual-options="${sourceIndex}" title="Choose a modifier form">⋯</button>`
+          : '<span></span>';
+      const options =
+        manual.optionsIndex === sourceIndex && alternatives.length > 1
+          ? `<div class="manual-alternatives">${alternatives
+              .map(
+                (alternative, altIndex) =>
+                  `<button class="manual-alternative ${alternative.text === mod.original ? 'is-current' : ''}" data-manual-alt="${sourceIndex}:${altIndex}">${esc(
+                    alternative.text
+                  )}${alternative.condition ? ` — ${esc(alternative.condition)}` : ''}</button>`
+              )
+              .join('')}</div>`
+          : '';
+      return `<div class="manual-mod-group">
+        <div class="manual-mod">
+          <span class="manual-mod-kind">${kind}</span>
+          <input class="input manual-mod-input" data-manual-mod="${sourceIndex}" value="${esc(mod.text)}" title="${esc(
+            mod.original || mod.text
+          )}" spellcheck="false" />
+          ${optionsButton}
+          <button class="manual-remove" data-manual-mod-remove="${sourceIndex}" title="Remove">×</button>
+        </div>
+        ${options}
       </div>`;
     })
     .join('');
+}
+
+function modPickerHtml(manual) {
+  if (!manual.addingMod) return '';
+  const results = (manual.modResults || [])
+    .map(
+      (mod, index) =>
+        `<button class="manual-result manual-result-compact" data-manual-mod-pick="${index}">${esc(
+          mod.text
+        )}</button>`
+    )
+    .join('');
+  return `<div class="manual-corruption-picker">
+    <div class="manual-search-line">
+      <input class="input manual-input" data-manual-mod-query placeholder="Search a modifier, e.g. increased Life…" value="${esc(
+        manual.modQuery || ''
+      )}" autocomplete="off" />
+      <button class="btn" data-manual-mod-search>Find</button>
+    </div>
+    ${results ? `<div class="manual-results">${results}</div>` : '<p class="muted small">Type a stat, then pick the matching line.</p>'}
+    <button class="btn btn-ghost manual-blank-mod" data-manual-blank-mod>+ Blank line instead</button>
+  </div>`;
 }
 
 function corruptionHtml(manual) {
@@ -253,7 +310,7 @@ export function manualHtml(ctx) {
   const title = unique ? unique.name : item.name || item.base;
   const subtitle = unique
     ? `${classLabel(unique.class)} · ${variant.base}`
-    : `${item.class || 'Misc'} · ${item.base}${item.rarity ? ` · ${item.rarity}` : ''}`;
+    : `${classLabel(item.class)} · ${item.base}${item.rarity ? ` · ${item.rarity}` : ''}`;
 
   return `<div class="manual">${header}
     <div class="manual-scroll">
@@ -261,7 +318,7 @@ export function manualHtml(ctx) {
         <div class="manual-item-name">${esc(title)}</div>
         <div class="manual-item-sub">${esc(subtitle)}</div>
       </div>
-      <div class="manual-fields">
+      <div class="manual-fields ${unique ? '' : 'is-generic'}">
         ${variantField}
         <label class="manual-field">Item level
           <input class="input manual-number" type="number" min="1" max="100" data-manual-ilvl value="${esc(
@@ -276,7 +333,10 @@ export function manualHtml(ctx) {
       </div>
       <p class="manual-section-title">Modifiers</p>
       <div class="manual-mods">${modsHtml(manual)}</div>
-      <button class="btn btn-ghost manual-add-mod" data-manual-add-mod>+ Add modifier</button>
+      <button class="btn btn-ghost manual-add-mod" data-manual-add-mod>${
+        manual.addingMod ? 'Cancel modifier picker' : '+ Add modifier'
+      }</button>
+      ${modPickerHtml(manual)}
       <p class="manual-section-title">Corruption</p>
       <div class="manual-mods">${corruptionHtml(manual)}</div>
       <p class="manual-hint">Values start at the middle of each roll range. Edit a line directly, or add the missing line from the item card.</p>
@@ -323,9 +383,44 @@ export function bindManual(root, ctx) {
       ctx.manualSearch();
     }
   });
+  root.querySelectorAll('[data-manual-mode]').forEach((button) => {
+    button.addEventListener('click', () => ctx.manualSetMode(button.dataset.manualMode));
+  });
   on('[data-manual-add-mod]', 'click', () => {
-    manual.mods.push({ text: '', original: '', implicit: false });
+    manual.addingMod = !manual.addingMod;
+    manual.modQuery = '';
+    manual.modResults = [];
     ctx.redrawManual();
+    if (manual.addingMod) {
+      setTimeout(() => {
+        const input = root.querySelector('[data-manual-mod-query]');
+        if (input) input.focus();
+      }, 0);
+    }
+  });
+  on('[data-manual-mod-search]', 'click', () => ctx.manualModSearch());
+  on('[data-manual-mod-query]', 'keydown', (event) => {
+    if (event.key === 'Enter') ctx.manualModSearch();
+  });
+  on('[data-manual-blank-mod]', 'click', () => ctx.manualBlankMod());
+  root.querySelectorAll('[data-manual-mod-pick]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const mod = (manual.modResults || [])[Number(button.dataset.manualModPick)];
+      if (mod) ctx.manualAddMod(mod);
+    });
+  });
+  root.querySelectorAll('[data-manual-options]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.manualOptions);
+      manual.optionsIndex = manual.optionsIndex === index ? null : index;
+      ctx.redrawManual();
+    });
+  });
+  root.querySelectorAll('[data-manual-alt]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const [index, altIndex] = String(button.dataset.manualAlt).split(':').map(Number);
+      ctx.manualOptionSelect(index, altIndex);
+    });
   });
   on('[data-manual-variant]', 'change', (event) => ctx.manualSetVariant(Number(event.target.value)));
   on('[data-manual-ilvl]', 'input', (event) => {
@@ -339,6 +434,9 @@ export function bindManual(root, ctx) {
 
   root.querySelectorAll('[data-manual-pick]').forEach((button) => {
     button.addEventListener('click', () => ctx.manualPick(Number(button.dataset.manualPick)));
+  });
+  root.querySelectorAll('[data-manual-base]').forEach((button) => {
+    button.addEventListener('click', () => ctx.manualPickBase(Number(button.dataset.manualBase)));
   });
   root.querySelectorAll('[data-manual-mod]').forEach((input) => {
     input.addEventListener('input', () => {
