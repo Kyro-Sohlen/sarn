@@ -1194,6 +1194,7 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true } =
     if (Array.isArray(mod.parts) && mod.parts.length) group.parts.push(...mod.parts);
     group.mods.push(mod);
     if (presence) group.presence = true;
+    if (stat.confidence === 'ocr-fuzzy') group.fuzzy = true;
   }
 
   const list = [...groups.values()];
@@ -2001,6 +2002,33 @@ async function priceCheck({
       item.mods.some((mod) => mod.condition) &&
       item.mods.every((mod) => !mod.bounds && !(Array.isArray(mod.parts) && mod.parts.length > 1)));
   if (fixedConditionalUnique) item.fixedMods = true;
+
+  // OCR-only fuzzy matching is restricted to templates that can actually spawn
+  // on this base. Clipboard items never use the fuzzy fallback.
+  let ocrFuzzyPool = null;
+  if (
+    fromOcr &&
+    baseInfo &&
+    (item.rarity === 'rare' || item.rarity === 'magic')
+  ) {
+    try {
+      const pools = poeDb.eligibleMods(baseInfo.name, {
+        rarity: item.rarity,
+        ilvl: Number.isFinite(item.itemLevel) ? item.itemLevel : 100,
+        influences: item.influences || []
+      });
+      const keys = new Set();
+      for (const list of Object.values(pools)) {
+        for (const mod of list) {
+          for (const text of mod.texts || []) keys.add(normalizeText(text));
+        }
+      }
+      if (keys.size) ocrFuzzyPool = keys;
+    } catch {
+      ocrFuzzyPool = null;
+    }
+  }
+
   const resolutions = isWarrant || fixedConditionalUnique
     ? []
     : item.mods
@@ -2052,7 +2080,11 @@ async function priceCheck({
             // effect filters. Keep every effect line visible as read-only.
             stat: effective.condition
               ? null
-              : resolveMod(effective, stats.index, effective.type, { preferLocal })
+              : resolveMod(effective, stats.index, effective.type, {
+                  preferLocal,
+                  ocr: fromOcr,
+                  fuzzyPool: ocrFuzzyPool
+                })
           };
         })
         // Local defence rolls are already baked into the armour/evasion/ES property
@@ -2179,6 +2211,7 @@ async function priceCheck({
         tier: group.tier,
         label: group.label || null,
         negated: Boolean(group.negated),
+        fuzzy: Boolean(group.fuzzy),
         presence: Boolean(group.presence),
         pseudo: group.pseudo,
         pseudoCount: group.pseudo ? group.mods.length : 0,

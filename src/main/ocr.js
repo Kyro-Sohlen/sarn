@@ -266,11 +266,12 @@ async function readImageItemText(file) {
 }
 
 /** OCR several encodings of the same tooltip and keep the most complete parse. */
-async function readImageItemTexts(files) {
+async function readImageItemTexts(files, { debugDir = null } = {}) {
   const { parseItem } = require('./trade/item-parser');
   const catalog = await loadCatalog();
   let best = null;
   let lastError = null;
+  const attempts = [];
   for (const file of files) {
     try {
       const text = await buildFromFile(path.resolve(file), catalog);
@@ -278,9 +279,19 @@ async function readImageItemTexts(files) {
       const score = parsed.ok
         ? parsed.item.mods.length + (parsed.item.name ? 3 : 0) + (parsed.item.rarity === 'unique' ? 2 : 0)
         : 0;
+      attempts.push({ file: path.basename(file), score, text });
       if (!best || score > best.score) best = { text, score };
     } catch (error) {
       lastError = error;
+      attempts.push({ file: path.basename(file), score: 0, error: error.message });
+    }
+  }
+  if (debugDir) {
+    try {
+      fs.mkdirSync(debugDir, { recursive: true });
+      fs.writeFileSync(path.join(debugDir, 'attempts.json'), JSON.stringify(attempts, null, 2), 'utf8');
+    } catch {
+      /* debug output is optional */
     }
   }
   if (!best) throw lastError || new Error('No item tooltip found in the selection.');

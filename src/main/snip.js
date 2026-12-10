@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const ocr = require('./ocr');
+const { padImage, invertedImage } = require('./ocr/preprocess');
 
 /**
  * Electron 45 removed clipboard.readImage(); the async clipboard.read() returns
@@ -98,13 +99,23 @@ async function captureSnipFiles() {
   await new Promise((resolve) => setTimeout(resolve, 700));
   const size = image.getSize();
   const files = [];
-  for (const scale of [2, 3, 1.5]) {
-    const larger = image.resize({
-      width: Math.round(size.width * scale),
-      height: Math.round(size.height * scale),
+  const variants = [
+    { image: padImage(image), scale: 2, name: 'padded-2x' },
+    { image: padImage(image), scale: 3, name: 'padded-3x' },
+    { image: padImage(image), scale: 1.5, name: 'padded-1.5x' },
+    { image: invertedImage(image), scale: 2, name: 'inverted-2x' }
+  ];
+  for (const variant of variants) {
+    const variantSize = variant.image.getSize();
+    const larger = variant.image.resize({
+      width: Math.round(variantSize.width * variant.scale),
+      height: Math.round(variantSize.height * variant.scale),
       quality: 'best'
     });
-    const file = path.join(app.getPath('userData'), `ocr-snip-${scale}x-${Date.now()}-${process.pid}.png`);
+    const file = path.join(
+      app.getPath('userData'),
+      `ocr-snip-${variant.name}-${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 6)}.png`
+    );
     fs.writeFileSync(file, larger.toPNG());
     files.push(file);
   }
@@ -116,10 +127,65 @@ async function captureSnip() {
   return files[0];
 }
 
+function debugRoot() {
+  return path.join(app.getPath('userData'), 'ocr-debug');
+}
+
+function keepRecentDebugDirs(limit = 10) {
+  try {
+    const root = debugRoot();
+    const entries = fs
+      .readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => ({
+        name: entry.name,
+        at: fs.statSync(path.join(root, entry.name)).mtimeMs
+      }))
+      .sort((a, b) => b.at - a.at);
+    for (const entry of entries.slice(limit)) {
+      fs.rmSync(path.join(root, entry.name), { recursive: true, force: true });
+    }
+  } catch {
+    /* debug cleanup is best effort */
+  }
+}
+
+function copyDebugFiles(files, debugDir) {
+  try {
+    fs.mkdirSync(debugDir, { recursive: true });
+    for (const file of files) {
+      fs.copyFileSync(file, path.join(debugDir, path.basename(file)));
+    }
+  } catch {
+    /* debug output is optional */
+  }
+}
+
 async function readSnipItemText() {
   const files = await captureSnipFiles();
+  const debugDir = path.join(debugRoot(), new Date().toISOString().replace(/[:.]/g, '-'));
+  const keepDebug = process.env.SARN_OCR_DEBUG === '1';
   try {
-    return await ocr.readImageItemTexts(files);
+    const text = await ocr.readImageItemTexts(files, { debugDir });
+    if (keepDebug) {
+      copyDebugFiles(files, debugDir);
+      fs.writeFileSync(path.join(debugDir, 'result.txt'), text, 'utf8');
+      fs.writeFileSync(path.join(debugDir, 'mode.txt'), 'success', 'utf8');
+      keepRecentDebugDirs();
+    } else {
+      fs.rmSync(debugDir, { recursive: true, force: true });
+    }
+    return text;
+  } catch (error) {
+    copyDebugFiles(files, debugDir);
+    try {
+      fs.writeFileSync(path.join(debugDir, 'error.txt'), error.message, 'utf8');
+      fs.writeFileSync(path.join(debugDir, 'mode.txt'), 'failure', 'utf8');
+      keepRecentDebugDirs();
+    } catch {
+      /* ignore */
+    }
+    throw error;
   } finally {
     for (const file of files) {
       try {

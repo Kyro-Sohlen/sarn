@@ -337,6 +337,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
             : '',
       filter.mercenary === 'skill' ? '<span class="stat-tier">skill</span>' : '',
       filter.mercenary === 'support' ? '<span class="stat-tier">support</span>' : '',
+      filter.fuzzy
+        ? '<span class="stat-tier stat-tier-warn" title="OCR text was fuzzy-matched to this stat. Check the roll.">fuzzy OCR</span>'
+        : '',
       filter.pseudo
         ? `<span class="stat-tier stat-tier-pseudo" title="Pseudo total — ${filter.pseudoCount > 1 ? `sum of ${filter.pseudoCount} modifiers` : 'not a single affix roll'}. The individual rolls are hidden.">pseudo${filter.pseudoCount > 1 ? ` ×${filter.pseudoCount}` : ''}</span>`
         : '',

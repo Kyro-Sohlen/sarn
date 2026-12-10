@@ -70,6 +70,57 @@ function jaccard(a, b) {
   return shared / (a.size + b.size - shared || 1);
 }
 
+function tokenList(text) {
+  return normalizeText(text).split(/[^a-z#%:]+/).filter(Boolean);
+}
+
+function editDistance(a, b, limit) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  const previous = new Array(b.length + 1);
+  const current = new Array(b.length + 1);
+  for (let index = 0; index <= b.length; index += 1) previous[index] = index;
+  for (let i = 1; i <= a.length; i += 1) {
+    current[0] = i;
+    let rowMin = current[0];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
+      rowMin = Math.min(rowMin, current[j]);
+    }
+    if (rowMin > limit) return limit + 1;
+    for (let j = 0; j <= b.length; j += 1) previous[j] = current[j];
+  }
+  return previous[b.length];
+}
+
+/** Token similarity tolerant of the small character swaps Windows OCR makes. */
+function ocrSimilarity(text, candidate) {
+  const left = tokenList(text);
+  const right = tokenList(candidate);
+  if (!left.length || !right.length) return 0;
+  const used = new Set();
+  let matches = 0;
+  for (const token of left) {
+    let bestIndex = -1;
+    let bestDistance = Infinity;
+    for (let index = 0; index < right.length; index += 1) {
+      if (used.has(index)) continue;
+      const limit = token.length >= 6 ? 2 : 1;
+      const distance = editDistance(token, right[index], limit);
+      if (distance < bestDistance && distance <= limit) {
+        bestDistance = distance;
+        bestIndex = index;
+      }
+    }
+    if (bestIndex >= 0) {
+      used.add(bestIndex);
+      matches += 1;
+    }
+  }
+  return matches / Math.max(left.length, right.length);
+}
+
 
 /** Mercenary skills and support gems, matched by their printed name. */
 function buildMercenaryIndex(groups) {
@@ -271,6 +322,35 @@ function resolveMod(mod, index, prefer = null, options = {}) {
 
   // Fuzzy pass: same type family only, best token overlap wins.
   const tokens = tokenSet(mod.text);
+
+  // OCR-only, base-restricted pass. The pool contains only spawnable templates
+  // for this item's base, and a clear winner is required.
+  if (options.ocr && options.fuzzyPool instanceof Set && options.fuzzyPool.size) {
+    let bestPool = null;
+    let bestPoolScore = 0;
+    let secondPoolScore = 0;
+    for (const key of options.fuzzyPool) {
+      const entries = index.get(key);
+      if (!entries) continue;
+      const score = ocrSimilarity(mod.text, key);
+      if (score < 0.74) continue;
+      for (const entry of entries) {
+        if (!preferred.includes(entry.type)) continue;
+        if (score > bestPoolScore) {
+          secondPoolScore = bestPoolScore;
+          bestPoolScore = score;
+          bestPool = entry;
+        } else if (score > secondPoolScore) {
+          secondPoolScore = score;
+        }
+      }
+    }
+    if (bestPool && bestPoolScore >= 0.74 && bestPoolScore - secondPoolScore >= 0.06) {
+      return finish({ ...bestPool, confidence: 'ocr-fuzzy' });
+    }
+    return null;
+  }
+
   let best = null;
   let bestScore = 0;
   const allowed = new Set(preferred);
