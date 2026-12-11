@@ -142,14 +142,20 @@ function listingHtml(listing, openSet, game = 'poe1') {
     game !== 'poe1' && Number.isFinite(listing.sockets)
       ? `${listing.sockets} socket${listing.sockets === 1 ? '' : 's'}`
       : '';
-  const ageLabel = `${listing.corrupted ? 'corrupted · ' : ''}${age}`;
+  const ageLabel = age;
+  const showState = !listing.card && !/^(currency|divination card)$/i.test(String(listing.rarity || ''));
+  const stateLabel = showState ? (listing.corrupted ? 'Corrupted' : 'Uncorrupted') : '';
+  const middleBits = [
+    qualityLabel ? `<span class="listing-quality">${esc(qualityLabel)}</span>` : '',
+    cardLabel ? `<span class="listing-quality">${esc(cardLabel)}</span>` : '',
+    stateLabel ? `<span class="listing-state ${listing.corrupted ? 'is-corrupted' : ''}">${esc(stateLabel)}</span>` : ''
+  ].filter(Boolean);
 
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
-        <span class="listing-meta-line">${esc(gemLabel || qualityLabel || cardLabel)}</span>
-        <span class="listing-sockets">${esc(socketLabel)}</span>
+        <span class="listing-middle">${middleBits.join('')}</span>
         <span class="listing-ilvl">${esc(ilvlLabel)}</span>
         <span class="listing-age" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(ageLabel)}</span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
