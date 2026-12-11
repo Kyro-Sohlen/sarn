@@ -1,9 +1,9 @@
 # Sarn — project instructions
 
-Canonical global rules: `C:\AI\AI_Memory\AGENTS.md` (via `C:\AI\AGENTS.md`).
+Canonical workspace rules: `C:\Deepseek general\AGENTS.md`.
 This file adds only what is specific to Sarn.
 
-**Location:** `C:\AI\Projects\Sarn`
+**Location:** `C:\Deepseek general\projects\sarn`
 **Purpose:** an Electron overlay for Path of Exile 1 & 2 — campaign companion plus item price
 checker. Ad-free, GPL-3.0, nothing read or written that the player did not ask for.
 **Stack:** Electron 45 (CJS main/preload) + vanilla ES modules in the renderer. No bundler, no

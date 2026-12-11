@@ -1,5 +1,11 @@
 # Session log
 
+## 2026-12-11 — moved into the Deepseek workspace
+
+- Moved the complete repo to `C:\Deepseek general\projects\sarn`.
+- `.git`, data, `.tools`, `node_modules` and build output moved intact; old path removed.
+- 90/90 matrix tests pass from the new path; installed app and `%APPDATA%\Sarn` unchanged.
+
 ## 2026-12-08 (late) — stages and proofs
 
 - Added explicit hand-in stages (Dialla, Yeena, Clarissa) so multi-area quests list every

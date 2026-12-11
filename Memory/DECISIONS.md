@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-044 — Project moved into the Deepseek workspace
+
+Sarn now lives at `C:\Deepseek general\projects\sarn`. The repository, `.git`, databases,
+tools and build output moved together; the old `C:\AI\Projects\Sarn` path is gone. The
+installed app and `%APPDATA%\Sarn` are untouched, and 90/90 tests pass from the new path.
+The workspace index points at `projects/sarn/`; release commands now run from there.
+
 ## D-043 — /passives beats inference for skill points
 
 The game writes the /passives summary into Client.txt, naming every claimed skill-point
@@ -325,7 +332,7 @@ Major 45 dropped `postinstall`, so the binary arrives on first `require('electro
 must not assume `node_modules/electron/dist` exists after `npm install`.
 Also: `ELECTRON_RUN_AS_NODE` must be unset in this environment or the app starts as Node.
 
-## D-002 — Project lives in `C:\AI\Projects\Sarn`
+## D-002 — Project lives in `C:\AI\Projects\Sarn` (superseded by D-044)
 
 Per the canonical router (`C:\AI\AI_Memory\ROOT_ROUTER.md`), standalone apps belong in
 `C:\AI\Projects\`. Registered in `PROJECT_INDEX.md`.
