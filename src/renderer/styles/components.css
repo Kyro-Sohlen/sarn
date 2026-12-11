@@ -213,8 +213,16 @@ kbd {
 
 .check[aria-pressed="true"] {
   border-color: var(--brass-line);
-  background: var(--brass-soft);
+  background: rgba(0, 0, 0, 0.25);
   color: var(--brass-bright);
+}
+
+/* The filled box is the highlight signal, not the checkmark. A normal checked
+   stat keeps the neutral box; only a high roll gets the brass wash. */
+.check.is-perfect {
+  border-color: var(--brass);
+  background: var(--brass-soft);
+  box-shadow: 0 0 0 1px rgba(201, 169, 106, 0.18), 0 0 10px rgba(201, 169, 106, 0.2);
 }
 
 .check-item.is-done .check-name {

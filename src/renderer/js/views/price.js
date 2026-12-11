@@ -490,13 +490,6 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       Number.isFinite(b.max) &&
       b.max > b.min &&
       b.roll >= b.max - Math.max(0.5, Math.abs(b.max) * 0.1);
-    const perfectMark = perfectRoll
-      ? `<span class="stat-perfect" title="${
-          uniqueRoll && Number(filter.tier) !== 1
-            ? 'Unique roll — within 10% of the maximum'
-            : 'Tier 1 roll — within 10% of the maximum'
-        }">!</span>`
-      : '';
     const rowLabel = /^corrupted/i.test(label)
       ? 'corrupted'
       : label ||
@@ -509,11 +502,11 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
               : '');
     return `
       <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''} ${gameClass} ${rowLabel ? `stat-row-${esc(rowLabel)}` : ''}">
-        <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}">
+        <button class="check ${perfectRoll ? 'is-perfect' : ''}" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}"${perfectRoll ? ' title="Perfect roll — within 10% of the maximum"' : ''}>
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label">${perfectMark}<span class="stat-name">${esc(labelText)}</span><span class="stat-overlay">${hoverMeta}${badges}</span></div>
+          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span><span class="stat-overlay">${hoverMeta}${badges}</span></div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;

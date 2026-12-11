@@ -1452,15 +1452,6 @@
 .stat-row-hunter .stat-name { color: #8fbf6a; }
 .stat-row-warlord .stat-name { color: #e05a5a; }
 .stat-row-synthesised .stat-name { color: #8ab4ff; }
-.stat-perfect {
-  margin-left: 0;
-  margin-right: 4px;
-  color: #ffd45e;
-  font-family: var(--font-ui);
-  font-weight: 800;
-  text-shadow: 0 0 6px rgba(255, 196, 80, 0.55);
-}
-
 .stat-row-foulborn .stat-name { color: #c81080; }
 .stat-row-cluster .stat-name { color: #8888ff; }
 .stat-row-soulcore .stat-name { color: #b0d8e8; }
