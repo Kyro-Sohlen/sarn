@@ -9,13 +9,20 @@ PoE1 unique layouts are **not** from GGG game files either. They come from
 `data/poe1/pob/Uniques/` in the vendored Path of Building data. PoE1 bases/classes
 come from GGG data; POB supplies the unique name → base → modifier layout relation.
 
-For PoE2, our POB source has `Bases`, `Skills`, `ModItem*` and game tables, but **no
-`Uniques/` directory**, and the client export has no equivalent relation. The
-extractor’s own `export-pob` explicitly says unique items are written by hand in POB
-and kept on the server, not in the client.
+For PoE2, our POB source **does** have a `Uniques/` directory, but it is partial:
+
+- `body.json` 72, `helmet.json` 53, `ring.json` 38, `gloves.json` 37
+- `dagger.json`, `axe.json`, `sword.json`, `claw.json`, `flail.json`,
+  `soulcore.json`, `tincture.json` — **0 entries**
+- total unique layout entries: ~455, not the 517 client identities
+
+The current `PathOfBuildingCommunity/PathOfBuilding-PoE2` `dev` tree
+(pushed 2026-12-11 21:22) still has empty `dagger.lua`, `axe.lua`, `sword.lua`,
+`claw.lua` and `flail.lua`. This is not just a stale local checkout.
 
 So this is not a regression in the PoE2 exporter; the source that made PoE1 work
-does not exist for PoE2 yet in our data set.
+exists for PoE2, but is incomplete, and the missing classes are exactly the ones
+that produced the placeholders.
 
 ## What the client actually provides
 
