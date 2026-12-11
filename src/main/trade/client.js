@@ -1393,7 +1393,16 @@ function groupFilters(resolutions, stats, { pseudo: usePseudoGrouping = true, fi
     group.fractured = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'fractured');
     group.implicitOnly = group.mods.length > 0 && group.mods.every((mod) => mod.type === 'implicit');
     const labels = [...new Set(group.mods.map((mod) => mod.label).filter(Boolean))];
-    group.label = group.rune ? 'rune' : labels.length === 1 ? labels[0] : null;
+    const types = new Set(group.mods.map((mod) => mod.type));
+    group.label = group.rune
+      ? 'rune'
+      : types.has('crafted')
+        ? 'crafted'
+        : labels.length === 1
+          ? labels[0]
+          : types.size === 1
+            ? [...types][0]
+            : null;
     // Trade stats use the "increased" form even for "reduced" modifiers. The
     // query needs a negative value range; the UI keeps the printed text.
     group.negated =
@@ -2591,7 +2600,7 @@ async function priceCheck({
             exactBase === true
               ? mod
               : mod.type === 'fractured' || mod.type === 'crafted'
-                ? { ...mod, type: 'explicit', label: null, sourceType: 'fractured' }
+                ? { ...mod, type: 'explicit', label: mod.type, sourceType: mod.type }
                 : mod;
           const localSpeedOnArmour =
             /gloves|boots|helmet|body|armour|quiver/i.test(item.itemClass || '') &&

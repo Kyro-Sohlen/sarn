@@ -396,6 +396,15 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       essence: ['E', 'Essence'],
       unique: ['U', 'Unique'],
       scourge: ['S', 'Scourge'],
+      enhance: ['E', 'Enhance'],
+      searing: ['X', 'Searing Exarch'],
+      eater: ['W', 'Eater of Worlds'],
+      shaper: ['SH', 'Shaper'],
+      elder: ['EL', 'Elder'],
+      crusader: ['CR', 'Crusader'],
+      redeemer: ['RD', 'Redeemer'],
+      hunter: ['H', 'Hunter'],
+      warlord: ['WL', 'Warlord'],
       veiled: ['V', 'Veiled'],
       delve: ['D', 'Delve']
     };

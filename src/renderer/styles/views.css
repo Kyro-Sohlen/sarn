@@ -1374,6 +1374,15 @@
   color: #e5c07b;
 }
 
+.stat-row-searing .stat-name { color: #e06a3a; }
+.stat-row-eater .stat-name { color: #5fd3c4; }
+.stat-row-shaper .stat-name { color: #7aa7ff; }
+.stat-row-elder .stat-name { color: #b18cff; }
+.stat-row-crusader .stat-name { color: #e0c26a; }
+.stat-row-redeemer .stat-name { color: #7fd9e8; }
+.stat-row-hunter .stat-name { color: #8fbf6a; }
+.stat-row-warlord .stat-name { color: #e05a5a; }
+
 .mod-tag-corrupted {
   color: #d20000;
   border-color: rgba(210, 0, 0, 0.5);

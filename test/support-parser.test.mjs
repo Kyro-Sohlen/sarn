@@ -142,6 +142,10 @@ test('classifies every advanced header family from the game data', () => {
     ['{ Unique Modifier — Life }', 'explicit'],
     ['{ Corruption Enhancement — Life }', 'enchant'],
     ['{ Corruption Implicit Modifier — Caster, Speed }', 'implicit'],
+    ['{ Searing Exarch Implicit Modifier (Lesser) }', 'implicit'],
+    ['{ Eater of Worlds Implicit Modifier (Lesser) }', 'implicit'],
+    ['{ Shaper Implicit Modifier }', 'implicit'],
+    ['{ Master Crafted Suffix Modifier "of Craft" (Rank: 2) }', 'crafted'],
     ['{ Desecrated Prefix Modifier — Life }', 'desecrated'],
     ['{ Fractured Suffix Modifier — Resistance }', 'fractured'],
     ['{ Crafted Modifier — Life }', 'crafted'],
@@ -196,4 +200,12 @@ test('parses built-in granted skills', () => {
   const parsed = parseItem(text);
   assert.equal(parsed.ok, true);
   assert.deepEqual(parsed.item.grantedSkills, [{ name: 'Parry', level: null }]);
+});
+
+
+test('influence and crafted headers keep their label', () => {
+  assert.equal(classifyModHeader('{ Searing Exarch Implicit Modifier (Lesser) }').label, 'searing');
+  assert.equal(classifyModHeader('{ Eater of Worlds Implicit Modifier (Lesser) }').label, 'eater');
+  assert.equal(classifyModHeader('{ Shaper Implicit Modifier }').label, 'shaper');
+  assert.equal(classifyModHeader('{ Master Crafted Suffix Modifier "of Craft" (Rank: 2) }').label, 'crafted');
 });
