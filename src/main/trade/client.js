@@ -2357,9 +2357,10 @@ async function priceCheck({
     item.tradeName = nameVariant[2];
     item.variant = nameVariant[1].toLowerCase();
   }
-  // Corruption stays Any by default. A roll that can only exist on a corrupted
-  // item is already constrained by its stat id, so forcing corrupted:true adds
-  // nothing. Only the explicit non-corrupted checkbox filters corruption.
+  // Corruption is about the item's state, not its rolls. A corrupted item is
+  // priced against other corrupted copies; an uncorrupted item searches Any.
+  // The renderer's non-corrupted checkbox overrides this to corrupted:false.
+  const corruptedOnly = Boolean(item.corrupted || item.twiceCorrupted);
   // Currency uses a different API. PoE2 gems are searchable by type and gem
   // level through the normal item search; they are routed below.
 
@@ -2907,7 +2908,7 @@ async function priceCheck({
         (game === 'poe2' && skillEnabled && Array.isArray(item.grantedSkills) && item.grantedSkills.length > 0)
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot, game);
-  const searchOptions = { exactBase: useExactBase, fracturedOnly, nonCorruptedOnly, game };
+  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, nonCorruptedOnly, game };
   const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs, ocr: fromOcr, game });
   const specs = [
     ...(Number.isFinite(mins['misc.ilvl'])
