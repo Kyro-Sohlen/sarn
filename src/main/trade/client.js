@@ -2878,6 +2878,7 @@ async function priceCheck({
               // pricing. Mana and attributes are deliberately left unchecked.
               const highTier = grouped
                 .filter((group) => {
+                  if (group.tier === null || group.tier === undefined) return false;
                   const tier = Number(group.tier);
                   return Number.isFinite(tier) && tier <= 3 && !excluded.test(String(group.text || ''));
                 })

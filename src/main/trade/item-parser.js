@@ -591,8 +591,12 @@ function parseItem(raw) {
       // A twice-corrupted item prints both corruption outcomes in the first mod
       // block. They are both implicit, not one implicit followed by an explicit.
       const implicitSection = !advanced && index === modStart;
+      // Breach rings print two base implicits; the second one is the
+      // "Cannot roll Modifiers of Non-… Damage Types" line. Without advanced
+      // headers it would otherwise be taken for an explicit modifier.
+      const breachImplicit = /^Cannot roll Modifiers of Non-.+Damage Types$/i.test(text);
       const sectionType =
-        firstModLine || (item.twiceCorrupted && implicitSection) ? 'implicit' : null;
+        firstModLine || breachImplicit || (item.twiceCorrupted && implicitSection) ? 'implicit' : null;
       const suffixLabel = suffixMatch ? suffixMatch[1].toLowerCase().replace(/\s+/g, '') : null;
       const suffixType =
         suffixLabel === 'soulcore' || suffixLabel === 'augment' ? 'rune' : suffixLabel;
