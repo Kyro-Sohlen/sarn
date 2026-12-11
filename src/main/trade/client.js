@@ -2770,10 +2770,22 @@ async function priceCheck({
     enabledIds === undefined
       ? item.rarity === 'unique'
         ? (() => {
-            // Every resolved unique modifier is a real GGG stat. Keep them all
-            // selected so a unique is priced on its full modifier set, not just
-            // the highest-weighted subset.
-            const ids = grouped.map((group) => group.id);
+            // Every resolved unique modifier is a real GGG stat, but only
+            // variable or well-rolled ones are worth filtering by default.
+            const auto = (group) => {
+              if (group.bounds) {
+                const max = Number(group.bounds.max);
+                const roll = Number(group.roll);
+                if (Number.isFinite(max) && Number.isFinite(roll) && max !== 0) {
+                  return roll >= Math.abs(max) * 0.7;
+                }
+                return true;
+              }
+              // Range-less stats include choice variables (a granted skill,
+              // an aura, a mode). Fixed unique lines stay unchecked.
+              return !fixedUnique.has(normalizeStat(group.text));
+            };
+            const ids = grouped.filter(auto).map((group) => group.id);
             for (const group of grouped) {
               if (group.mods.some((mod) => mod.label === 'corrupted') && !ids.includes(group.id)) {
                 ids.unshift(group.id);
