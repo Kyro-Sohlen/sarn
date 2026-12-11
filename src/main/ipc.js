@@ -301,6 +301,7 @@ function registerIpc(ctx) {
       const exactBase = payload.exactBase === true ? true : payload.exactBase === false ? false : undefined;
       const fracturedOnly = payload.fracturedOnly === true;
       const corruptedOnly = payload.corruptedOnly === true;
+      const nonCorruptedOnly = payload.nonCorruptedOnly === true;
       const socketEnabled = payload.socketEnabled === true;
       const skillEnabled = payload.skillEnabled === true;
       const mins = {};
@@ -339,6 +340,7 @@ function registerIpc(ctx) {
         exactBase,
         fracturedOnly,
         corruptedOnly,
+        nonCorruptedOnly,
         socketEnabled,
         skillEnabled,
         previewOnly,

@@ -2355,6 +2355,7 @@ async function priceCheck({
   exactBase,
   fracturedOnly = false,
   corruptedOnly = false,
+  nonCorruptedOnly = false,
   socketEnabled = false,
   skillEnabled = false,
   fromOcr = false,
@@ -2940,7 +2941,7 @@ async function priceCheck({
         (game === 'poe2' && skillEnabled && Array.isArray(item.grantedSkills) && item.grantedSkills.length > 0)
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot, game);
-  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, game };
+  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, nonCorruptedOnly, game };
   const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs, ocr: fromOcr, game });
   const specs = [
     ...(Number.isFinite(mins['misc.ilvl'])

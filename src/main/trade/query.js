@@ -34,6 +34,7 @@ function buildQuery(
     miscFilters = true,
     fracturedOnly = false,
     corruptedOnly = false,
+    nonCorruptedOnly = false,
     mapBonuses = true,
     game = 'poe1'
   } = {}
@@ -158,7 +159,9 @@ function buildQuery(
   // one-click filter when the item actually carries the flag.
   if (miscFilters) {
     if (fracturedOnly) misc.fractured_item = { option: 'true' };
-    if (corruptedOnly) {
+    if (nonCorruptedOnly) {
+      misc.corrupted = { option: 'false' };
+    } else if (corruptedOnly) {
       misc.corrupted = { option: 'true' };
       if (item.twiceCorrupted) misc.twice_corrupted = { option: 'true' };
     }

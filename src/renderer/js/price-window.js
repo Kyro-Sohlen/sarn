@@ -24,6 +24,7 @@ const ctx = {
   enabledIds: [],
   socketEnabled: false,
   skillEnabled: false,
+  nonCorruptedOnly: false,
   mins: {},
   openListings: new Set(),
   busy: null,
@@ -58,6 +59,7 @@ const ctx = {
   switchToBase,
   switchToStats,
   toggleCorrupted,
+  toggleNonCorrupted,
   openManual,
   editManual,
   closeManual,
@@ -654,6 +656,7 @@ function manualPrice() {
   ctx.enabledIds = undefined;
   ctx.socketEnabled = false;
   ctx.skillEnabled = false;
+  ctx.nonCorruptedOnly = false;
   ctx.mins = {};
   ctx.maxs = {};
   ctx.parts = {};
@@ -885,6 +888,7 @@ async function runCheck() {
       exactBase: ctx.exactBase,
       fracturedOnly: ctx.fracturedOnly,
       corruptedOnly: ctx.corruptedOnly,
+      nonCorruptedOnly: ctx.nonCorruptedOnly === true,
       socketEnabled: ctx.socketEnabled,
       skillEnabled: ctx.skillEnabled
     });
@@ -1085,6 +1089,14 @@ function switchToStats() {
 
 function toggleCorrupted() {
   ctx.corruptedOnly = !ctx.corruptedOnly;
+  ctx.nonCorruptedOnly = false;
+  markDirty();
+  void runCheck();
+}
+
+function toggleNonCorrupted() {
+  ctx.nonCorruptedOnly = !ctx.nonCorruptedOnly;
+  if (ctx.nonCorruptedOnly) ctx.corruptedOnly = false;
   markDirty();
   void runCheck();
 }
@@ -1171,6 +1183,7 @@ window.sarn.onPriceBegin((payload) => {
   ctx.enabledIds = undefined;
   ctx.socketEnabled = false;
   ctx.skillEnabled = false;
+  ctx.nonCorruptedOnly = false;
   ctx.exactBase = undefined;
   ctx.mode = 'stats';
   ctx.savedStats = undefined;

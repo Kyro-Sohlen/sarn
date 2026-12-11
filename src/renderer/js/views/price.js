@@ -17,10 +17,17 @@ function currency(id) {
   return CURRENCY_LABEL[id] || id || '?';
 }
 
-function commerceHtml(result) {
+function commerceHtml(result, ctx = {}) {
   const found = Number.isFinite(result.total)
     ? `${result.total >= 10000 ? '10,000+' : esc(result.total)} buyable now${result.cached ? ' · cached' : ''}`
     : '';
+  const nonCorruptedToggle =
+    Number.isFinite(result.total) && ctx
+      ? `<label class="non-corrupted-toggle" title="Only show listings that are not corrupted">
+           <input type="checkbox" data-action="non-corrupted" ${ctx.nonCorruptedOnly ? 'checked' : ''} />
+           <span>non-corrupted</span>
+         </label>`
+      : '';
   const dust = result.dust
     ? `<span class="dust-line" title="Kingsmarch disenchant value. Formula: 5 × floor(25 × per-item value × clamp(ilvl−64,1,20) × quality/influence factor).">Dust ≈ <strong>${Number(result.dust.value).toLocaleString('en-US')}</strong></span>`
     : result.dustUnknown
@@ -28,7 +35,7 @@ function commerceHtml(result) {
       : '';
   if (!found && !dust) return '';
   return `<div class="commerce-row">${
-    found ? `<p class="found-line">${found}</p>` : '<span></span>'
+    found ? `<p class="found-line">${found}${nonCorruptedToggle}</p>` : '<span></span>'
   }${dust}</div>`;
 }
 
@@ -302,7 +309,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
              </div>`
           : ''
       }
-      ${commerceHtml(result)}
+      ${commerceHtml(result, ctx)}
       ${result.previewOnly ? '<p class="preview-hint">Preview only — adjust the checked filters and values, then press Search.</p>' : ''}
       ${searchButton}
     </section>`;
@@ -608,7 +615,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
              </div>`
           : ''
       }
-      ${commerceHtml(result)}
+      ${commerceHtml(result, ctx)}
       ${result.previewOnly ? '<p class="preview-hint">Preview only — adjust the checked filters and values, then press Search.</p>' : ''}
       ${searchButton}
     </section>`;
@@ -1035,6 +1042,10 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="links-filter"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleLinksFilter && ctx.toggleLinksFilter());
+  });
+
+  panel.querySelectorAll('[data-action="non-corrupted"]').forEach((input) => {
+    input.addEventListener('change', () => ctx.toggleNonCorrupted && ctx.toggleNonCorrupted());
   });
 
   panel.querySelectorAll('[data-action="mode-base"]').forEach((button) => {
