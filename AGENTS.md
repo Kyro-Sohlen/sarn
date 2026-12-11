@@ -52,6 +52,6 @@ are the real rendered window, not a mock. A change is not done until the smoke r
 
 ## Where to start next session
 
-Read `Development/TASKS.md`, then `Memory/KNOWN_ISSUES.md`, then the last entry in
+Read `Memory/HANDOFF.md` first, then `Development/TASKS.md`, `Memory/KNOWN_ISSUES.md`, and the last entry in
 `Memory/SESSION_LOG.md`. The next milestone is M1 (log parsing depth: act ordering, passive
 reward lines, zone history), not more UI polish.
