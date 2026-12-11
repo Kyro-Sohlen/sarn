@@ -2330,7 +2330,6 @@ function normalSocketLimit(item) {
 
 function requiresCorruption(item, mins = {}) {
   if (!item) return false;
-  if (item.corrupted || item.twiceCorrupted) return true;
   const sockets = Number.isFinite(mins['socket.count'])
     ? mins['socket.count']
     : item.sockets?.length;
@@ -2379,10 +2378,13 @@ async function priceCheck({
     item.tradeName = nameVariant[2];
     item.variant = nameVariant[1].toLowerCase();
   }
-  // Corruption is item state, not a search preference. It is also inferred from
-  // values that are only possible on a corrupted item (gem level/quality above
-  // 20, or a socket count above the base limit).
-  corruptedOnly = requiresCorruption(item, mins);
+  // Corruption is item state, not a search preference. It is only forced by
+  // values that cannot exist on an uncorrupted item (gem level/quality above
+  // 20, or a socket count above the base limit). A plain corrupted item is
+  // searched against the whole market; its corruption-labelled stat can narrow
+  // it, and the non-corrupted checkbox can narrow the other way.
+  const corruptionRequiredByValues = requiresCorruption(item, mins);
+  corruptedOnly = corruptionRequiredByValues;
   // Currency uses a different API. PoE2 gems are searchable by type and gem
   // level through the normal item search; they are routed below.
 
@@ -2901,15 +2903,15 @@ async function priceCheck({
   const active = grouped.filter((group) => defaultIds.includes(group.id));
   // A corruption stat is only forced into the query while its filter row is
   // ticked. Unticking it asks for the normal market too.
-  if (corruptedOnly) {
-    const corruptionGroups = grouped.filter(
-      (group) =>
-        /^corrupted/i.test(String(group.label || '')) ||
-        group.mods.some((mod) => /^corrupted/i.test(String(mod.label || '')))
-    );
-    if (corruptionGroups.length && !corruptionGroups.some((group) => defaultIds.includes(group.id))) {
-      corruptedOnly = false;
-    }
+  const corruptionGroups = grouped.filter(
+    (group) =>
+      /^corrupted/i.test(String(group.label || '')) ||
+      group.mods.some((mod) => /^corrupted/i.test(String(mod.label || '')))
+  );
+  if (corruptionGroups.length) {
+    corruptedOnly = corruptionGroups.some((group) => defaultIds.includes(group.id));
+  } else {
+    corruptedOnly = corruptionRequiredByValues;
   }
   const unmatched = resolutions.filter((entry) => !entry.stat);
   const unmatchedSeen = new Set(unmatched.map((entry) => normalizeText(entry.mod.text)));

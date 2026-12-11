@@ -306,3 +306,9 @@ test('influence listing labels only use exclusive stat ids', () => {
   assert.equal(labels.get('implicit.stat_1880071428'), undefined);
   assert.ok(labels.size > 0);
 });
+
+
+test('corrupted item state alone does not force a corrupted-only search', () => {
+  assert.equal(requiresCorruption({ game: 'poe1', corrupted: true }), false);
+  assert.equal(requiresCorruption({ game: 'poe1', twiceCorrupted: true }), false);
+});
