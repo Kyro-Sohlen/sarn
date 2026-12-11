@@ -57,7 +57,7 @@ leagues), not a separate design.
   off by default.
 - Gem variant choices are generated from `skill_gems.json` into
   `data/<game>/gem-variants.json`; searching a gem offers its base, Vaal and
-  transfigured names.
+  transfigured names, with the real maximum level for corruption inference.
 - Socket filtering is optional, off by default, and minimum-only.
 
 ## Current migration status

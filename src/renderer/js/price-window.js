@@ -37,6 +37,7 @@ const ctx = {
   lastItemText: '',
   manualOpen: false,
   manualFallback: false,
+  manualReturn: false,
   manual: null,
   toast,
   openExternal: (url) => window.sarn.openExternal(url),
@@ -73,7 +74,8 @@ const ctx = {
   manualBlankMod,
   manualOptionSelect,
   manualUse,
-  manualPrice
+  manualPrice,
+  returnToManual
 };
 
 function newManual() {
@@ -90,6 +92,7 @@ function newManual() {
     ilvl: 85,
     quality: 0,
     gemLevel: 1,
+    gemMaxLevel: 20,
     props: {
       armour: '',
       evasion: '',
@@ -245,6 +248,7 @@ function openManual() {
   ctx.manual = newManual();
   ctx.manualOpen = true;
   ctx.manualFallback = false;
+  ctx.manualReturn = false;
   draw();
 }
 
@@ -507,6 +511,7 @@ function startSimpleManualItem(item, extra = {}) {
   ctx.manual.ilvl = 85;
   ctx.manual.quality = 0;
   ctx.manual.gemLevel = extra.gemLevel || 1;
+  ctx.manual.gemMaxLevel = extra.gemMaxLevel || 20;
   ctx.manual.gemTransfigured = Boolean(extra.gemTransfigured);
   ctx.manual.props = {};
   ctx.manual.mods = [];
@@ -519,11 +524,11 @@ function startSimpleManualItem(item, extra = {}) {
   draw();
 }
 
-function manualPickGem(name, className = 'Skill Gems') {
+function manualPickGem(name, className = 'Skill Gems', maxLevel = 20) {
   if (!ctx.manual || !name) return;
   startSimpleManualItem(
     { name, class: className },
-    { rarity: 'gem', gemLevel: 1, gemTransfigured: /\bof\b/i.test(name) }
+    { rarity: 'gem', gemLevel: 1, gemMaxLevel: maxLevel, gemTransfigured: /\bof\b/i.test(name) }
   );
 }
 
@@ -636,6 +641,7 @@ function manualPrice() {
     return;
   }
   ctx.manualOpen = false;
+  ctx.manualReturn = true;
   ctx.manual.error = '';
   ctx.mode = 'stats';
   ctx.savedStats = null;
@@ -654,6 +660,14 @@ function manualPrice() {
   ctx.openListings.clear();
   draw();
   void runCheck();
+}
+
+function returnToManual() {
+  if (!ctx.manual) return;
+  ctx.manualOpen = true;
+  ctx.manualFallback = true;
+  ctx.manualReturn = false;
+  draw();
 }
 
 async function manualUse() {
@@ -680,6 +694,7 @@ async function manualUse() {
       return;
     }
     ctx.manualOpen = false;
+    ctx.manualReturn = true;
     ctx.manual.error = '';
     ctx.mode = 'stats';
     ctx.savedStats = null;
@@ -1112,6 +1127,7 @@ window.sarn.onPriceBegin((payload) => {
 
   // A failed auto-copy must not leave the previous item's text in place.
   ctx.manualFallback = false;
+  ctx.manualReturn = false;
   ctx.lastItemText = text;
   ctx.mins = {};
   ctx.maxs = {};
@@ -1124,6 +1140,7 @@ window.sarn.onPriceBegin((payload) => {
   ctx.parts = {};
   ctx.manualOpen = false;
   ctx.manual = null;
+  ctx.manualReturn = false;
   // New item: never treat this as a background refresh. Without clearing the old
   // trade the popup keeps the previous item's cards visible while the new search
   // runs, which reads as opening the wrong item.

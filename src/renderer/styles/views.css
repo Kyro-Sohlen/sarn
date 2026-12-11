@@ -766,6 +766,12 @@
   align-self: center;
 }
 
+.manual-return {
+  margin-top: 6px;
+  font-size: 10px;
+  padding: 3px 7px;
+}
+
 .inline-socket {
   display: inline-flex;
   align-items: center;

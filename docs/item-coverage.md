@@ -43,7 +43,10 @@ This is internal; public release notes stay player-facing.
   transfigured names such as `Hexblast of Contradiction`)
 - unique results are highlighted in the unique colour
 - gems use gem level and quality; support/meta gem class is preserved
+- gem level above the gem's game-data maximum (for example Enlighten 4)
+  automatically marks the gem corrupted
 - corrupted gems toggle the corrupted state only; they do not expose mod rows
+- the manual item can be reopened from its price result to adjust a mistake
 - currency items route through the official exchange
 - maps/tablets still need their dedicated tier/property builder and are not yet
   complete in the manual search

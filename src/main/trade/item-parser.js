@@ -330,8 +330,9 @@ function parseItem(raw) {
     }));
     item.gemSupport = item.gemSupports[0];
   }
-  const experience = /^(?:Gem\s+)?Experience:\s*(\d+(?:\.\d+)?)\s*%/im.exec(raw);
-  if (experience) item.gemExperience = Number(experience[1]);
+  const gemMaxLevel = /^Gem Max Level:\s*(\d+)/im.exec(raw);
+  if (gemMaxLevel) item.gemMaxLevel = Number(gemMaxLevel[1]);
+  const experience = /^(?:Gem\s+)?Experience:\s*(\d+(?:\.\d+)?)\s*%/im.exec(raw);  if (experience) item.gemExperience = Number(experience[1]);
 
   // Item property block: defences for armour and the damage line for weapons.
   // These are not mods, so the trade stat resolver never sees them.

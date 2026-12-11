@@ -141,6 +141,7 @@ export function manualItemText(ctx) {
   const propertyLines = [];
   if (isGem) {
     propertyLines.push(`Level: ${Math.max(1, Math.round(Number(manual.gemLevel) || 1))}`);
+    propertyLines.push(`Gem Max Level: ${Math.max(1, Math.round(Number(manual.gemMaxLevel) || 20))}`);
     if (Number(manual.quality) > 0) {
       propertyLines.push(`Quality: +${Math.round(Number(manual.quality))}%`);
     }
@@ -238,7 +239,7 @@ export function manualResultsHtml(manual) {  const query = String(manual.query |
         kind === 'unique'
           ? `data-manual-pick="${item.id}"`
           : kind === 'gem'
-            ? `data-manual-gem="${esc(item.name)}" data-manual-gem-class="${esc(item.class || 'Skill Gems')}"`
+            ? `data-manual-gem="${esc(item.name)}" data-manual-gem-class="${esc(item.class || 'Skill Gems')}" data-manual-gem-max="${esc(item.maxLevel || 20)}"`
             : kind === 'currency' || kind === 'map'
               ? `data-manual-currency="${esc(item.name)}" data-manual-currency-class="${esc(item.class || '')}"`
               : `data-manual-base="${item.id}"`;
@@ -440,7 +441,7 @@ export function manualHtml(ctx) {
         ${variantField}
         ${
           isGem
-            ? `<label class="manual-field">Gem level
+            ? `<label class="manual-field">Gem level (max ${esc(manual.gemMaxLevel || 20)})
                  <input class="input manual-number" type="number" min="1" max="40" data-manual-gem-level value="${esc(manual.gemLevel || 1)}" />
                </label>`
             : `<label class="manual-field">Item level
@@ -498,7 +499,11 @@ export function bindManualResults(root, ctx) {
   });
   root.querySelectorAll('[data-manual-gem]').forEach((button) => {
     button.addEventListener('click', () =>
-      ctx.manualPickGem(button.dataset.manualGem, button.dataset.manualGemClass)
+      ctx.manualPickGem(
+        button.dataset.manualGem,
+        button.dataset.manualGemClass,
+        Number(button.dataset.manualGemMax) || 20
+      )
     );
   });
   root.querySelectorAll('[data-manual-currency]').forEach((button) => {
@@ -620,9 +625,20 @@ export function bindManual(root, ctx) {
   });
   on('[data-manual-gem-level]', 'input', (event) => {
     manual.gemLevel = event.target.value;
+    const max = Number(manual.gemMaxLevel) || 20;
+    if (Number(manual.gemLevel) > max && manual.item) {
+      manual.item.corrupted = true;
+      const box = root.querySelector('[data-manual-corrupted]');
+      if (box) box.checked = true;
+    }
   });
   on('[data-manual-quality]', 'input', (event) => {
     manual.quality = event.target.value;
+    if (Number(manual.quality) > 20 && manual.item && /gem/i.test(manual.item.class || '')) {
+      manual.item.corrupted = true;
+      const box = root.querySelector('[data-manual-corrupted]');
+      if (box) box.checked = true;
+    }
   });
   on('[data-manual-corrupted]', 'change', (event) => {
     if (manual.item) manual.item.corrupted = Boolean(event.target.checked);

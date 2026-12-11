@@ -2243,7 +2243,8 @@ function requiresCorruption(item, mins = {}) {
   if (item.game === 'poe2' && Number.isFinite(sockets) && sockets > normalSocketLimit(item)) return true;
   const level = Number.isFinite(mins['gem.level']) ? mins['gem.level'] : item.gemLevel;
   const quality = Number.isFinite(mins['gem.quality']) ? mins['gem.quality'] : item.quality;
-  return (Number.isFinite(level) && level > 20) || (Number.isFinite(quality) && quality > 20);
+  const maxLevel = Number.isFinite(item.gemMaxLevel) ? item.gemMaxLevel : 20;
+  return (Number.isFinite(level) && level > maxLevel) || (Number.isFinite(quality) && quality > 20);
 }
 
 async function priceCheck({

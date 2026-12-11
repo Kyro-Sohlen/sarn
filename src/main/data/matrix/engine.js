@@ -175,6 +175,8 @@ class MatrixEngine {
     this.db = new DatabaseSync(dbFile, { readOnly: true });
     this.db.exec('PRAGMA mmap_size = 268435456; PRAGMA cache_size = -32768; PRAGMA temp_store = MEMORY;');
     this.cache = new Map();
+    this.baseSearchRows = null;
+    this.uniqueSearchRows = null;
   }
 
   close() {
@@ -361,46 +363,49 @@ class MatrixEngine {
     const text = String(query || '').trim().toLowerCase();
     if (text.length < 2) return [];
     const capped = Math.max(1, Math.min(30, Number(limit) || 16));
-    const rows = this.db
-      .prepare(
-        `SELECT u.id, u.name,
-                COALESCE(
-                  (SELECT m.text
-                   FROM unique_mods m
-                   JOIN unique_variants v ON v.id = m.variant_id
-                   JOIN item_bases cb ON lower(cb.name) = lower(m.text)
-                   WHERE m.unique_id = u.id AND lower(v.label) = 'current'
-                   LIMIT 1),
-                  b.name
-                ) AS base_name,
-                c.name AS class_name,
-                (SELECT v.label FROM unique_variants v
-                  WHERE v.unique_id = u.id AND lower(v.label) = 'current'
-                  LIMIT 1) AS current_label
-         FROM unique_items u
-         LEFT JOIN item_bases b ON b.id = u.base_id
-         LEFT JOIN item_classes c ON c.id = b.class_id
-         WHERE lower(u.name) LIKE ? OR lower(b.name) LIKE ?
-            OR EXISTS (
-              SELECT 1 FROM unique_mods m
-              JOIN item_bases vb ON lower(vb.name) = lower(m.text)
-              WHERE m.unique_id = u.id AND lower(m.text) LIKE ?
-            )
-         ORDER BY CASE
-           WHEN lower(u.name) = ? THEN 0
-           WHEN lower(u.name) LIKE ? THEN 1
-           ELSE 2
-         END, u.name
-         LIMIT ?`
-      )
-      .all(`%${text}%`, `%${text}%`, `%${text}%`, text, `${text}%`, capped);
-    const results = rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      base: row.base_name,
-      class: row.class_name,
-      hasCurrent: Boolean(row.current_label)
-    }));
+    if (!this.uniqueSearchRows) {
+      this.uniqueSearchRows = this.db
+        .prepare(
+          `SELECT u.id, u.name, b.name AS base_name, c.name AS class_name,
+                  EXISTS(SELECT 1 FROM unique_variants v
+                         WHERE v.unique_id = u.id AND lower(v.label) = 'current') AS has_current
+           FROM unique_items u
+           LEFT JOIN item_bases b ON b.id = u.base_id
+           LEFT JOIN item_classes c ON c.id = b.class_id`
+        )
+        .all()
+        .map((row) => ({
+          id: row.id,
+          name: row.name,
+          base: row.base_name || '',
+          class: row.class_name || '',
+          nameLower: String(row.name || '').toLowerCase(),
+          baseLower: String(row.base_name || '').toLowerCase(),
+          hasCurrent: Boolean(row.has_current)
+        }));
+    }
+    const rank = (row) =>
+      row.nameLower === text
+        ? 0
+        : row.nameLower.startsWith(text)
+          ? 1
+          : row.nameLower.includes(text)
+            ? 2
+            : row.baseLower.includes(text)
+              ? 3
+              : -1;
+    const results = this.uniqueSearchRows
+      .map((row) => ({ row, rank: rank(row) }))
+      .filter((entry) => entry.rank >= 0)
+      .sort((a, b) => a.rank - b.rank || a.row.name.localeCompare(b.row.name))
+      .slice(0, capped)
+      .map(({ row }) => ({
+        id: row.id,
+        name: row.name,
+        base: row.base,
+        class: row.class,
+        hasCurrent: row.hasCurrent
+      }));
     const seen = new Set(results.map((row) => `${row.name}\u0000${row.base}`));
     if (this.game === 'poe1') {
       for (const [index, entry] of uniqueCatalog().entries()) {
@@ -549,20 +554,32 @@ class MatrixEngine {
   searchBases(query, limit = 30) {
     const text = String(query || '').trim().toLowerCase();
     if (text.length < 2) return [];
-    // Manual/lab search must reach every real base type: gems, currency, maps,
-    // fragments and equipment. Only non-obtainable bookkeeping classes are hidden.
-    const hiddenFilter = `AND c.name NOT IN ('Hidden Items','Quest Items','Atlas Upgrade Items')`;
-    return this.db
-      .prepare(
-        `SELECT b.id, b.name, c.name AS class_name
-         FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
-         WHERE lower(b.name) LIKE ? ${hiddenFilter}
-         ORDER BY CASE WHEN lower(b.name) = ? THEN 0 WHEN lower(b.name) LIKE ? THEN 1 ELSE 2 END,
-                  b.name
-         LIMIT ?`
-      )
-      .all(`%${text}%`, text, `${text}%`, Math.max(1, Math.min(60, Number(limit) || 30)))
-      .map((row) => ({ id: row.id, name: row.name, class: row.class_name }));
+    if (!this.baseSearchRows) {
+      this.baseSearchRows = this.db
+        .prepare(
+          `SELECT b.id, b.name, c.name AS class_name
+           FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
+           WHERE c.name NOT IN ('Hidden Items','Quest Items','Atlas Upgrade Items')`
+        )
+        .all()
+        .map((row) => ({
+          id: row.id,
+          name: row.name,
+          class: row.class_name,
+          lower: String(row.name || '').toLowerCase()
+        }));
+    }
+    const capped = Math.max(1, Math.min(60, Number(limit) || 30));
+    return this.baseSearchRows
+      .map((row) => {
+        const name = row.lower;
+        const rank = name === text ? 0 : name.startsWith(text) ? 1 : name.includes(text) ? 2 : -1;
+        return { row, rank };
+      })
+      .filter((entry) => entry.rank >= 0)
+      .sort((a, b) => a.rank - b.rank || a.row.name.localeCompare(b.row.name))
+      .slice(0, capped)
+      .map(({ row }) => ({ id: row.id, name: row.name, class: row.class }));
   }
 
   searchGems(query, limit = 30) {
