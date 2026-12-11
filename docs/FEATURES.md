@@ -115,8 +115,8 @@ Triggered by **Alt+Q** (default), or by the price-check button. It sends the gam
 
 ## 7. Known gaps (current)
 
-- **PoE2 unique layouts** are absent from client data; unique pricing falls back to name/base and parsed modifiers.
-- The legacy manual unique table does not contain **65 GGG-listed 1.0 uniques** whose base mapping is not present in the client export. Do not guess their bases.
+- **PoE2 unique layouts** are absent from client data; unique pricing falls back to name/base and parsed modifiers. Remediation plan: `docs/poe2-unique-catalog-plan.md`.
+- The legacy manual unique table does not contain **65 GGG-listed 1.0 uniques** whose base mapping is not present in the client export. Do not guess their bases. 22 of them can be mapped from client visual identity; the other 43 need targeted observation.
 - **Acts 5–6 PoE2 guidance** is pending; only area names are verified.
 - Acts 1–4 PoE2 guidance is pre-1.0 community guidance and may differ from live 1.0.
 - Live **Soul Core** pricing still needs verification against the trade API.
