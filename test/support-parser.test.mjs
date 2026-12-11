@@ -225,3 +225,30 @@ test('specific implicit and socketable headers keep their label', () => {
   assert.equal(classifyModHeader('{ Soul Core Modifier }').label, 'soulcore');
   assert.equal(classifyModHeader('{ Augment Modifier }').label, 'augment');
 });
+
+
+test('wrapped unique modifier stays one line', () => {
+  const text = [
+    'Item Class: Rings', 'Rarity: Unique', 'The Taming', 'Prismatic Ring', '--------', 'Item Level: 78', '--------',
+    '{ Unique Modifier — Damage, Elemental — 20% Increased }',
+    '40(30-40)% increased Elemental Damage with Hits and Ailments for',
+    'each type of Elemental Ailment on Enemy',
+    '--------',
+    'Corrupted'
+  ].join('\n');
+  const parsed = parseItem(text);
+  const mod = parsed.item.mods.find((entry) => entry.text.includes('each type'));
+  assert.ok(mod);
+  assert.match(mod.text, /for\neach type of Elemental Ailment on Enemy/);
+});
+
+test('hybrid numeric stat lines stay separate', () => {
+  const text = [
+    'Item Class: Body Armours', 'Rarity: Rare', 'Vengeance Ward', "Saint's Hauberk", '--------', 'Item Level: 84', '--------',
+    '{ Prefix Modifier "Monk\'s" (Tier: 4) — Life, Defences, Energy Shield }',
+    '+8(8-10) to maximum Energy Shield',
+    '+22(18-23) to maximum Life'
+  ].join('\n');
+  const parsed = parseItem(text);
+  assert.equal(parsed.item.mods.filter((entry) => entry.affixType === 'prefix').length, 2);
+});

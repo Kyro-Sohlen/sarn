@@ -617,6 +617,33 @@ function parseItem(raw) {
     }
   }
 
+  // A single modifier can wrap onto a second printed line (The Taming's
+  // "…for / each type of Elemental Ailment…"). Join only obvious continuation
+  // lines; hybrid affixes keep their separate numeric stat lines.
+  const mergedMods = [];
+  for (const mod of item.mods) {
+    const previous = mergedMods[mergedMods.length - 1];
+    const sameAffix =
+      previous &&
+      mod.affixId !== null &&
+      previous.affixId === mod.affixId &&
+      previous.type === mod.type &&
+      previous.label === mod.label;
+    const startsLower = /^[a-z]/.test(String(mod.text || '').trim());
+    const previousOpen = /(?:for|with|and|or|to|of|in|on|per|when|while|if|that|by|from)$/i.test(
+      String(previous?.text || '').trim()
+    );
+    if (sameAffix && (startsLower || previousOpen) && !/^[+-]/.test(String(mod.text || '').trim())) {
+      previous.text = `${previous.text}\n${mod.text}`;
+      previous.display = `${previous.display} ${mod.display}`;
+      previous.values = [...(previous.values || []), ...(mod.values || [])];
+      if (!previous.bounds && mod.bounds) previous.bounds = mod.bounds;
+      continue;
+    }
+    mergedMods.push(mod);
+  }
+  item.mods = mergedMods;
+
   item.fractured = item.mods.some((mod) => mod.type === 'fractured');
 
   // Open affix slots matter for rares and magics. Only advanced headers name the

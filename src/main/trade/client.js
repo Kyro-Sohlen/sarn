@@ -2736,6 +2736,19 @@ async function priceCheck({
   });
   const heistGroups = blueprintGroups(item);
   grouped.push(...heistGroups);
+  // Match the in-game reading order: implicit, prefixes, suffixes, crafted.
+  // Unique modifiers have no affix side, so they stay in their original order.
+  const groupRank = (group) => {
+    const mods = group.mods || [];
+    if (mods.some((mod) => /^crafted$/i.test(String(mod.label || '')) || mod.type === 'crafted' || mod.sourceType === 'crafted')) {
+      return 3;
+    }
+    if (mods.some((mod) => mod.affixType === 'prefix' || mod.label === 'prefix')) return 1;
+    if (mods.some((mod) => mod.affixType === 'suffix' || mod.label === 'suffix')) return 2;
+    if (mods.length && mods.every((mod) => mod.type === 'implicit')) return 0;
+    return 1.5;
+  };
+  grouped.sort((a, b) => groupRank(a) - groupRank(b));
   if (game === 'poe2' && item.rarity === 'unique' && item.corrupted) {
     for (const group of grouped) {
       group.corrupted = true;
