@@ -73,9 +73,9 @@ function modRowsHtml(listing) {
       const rawLabel = String(mod.label || mod.type || '').toLowerCase();
       const colorLabel = /^corrupted/.test(rawLabel)
         ? 'corrupted'
-        : rawLabel === 'prefix' || rawLabel === 'suffix' || rawLabel === 'explicit'
+        : rawLabel === 'prefix' || rawLabel === 'suffix' || rawLabel === 'explicit' || rawLabel === 'implicit'
           ? 'explicit'
-          : rawLabel;
+          : rawLabel || (mod.type === 'explicit' || mod.type === 'implicit' ? 'explicit' : '');
       return `<div class="mod-row mod-${esc(mod.type)}">
         <span class="mod-text mod-color-${esc(colorLabel)}">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
         ${delta}
@@ -301,15 +301,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
 
     // Uniques have one fixed roll band; a range slider is the natural control and
     // lets the minimum be lowered all the way to the band floor.
-    const uniqueSlider =
-      result.item &&
-      result.item.rarity === 'unique' &&
-      filter.property &&
-      !filter.pseudo &&
-      filter.bounds &&
-      Number.isFinite(filter.bounds.min) &&
-      Number.isFinite(filter.bounds.max) &&
-      filter.bounds.max > filter.bounds.min;
+    const uniqueSlider = false;
     const sliderStep =
       Number.isInteger(filter.bounds?.min) && Number.isInteger(filter.bounds?.max) ? 1 : 0.1;
     const sliderValue = uniqueSlider
@@ -419,9 +411,12 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     ]
       .filter(Boolean)
       .join(', ');
-    const hoverMeta = badgeBits.length
-      ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join('·')})</span>`
-      : '';
+    const corruptedLabel = /^corrupted/i.test(label);
+    const hoverMeta = corruptedLabel
+      ? `<span class="stat-corrupt-tag" title="${esc(badgeTitle || 'Corruption')}">CORRUPTED</span>`
+      : badgeBits.length
+        ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join('·')})</span>`
+        : '';
     const badges = [
       filter.mercenary === 'skill' ? '<span class="stat-tier" title="Skill">skill</span>' : '',
       filter.mercenary === 'support' ? '<span class="stat-tier" title="Support">support</span>' : '',
@@ -445,7 +440,14 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     const gameClass = result.item.game === 'poe2' ? 'game-poe2' : 'game-poe1';
     const rowLabel = /^corrupted/i.test(label)
       ? 'corrupted'
-      : label || (filter.fractured ? 'fractured' : filter.implicit ? 'implicit' : '');
+      : label ||
+        (filter.fractured
+          ? 'fractured'
+          : filter.implicit
+            ? 'implicit'
+            : !filter.property && !filter.pseudo
+              ? 'explicit'
+              : '');
     return `
       <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''} ${gameClass} ${rowLabel ? `stat-row-${esc(rowLabel)}` : ''}">
         <button class="check" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}">
@@ -626,6 +628,9 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
+    item.game !== 'poe2' && item.sockets?.length
+      ? `${item.sockets.length} socket${item.sockets.length === 1 ? '' : 's'}`
+      : '',
     item.links >= 5 ? `${item.links}L` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
@@ -651,7 +656,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     ? ctx.mins['socket.count']
     : item.sockets?.length;
   const socketOn = Boolean(ctx.socketEnabled);
-  const socketEditor = Number.isFinite(socketValue)
+  const socketEditor = item.game === 'poe2' && Number.isFinite(socketValue)
     ? `<span class="inline-socket ${socketOn ? 'is-on' : ''}">
          <button class="socket-check" data-action="socket-filter" aria-pressed="${socketOn}" title="${socketOn ? 'Disable socket filter' : 'Enable socket filter'}">
            <svg class="icon"><use href="#i-check" /></svg>

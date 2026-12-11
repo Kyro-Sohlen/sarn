@@ -141,6 +141,7 @@ test('classifies every advanced header family from the game data', () => {
     ['{ Suffix Modifier "of the Brute" (Tier: 2) — Attribute }', 'explicit'],
     ['{ Unique Modifier — Life }', 'explicit'],
     ['{ Corruption Enhancement — Life }', 'enchant'],
+    ['{ Corruption Implicit Modifier — Caster, Speed }', 'implicit'],
     ['{ Desecrated Prefix Modifier — Life }', 'desecrated'],
     ['{ Fractured Suffix Modifier — Resistance }', 'fractured'],
     ['{ Crafted Modifier — Life }', 'crafted'],

@@ -2230,7 +2230,9 @@ function requiresCorruption(item, mins = {}) {
   const sockets = Number.isFinite(mins['socket.count'])
     ? mins['socket.count']
     : item.sockets?.length;
-  if (Number.isFinite(sockets) && sockets > normalSocketLimit(item)) return true;
+  // PoE2 caps normal sockets at 1–2; PoE1 routinely has 3–6, so this rule must
+  // never leak into PoE1.
+  if (item.game === 'poe2' && Number.isFinite(sockets) && sockets > normalSocketLimit(item)) return true;
   const level = Number.isFinite(mins['gem.level']) ? mins['gem.level'] : item.gemLevel;
   const quality = Number.isFinite(mins['gem.quality']) ? mins['gem.quality'] : item.quality;
   return (Number.isFinite(level) && level > 20) || (Number.isFinite(quality) && quality > 20);
@@ -2768,7 +2770,7 @@ async function priceCheck({
     ...(Number.isFinite(mins['misc.ilvl'])
       ? [{ id: 'misc.ilvl', min: Math.round(mins['misc.ilvl']), max: Number.isFinite(maxs['misc.ilvl']) ? Math.round(maxs['misc.ilvl']) : null }]
       : []),
-    ...(socketEnabled && item.sockets?.length
+    ...(game === 'poe2' && socketEnabled && item.sockets?.length
       ? [{
           id: 'socket.count',
           min: Number.isFinite(mins['socket.count']) ? Math.round(mins['socket.count']) : item.sockets.length,

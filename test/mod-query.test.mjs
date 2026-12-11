@@ -254,10 +254,16 @@ test('PoE2 socket count is parsed and queried as an equipment filter', () => {
 
 
 test('corruption is inferred from values only possible on a corrupted item', () => {
-  assert.equal(requiresCorruption({ itemClass: 'Bows', sockets: ['S','S','S'] }), true);
-  assert.equal(requiresCorruption({ itemClass: 'Gloves', sockets: ['S','S'] }), true);
-  assert.equal(requiresCorruption({ itemClass: 'Body Armours', sockets: ['S','S'] }), false);
-  assert.equal(requiresCorruption({ itemClass: 'Skill Gems', gemLevel: 21 }), true);
-  assert.equal(requiresCorruption({ itemClass: 'Skill Gems', gemLevel: 20 }), false);
-  assert.equal(requiresCorruption({ itemClass: 'Bows' }, { 'socket.count': 3 }), true);
+  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Bows', sockets: ['S','S','S'] }), true);
+  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Gloves', sockets: ['S','S'] }), true);
+  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Body Armours', sockets: ['S','S'] }), false);
+  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Skill Gems', gemLevel: 21 }), true);
+  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Skill Gems', gemLevel: 20 }), false);
+  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Bows' }, { 'socket.count': 3 }), true);
+});
+
+
+test('PoE1 socket counts do not imply corruption', () => {
+  assert.equal(requiresCorruption({ game: 'poe1', itemClass: 'Body Armours', sockets: ['S','S','S','S','S','S'] }), false);
+  assert.equal(requiresCorruption({ game: 'poe1', itemClass: 'Bows' }, { 'socket.count': 6 }), false);
 });

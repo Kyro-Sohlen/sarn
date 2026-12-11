@@ -10,7 +10,7 @@ const RULES = [
   // GGG's trade site indexes corruption enhancements in the enchant group,
   // even though the item header calls them corruption.
   { match: /corruption enhancement/i, type: 'enchant', label: 'corrupted' },
-  { match: /corruption implicit/i, type: 'enchant', label: 'corrupted' },
+  { match: /corruption implicit/i, type: 'implicit', label: 'corrupted' },
   { match: /\bimplicit\b/i, type: 'implicit', label: 'implicit' },
   { match: /\bfractured\b/i, type: 'fractured', label: 'fractured' },
   { match: /\bcrafted\b/i, type: 'crafted', label: 'crafted' },
