@@ -336,6 +336,7 @@
 
 .commerce-row .found-line {
   margin: 0;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -345,6 +346,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 400;
