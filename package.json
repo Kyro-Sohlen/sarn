@@ -23,7 +23,7 @@
     "dust:test": "node scripts/dust-test.mjs",
     "cluster:test": "node scripts/cluster-test.mjs",
     "warrant:test": "node scripts/warrant-test.mjs",
-    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs test/poe2.test.mjs test/poe2-matrix.test.mjs test/poe2-recognition.test.mjs test/poe2-campaign.test.mjs",
+    "test:matrix": "node --test test/matrix.test.mjs test/layout-merge.test.mjs test/unique-defaults.test.mjs test/support-parser.test.mjs test/mod-query.test.mjs test/pure-talent.test.mjs test/matrix-completeness.test.mjs test/ocr-chat.test.mjs test/ocr-fuzzy.test.mjs test/weapon-gem.test.mjs test/manual.test.mjs test/poe2.test.mjs test/poe2-matrix.test.mjs test/poe2-recognition.test.mjs test/poe2-campaign.test.mjs test/game-watch.test.mjs",
     "data:matrix": "node scripts/build-matrix-db.mjs",
     "data:poe1": "node scripts/build-matrix-db.mjs && node scripts/build-unique-catalog.mjs",
     "compare:poe1-game": "node scripts/compare-poe1-game-data.mjs",

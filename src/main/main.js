@@ -292,17 +292,59 @@ function hideLensNow() {
   if (iconWindow && !iconWindow.isDestroyed() && iconWindow.isVisible()) iconWindow.hide();
 }
 
+// Windows' snipping overlay must own the mouse. While a capture front end is
+// foreground, suspend every Sarn surface so neither the lens nor the companion
+// can eat the click that starts the snip.
+let captureSuspended = null;
+
+function suspendForCapture() {
+  if (captureSuspended) return;
+  captureSuspended = {};
+  const surfaces = [
+    ['companion', companionWindow],
+    ['tasks', tasksWindow],
+    ['price', priceWindow],
+    ['note', noteWindow],
+    ['icon', iconWindow]
+  ];
+  for (const [name, win] of surfaces) {
+    if (!win || win.isDestroyed() || !win.isVisible()) continue;
+    captureSuspended[name] = true;
+    win.hide();
+  }
+}
+
+function resumeAfterCapture() {
+  if (!captureSuspended) return;
+  const previous = captureSuspended;
+  captureSuspended = null;
+  const restore = [
+    ['companion', companionWindow],
+    ['tasks', tasksWindow],
+    ['price', priceWindow],
+    ['note', noteWindow]
+  ];
+  for (const [name, win] of restore) {
+    if (!previous[name] || !win || win.isDestroyed()) continue;
+    win.showInactive();
+    if (name !== 'note') win.setAlwaysOnTop(true, 'screen-saver');
+  }
+  if (previous.icon || gameRunning) revealLens();
+}
+
 /**
  * The lens lives while the game is focused or while a Sarn panel is open. It must
  * never disappear simply because opening the companion took focus from the game.
  */
 function keepLensOnTop() {
+  if (captureSuspended) return;
   if (!iconWindow || iconWindow.isDestroyed() || !iconWindow.isVisible()) return;
   iconWindow.setAlwaysOnTop(true, 'screen-saver');
   iconWindow.moveTop();
 }
 
 function revealLens() {
+  if (captureSuspended) return;
   if (!gameRunning && !overlayVisible()) return;
   if (!iconWindow || iconWindow.isDestroyed()) return;
   if (lensHideTimer) {
@@ -325,6 +367,10 @@ function revealLens() {
  * delay absorbs stash/loading focus blips without leaving the S on the desktop.
  */
 function syncLensVisibility({ delayHide = 0 } = {}) {
+  if (captureSuspended) {
+    hideLensNow();
+    return;
+  }
   if (lensHideTimer) {
     clearTimeout(lensHideTimer);
     lensHideTimer = null;
@@ -1005,8 +1051,14 @@ async function start() {
         running: gameRunning,
         focused: gameFocused,
         game: status.game || null,
+        capture: Boolean(status.capture),
         profile: settingsStore.get().gameProfile
       });
+      if (status.capture) {
+        suspendForCapture();
+        return;
+      }
+      if (captureSuspended) resumeAfterCapture();
       updateTray(status, { onOpen: showCompanion, onExit: () => app.quit() });
 
       if (!gameRunning) {

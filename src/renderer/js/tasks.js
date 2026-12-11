@@ -29,6 +29,13 @@ function render() {
   }
 
   const zoneName = (state.zone && state.zone.name) || '';
+  const zone = state.zone || {};
+  const town = Boolean(zone.isTown || (zone.town && zone.name === zone.town));
+  if (town) {
+    listEl.innerHTML = '<li class="tasks-empty">In town — vendors, stash and waypoint.</li>';
+    fit();
+    return;
+  }
   if (/Hideout$/i.test(zoneName)) {
     listEl.innerHTML = '<li class="tasks-empty">Home sweet home.</li>';
     fit();
@@ -41,10 +48,8 @@ function render() {
   }
 
   const guide = Array.isArray(state.guide) ? state.guide : [];
-  const nextGuide = !guide.length && state.nextZone && Array.isArray(state.nextZone.guide)
-    ? state.nextZone.guide.slice(0, 1)
-    : [];
-  const steps = guide.length ? guide : nextGuide;
+  const here = Array.isArray(state.here) ? state.here.filter((objective) => !objective.done) : [];
+  const steps = guide.length ? guide : here;
 
   listEl.innerHTML = steps.length
     ? steps
@@ -52,13 +57,17 @@ function render() {
           const meta = [step.direction, step.rewardText].filter(Boolean).join(' · ');
           return `<li class="tasks-item">
             <span class="tasks-dot" aria-hidden="true"></span>
-            <span>${esc(step.title)}
+            <span>${esc(step.title || step.text)}
               ${meta ? `<span class="tasks-meta">${esc(meta)}</span>` : ''}
             </span>
           </li>`;
         })
         .join('')
-    : `<li class="tasks-empty">${esc(state.nextZone ? `Next: ${state.nextZone.name}` : 'Campaign complete.')}</li>`;
+    : `<li class="tasks-empty">${esc(
+        state.nextZone
+          ? `No known side objective — next: ${state.nextZone.name}`
+          : 'No known side objective — follow the exit.'
+      )}</li>`;
 
   fit();
 }

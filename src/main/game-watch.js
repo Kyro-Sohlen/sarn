@@ -23,6 +23,14 @@ function SarnGame($proc) {
   if ($path -match 'Path of Exile' -or $title -match 'Path of Exile' -or $name -match '^PathOfExile') { return 'poe1' }
   return ''
 }
+function SarnCapture($proc) {
+  if (-not $proc) { return 0 }
+  $name = [string]$proc.ProcessName
+  $title = [string]$proc.MainWindowTitle
+  if ($name -match 'SnippingTool|ScreenClipping|ScreenSketch|GameBar') { return 1 }
+  if ($title -match 'Snipping Tool|Screen Snip|Snip & Sketch') { return 1 }
+  return 0
+}
 while ($true) {
   $handle = [SarnForeground]::GetForegroundWindow()
   $procId = [uint32]0
@@ -36,7 +44,8 @@ while ($true) {
   $runningGames = @($procs | ForEach-Object { SarnGame $_ } | Where-Object { $_ } | Select-Object -Unique)
   $game = if ($running) { $focusGame } else { '' }
   if (-not $game -and $runningGames.Count -eq 1) { $game = $runningGames[0] }
-  Write-Output ("{0}|{1}|{2}" -f [int]$running, [int]$focused, $game)
+  $capture = SarnCapture $focusProc
+  Write-Output ("{0}|{1}|{2}|{3}" -f [int]$running, [int]$focused, $game, [int]$capture)
   Start-Sleep -Milliseconds 800
 }
 `;
@@ -55,6 +64,13 @@ function gameForProcess(processName, { path = '', title = '' } = {}) {
     return 'poe1';
   }
   return '';
+}
+
+/** Windows screen-capture front ends whose overlay must own the mouse. */
+function captureForProcess(processName, title = '') {
+  const name = String(processName || '');
+  if (/SnippingTool|ScreenClipping|ScreenSketch|GameBar/i.test(name)) return true;
+  return /Snipping Tool|Screen Snip|Snip & Sketch/i.test(String(title || ''));
 }
 
 /**
@@ -85,27 +101,28 @@ function startGameWatch(onChange) {
 
     lines = readline.createInterface({ input: child.stdout });
     lines.on('line', (line) => {
-      const match = /^([01])\|([01])\|(poe1|poe2)?$/.exec(line.trim());
+      const match = /^([01])\|([01])\|(poe1|poe2)?\|([01])$/.exec(line.trim());
       if (!match) return;
       const state = {
         running: match[1] === '1',
         focused: match[2] === '1',
-        game: match[3] || ''
+        game: match[3] || '',
+        capture: match[4] === '1'
       };
-      const key = `${Number(state.running)}${Number(state.focused)}${state.game}`;
+      const key = `${Number(state.running)}${Number(state.focused)}${state.game}${Number(state.capture)}`;
       if (key === last) return;
       last = key;
       onChange(state);
     });
 
     child.on('error', () => {
-      if (!stopped) onChange({ running: false, focused: false, game: '' });
+      if (!stopped) onChange({ running: false, focused: false, game: '', capture: false });
     });
     child.on('exit', () => {
       if (stopped) return;
       // The helper should not take the overlay down with it; restart after a beat.
       lines?.close();
-      onChange({ running: false, focused: false, game: '' });
+      onChange({ running: false, focused: false, game: '', capture: false });
       restartTimer = setTimeout(launch, 1500);
     });
   };
@@ -120,4 +137,4 @@ function startGameWatch(onChange) {
   };
 }
 
-module.exports = { startGameWatch, gameForProcess };
+module.exports = { startGameWatch, gameForProcess, captureForProcess };
