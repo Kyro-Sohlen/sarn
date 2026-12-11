@@ -480,8 +480,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
 
     const gameClass = result.item.game === 'poe2' ? 'game-poe2' : 'game-poe1';
     const b = filter.bounds;
+    const uniqueRoll = result.item.rarity === 'unique';
     const perfectRoll =
-      Number(filter.tier) === 1 &&
+      (Number(filter.tier) === 1 || uniqueRoll) &&
       b &&
       Number.isFinite(b.roll) &&
       Number.isFinite(b.min) &&
@@ -489,7 +490,11 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       b.max > b.min &&
       b.roll >= b.max - Math.max(0.5, Math.abs(b.max) * 0.1);
     const perfectMark = perfectRoll
-      ? '<span class="stat-perfect" title="Tier 1 roll — within 10% of the maximum">!</span>'
+      ? `<span class="stat-perfect" title="${
+          uniqueRoll && Number(filter.tier) !== 1
+            ? 'Unique roll — within 10% of the maximum'
+            : 'Tier 1 roll — within 10% of the maximum'
+        }">!</span>`
       : '';
     const rowLabel = /^corrupted/i.test(label)
       ? 'corrupted'
