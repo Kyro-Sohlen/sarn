@@ -1023,13 +1023,13 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem, influe
   return rows;
 }
 
-function decodeListingItem(item) {
+function decodeListingItem(item, game = 'poe1') {
   const encoded = item?.extended?.text;
   if (typeof encoded !== 'string' || !encoded) return null;
   try {
     const text = Buffer.from(encoded, 'base64').toString('utf8');
     if (!/^Item Class:/i.test(text.trim())) return null;
-    const parsed = parseItem(text);
+    const parsed = parseItem(text, { game });
     return parsed.ok ? parsed.item : null;
   } catch {
     return null;
@@ -1076,11 +1076,11 @@ function affixesFromTradeItem(item) {
   };
 }
 
-function mapListing(entry, userModsByText, influenceLabels = null) {
+function mapListing(entry, userModsByText, influenceLabels = null, game = 'poe1') {
   const listing = entry.listing || {};
   const item = entry.item || {};
   if (!listing.price) return null;
-  const parsedItem = decodeListingItem(item);
+  const parsedItem = decodeListingItem(item, game);
 
   const qualityProperty = (item.properties || []).find((property) => /^Quality$/i.test(property.name || ''));
   const qualityMatch = qualityProperty
@@ -2110,7 +2110,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, game = '
         })()
       : null;
   const listings = fetched.entries
-    .map((entry) => mapListing(entry, new Map(), influenceLabels))
+    .map((entry) => mapListing(entry, new Map(), influenceLabels, game))
     .filter(Boolean);
   try {
     const icons = await loadCurrencyIcons({ cacheDir, game });
@@ -2365,7 +2365,7 @@ async function priceCheck({
   onParsed = () => {}
 }) {
   game = normalizeGame(game);
-  const parsed = parseItem(itemText);
+  const parsed = parseItem(itemText, { game });
   if (!parsed.ok) return { ok: false, reason: parsed.reason };
 
   const item = parsed.item;
@@ -3340,7 +3340,7 @@ async function priceCheck({
     }
   }
   const listings = fetched.entries
-    .map((entry) => mapListing(entry, userModsByText, influenceLabels))
+    .map((entry) => mapListing(entry, userModsByText, influenceLabels, game))
     .filter(Boolean);
 
   // Currency icons come from GGG's static data (the same images the trade site

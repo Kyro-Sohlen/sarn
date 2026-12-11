@@ -19,6 +19,7 @@ const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|p
 const RANGE = /^(.*?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)(.*)$/;
 const ADVANCED_HEADER = /^\{.*\}$/;
 const { classifyModHeader } = require('./mod-headers');
+const poeDb = require('../data/poe-db');
 
 // Numberless modifiers are legitimate ("Cannot be Frozen", the Ceinture of
 // Benevolence flask line). Flavour text is excluded by requiring modifier-ish
@@ -206,7 +207,7 @@ function effectiveStatBounds(bands, values, text) {
  * @param {string} raw clipboard text
  * @returns {{ok: boolean, reason?: string, item?: object}}
  */
-function parseItem(raw) {
+function parseItem(raw, { game = 'poe1' } = {}) {
   if (typeof raw !== 'string' || !raw.trim()) return { ok: false, reason: 'empty' };
 
   const lines = raw.split(/\r?\n/).map((line) => line.trimEnd());
@@ -510,6 +511,15 @@ function parseItem(raw) {
   // mod line. Everything after it is the unique's or the rare's own modifier —
   // marking the whole first block implicit (as an earlier version did) turned
   // unique mods into implicit stats the trade site does not have.
+  //
+  // Some bases print more than one implicit line (Breach rings, special rings,
+  // amulets). Use the base database's implicit count instead of assuming one.
+  const baseInfo = game === 'poe1' ? poeDb.baseInfo(item.baseType) : null;
+  const baseImplicitKnown = Boolean(baseInfo);
+  const baseImplicitCount = baseInfo && baseInfo.implicit
+    ? String(baseInfo.implicit).split(/\r?\n/).filter((line) => line.trim()).length
+    : 0;
+  let implicitLeft = baseImplicitCount;
   let firstModLine = !advanced;
   let affixGroup = 0;
   let pendingCondition = null;
@@ -594,9 +604,15 @@ function parseItem(raw) {
       // Breach rings print two base implicits; the second one is the
       // "Cannot roll Modifiers of Non-… Damage Types" line. Without advanced
       // headers it would otherwise be taken for an explicit modifier.
-      const breachImplicit = /^Cannot roll Modifiers of Non-.+Damage Types$/i.test(text);
+      const specialImplicit = /^Cannot roll Modifiers of Non-.+Damage Types$/i.test(text);
+      const useBaseImplicit = !advanced && index === modStart && baseImplicitKnown;
       const sectionType =
-        firstModLine || breachImplicit || (item.twiceCorrupted && implicitSection) ? 'implicit' : null;
+        (item.twiceCorrupted && implicitSection) ||
+        specialImplicit ||
+        (useBaseImplicit ? implicitLeft > 0 : firstModLine)
+          ? 'implicit'
+          : null;
+      if (useBaseImplicit && implicitLeft > 0) implicitLeft -= 1;
       const suffixLabel = suffixMatch ? suffixMatch[1].toLowerCase().replace(/\s+/g, '') : null;
       const suffixType =
         suffixLabel === 'soulcore' || suffixLabel === 'augment' ? 'rune' : suffixLabel;
