@@ -1702,6 +1702,11 @@
   font-size: 12px;
 }
 
+.library-path-label {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .library-head-actions {
   display: flex;
   gap: 4px;

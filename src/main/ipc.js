@@ -5,7 +5,7 @@
  * never gets a general-purpose bridge to the filesystem or the network.
  */
 
-const { app, BrowserWindow, clipboard, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { inspect } = require('./log/tail');
@@ -63,10 +63,27 @@ function rememberLeague(ctx, settings, league) {
   });
 }
 
-const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
+const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'libraryPath', 'hotkeys', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
 
 function registerIpc(ctx) {
   const { getWindow, getState, setClickThrough, onSettingsChanged, onRendererError } = ctx;
+  const initialSettings = ctx.settings.get();
+  library.configure(initialSettings.libraryPath, {
+    migrateLegacy: !initialSettings.libraryPath
+  });
+
+  const broadcastLibrary = (kind) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) win.webContents.send('sarn:library:changed', { kind });
+    }
+  };
+
+  function watchLibraries() {
+    library.stopWatching();
+    for (const kind of ['notes', 'regex']) {
+      library.watch(kind, (changed) => broadcastLibrary(changed));
+    }
+  }
 
   ipcMain.handle('sarn:get-state', () => getState());
   ipcMain.handle('sarn:set-click-through', (_event, value) => setClickThrough(Boolean(value)));
@@ -77,7 +94,16 @@ function registerIpc(ctx) {
     for (const key of Object.keys(patch)) {
       if (SETTING_KEYS.has(key)) known[key] = patch[key];
     }
+    const previousLibraryPath = ctx.settings.get().libraryPath;
     ctx.settings.update(known);
+    if ('libraryPath' in known && ctx.settings.get().libraryPath !== previousLibraryPath) {
+      library.configure(ctx.settings.get().libraryPath, {
+        migrateLegacy: !ctx.settings.get().libraryPath
+      });
+      watchLibraries();
+      broadcastLibrary('notes');
+      broadcastLibrary('regex');
+    }
     onSettingsChanged?.();
     return getState();
   });
@@ -194,13 +220,29 @@ function registerIpc(ctx) {
     return { ok: !error, path: dir, error: error || null };
   });
 
-  for (const kind of ['notes', 'regex']) {
-    library.watch(kind, (changed) => {
-      for (const win of BrowserWindow.getAllWindows()) {
-        if (!win.isDestroyed()) win.webContents.send('sarn:library:changed', { kind: changed });
-      }
+  ipcMain.handle('sarn:library:root', () => ({ path: library.root() }));
+
+  ipcMain.handle('sarn:library:choose', async () => {
+    const settings = ctx.settings.get();
+    const result = await dialog.showOpenDialog(getWindow(), {
+      title: 'Choose the Sarn notes and regex folder',
+      defaultPath: settings.libraryPath || library.root(),
+      properties: ['openDirectory', 'createDirectory']
     });
-  }
+    if (result.canceled || !result.filePaths || !result.filePaths[0]) {
+      return { ok: false, canceled: true, path: library.root() };
+    }
+    const chosen = result.filePaths[0];
+    ctx.settings.update({ libraryPath: chosen });
+    library.configure(chosen, { migrateLegacy: false });
+    watchLibraries();
+    broadcastLibrary('notes');
+    broadcastLibrary('regex');
+    onSettingsChanged?.();
+    return { ok: true, path: library.root() };
+  });
+
+  watchLibraries();
 
   ipcMain.handle('sarn:note:open', (_event, payload) => {
     ctx.openNote?.(payload || {});

@@ -113,6 +113,24 @@ export function render(ctx) {
 
       <section class="card">
         <div class="card-head">
+          <span class="eyebrow">Notes &amp; regex files</span>
+          <span class="chip">plain files</span>
+        </div>
+        <div class="row-between" style="margin-top:9px;align-items:flex-start">
+          <div style="min-width:0">
+            <div>Save folder</div>
+            <div class="muted small library-path-label" id="library-path">${esc(settings.libraryPath || 'Documents\\Sarn')}</div>
+          </div>
+          <div class="row" style="flex:none;gap:4px">
+            <button class="btn btn-ghost" type="button" id="library-choose">Change…</button>
+            <button class="btn btn-ghost" type="button" id="library-default">Default</button>
+          </div>
+        </div>
+        <p class="muted small" style="margin:8px 0 0">Notes and regex stay as ordinary files under Notes/ and Regex/. Changing the folder does not move existing files.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
           <span class="eyebrow">Hotkeys</span>
           <span class="chip">global</span>
         </div>
@@ -207,5 +225,36 @@ export function bind(panel, ctx) {
   const hideOnBlur = panel.querySelector('#hide-on-blur');
   if (hideOnBlur) {
     hideOnBlur.addEventListener('change', () => ctx.save({ trade: { hideOnBlur: hideOnBlur.checked } }));
+  }
+
+  const libraryPath = panel.querySelector('#library-path');
+  const libraryChoose = panel.querySelector('#library-choose');
+  const libraryDefault = panel.querySelector('#library-default');
+  const paintLibraryPath = async () => {
+    if (!libraryPath || !window.sarn.libraryRoot) return;
+    try {
+      const current = await window.sarn.libraryRoot();
+      if (current && current.path) libraryPath.textContent = current.path;
+    } catch {
+      /* leave the placeholder */
+    }
+  };
+  void paintLibraryPath();
+  if (libraryChoose) {
+    libraryChoose.addEventListener('click', async () => {
+      try {
+        const chosen = await window.sarn.libraryChoose();
+        if (!chosen || !chosen.ok) return;
+        await paintLibraryPath();
+      } catch (error) {
+        if (libraryPath) libraryPath.textContent = error.message;
+      }
+    });
+  }
+  if (libraryDefault) {
+    libraryDefault.addEventListener('click', async () => {
+      await ctx.save({ libraryPath: '' });
+      await paintLibraryPath();
+    });
   }
 }

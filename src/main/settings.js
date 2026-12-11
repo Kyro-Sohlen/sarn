@@ -16,6 +16,7 @@ const path = require('node:path');
 const DEFAULTS = {
   gameProfile: 'poe1',
   clientLogPath: '',
+  libraryPath: '',
   hotkeys: {
     toggleClickThrough: 'Control+Shift+Space',
     toggleVisibility: 'Control+Shift+H',
@@ -99,6 +100,11 @@ function sanitize(patch) {
 
   if (typeof patch.clientLogPath === 'string' && patch.clientLogPath.length <= 4096) {
     clean.clientLogPath = patch.clientLogPath;
+  }
+
+  if (typeof patch.libraryPath === 'string') {
+    const libraryPath = patch.libraryPath.trim().slice(0, 4096);
+    if (!libraryPath || path.isAbsolute(libraryPath)) clean.libraryPath = libraryPath;
   }
 
   if (patch.hotkeys && typeof patch.hotkeys === 'object') {

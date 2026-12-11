@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('sarn', {
   libraryDelete: (payload) => ipcRenderer.invoke('sarn:library:delete', payload || {}),
   libraryCopy: (text) => ipcRenderer.invoke('sarn:library:copy', String(text || '')),
   libraryFolder: (kind) => ipcRenderer.invoke('sarn:library:folder', String(kind || '')),
+  libraryRoot: () => ipcRenderer.invoke('sarn:library:root'),
+  libraryChoose: () => ipcRenderer.invoke('sarn:library:choose'),
   onLibraryChanged: listen('sarn:library:changed'),
   openNote: (payload) => ipcRenderer.invoke('sarn:note:open', payload || {}),
   onNoteData: listen('sarn:note:data'),

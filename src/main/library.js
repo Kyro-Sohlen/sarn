@@ -3,10 +3,13 @@
 /**
  * User-authored companion files.
  *
- * Kept as plain files under the Sarn userData folder so backups are just copying
- * two directories:
+ * Plain files under a single library root:
  *   Notes/<name>.txt
  *   Regex/<name>.json
+ *
+ * The default root is Documents/Sarn, and the user can point it elsewhere from
+ * Settings. Existing files from the old %APPDATA%/Sarn location are copied on
+ * the first default run; they are never deleted.
  */
 
 const fs = require('node:fs');
@@ -14,6 +17,7 @@ const path = require('node:path');
 const { app } = require('electron');
 
 const watchers = new Map();
+let rootPath = null;
 
 const KINDS = {
   notes: { dir: 'Notes', extension: '.txt', json: false },
@@ -28,9 +32,58 @@ function config(kind) {
 
 function folder(kind) {
   const entry = config(kind);
-  const dir = path.join(app.getPath('userData'), entry.dir);
+  const dir = path.join(rootPath || path.join(app.getPath('documents'), 'Sarn'), entry.dir);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
+}
+
+function root() {
+  return rootPath || path.join(app.getPath('documents'), 'Sarn');
+}
+
+function copyLegacy(kind) {
+  const entry = config(kind);
+  const legacy = path.join(app.getPath('userData'), entry.dir);
+  if (!fs.existsSync(legacy)) return;
+  const target = folder(kind);
+  if (fs.existsSync(target) && fs.readdirSync(target).length) return;
+  fs.mkdirSync(target, { recursive: true });
+  for (const file of fs.readdirSync(legacy)) {
+    if (!file.toLowerCase().endsWith(entry.extension)) continue;
+    try {
+      fs.copyFileSync(path.join(legacy, file), path.join(target, file));
+    } catch {
+      /* a hand-broken file must not stop the rest of the copy */
+    }
+  }
+}
+
+function stopWatching() {
+  for (const watcher of watchers.values()) {
+    try {
+      watcher.close();
+    } catch {
+      /* already gone */
+    }
+  }
+  watchers.clear();
+}
+
+/**
+ * Point the library at a folder. An empty path means Documents/Sarn.
+ * Legacy AppData files are copied only for that default, never for a custom
+ * folder the user explicitly picked.
+ */
+function configure(nextPath, { migrateLegacy = false } = {}) {
+  const requested = String(nextPath || '').trim();
+  const next = requested ? path.resolve(requested) : path.join(app.getPath('documents'), 'Sarn');
+  fs.mkdirSync(next, { recursive: true });
+  rootPath = next;
+  stopWatching();
+  if (migrateLegacy) {
+    for (const kind of Object.keys(KINDS)) copyLegacy(kind);
+  }
+  return rootPath;
 }
 
 function safeBase(value, fallback) {
@@ -167,4 +220,4 @@ function watch(kind, onChange) {
   }
 }
 
-module.exports = { list, save, remove, folder, watch };
+module.exports = { list, save, remove, folder, watch, configure, root, stopWatching };
