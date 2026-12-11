@@ -2302,6 +2302,15 @@ async function priceCheck({
 
   const item = parsed.item;
   item.game = game;
+  // Foulborn/Vestigial are printed as a name prefix on PoE1 uniques, while the
+  // trade item keeps the original unique name and exposes the variant through a
+  // flag. Preserve the printed name for the card, but query the real name.
+  const nameVariant = /^(Foulborn|Vestigial)\s+(.+)$/i.exec(String(item.name || '').trim());
+  if (nameVariant) {
+    item.displayName = item.name;
+    item.tradeName = nameVariant[2];
+    item.variant = nameVariant[1].toLowerCase();
+  }
   // Corruption is item state, not a search preference. It is also inferred from
   // values that are only possible on a corrupted item (gem level/quality above
   // 20, or a socket count above the base limit).
@@ -3002,6 +3011,16 @@ async function priceCheck({
         }
       }
       if (!search) throw error;
+    } else if (item.rarity === 'unique') {
+      // A bad/unknown stat filter can make GGG return 502. The unique name is
+      // authoritative; retry name/base (and the Foulborn flag) with no stats.
+      try {
+        search = await runSearch(item, [], league, category, searchOptions);
+        appliedSpecs = [];
+      } catch (retryError) {
+        if (retryError.code === 'rate-limited') return rateLimitPreview(retryError);
+        throw error;
+      }
     } else {
       // A filter or base GGG does not know must not sink the whole check: retry
       // with the plain category query and no optional filters.
@@ -3043,6 +3062,22 @@ async function priceCheck({
     mapRollsRelaxed = true;
     mapRelaxed = true;
     appliedSpecs = [];
+  }
+
+  // A unique's printed rolls can resolve to filters that exclude every current
+  // listing (bad local/global mapping, new mods, or a rare variant). The name is
+  // still authoritative, so fall back to the name/base market rather than zero.
+  if ((search.total || 0) === 0 && item.rarity === 'unique' && appliedSpecs.length) {
+    try {
+      const withoutStats = await runSearch(item, [], league, category, searchOptions);
+      if ((withoutStats.total || 0) > 0) {
+        search = withoutStats;
+        appliedSpecs = [];
+      }
+    } catch (error) {
+      if (error.code === 'rate-limited') return rateLimitPreview(error);
+      throw error;
+    }
   }
 
   if (

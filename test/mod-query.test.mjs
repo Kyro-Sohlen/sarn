@@ -275,3 +275,24 @@ test('influence stat ids map to their domain labels', () => {
   assert.equal(labels.get('implicit.stat_3342989455'), 'eater');
   assert.equal(labels.get('implicit.stat_1880071428'), 'searing');
 });
+
+
+test('Foulborn uniques query the real name and mutated flag', () => {
+  const base = {
+    rarity: 'unique',
+    name: "Foulborn Great Old One's Ward",
+    tradeName: "Great Old One's Ward",
+    baseType: 'Corrugated Buckler',
+    tradeBase: 'Corrugated Buckler',
+    itemClass: 'Shields',
+    variant: 'foulborn',
+    mods: [],
+    unidentified: false
+  };
+  const foulborn = buildQuery(base, [], { game: 'poe1' }).query;
+  assert.equal(foulborn.name, "Great Old One's Ward");
+  assert.equal(foulborn.filters.misc_filters.filters.mutated.option, 'true');
+  assert.equal(foulborn.filters.misc_filters.filters.foulborn_item, undefined);
+  const normal = buildQuery({ ...base, name: "Great Old One's Ward", tradeName: undefined, variant: null }, [], { game: 'poe1' }).query;
+  assert.equal(normal.filters.misc_filters, undefined);
+});

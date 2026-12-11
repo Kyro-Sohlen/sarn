@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseItem } = require('../src/main/trade/item-parser.js');
+const { parseItem, shouldPriceAsCurrency } = require('../src/main/trade/item-parser.js');
 const { buildQuery } = require('../src/main/trade/query.js');
 const { categoryFor } = require('../src/main/trade/categories.js');
 const { gameForProcess } = require('../src/main/game-watch.js');
@@ -76,4 +76,10 @@ test('PoE2 property filters use equipment_filters and type ilvl', () => {
   assert.equal(filters.type_filters.filters.category.option, 'weapon.warstaff');
   assert.equal(filters.equipment_filters.filters.dps.min, 50);
   assert.equal(filters.type_filters.filters.ilvl.min, 75);
+});
+
+
+test('soul cores route as currency items', () => {
+  assert.equal(shouldPriceAsCurrency({ itemClass: 'SoulCore', rarity: 'currency' }), true);
+  assert.equal(shouldPriceAsCurrency({ itemClass: 'Soul Cores', rarity: 'currency' }), true);
 });

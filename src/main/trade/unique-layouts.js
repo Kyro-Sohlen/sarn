@@ -71,7 +71,7 @@ function save(cacheDir, data) {
 }
 
 function layoutKey(item, league, game = 'poe1') {
-  return [normalizeGame(game), league || '', item.name || '', item.tradeBase || item.baseType || '', item.variant || '']
+  return [normalizeGame(game), league || '', item.tradeName || item.name || '', item.tradeBase || item.baseType || '', item.variant || '']
     .join('|')
     .toLowerCase();
 }
@@ -126,7 +126,7 @@ function layoutFromListing(raw, item) {
   if (!mods.length) return null;
   return {
     schema: 2,
-    name: item.name || '',
+    name: item.tradeName || item.name || '',
     base: item.tradeBase || item.baseType || '',
     variant: item.variant || null,
     at: Date.now(),
@@ -136,7 +136,7 @@ function layoutFromListing(raw, item) {
 
 function pickIdentified(result, item) {
   const entries = (result.result || []).map((entry) => entry.item || {});
-  const wantedName = String(item.name || '').toLowerCase();
+  const wantedName = String(item.tradeName || item.name || '').toLowerCase();
   const wantedBase = String(item.tradeBase || item.baseType || '').toLowerCase();
   // Never fall back to an arbitrary listing: a layout from another unique would
   // attach the wrong stat ids and silently poison the search.
@@ -152,7 +152,7 @@ function pickIdentified(result, item) {
 }
 
 async function fetchLayout(item, { league, cacheDir, force = false, game = 'poe1' } = {}) {
-  if (!league || !item.name) return null;
+  if (!league || !(item.tradeName || item.name)) return null;
   game = normalizeGame(game);
   const data = store(cacheDir, game);
   const key = layoutKey(item, league, game);
@@ -162,7 +162,7 @@ async function fetchLayout(item, { league, cacheDir, force = false, game = 'poe1
   const body = {
     query: {
       status: { option: 'available' },
-      name: item.name,
+      name: item.tradeName || item.name,
       type: item.tradeBase || item.baseType || undefined,
       stats: [{ type: 'and', filters: [] }]
     },

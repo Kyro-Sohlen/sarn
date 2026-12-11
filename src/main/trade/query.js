@@ -106,14 +106,20 @@ function buildQuery(
   if (item.rarity === 'unique') {
     // An unidentified unique has no printable name; the base plus "unidentified" is
     // the only honest query.
-    if (!item.unidentified && item.name) query.name = item.name;
+    if (!item.unidentified && (item.tradeName || item.name)) {
+      query.name = item.tradeName || item.name;
+    }
     // 77 unique names exist on more than one base (Precursor's Emblem on five
     // rings, Asphyxia's Wrath on three quivers). Name alone mixes those markets.
     if (withBase && tradeBase && !isMap) query.type = tradeBase;
 
-    if (game === 'poe1' && variantFlag && item.variant === 'foulborn') misc.foulborn_item = { option: 'true' };
-    else if (game === 'poe1' && variantFlag && item.variant === 'vestigial') misc.vestigial = { option: 'true' };
-    else if (game === 'poe1' && variantFlag) misc.foulborn_item = { option: 'false' };
+    // GGG's PoE1 field is `mutated` for Foulborn. Sending `mutated:false`
+    // makes the search endpoint return 502, so normal uniques omit the flag.
+    if (game === 'poe1' && variantFlag && item.variant === 'foulborn') {
+      misc.mutated = { option: 'true' };
+    } else if (game === 'poe1' && variantFlag && item.variant === 'vestigial') {
+      misc.vestigial = { option: 'true' };
+    }
   } else if (exactBase && tradeBase) {
     query.type = tradeBase;
   } else if (category) {
