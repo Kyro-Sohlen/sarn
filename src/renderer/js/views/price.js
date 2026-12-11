@@ -95,7 +95,6 @@ function modRowsHtml(listing) {
         mod.label && mod.label !== 'explicit'
           ? `<span class="mod-tag mod-tag-${esc(mod.label)}">${esc(mod.label)}</span>`
           : '';
-      const tagAtEnd = /^corrupted/i.test(String(mod.label || ''));
       const rawLabel = String(mod.label || mod.type || '').toLowerCase();
       const colorLabel = /^corrupted/.test(rawLabel)
         ? 'corrupted'
@@ -104,7 +103,7 @@ function modRowsHtml(listing) {
           : rawLabel || (mod.type === 'explicit' || mod.type === 'implicit' ? 'explicit' : '');
       const color = MOD_COLORS[colorLabel] || 'var(--text)';
       return `<div class="mod-row mod-${esc(mod.type)}">
-        <span class="mod-text mod-color-${esc(colorLabel)}" style="color:${color}">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
+        <span class="mod-text mod-color-${esc(colorLabel)}" style="color:${color}">${esc(mod.text)}${tag}</span>
         ${delta}
       </div>`;
     })

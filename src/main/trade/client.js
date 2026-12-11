@@ -902,7 +902,7 @@ function cleanTradeModText(value) {
     .trim();
 }
 
-function compareMods(listingItem, userModsByText = new Map(), parsedItem, influenceLabels = null, knownImplicits = null) {
+function compareMods(listingItem, userModsByText = new Map(), parsedItem, influenceLabels = null) {
   const groups = [
     ['enchant', listingItem.enchantMods],
     ['implicit', listingItem.implicitMods],
@@ -937,15 +937,6 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem, influe
           : null;
       const text = cleanTradeModText(rawText);
       if (!text) continue;
-      // A corrupted unique can carry its normal implicit plus a corruption
-      // implicit. Trade does not mark which line is which, so an implicit that
-      // is not in the unique's known normal set is the corruption line.
-      const corruptedImplicit =
-        type === 'implicit' &&
-        listingItem.corrupted &&
-        knownImplicits &&
-        knownImplicits.size > 0 &&
-        !knownImplicits.has(normalizeStat(text));
       const numbers = [...text.matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
       const value = averageValue(numbers);
       const mine = userModsByText.get(normalizeText(text));
@@ -960,12 +951,10 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem, influe
         label:
           type === 'enchant' && (parsedItem?.corrupted || listingItem.corrupted)
             ? 'corrupted'
-            : corruptedImplicit
-              ? 'corrupted'
-              : variantLabel ||
-                influenceLabel ||
-                labels.get(normalizeText(text)) ||
-                type,
+            : variantLabel ||
+              influenceLabel ||
+              labels.get(normalizeText(text)) ||
+              type,
         text,
         value,
         mine: mine === undefined ? null : mine,
@@ -1029,7 +1018,7 @@ function affixesFromTradeItem(item) {
   };
 }
 
-function mapListing(entry, userModsByText, influenceLabels = null, knownImplicits = null) {
+function mapListing(entry, userModsByText, influenceLabels = null) {
   const listing = entry.listing || {};
   const item = entry.item || {};
   if (!listing.price) return null;
@@ -1070,7 +1059,7 @@ function mapListing(entry, userModsByText, influenceLabels = null, knownImplicit
     gemLevelMax: isGem && /\(max\)/i.test(levelText),
     sockets: Array.isArray(item.sockets) ? item.sockets.length : null,
     affixes: parsedItem?.affixes || affixesFromTradeItem(item),
-    mods: compareMods(item, userModsByText, parsedItem, influenceLabels, knownImplicits)
+    mods: compareMods(item, userModsByText, parsedItem, influenceLabels)
   };
 }
 
@@ -2060,18 +2049,8 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, game = '
           }
         })()
       : null;
-  const knownImplicits =
-    game === 'poe1' && item.name
-      ? (() => {
-          try {
-            return getMatrixEngine('poe1').uniqueImplicitTexts(item.name);
-          } catch {
-            return null;
-          }
-        })()
-      : null;
   const listings = fetched.entries
-    .map((entry) => mapListing(entry, new Map(), influenceLabels, knownImplicits))
+    .map((entry) => mapListing(entry, new Map(), influenceLabels))
     .filter(Boolean);
   try {
     const icons = await loadCurrencyIcons({ cacheDir, game });
@@ -3229,18 +3208,15 @@ async function priceCheck({
 
   const userModsByText = modsByText(item.mods.map((mod) => ({ text: mod.text })));
   let influenceLabels = null;
-  let knownImplicits = null;
   if (game === 'poe1') {
     try {
       influenceLabels = getMatrixEngine('poe1').influenceStatLabels();
-      knownImplicits = item.name ? getMatrixEngine('poe1').uniqueImplicitTexts(item.name) : null;
     } catch {
       influenceLabels = null;
-      knownImplicits = null;
     }
   }
   const listings = fetched.entries
-    .map((entry) => mapListing(entry, userModsByText, influenceLabels, knownImplicits))
+    .map((entry) => mapListing(entry, userModsByText, influenceLabels))
     .filter(Boolean);
 
   // Currency icons come from GGG's static data (the same images the trade site

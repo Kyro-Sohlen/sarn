@@ -1464,7 +1464,8 @@
 
 .mod-tag {
   display: none;
-  margin-right: 5px;
+  margin-left: 5px;
+  margin-right: 0;
   padding: 0 3px;
   border-radius: 3px;
   border: 1px solid var(--brass-line);
