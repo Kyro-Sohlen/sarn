@@ -1114,14 +1114,18 @@
 .stat-overlay {
   display: none;
   margin-left: 4px;
-  align-items: baseline;
-  gap: 3px;
   max-width: 100%;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  line-height: 1;
   white-space: nowrap;
+  vertical-align: baseline;
 }
 
 .stat-row:hover .stat-overlay {
-  display: inline-flex;
+  display: inline;
 }
 
 .stat-controls {
@@ -1356,13 +1360,13 @@
 .stat-hover-meta {
   display: inline;
   flex: none;
-  margin-left: 5px;
+  margin-left: 0;
   padding: 0;
   border-radius: 0;
   background: none;
   font-family: var(--mono);
-  font-size: 10px;
-  line-height: 1.5;
+  font-size: 9.5px;
+  line-height: 1;
   color: var(--faint);
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -1373,6 +1377,8 @@
    space. They never change the row height or wrap the stat onto new lines. */
 .stat-overlay .stat-hover-meta {
   display: inline;
+  font-size: 9.5px;
+  line-height: 1;
 }
 
 .stat-corrupt-tag {

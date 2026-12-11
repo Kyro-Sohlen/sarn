@@ -942,7 +942,7 @@ function fitStatLabel(row) {
   text.textContent = full;
   overlay.style.display = 'none';
   const baseHeight = name.getBoundingClientRect().height;
-  overlay.style.display = 'inline-flex';
+  overlay.style.display = 'inline';
   if (!baseHeight) return;
   let low = 0;
   let high = full.length;
