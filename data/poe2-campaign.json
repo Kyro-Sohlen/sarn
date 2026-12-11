@@ -1,10 +1,1080 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "game": "poe2",
-  "dataVersion": "0.1.0-sample",
+  "dataVersion": "1.0-guide-acts1-4",
   "league": null,
   "verified": false,
-  "updated": "2026-12-07",
-  "notes": "M0 skeleton. Intentionally empty: PoE 2's campaign shape differs from PoE 1 (no per-act Labyrinth trials, ascendancy via Trial of the Sekhemas / Trial of Chaos, different reward sources). Real data arrives in M4 with its own act entries rather than a copy of PoE 1's.",
-  "acts": []
+  "updated": "2026-12-11",
+  "notes": "Acts 1-4 area guidance adapted from a pre-1.0 / 0.5.5-era community guide. This is informational guidance, not completion tracking. Verify 1.0 changes in the live game. Acts 5-6 are intentionally absent until reliable data is available.",
+  "provenance": {
+    "source": "poe2_campaign_area_guide_acts_1-4.md",
+    "basis": "pre-1.0 / 0.5.5-era area guide",
+    "verifiedIn1_0": false,
+    "acts5And6": "pending reliable data"
+  },
+  "acts": [
+    {
+      "id": "act1",
+      "name": "Act 1",
+      "town": "Clearfell Encampment",
+      "zones": [
+        {
+          "name": "Clearfell Encampment",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "The Riverbank",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill The Bloated Miller"
+            },
+            {
+              "title": "Take the opening skill and support gems"
+            }
+          ]
+        },
+        {
+          "name": "Clearfell",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Beira of the Rotten Pack",
+              "rewardText": "+10% Cold Resistance"
+            },
+            {
+              "title": "Take the Head of the Winter Wolf back to camp"
+            }
+          ]
+        },
+        {
+          "name": "Mud Burrow",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill The Devourer"
+            },
+            {
+              "title": "Continue to The Grelwood"
+            }
+          ]
+        },
+        {
+          "name": "The Grelwood",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Brambleghast"
+            }
+          ]
+        },
+        {
+          "name": "The Red Vale",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Rust King"
+            }
+          ]
+        },
+        {
+          "name": "The Grim Tangle",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Rotten Druid"
+            },
+            {
+              "title": "Continue to the Cemetery of the Eternals"
+            }
+          ]
+        },
+        {
+          "name": "Cemetery of the Eternals",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Lachlann of Endless Lament"
+            },
+            {
+              "title": "Open the routes to the two tombs"
+            }
+          ]
+        },
+        {
+          "name": "Mausoleum of the Praetor",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Draven, the Eternal Praetor"
+            },
+            {
+              "title": "Complete the Praetor / Consort chain"
+            }
+          ]
+        },
+        {
+          "name": "Tomb of the Consort",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Asinia, the Praetor’s Consort"
+            }
+          ]
+        },
+        {
+          "name": "Hunting Grounds",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Crowbell"
+            },
+            {
+              "title": "Use the Book of Specialisation",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "Freythorn",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the Ominous Altars"
+            },
+            {
+              "title": "Kill The King in the Mists"
+            },
+            {
+              "title": "Use the Gembloom Skull",
+              "rewardText": "+30 maximum Spirit"
+            }
+          ]
+        },
+        {
+          "name": "Ogham Farmlands",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Find Una’s Lute"
+            },
+            {
+              "title": "Return the lute to Una",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "Lost Catacombs",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional side area — check the route from Ogham Farmlands"
+            },
+            {
+              "title": "Check for quest objects and chests; verify the 1.0 reward in game"
+            }
+          ]
+        },
+        {
+          "name": "Ogham Village",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Executioner"
+            },
+            {
+              "title": "Find Renly’s tools and unlock the Salvaging Bench",
+              "rewardText": "Salvaging Bench"
+            }
+          ]
+        },
+        {
+          "name": "The Manor Ramparts",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Clear the route to Ogham Manor"
+            }
+          ]
+        },
+        {
+          "name": "Root Hollow",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional sub-area — check the route while approaching the manor"
+            },
+            {
+              "title": "Verify the 1.0 quest connection in game"
+            }
+          ]
+        },
+        {
+          "name": "Ogham Manor",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Candlemass, the Living Rite"
+            },
+            {
+              "title": "Use Candlemass’ Essence",
+              "rewardText": "+20 maximum Life"
+            },
+            {
+              "title": "Kill Count Geonor to finish Act 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": "Act 2",
+      "town": "The Ardura Caravan",
+      "zones": [
+        {
+          "name": "The Ardura Caravan",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Vastiri Outskirts",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete Earning Passage"
+            },
+            {
+              "title": "Kill Rathbreaker"
+            },
+            {
+              "title": "Return to the caravan"
+            }
+          ]
+        },
+        {
+          "name": "Mawdun Quarry",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Continue into Mawdun Mine"
+            }
+          ]
+        },
+        {
+          "name": "Mawdun Mine",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Rudja, the Dread Engineer"
+            }
+          ]
+        },
+        {
+          "name": "Traitor’s Passage",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Balbala, the Traitor"
+            },
+            {
+              "title": "Take Balbala’s Barya — keep it for the Trial of the Sekhemas"
+            }
+          ]
+        },
+        {
+          "name": "The Halani Gates",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Help Sekhema Asala open the gates"
+            },
+            {
+              "title": "Kill Jamanra, the Risen King"
+            }
+          ]
+        },
+        {
+          "name": "Keth",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Kabala, Constrictor Queen"
+            },
+            {
+              "title": "Take the Kabala Clan Relic",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "The Lost City",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Find the route to Buried Shrines"
+            }
+          ]
+        },
+        {
+          "name": "Buried Shrines",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Azarian, the Forsaken Son"
+            },
+            {
+              "title": "Complete the Water Goddess sequence and take the Essence of Water"
+            }
+          ]
+        },
+        {
+          "name": "Mastodon Badlands",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Follow A Theft of Ivory toward the Bone Pits"
+            }
+          ]
+        },
+        {
+          "name": "The Bone Pits",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Ekbab, Ancient Steed and Iktab, the Deathlord"
+            },
+            {
+              "title": "Take the Mastodon Tusks and Sun Clan Relic"
+            }
+          ]
+        },
+        {
+          "name": "Lightless Passage",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional Abyss side area"
+            },
+            {
+              "title": "Check the Vessel of Kulemak encounter; attempt only when ready"
+            }
+          ]
+        },
+        {
+          "name": "Well of Souls",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional Abyss side area — check the encounter and loot"
+            }
+          ]
+        },
+        {
+          "name": "Valley of the Titans",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete A Crown of Stone"
+            },
+            {
+              "title": "Place the Kabala and Sun relics at the altar"
+            },
+            {
+              "title": "Choose +1 Charm Slot and a charm bonus",
+              "rewardText": "+1 Charm Slot and one charm bonus"
+            }
+          ]
+        },
+        {
+          "name": "The Titan Grotto",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Zalmarath, the Colossus"
+            },
+            {
+              "title": "Take the Flame Ruby"
+            }
+          ]
+        },
+        {
+          "name": "Trial of the Sekhemas",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Place Balbala’s Barya at the Relic Altar"
+            },
+            {
+              "title": "Complete the trial rooms"
+            },
+            {
+              "title": "Kill Rattlecage, the Earthbreaker"
+            },
+            {
+              "title": "Use the Altar of Ascendancy and choose your Ascendancy",
+              "rewardText": "First Ascendancy and points"
+            }
+          ]
+        },
+        {
+          "name": "Deshar",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete Tradition’s Toll and find the Final Letter"
+            },
+            {
+              "title": "Return it to Shambrin",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "Path of Mourning",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Follow the route to the Spires of Deshar"
+            }
+          ]
+        },
+        {
+          "name": "The Spires of Deshar",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Tor Gul, the Defiler"
+            },
+            {
+              "title": "Click the Sisters of Garukhan shrine",
+              "rewardText": "+10% Lightning Resistance"
+            }
+          ]
+        },
+        {
+          "name": "The Dreadnought",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Confirm all three Horn components are collected"
+            },
+            {
+              "title": "Rebuild the Horn of the Vastiri"
+            },
+            {
+              "title": "Sound the Horn and fight through the Dreadnought"
+            },
+            {
+              "title": "Kill Jamanra, the Abomination"
+            },
+            {
+              "title": "Take the Burning Heart",
+              "rewardText": "+10% Fire Resistance (verify in 1.0)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": "Act 3",
+      "town": "Ziggurat Encampment",
+      "zones": [
+        {
+          "name": "Ziggurat Encampment",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Sandswept Marsh",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Rootdredge"
+            },
+            {
+              "title": "Check the Orok Campfire basket for a Lesser Jeweller’s Orb"
+            }
+          ]
+        },
+        {
+          "name": "Jungle Ruins",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Mighty Silverfist",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "Infested Barrens",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Find the route to the Chimeral Wetlands"
+            }
+          ]
+        },
+        {
+          "name": "The Venom Crypts",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Find the Corpse-snake Venom"
+            },
+            {
+              "title": "Return it to Servi in the Ziggurat Encampment"
+            },
+            {
+              "title": "Choose Venom Draught: Stone, The Veil or Clarity",
+              "rewardText": "Permanent Venom Draught choice"
+            }
+          ]
+        },
+        {
+          "name": "Chimeral Wetlands",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Xyclucian, the Chimera"
+            }
+          ]
+        },
+        {
+          "name": "Jiquani’s Machinarium",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Blackjaw, the Remnant"
+            },
+            {
+              "title": "Use The Flame Core",
+              "rewardText": "+10% Fire Resistance"
+            }
+          ]
+        },
+        {
+          "name": "Jiquani’s Sanctum",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the Vaal machinery / soul-core objective"
+            },
+            {
+              "title": "Kill Zicoatl, Warden of the Core"
+            }
+          ]
+        },
+        {
+          "name": "The Temple of Chaos",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Enter the Trial of Chaos"
+            },
+            {
+              "title": "Complete the trial bosses: Uxmal, Chetza, Bahlak, Trialmaster"
+            },
+            {
+              "title": "Use the Ascendancy altar when ready",
+              "rewardText": "Ascendancy progression"
+            }
+          ]
+        },
+        {
+          "name": "The Matlan Waterways",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the pressure-pad mechanism"
+            },
+            {
+              "title": "Open the waterway route"
+            }
+          ]
+        },
+        {
+          "name": "The Azak Bog",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Ignagduk, the Bog Witch"
+            },
+            {
+              "title": "Use the Gemrot Skull",
+              "rewardText": "+30 maximum Spirit"
+            }
+          ]
+        },
+        {
+          "name": "The Drowned City",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the main route and find the exit"
+            }
+          ]
+        },
+        {
+          "name": "The Molten Vault",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Mektul, the Forgemaster"
+            },
+            {
+              "title": "Unlock the Reforging Bench",
+              "rewardText": "Reforging Bench"
+            }
+          ]
+        },
+        {
+          "name": "Apex of Filth",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Queen of Filth"
+            }
+          ]
+        },
+        {
+          "name": "Temple of Kopec",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Ketzuli, High Priest of the Sun"
+            }
+          ]
+        },
+        {
+          "name": "Utzaal",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Viper Napuatzi"
+            }
+          ]
+        },
+        {
+          "name": "Aggorat",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Get the Sacrificial Heart and keep the Sacrificial Dagger"
+            },
+            {
+              "title": "Sacrifice the heart at the ritual altar",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "The Black Chambers",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Doryani, Royal Thaumaturge"
+            },
+            {
+              "title": "Finish the Act 3 story"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act4",
+      "name": "Act 4",
+      "town": "Kingsmarch",
+      "zones": [
+        {
+          "name": "Kingsmarch",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Isle of Kin",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Sail from Kingsmarch"
+            },
+            {
+              "title": "Kill The Blind Beast"
+            },
+            {
+              "title": "Complete The Blind Beast and take the Sulphite Potion",
+              "rewardText": "+10% Lightning Resistance"
+            },
+            {
+              "title": "Check the Flayed Sailor for a Torn Map Piece"
+            },
+            {
+              "title": "Check the Beast Pen and Fossilised Formation for optional rewards"
+            }
+          ]
+        },
+        {
+          "name": "Volcanic Warrens",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Krutog, Lord of Kin"
+            },
+            {
+              "title": "Check the Volcanic Nest and the two rare volcanic golems"
+            }
+          ]
+        },
+        {
+          "name": "Shrike Island",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Scourge of the Skies"
+            },
+            {
+              "title": "Complete the island quest and collect the Third Edict piece"
+            }
+          ]
+        },
+        {
+          "name": "Whakapanu Island",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Great White One in the Sharkpit"
+            },
+            {
+              "title": "Give the Shark Fin to Kaimana; choose Kaom’s or Rakiata’s Lesson",
+              "rewardText": "Permanent defensive choice"
+            },
+            {
+              "title": "Check Crabshell Cavern and the Petrified Pirate"
+            }
+          ]
+        },
+        {
+          "name": "Singing Caverns",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Diamora, Song of Death"
+            },
+            {
+              "title": "Free Matiki and unlock the Eye of Hinekora"
+            },
+            {
+              "title": "Check the Beckoning Clam and the Humming Pearl"
+            }
+          ]
+        },
+        {
+          "name": "Kedge Bay",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Check the Dead Man’s Chest and Abandoned Ship"
+            },
+            {
+              "title": "Continue to Journey’s End"
+            }
+          ]
+        },
+        {
+          "name": "Journey’s End",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Captain Hartlin"
+            },
+            {
+              "title": "Take the Verisium Ingots and craft Verisium Spikes in Kingsmarch"
+            },
+            {
+              "title": "Free Freya Hartlin at the Karui Totems"
+            },
+            {
+              "title": "Kill Omniphobia, Fear Manifest",
+              "rewardText": "+2 Weapon Set passive points"
+            }
+          ]
+        },
+        {
+          "name": "Abandoned Prison",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Find the Chapel and interact with the Goddess of Justice"
+            },
+            {
+              "title": "Choose +30% Life Flask or Mana Flask Recovery",
+              "rewardText": "Permanent flask recovery choice"
+            },
+            {
+              "title": "Open the Fortified Door to Solitary Confinement"
+            }
+          ]
+        },
+        {
+          "name": "Solitary Confinement",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Prisoner"
+            },
+            {
+              "title": "Complete the prison quest chain"
+            }
+          ]
+        },
+        {
+          "name": "Eye of Hinekora",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the Eye / Hinekora story objective"
+            }
+          ]
+        },
+        {
+          "name": "Halls of the Dead",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Complete the Trial of the Ancestors / tattoo steps"
+            },
+            {
+              "title": "Kill Yama the White if required by the quest"
+            },
+            {
+              "title": "Claim the tattoo choices and Navali’s Rest",
+              "rewardText": "Tattoo choices; +5% maximum Mana (verify in 1.0)"
+            }
+          ]
+        },
+        {
+          "name": "Trial of the Ancestors",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Complete the trial objectives and claim the tattoo rewards"
+            },
+            {
+              "title": "Confirm the Weapon Set point reward in the quest UI"
+            }
+          ]
+        },
+        {
+          "name": "Arastas",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Torvian, Hand of the Saviour"
+            }
+          ]
+        },
+        {
+          "name": "Ngakanu",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the main quest objective"
+            }
+          ]
+        },
+        {
+          "name": "Heart of the Tribe",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Tavakai, the Chieftain"
+            },
+            {
+              "title": "Complete the Fate of the Vaal / Temple Console objective"
+            },
+            {
+              "title": "Return to Kingsmarch and claim the Siege of Oriath reward if available",
+              "rewardText": "Book of Specialisation (verify 1.0 placement)"
+            }
+          ]
+        },
+        {
+          "name": "Plunder’s Point",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional island — explore and check the quest objective"
+            }
+          ]
+        },
+        {
+          "name": "Isle of Decay",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional island — explore and check the quest objective"
+            }
+          ]
+        },
+        {
+          "name": "Brinerot Cove",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional island — explore and check the quest objective"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
