@@ -70,12 +70,6 @@ function renderChrome() {
   }
   document.getElementById('status-version').textContent = `v${ctx.state.version}`;
 
-  const statusbar = document.getElementById('statusbar');
-  statusbar.dataset.mode = ctx.state.clickThrough ? 'clickthrough' : 'interactive';
-  document.getElementById('status-text').textContent = ctx.state.clickThrough
-    ? 'Click-through on — clicks pass to the game'
-    : 'Interactive — clicks land on the overlay';
-
   document.getElementById('btn-clickthrough').classList.toggle('is-on', Boolean(ctx.state.clickThrough));
 
   document.querySelectorAll('[data-view]').forEach((button) => {
