@@ -6,8 +6,10 @@ Final architecture rules for Sarn's Path of Exile 1 and Path of Exile 2 data.
 
 - **GGG game data is the source of truth** for base items, classes, requirements,
   implicits, modifiers, stats, gems and trade stat IDs.
-- Unique name → base → modifier layouts come from **official GGG trade listings**.
-  The public game-data export does not expose that relation.
+- Unique **identity** comes from the GGG client. Unique **modifier definitions and
+  ranges** are present in the client, but the client has no unique → modifier layout
+  relation. That layout is unresolved; trade listings are observations, not a complete
+  catalogue, and POB is not used. See [poe2-data-audit-1.0.md](poe2-data-audit-1.0.md).
 - Path of Building may be used only as an external comparison while a GGG relation
   is genuinely absent. It is never a silent production source.
 - Original game IDs are preserved in `poe1_game_ids` / `poe2_game_ids`.
@@ -63,8 +65,9 @@ leagues), not a separate design.
 ## Current migration status
 
 - PoE2: bases, classes, gems, ordinary modifiers, stats and trade IDs come from GGG game
-  data. Unique layouts come from official trade listings. POB unique definitions remain a
-  temporary fallback for pre-1.0 data.
+  data. Unique identity comes from the GGG client, but unique → modifier layouts are
+  unresolved and are not populated from POB or a trade sample. The 1.0 database stays
+  gated until an authoritative layout source is chosen.
 - PoE1: bases and classes come from GGG game data. Ordinary modifiers and unique
   definitions are still POB-sourced pending migration; they are not mixed into the PoE2
   database.

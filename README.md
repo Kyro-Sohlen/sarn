@@ -35,10 +35,10 @@ whether a newer version exists, downloads it in the background, and offers
 - **One shared UI and layout** for both games. The visual modifier palette follows PoE2:
   explicit/implicit/unique blue, rune/corruption cyan, crafted/enchant violet, fractured
   brown, corrupted labels red.
-- GGG game data is authoritative for bases, modifiers, gems and stats; official GGG trade
-  listings supply unique layouts. Game IDs are preserved. PoE2 is fully on game data for
-  bases/gems/mods; PoE1 ordinary modifiers and unique definitions are the remaining
-  transitional POB imports.
+- GGG game data is authoritative for bases, modifiers, gems and stats. Unique identity
+  also comes from the client; unique → modifier layouts are **unresolved** and are not
+  filled from POB or from a partial trade sample. Game IDs are preserved. PoE1 ordinary
+  modifiers and unique definitions are the remaining transitional POB imports.
 - Game-specific mechanics are gated: PoE1 socket counts never imply corruption, PoE1
   corruption implicits resolve as implicits, PoE2 corruption enhancements as enchants.
 - Full contract: [docs/game-data.md](docs/game-data.md),
