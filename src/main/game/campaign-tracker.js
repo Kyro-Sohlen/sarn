@@ -141,6 +141,7 @@ function buildZoneIndex(campaign) {
         actName: act.name,
         actIndex,
         zoneIndex,
+        town: act.town || null,
         guide: Array.isArray(zone.guide) ? zone.guide : [],
         objectives: (zone.objectives || []).map((objective) => ({
           ...objective,
@@ -918,7 +919,14 @@ class CampaignTracker {
         : null,
       pendingZone: active ? null : this.store.pendingZone,
       zone: zoneEntry
-        ? { name: zoneEntry.name, actName: zoneEntry.actName, actId: zoneEntry.actId, known: true }
+        ? {
+            name: zoneEntry.name,
+            actName: zoneEntry.actName,
+            actId: zoneEntry.actId,
+            town: zoneEntry.town,
+            isTown: Boolean(zoneEntry.town && zoneEntry.name === zoneEntry.town),
+            known: true
+          }
         : active && active.currentZone
           ? {
               name: active.currentZone,

@@ -67,19 +67,24 @@ function areaCard(tracker) {
   const areaName = (zone && zone.name) || tracker.pendingZone || 'Waiting for an area…';
   const unknown = Boolean(zone && zone.known === false);
   const hideout = /Hideout$/i.test(areaName);
+  const town = Boolean(zone && (zone.isTown || (zone.town && zone.name === zone.town)));
   const map = /(?:^|\s)Map$/i.test(areaName) || /Maven's Invitation/i.test(areaName);
-  const inCampaign = !hideout && !map && !unknown;
+  const inCampaign = !hideout && !town && !map && !unknown;
   const actName = hideout
     ? 'Hideout'
-    : map
-      ? 'Atlas'
-      : (zone && zone.actName) || (unknown ? 'Area' : 'Campaign');
+    : town
+      ? zone.actName || 'Town'
+      : map
+        ? 'Atlas'
+        : (zone && zone.actName) || (unknown ? 'Area' : 'Campaign');
   const here = Array.isArray(tracker.here) ? tracker.here : [];
   const guide = inCampaign && Array.isArray(tracker.guide) ? tracker.guide : [];
   const nextZone = inCampaign ? tracker.nextZone : null;
 
   let body;
-  if (guide.length) {
+  if (town) {
+    body = `<p class="guide-hint">A safe town. Vendors, your stash and the waypoint are here — buy, sell or drop off loot, then head back out when you're ready.</p>`;
+  } else if (guide.length) {
     body = `
       <div class="guide-section-label">In this area</div>
       <ul class="guide-list">${guide.map(guideStep).join('')}</ul>`;

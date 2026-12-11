@@ -694,8 +694,9 @@ button.hero-status {
 
 .guide-heading .eyebrow {
   flex: none;
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
 }
 
 .guide-area {
