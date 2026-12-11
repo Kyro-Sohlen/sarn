@@ -2770,7 +2770,19 @@ async function priceCheck({
           })()
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? (() => {
-              const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4);
+              const excluded = /\b(mana|attributes?|strength|dexterity|intelligence)\b/i;
+              const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4).filter((id) => {
+                const group = grouped.find((entry) => entry.id === id);
+                return !group || !excluded.test(String(group.text || ''));
+              });
+              // Every T3-or-better roll is part of what makes the item worth
+              // pricing. Mana and attributes are deliberately left unchecked.
+              const highTier = grouped
+                .filter((group) => {
+                  const tier = Number(group.tier);
+                  return Number.isFinite(tier) && tier <= 3 && !excluded.test(String(group.text || ''));
+                })
+                .map((group) => group.id);
               // Fractured and corruption mods are part of the item identity.
               const identity = grouped
                 .filter((group) =>
@@ -2779,7 +2791,7 @@ async function priceCheck({
                   )
                 )
                 .map((group) => group.id);
-              return [...new Set([...identity, ...ids])];
+              return [...new Set([...identity, ...ids, ...highTier])];
             })()
           : []
       : enabledIds;
@@ -2787,6 +2799,18 @@ async function priceCheck({
   // order is not guaranteed; never drop a support from the query because its skill
   // is unticked — the user's ticks are the truth.
   const active = grouped.filter((group) => defaultIds.includes(group.id));
+  // A corruption stat is only forced into the query while its filter row is
+  // ticked. Unticking it asks for the normal market too.
+  if (corruptedOnly) {
+    const corruptionGroups = grouped.filter(
+      (group) =>
+        /^corrupted/i.test(String(group.label || '')) ||
+        group.mods.some((mod) => /^corrupted/i.test(String(mod.label || '')))
+    );
+    if (corruptionGroups.length && !corruptionGroups.some((group) => defaultIds.includes(group.id))) {
+      corruptedOnly = false;
+    }
+  }
   const unmatched = resolutions.filter((entry) => !entry.stat);
   const unmatchedSeen = new Set(unmatched.map((entry) => normalizeText(entry.mod.text)));
   for (const text of fixedTexts) {

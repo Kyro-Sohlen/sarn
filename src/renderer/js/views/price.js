@@ -479,6 +479,18 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
         : filter.display || filter.mod;
 
     const gameClass = result.item.game === 'poe2' ? 'game-poe2' : 'game-poe1';
+    const b = filter.bounds;
+    const perfectRoll =
+      Number(filter.tier) === 1 &&
+      b &&
+      Number.isFinite(b.roll) &&
+      Number.isFinite(b.min) &&
+      Number.isFinite(b.max) &&
+      b.max > b.min &&
+      b.roll >= b.max - Math.max(1, Math.abs(b.max) * 0.03);
+    const perfectMark = perfectRoll
+      ? '<span class="stat-perfect" title="Tier 1 roll — within 3% of the maximum">!</span>'
+      : '';
     const rowLabel = /^corrupted/i.test(label)
       ? 'corrupted'
       : label ||
@@ -495,7 +507,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span>${hoverMeta} ${badges}</div>
+          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span>${perfectMark}${hoverMeta} ${badges}</div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;
