@@ -1,16 +1,17 @@
 {
   "schemaVersion": 2,
   "game": "poe2",
-  "dataVersion": "1.0-guide-acts1-4",
+  "dataVersion": "1.0-area-names-27312575",
   "league": null,
   "verified": false,
   "updated": "2026-12-11",
-  "notes": "Acts 1-4 area guidance adapted from a pre-1.0 / 0.5.5-era community guide. This is informational guidance, not completion tracking. Verify 1.0 changes in the live game. Acts 5-6 are intentionally absent until reliable data is available.",
+  "notes": "Area names for Acts 1-6 are verified from the installed PoE2 1.0 client (Steam build 27312575). Acts 1-4 guidance is adapted from a pre-1.0 community guide and remains unverified against live 1.0. Acts 5-6 have area names only: no objectives, rewards or route guidance are invented. This is informational guidance, not completion tracking.",
   "provenance": {
-    "source": "poe2_campaign_area_guide_acts_1-4.md",
+    "source": "poe2_campaign_area_guide_acts_1-4.md + GGG 1.0 world_areas.json",
     "basis": "pre-1.0 / 0.5.5-era area guide",
     "verifiedIn1_0": false,
-    "acts5And6": "pending reliable data"
+    "acts5And6": "area names verified; objectives/rewards pending",
+    "areaNames": "GGG PoE2 1.0 client build 27312575 (Steam)"
   },
   "acts": [
     {
@@ -145,6 +146,18 @@
           ]
         },
         {
+          "name": "Root Hollow",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional sub-area — check the route while approaching the manor"
+            },
+            {
+              "title": "Verify the 1.0 quest connection in game"
+            }
+          ]
+        },
+        {
           "name": "Hunting Grounds",
           "objectives": [],
           "guide": [
@@ -236,18 +249,6 @@
           ]
         },
         {
-          "name": "Root Hollow",
-          "objectives": [],
-          "guide": [
-            {
-              "title": "Optional sub-area — check the route while approaching the manor"
-            },
-            {
-              "title": "Verify the 1.0 quest connection in game"
-            }
-          ]
-        },
-        {
           "name": "Ogham Manor",
           "objectives": [],
           "guide": [
@@ -318,7 +319,7 @@
           ]
         },
         {
-          "name": "Traitor’s Passage",
+          "name": "Traitor's Passage",
           "objectives": [],
           "guide": [
             {
@@ -430,7 +431,7 @@
           ]
         },
         {
-          "name": "Well of Souls",
+          "name": "The Well of Souls",
           "objectives": [],
           "guide": [
             {
@@ -533,7 +534,7 @@
           ]
         },
         {
-          "name": "The Dreadnought",
+          "name": "The Dreadnought's Wake",
           "objectives": [],
           "guide": [
             {
@@ -544,7 +545,13 @@
             },
             {
               "title": "Sound the Horn and fight through the Dreadnought"
-            },
+            }
+          ]
+        },
+        {
+          "name": "Dreadnought",
+          "objectives": [],
+          "guide": [
             {
               "title": "Kill Jamanra, the Abomination"
             },
@@ -604,6 +611,21 @@
           ]
         },
         {
+          "name": "The Matlan Waterways",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Complete the pressure-pad mechanism"
+            },
+            {
+              "title": "Open the waterway route"
+            }
+          ]
+        },
+        {
           "name": "The Venom Crypts",
           "objectives": [],
           "guide": [
@@ -632,7 +654,7 @@
           ]
         },
         {
-          "name": "Jiquani’s Machinarium",
+          "name": "Jiquani's Machinarium",
           "objectives": [],
           "guide": [
             {
@@ -648,7 +670,7 @@
           ]
         },
         {
-          "name": "Jiquani’s Sanctum",
+          "name": "Jiquani's Sanctum",
           "objectives": [],
           "guide": [
             {
@@ -663,7 +685,7 @@
           ]
         },
         {
-          "name": "The Temple of Chaos",
+          "name": "The Trial of Chaos",
           "objectives": [],
           "guide": [
             {
@@ -679,19 +701,9 @@
           ]
         },
         {
-          "name": "The Matlan Waterways",
+          "name": "The Temple of Chaos",
           "objectives": [],
-          "guide": [
-            {
-              "title": "Activate the waypoint"
-            },
-            {
-              "title": "Complete the pressure-pad mechanism"
-            },
-            {
-              "title": "Open the waterway route"
-            }
-          ]
+          "guide": []
         },
         {
           "name": "The Azak Bog",
@@ -774,6 +786,11 @@
           ]
         },
         {
+          "name": "Library of Kamasa",
+          "objectives": [],
+          "guide": []
+        },
+        {
           "name": "Aggorat",
           "objectives": [],
           "guide": [
@@ -851,17 +868,36 @@
           ]
         },
         {
-          "name": "Shrike Island",
+          "name": "Kedge Bay",
           "objectives": [],
           "guide": [
             {
               "title": "Activate the waypoint"
             },
             {
-              "title": "Kill Scourge of the Skies"
+              "title": "Check the Dead Man’s Chest and Abandoned Ship"
             },
             {
-              "title": "Complete the island quest and collect the Third Edict piece"
+              "title": "Continue to Journey’s End"
+            }
+          ]
+        },
+        {
+          "name": "Journey's End",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Kill Captain Hartlin"
+            },
+            {
+              "title": "Take the Verisium Ingots and craft Verisium Spikes in Kingsmarch"
+            },
+            {
+              "title": "Free Freya Hartlin at the Karui Totems"
+            },
+            {
+              "title": "Kill Omniphobia, Fear Manifest",
+              "rewardText": "+2 Weapon Set passive points"
             }
           ]
         },
@@ -896,74 +932,6 @@
             },
             {
               "title": "Check the Beckoning Clam and the Humming Pearl"
-            }
-          ]
-        },
-        {
-          "name": "Kedge Bay",
-          "objectives": [],
-          "guide": [
-            {
-              "title": "Activate the waypoint"
-            },
-            {
-              "title": "Check the Dead Man’s Chest and Abandoned Ship"
-            },
-            {
-              "title": "Continue to Journey’s End"
-            }
-          ]
-        },
-        {
-          "name": "Journey’s End",
-          "objectives": [],
-          "guide": [
-            {
-              "title": "Kill Captain Hartlin"
-            },
-            {
-              "title": "Take the Verisium Ingots and craft Verisium Spikes in Kingsmarch"
-            },
-            {
-              "title": "Free Freya Hartlin at the Karui Totems"
-            },
-            {
-              "title": "Kill Omniphobia, Fear Manifest",
-              "rewardText": "+2 Weapon Set passive points"
-            }
-          ]
-        },
-        {
-          "name": "Abandoned Prison",
-          "objectives": [],
-          "guide": [
-            {
-              "title": "Activate the waypoint"
-            },
-            {
-              "title": "Find the Chapel and interact with the Goddess of Justice"
-            },
-            {
-              "title": "Choose +30% Life Flask or Mana Flask Recovery",
-              "rewardText": "Permanent flask recovery choice"
-            },
-            {
-              "title": "Open the Fortified Door to Solitary Confinement"
-            }
-          ]
-        },
-        {
-          "name": "Solitary Confinement",
-          "objectives": [],
-          "guide": [
-            {
-              "title": "Activate the waypoint"
-            },
-            {
-              "title": "Kill The Prisoner"
-            },
-            {
-              "title": "Complete the prison quest chain"
             }
           ]
         },
@@ -1008,6 +976,55 @@
           ]
         },
         {
+          "name": "Abandoned Prison",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Find the Chapel and interact with the Goddess of Justice"
+            },
+            {
+              "title": "Choose +30% Life Flask or Mana Flask Recovery",
+              "rewardText": "Permanent flask recovery choice"
+            },
+            {
+              "title": "Open the Fortified Door to Solitary Confinement"
+            }
+          ]
+        },
+        {
+          "name": "Solitary Confinement",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill The Prisoner"
+            },
+            {
+              "title": "Complete the prison quest chain"
+            }
+          ]
+        },
+        {
+          "name": "Shrike Island",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Activate the waypoint"
+            },
+            {
+              "title": "Kill Scourge of the Skies"
+            },
+            {
+              "title": "Complete the island quest and collect the Third Edict piece"
+            }
+          ]
+        },
+        {
           "name": "Arastas",
           "objectives": [],
           "guide": [
@@ -1018,6 +1035,20 @@
               "title": "Kill Torvian, Hand of the Saviour"
             }
           ]
+        },
+        {
+          "name": "Isle of Decay",
+          "objectives": [],
+          "guide": [
+            {
+              "title": "Optional island — explore and check the quest objective"
+            }
+          ]
+        },
+        {
+          "name": "The Excavation",
+          "objectives": [],
+          "guide": []
         },
         {
           "name": "Ngakanu",
@@ -1048,16 +1079,7 @@
           ]
         },
         {
-          "name": "Plunder’s Point",
-          "objectives": [],
-          "guide": [
-            {
-              "title": "Optional island — explore and check the quest objective"
-            }
-          ]
-        },
-        {
-          "name": "Isle of Decay",
+          "name": "Plunder's Point",
           "objectives": [],
           "guide": [
             {
@@ -1073,6 +1095,150 @@
               "title": "Optional island — explore and check the quest objective"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "act5",
+      "name": "Act 5",
+      "town": "The Hideaway",
+      "zones": [
+        {
+          "name": "The Hideaway",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Oriath Harbour",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Slums of Theopolis",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "The Cisterns",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Den of Pleasure",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Plaza of Patrons",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "The Grand Arena",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Eternal Pantheon",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "The Hallowed Tombs",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Blighted Crypt",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Gardens of Cecilia",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Fallen Estates",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Estate of the High Templar",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "The Undercroft",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Cradle of the Nine",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "The Procession Hall",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Noble Terraces",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Square of the Saviour",
+          "objectives": [],
+          "guide": []
+        }
+      ]
+    },
+    {
+      "id": "act6",
+      "name": "Act 6",
+      "town": "All That Remains",
+      "zones": [
+        {
+          "name": "All That Remains",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Corrupted Expanse",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Asala's Dream",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Doryani's Dream",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Tavakai's Dream",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Oriana's Dream",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Domain of the Beast",
+          "objectives": [],
+          "guide": []
+        },
+        {
+          "name": "Nexus of Nightmare",
+          "objectives": [],
+          "guide": []
         }
       ]
     }
