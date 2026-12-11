@@ -512,7 +512,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span>${perfectMark}${hoverMeta} ${badges}</div>
+          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span><span class="stat-overlay ${perfectRoll ? 'has-perfect' : ''}">${perfectMark}${hoverMeta}${badges}</span></div>
           <div class="stat-controls">${numberInput}${spinner}</div>
         </div>
       </div>`;

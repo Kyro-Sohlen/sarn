@@ -1015,6 +1015,7 @@
 .stat-label {
   flex: 1 1 auto;
   min-width: 0;
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: 4px;
@@ -1261,7 +1262,7 @@
 /* Affix source/tier stays hidden until the row is hovered, then appears at the
    end of the roll text without permanently crowding the list. */
 .stat-hover-meta {
-  display: none;
+  display: inline;
   flex: none;
   margin-left: 5px;
   padding: 0 3px;
@@ -1274,6 +1275,43 @@
   letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: help;
+}
+
+/* Hover labels sit above the end of the roll text instead of taking layout
+   space. They never change the row height or wrap the stat onto new lines. */
+.stat-overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  max-width: 100%;
+  padding-left: 8px;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.stat-overlay.has-perfect {
+  opacity: 1;
+  background: transparent;
+}
+
+.stat-row:hover .stat-overlay {
+  opacity: 1;
+  background: var(--bg);
+}
+
+.stat-row:hover .stat-overlay::before {
+  content: '…';
+  margin-right: 2px;
+  color: var(--faint);
+}
+
+.stat-overlay .stat-hover-meta {
+  display: inline;
 }
 
 .stat-corrupt-tag {
