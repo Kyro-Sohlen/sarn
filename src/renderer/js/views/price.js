@@ -487,9 +487,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
       Number.isFinite(b.min) &&
       Number.isFinite(b.max) &&
       b.max > b.min &&
-      b.roll >= b.max - Math.max(1, Math.abs(b.max) * 0.03);
+      b.roll >= b.max - Math.max(1, Math.abs(b.max) * 0.1);
     const perfectMark = perfectRoll
-      ? '<span class="stat-perfect" title="Tier 1 roll — within 3% of the maximum">!</span>'
+      ? '<span class="stat-perfect" title="Tier 1 roll — within 10% of the maximum">!</span>'
       : '';
     const rowLabel = /^corrupted/i.test(label)
       ? 'corrupted'
