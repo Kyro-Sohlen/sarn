@@ -2984,7 +2984,13 @@ async function priceCheck({
   // GGG caps how complex a query may be ("too complex" seen around 6–8 stat
   // filters). Try the full set first; if GGG refuses, halve until it accepts and
   // report how many filters actually applied.
-  let appliedSpecs = specs;
+  // Foulborn/Vestigial markets are defined by the variant flag, not by every
+  // printed stat. Start with the name/base/variant query so an unfamiliar stat
+  // id cannot turn the search into a 502 or a zero-result wall.
+  let appliedSpecs =
+    game === 'poe1' && (item.variant === 'foulborn' || item.variant === 'vestigial')
+      ? []
+      : specs;
   let search;
   try {
     search = await runSearch(item, appliedSpecs, league, category, searchOptions);
@@ -3012,14 +3018,18 @@ async function priceCheck({
       }
       if (!search) throw error;
     } else if (item.rarity === 'unique') {
-      // A bad/unknown stat filter can make GGG return 502. The unique name is
-      // authoritative; retry name/base (and the Foulborn flag) with no stats.
-      try {
-        search = await runSearch(item, [], league, category, searchOptions);
-        appliedSpecs = [];
-      } catch (retryError) {
-        if (retryError.code === 'rate-limited') return rateLimitPreview(retryError);
-        throw error;
+      // A bad/unknown stat filter can make GGG return 502, and the same happens
+      // transiently while GGG restarts a realm. Retry the authoritative
+      // name/base query once before surfacing an error.
+      for (let attempt = 0; attempt < 2 && !search; attempt += 1) {
+        try {
+          search = await runSearch(item, [], league, category, searchOptions);
+          appliedSpecs = [];
+        } catch (retryError) {
+          if (retryError.code === 'rate-limited') return rateLimitPreview(retryError);
+          if (attempt === 1) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 900));
+        }
       }
     } else {
       // A filter or base GGG does not know must not sink the whole check: retry
