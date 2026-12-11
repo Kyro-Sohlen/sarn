@@ -391,7 +391,7 @@ export function manualHtml(ctx) {
     ctx.state?.poe2Matrix?.dataEra &&
     ctx.state.poe2Matrix.dataEra !== '1.0' &&
     Date.now() >= Date.parse('2026-12-11T19:00:00Z')
-      ? '<p class="manual-data-notice">PoE2 matrix data is pre-1.0. New 1.0 bases, gems and reworked uniques are missing until the data rebuild; Alt+Q can still price items copied from the game.</p>'
+      ? '<p class="manual-data-notice">PoE2 items use the 1.0 client catalog. Unique layouts are not included; copied items still price by name and modifiers.</p>'
       : '';
   const header = ctx.manualFallback
     ? dataNotice
