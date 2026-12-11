@@ -386,13 +386,7 @@ export function manualHtml(ctx) {
   const item = manual.item;
   const variant = unique ? selectedVariant(ctx) : null;
   const variants = unique ? visibleVariants(ctx) : [];
-  const dataNotice =
-    ctx.state?.settings?.gameProfile === 'poe2' &&
-    ctx.state?.poe2Matrix?.dataEra &&
-    ctx.state.poe2Matrix.dataEra !== '1.0' &&
-    Date.now() >= Date.parse('2026-12-11T19:00:00Z')
-      ? '<p class="manual-data-notice">PoE2 items use the 1.0 client catalog. Unique layouts are not included; copied items still price by name and modifiers.</p>'
-      : '';
+  const dataNotice = '';
   const header = ctx.manualFallback
     ? dataNotice
     : `<div class="manual-header">
