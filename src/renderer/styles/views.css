@@ -246,7 +246,7 @@
 }
 
 .item-median-amount {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   font-weight: 400;
 }
@@ -488,6 +488,13 @@
 .listing-ilvl {
   flex-basis: 54px;
   text-align: right;
+}
+
+.listing-tail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
 }
 
 .listing-age {

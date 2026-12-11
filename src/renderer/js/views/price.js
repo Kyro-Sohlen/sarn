@@ -156,8 +156,10 @@ function listingHtml(listing, openSet, game = 'poe1') {
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
         <span class="listing-middle">${middleBits.join('')}</span>
-        <span class="listing-ilvl">${esc(ilvlLabel)}</span>
-        <span class="listing-age" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(ageLabel)}</span>
+        <span class="listing-tail">
+          <span class="listing-ilvl">${esc(ilvlLabel)}</span>
+          <span class="listing-age" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(ageLabel)}</span>
+        </span>
         <svg class="icon chevron"><use href="#i-chevron" /></svg>
       </button>
       <div class="listing-detail" ${isOpen ? '' : 'hidden'}>
