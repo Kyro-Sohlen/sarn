@@ -144,11 +144,11 @@ function listingHtml(listing, openSet, game = 'poe1') {
       : '';
   const ageLabel = age;
   const showState = !listing.card && !/^(currency|divination card)$/i.test(String(listing.rarity || ''));
-  const stateLabel = showState ? (listing.corrupted ? 'Corrupted' : 'Uncorrupted') : '';
+  const stateLabel = showState && listing.corrupted ? 'Corrupted' : '';
   const middleBits = [
     qualityLabel ? `<span class="listing-quality">${esc(qualityLabel)}</span>` : '',
     cardLabel ? `<span class="listing-quality">${esc(cardLabel)}</span>` : '',
-    stateLabel ? `<span class="listing-state ${listing.corrupted ? 'is-corrupted' : ''}">${esc(stateLabel)}</span>` : ''
+    stateLabel ? `<span class="listing-state is-corrupted">${esc(stateLabel)}</span>` : ''
   ].filter(Boolean);
 
   return `
