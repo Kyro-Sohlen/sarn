@@ -10,18 +10,24 @@ becoming another pile of downloaded JSON.
 - Classify every stat into its exact domain and slot role.
 - Preserve 100% of parsed lines during enrichment.
 - No network request is required to identify the item or build filters.
-- Keep PoE 1 and PoE 2 data separated by `game_id`.
+- Keep PoE 1 and PoE 2 data in **two completely separate databases** selected by
+  `getEngine(game)`; never join or copy rows across them.
 - Keep unknown data visible as `unknown_unclassified` instead of dropping it.
 
 ## Storage
 
-Canonical database: `data/poe1/db/sarn-poe1.sqlite`.
+| Game | Canonical database |
+| --- | --- |
+| Path of Exile 1 | `data/poe1/db/sarn-poe1.sqlite` |
+| Path of Exile 2 | `data/poe2/db/sarn-poe2.sqlite` |
 
-Schema: `src/main/data/matrix/schema.sql`.
+Schema: `src/main/data/matrix/schema.sql` (shared shape, separate files and
+game-scoped rows). See [game-data.md](game-data.md) for the authority and
+separation rules.
 
 | Table | Key | Purpose |
 | --- | --- | --- |
-| `games` | `id` | `poe1`, later `poe2` |
+| `games` | `id` | `poe1` or `poe2`; every query is scoped by it |
 | `item_classes` | `(game_id, name)` | Armour, weapon, jewel, map, etc. |
 | `tags` | `name` | Spawn tags such as `body_armour`, `jewel` |
 | `item_bases` | `(game_id, name, sub_type)` | Base stats, class, requirements, properties; `is_synthetic` marks legacy bases absent from PoB |

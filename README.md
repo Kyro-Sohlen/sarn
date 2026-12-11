@@ -28,7 +28,23 @@ Installed builds check the GitHub releases feed on startup. **Settings → Updat
 whether a newer version exists, downloads it in the background, and offers
 **Restart & update** when it is ready.
 
-## Status: M0 + price checker + window model
+## Current architecture (0.79.38)
+
+- **Two completely separate databases:** `data/poe1/db/sarn-poe1.sqlite` and
+  `data/poe2/db/sarn-poe2.sqlite`, each with its own engine key, caches and catalogs.
+- **One shared UI and layout** for both games. The visual modifier palette follows PoE2:
+  explicit/implicit/unique blue, rune/corruption cyan, crafted/enchant violet, fractured
+  brown, corrupted labels red.
+- GGG game data is authoritative for bases, modifiers, gems and stats; official GGG trade
+  listings supply unique layouts. Game IDs are preserved. PoE2 is fully on game data for
+  bases/gems/mods; PoE1 ordinary modifiers and unique definitions are the remaining
+  transitional POB imports.
+- Game-specific mechanics are gated: PoE1 socket counts never imply corruption, PoE1
+  corruption implicits resolve as implicits, PoE2 corruption enhancements as enchants.
+- Full contract: [docs/game-data.md](docs/game-data.md),
+  [docs/item-coverage.md](docs/item-coverage.md), [docs/matrix-database.md](docs/matrix-database.md).
+
+## Status: 0.79.38
 
 - Lens, companion and price popup as separate always-on-top windows, positions persisted
   per display. **The lens only shows while a PoE client is running**; drag the S itself to
@@ -52,8 +68,9 @@ whether a newer version exists, downloads it in the background, and offers
   flasks effect/charge recovery. `Damage over Time Multiplier` is included on bases
   that can roll it (weapons, quivers, jewellery, jewels). You can override any of them
   before searching.
-- Every stat has a **min/max** pair and a slider for ranged affixes; mercenary warrants
-  list their **skills and support gems** as selectable presence filters, grouped by skill.
+- Every stat has **min/max** fields. Property range sliders were removed for a cleaner
+  window; mercenary warrants list their **skills and support gems** as selectable presence
+  filters, grouped by skill.
 - **Viscera** are matched by slot (head/arm/body/leg), with the implicit roll ticked by
   default; **gems** are priced by name, exact level, quality and corruption; **maps** by category,
   tier, blight flags and name/type; **blueprints** by revealed wings/escape routes/reward rooms and
@@ -94,8 +111,9 @@ whether a newer version exists, downloads it in the background, and offers
 - `npm run smoke` boots the real app, drives all three windows, captures screenshots, and
   exits non-zero on a blank window or renderer error.
 
-Not there yet: real campaign data (M2), PoE 2 trade + campaign data (M4), the update
-checker UI (M5), code signing.
+Not there yet: PoE2 maps/tablets as price checks, unidentified unique pricing, and
+bulk exchange outside currency-type items. Full current list:
+[docs/item-coverage.md](docs/item-coverage.md).
 
 ## Run it
 
@@ -104,6 +122,7 @@ npm install
 npm start              # lens appears, companion hidden
 npm run smoke          # verification run, writes .smoke/*.png
 npm run validate:data  # campaign JSON shape
+npm run build:installer # closes Sarn, packages NSIS, retries a Windows file lock
 npm run dist           # portable + NSIS installer into dist/
 ```
 
@@ -112,9 +131,10 @@ exclusive fullscreen draws above everything and no external app can change that.
 
 ## Data
 
-`data/poe1-campaign.json` and `data/poe2-campaign.json` are external, versioned and
-validated. League updates mean editing JSON and bumping `dataVersion`, not touching code.
-The PoE 1 file is still a two-quest placeholder with real Act 1 zone names.
+The price-check matrices and their update pipeline are documented in
+[docs/game-data.md](docs/game-data.md). Campaign files (`data/poe1-campaign.json`,
+`data/poe2-campaign.json`) remain external, versioned and validated; PoE2 campaign
+guide coverage is still incomplete.
 
 ## Updates
 
