@@ -1842,6 +1842,10 @@
   font-weight: 500;
 }
 
+.manual-result-unique strong {
+  color: #af6025;
+}
+
 .manual-result span {
   color: var(--faint);
   font-size: 11px;

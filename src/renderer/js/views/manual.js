@@ -207,30 +207,25 @@ function propertyFieldsHtml(manual) {
 }
 
 function searchHtml(manual) {
-  const rare = manual.mode === 'rare';
   const results = (manual.results || [])
-    .map((item) =>
-      rare
-        ? `<button class="manual-result" data-manual-base="${item.id}">
-            <strong>${esc(item.name)}</strong>
-            <span>${esc(item.class || '')}</span>
-          </button>`
-        : `<button class="manual-result" data-manual-pick="${item.id}">
+    .slice(0, 20)
+    .map((item) => {
+      const unique = item.kind === 'unique';
+      return unique
+        ? `<button class="manual-result manual-result-unique" data-manual-pick="${item.id}">
             <strong>${esc(item.name)}</strong>
             <span>${esc(item.base || '')}${item.class ? ` · ${esc(item.class)}` : ''}</span>
           </button>`
-    )
+        : `<button class="manual-result" data-manual-base="${item.id}">
+            <strong>${esc(item.name)}</strong>
+            <span>${esc(item.class || '')}</span>
+          </button>`;
+    })
     .join('');
   return `<div class="manual-search-card">
-    <div class="manual-tabs" role="tablist" aria-label="Manual item type">
-      <button class="manual-tab ${rare ? '' : 'is-active'}" data-manual-mode="unique" role="tab" aria-selected="${!rare}">Unique</button>
-      <button class="manual-tab ${rare ? 'is-active' : ''}" data-manual-mode="rare" role="tab" aria-selected="${rare}">Rare base</button>
-    </div>
-    <label class="manual-label" for="manual-query">${rare ? 'Base type' : 'Unique name or base'}</label>
+    <label class="manual-label" for="manual-query">Unique or base</label>
     <div class="manual-search-line">
-      <input class="input manual-input" id="manual-query" data-manual-query placeholder="${
-        rare ? 'Opal Wand, Vaal Regalia, …' : 'Twyzel, Cloak of Flame, …'
-      }" value="${esc(manual.query || '')}" autocomplete="off" />
+      <input class="input manual-input" id="manual-query" data-manual-query placeholder="Twyzel, Cloak of Flame, Opal Wand, …" value="${esc(manual.query || '')}" autocomplete="off" />
       <button class="btn" data-manual-search>Search</button>
     </div>
     ${manual.searching ? '<p class="muted small">Searching…</p>' : ''}
@@ -238,7 +233,7 @@ function searchHtml(manual) {
       !manual.searching &&
       String(manual.query || '').trim().length >= 2 &&
       !results
-        ? `<p class="muted small">No matching ${rare ? 'bases' : 'uniques'}.</p>`
+        ? `<p class="muted small">No matching uniques or bases.</p>`
         : ''
     }
     ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
@@ -360,7 +355,9 @@ export function manualHtml(ctx) {
     Date.now() >= Date.parse('2026-12-11T19:00:00Z')
       ? '<p class="manual-data-notice">PoE2 matrix data is pre-1.0. New 1.0 bases, gems and reworked uniques are missing until the data rebuild; Alt+D can still price items copied from the game.</p>'
       : '';
-  const header = `<div class="manual-header">
+  const header = ctx.manualFallback
+    ? dataNotice
+    : `<div class="manual-header">
     <div>
       <p class="eyebrow">Manual item</p>
       <h2>${unique ? 'Item details' : item ? 'Edit item' : 'Build a unique'}</h2>

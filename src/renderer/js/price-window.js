@@ -329,13 +329,24 @@ async function manualSearch() {
   ctx.manual.searching = true;
   ctx.manual.error = '';
   try {
-    const response =
-      ctx.manual.mode === 'rare'
-        ? await window.sarn.manualBases({ query })
-        : await window.sarn.manualSearch({ query });
+    const [uniqueResponse, baseResponse] = await Promise.all([
+      window.sarn.manualSearch({ query }).catch((error) => ({ ok: false, message: error.message })),
+      window.sarn.manualBases({ query }).catch((error) => ({ ok: false, message: error.message }))
+    ]);
     if (seq !== ctx.manual.searchSeq) return;
-    ctx.manual.results = response && response.ok ? response.items || [] : [];
-    if (response && !response.ok) ctx.manual.error = response.message || 'Search failed.';
+    const uniques = uniqueResponse && uniqueResponse.ok
+      ? (uniqueResponse.items || []).map((item) => ({ ...item, kind: 'unique' }))
+      : [];
+    const bases = baseResponse && baseResponse.ok
+      ? (baseResponse.items || []).map((item) => ({ ...item, kind: 'base' }))
+      : [];
+    ctx.manual.results = [...uniques, ...bases];
+    if (!uniques.length && !bases.length) {
+      ctx.manual.error =
+        (uniqueResponse && uniqueResponse.message) ||
+        (baseResponse && baseResponse.message) ||
+        '';
+    }
   } catch (error) {
     if (seq !== ctx.manual.searchSeq) return;
     ctx.manual.error = error.message;
