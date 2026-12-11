@@ -1,6 +1,7 @@
 # Sarn handoff
 
 **Updated:** 2026-12-11
+**Feature spec:** `docs/FEATURES.md` — read this first; it is the durable list of what Sarn does and does not do.
 **Repo:** `C:\AI\Projects\Sarn`
 **Installed build:** 0.80.47
 **Status:** active; release published.

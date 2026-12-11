@@ -6,18 +6,20 @@ need is always there, and the part you only need for a second gets out of the wa
 
 **Repo:** https://github.com/Kyro-Sohlen/sarn · **Licence:** GPL-3.0
 
+**Feature specification:** [docs/FEATURES.md](docs/FEATURES.md) — the authoritative list of what Sarn does and does not do.
+
 <p align="center">
   <img src="Documentation/media/icon.png" width="56" alt="Sarn lens">
 </p>
 
-## The three windows
+## The windows
 
 | Window | When | Size | Behaviour |
 | --- | --- | --- | --- |
 | **Lens** | while Path of Exile is focused | 56×56 | Never hides while the game is focused. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. Alt-tab away and the lens hides; the tray icon remains. Opacity slider in Settings. |
 | **Tray** | always | — | Tray icon with **Open Sarn** and **Exit Sarn**; tooltip distinguishes focused / running / not running. |
-| **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
-| **Price check** | on `Alt+Q` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
+| **Companion** | on demand | 420×780 | Current area/act, campaign guidance, notes, regex and settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
+| **Price check** | on `Alt+Q` | 460 wide, fits content | First open appears at the cursor; afterwards it remembers its position. Shows filters, summary and listings. Closes when you click away or press `Esc`. |
 | **Screen check** | on `Alt+S` | same popup | Opens the Windows snipping overlay; drag a box around a tooltip the game will not copy (glass cases, previews) and only that image is OCR'd. |
 
 Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
@@ -28,7 +30,7 @@ Installed builds check the GitHub releases feed on startup. **Settings → Updat
 whether a newer version exists, downloads it in the background, and offers
 **Restart & update** when it is ready.
 
-## Current architecture (0.79.38)
+## Current architecture (0.80.52)
 
 - **Two completely separate databases:** `data/poe1/db/sarn-poe1.sqlite` and
   `data/poe2/db/sarn-poe2.sqlite`, each with its own engine key, caches and catalogs.
