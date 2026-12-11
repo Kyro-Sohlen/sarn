@@ -31,12 +31,12 @@
 ## Open items
 
 - Live PoE2 soul-core price check: trade2 was down during the last test.
-- PoE2 Acts 5-6 campaign data is still pending.
+- PoE2 unique layouts remain absent from client data; do not fill from POB.
+- Acts 5-6 have area names only; objectives/rewards still pending.
 - PoE2 Acts 1-4 guidance is based on a pre-1.0 / 0.5.5-era guide; verify against
   the live 1.0 game and update areas/rewards where they differ.
-- PoE2 unique name → layout/base relations remain unresolved; do not fill from POB.
 - `npm run validate:data` still reports pre-existing campaign JSON errors
-  (`act9`/`act10` arrays); unrelated to the recent UI work.
+  (`act9`/`act10` arrays); unrelated to the PoE2 work.
 - Trade API 502s were GGG maintenance; Sarn retries transient 502/503.
 
 ## Workspace note
