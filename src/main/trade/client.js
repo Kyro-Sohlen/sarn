@@ -2322,26 +2322,6 @@ async function priceMap(item, { league, cacheDir, onProgress = () => {}, listing
 
 /* ---------------- price check ---------------- */
 
-function normalSocketLimit(item) {
-  const cls = String(item?.itemClass || '');
-  if (/body|bow|crossbow|staff|quarterstaff|two.?hand/i.test(cls)) return 2;
-  return 1;
-}
-
-function requiresCorruption(item, mins = {}) {
-  if (!item) return false;
-  const sockets = Number.isFinite(mins['socket.count'])
-    ? mins['socket.count']
-    : item.sockets?.length;
-  // PoE2 caps normal sockets at 1–2; PoE1 routinely has 3–6, so this rule must
-  // never leak into PoE1.
-  if (item.game === 'poe2' && Number.isFinite(sockets) && sockets > normalSocketLimit(item)) return true;
-  const level = Number.isFinite(mins['gem.level']) ? mins['gem.level'] : item.gemLevel;
-  const quality = Number.isFinite(mins['gem.quality']) ? mins['gem.quality'] : item.quality;
-  const maxLevel = Number.isFinite(item.gemMaxLevel) ? item.gemMaxLevel : 20;
-  return (Number.isFinite(level) && level > maxLevel) || (Number.isFinite(quality) && quality > 20);
-}
-
 async function priceCheck({
   itemText,
   league,
@@ -2353,7 +2333,6 @@ async function priceCheck({
   mins = {},
   exactBase,
   fracturedOnly = false,
-  corruptedOnly = false,
   nonCorruptedOnly = false,
   socketEnabled = false,
   skillEnabled = false,
@@ -2378,13 +2357,9 @@ async function priceCheck({
     item.tradeName = nameVariant[2];
     item.variant = nameVariant[1].toLowerCase();
   }
-  // Corruption is item state, not a search preference. It is only forced by
-  // values that cannot exist on an uncorrupted item (gem level/quality above
-  // 20, or a socket count above the base limit). A plain corrupted item is
-  // searched against the whole market; its corruption-labelled stat can narrow
-  // it, and the non-corrupted checkbox can narrow the other way.
-  const corruptionRequiredByValues = requiresCorruption(item, mins);
-  corruptedOnly = corruptionRequiredByValues;
+  // Corruption stays Any by default. A roll that can only exist on a corrupted
+  // item is already constrained by its stat id, so forcing corrupted:true adds
+  // nothing. Only the explicit non-corrupted checkbox filters corruption.
   // Currency uses a different API. PoE2 gems are searchable by type and gem
   // level through the normal item search; they are routed below.
 
@@ -2901,18 +2876,6 @@ async function priceCheck({
   // order is not guaranteed; never drop a support from the query because its skill
   // is unticked — the user's ticks are the truth.
   const active = grouped.filter((group) => defaultIds.includes(group.id));
-  // A corruption stat is only forced into the query while its filter row is
-  // ticked. Unticking it asks for the normal market too.
-  const corruptionGroups = grouped.filter(
-    (group) =>
-      /^corrupted/i.test(String(group.label || '')) ||
-      group.mods.some((mod) => /^corrupted/i.test(String(mod.label || '')))
-  );
-  if (corruptionGroups.length) {
-    corruptedOnly = corruptionGroups.some((group) => defaultIds.includes(group.id));
-  } else {
-    corruptedOnly = corruptionRequiredByValues;
-  }
   const unmatched = resolutions.filter((entry) => !entry.stat);
   const unmatchedSeen = new Set(unmatched.map((entry) => normalizeText(entry.mod.text)));
   for (const text of fixedTexts) {
@@ -2944,7 +2907,7 @@ async function priceCheck({
         (game === 'poe2' && skillEnabled && Array.isArray(item.grantedSkills) && item.grantedSkills.length > 0)
       : Boolean(exactBase);
   const category = item.rarity === 'unique' ? null : categoryFor(item.itemClass, item.visceraSlot, game);
-  const searchOptions = { exactBase: useExactBase, fracturedOnly, corruptedOnly, nonCorruptedOnly, game };
+  const searchOptions = { exactBase: useExactBase, fracturedOnly, nonCorruptedOnly, game };
   const propertyRows = propertyFilterRows(item, { enabledIds, mins, maxs, ocr: fromOcr, game });
   const specs = [
     ...(Number.isFinite(mins['misc.ilvl'])
@@ -3306,7 +3269,6 @@ async function priceCheck({
     exactBase: useExactBase,
     fractured: Boolean(item.fractured),
     fracturedOnly: Boolean(fracturedOnly),
-    corruptedOnly: Boolean(corruptedOnly),
     filters,
     unmatched: unmatched.map((entry) => entry.mod.text),
     fromOcr,
@@ -3419,6 +3381,5 @@ module.exports = {
   mercenaryMods,
   defaultEnabledIds,
   archetypeFor,
-  uniqueDefaultMin,
-  requiresCorruption
+  uniqueDefaultMin
 };

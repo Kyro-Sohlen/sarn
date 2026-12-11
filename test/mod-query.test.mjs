@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildQuery } = require('../src/main/trade/query.js');
 const { buildClusterPlan } = require('../src/main/trade/cluster.js');
-const { groupFilters, groupMin, propertyFilterRows, requiresCorruption } = require('../src/main/trade/client.js');
+const { groupFilters, groupMin, propertyFilterRows } = require('../src/main/trade/client.js');
 const { normalizeText } = require('../src/main/trade/stats.js');
 const { categoryFor, isEquipment, normalizeClass } = require('../src/main/trade/categories.js');
 const { getEngine } = require('../src/main/data/matrix/engine.js');
@@ -254,21 +254,6 @@ test('PoE2 socket count is parsed and queried as an equipment filter', () => {
 });
 
 
-test('corruption is inferred from values only possible on a corrupted item', () => {
-  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Bows', sockets: ['S','S','S'] }), true);
-  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Gloves', sockets: ['S','S'] }), true);
-  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Body Armours', sockets: ['S','S'] }), false);
-  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Skill Gems', gemLevel: 21 }), true);
-  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Skill Gems', gemLevel: 20 }), false);
-  assert.equal(requiresCorruption({ game: 'poe2', itemClass: 'Bows' }, { 'socket.count': 3 }), true);
-});
-
-
-test('PoE1 socket counts do not imply corruption', () => {
-  assert.equal(requiresCorruption({ game: 'poe1', itemClass: 'Body Armours', sockets: ['S','S','S','S','S','S'] }), false);
-  assert.equal(requiresCorruption({ game: 'poe1', itemClass: 'Bows' }, { 'socket.count': 6 }), false);
-});
-
 
 test('influence stat ids are only labelled when exclusive', () => {
   const labels = getEngine('poe1').influenceStatLabels();
@@ -307,8 +292,3 @@ test('influence listing labels only use exclusive stat ids', () => {
   assert.ok(labels.size > 0);
 });
 
-
-test('corrupted item state alone does not force a corrupted-only search', () => {
-  assert.equal(requiresCorruption({ game: 'poe1', corrupted: true }), false);
-  assert.equal(requiresCorruption({ game: 'poe1', twiceCorrupted: true }), false);
-});

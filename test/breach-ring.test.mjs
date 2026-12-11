@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { priceCheck } = require('../src/main/trade/client.js');
+const { parseItem } = require('../src/main/trade/item-parser.js');
 
 const breachRing = `Item Class: Rings
 Rarity: Rare
@@ -30,6 +31,7 @@ test('Breach ring base implicits are never auto-selected', async () => {
     previewOnly: true
   });
   assert.equal(preview.ok, true);
+  assert.equal(parseItem(breachRing).item.gemLevel, undefined);
   const implicits = preview.filters.filter((filter) => filter.implicit && !filter.property);
   assert.equal(implicits.length, 2);
   assert.ok(implicits.some((filter) => /Cannot roll Modifiers of Non-Chaos/.test(filter.text)));

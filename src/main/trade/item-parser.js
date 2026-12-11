@@ -308,14 +308,18 @@ function parseItem(raw, { game = 'poe1' } = {}) {
   item.typeLine = item.baseType || item.name;
 
   // Gems: the gem's own level is in the property block (section 2), before the
-  // "Requirements:" block which may also print a bare "Level: N".
+  // "Requirements:" block which may also print a bare "Level: N". Equipment has
+  // no property block; section 2 is Requirements, so only gems may read this.
+  const isGem = /\bgems?\b/i.test(String(item.itemClass || ''));
   const properties = sections[1] || [];
-  for (const line of properties) {
-    const trimmed = line.trim();
-    const level = /^Level:\s*(\d+)(\s*\(Max\))?$/i.exec(trimmed);
-    if (level) {
-      item.gemLevel = Number(level[1]);
-      if (level[2]) item.gemLevelMax = true;
+  if (isGem) {
+    for (const line of properties) {
+      const trimmed = line.trim();
+      const level = /^Level:\s*(\d+)(\s*\(Max\))?$/i.exec(trimmed);
+      if (level) {
+        item.gemLevel = Number(level[1]);
+        if (level[2]) item.gemLevelMax = true;
+      }
     }
   }
   if (/^Transfigured$/im.test(raw)) item.gemTransfigured = true;
