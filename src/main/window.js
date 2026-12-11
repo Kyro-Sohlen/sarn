@@ -292,9 +292,23 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
 
 const NOTE = { width: 680, height: 620, minWidth: 420, minHeight: 320 };
 
-function createNoteWindow({ preloadPath }) {
+function createNoteWindow({ preloadPath, settings = {}, onBoundsChange = null }) {
+  const stored = settings.note || {};
+  const width = clamp(Math.round(stored.width || NOTE.width), NOTE.minWidth, 1800);
+  const height = clamp(Math.round(stored.height || NOTE.height), NOTE.minHeight, 1600);
+  const position = placeOnDisplay({
+    x: stored.x,
+    y: stored.y,
+    width,
+    height,
+    fallback: (area) => ({ x: area.x + 80, y: area.y + 80 })
+  });
+
   const win = new BrowserWindow({
     ...NOTE,
+    ...position,
+    width,
+    height,
     frame: false,
     transparent: false,
     backgroundColor: '#0d0f14',
@@ -311,13 +325,25 @@ function createNoteWindow({ preloadPath }) {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+  if (onBoundsChange) rememberPosition(win, onBoundsChange);
   return win;
 }
 
-function createPriceWindow({ preloadPath }) {
+function createPriceWindow({ preloadPath, settings = {}, onBoundsChange = null }) {
+  const stored = settings.price || {};
+  const position =
+    Number.isFinite(stored.x) && Number.isFinite(stored.y)
+      ? placeOnDisplay({
+          x: stored.x,
+          y: stored.y,
+          width: PRICE.width,
+          height: PRICE.height
+        })
+      : {};
   const win = new BrowserWindow({
     width: PRICE.width,
     height: PRICE.height,
+    ...position,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -338,6 +364,14 @@ function createPriceWindow({ preloadPath }) {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+  if (onBoundsChange) {
+    const remember = () => {
+      const [x, y] = win.getPosition();
+      onBoundsChange({ x, y });
+    };
+    win.on('move', remember);
+    win.on('moved', remember);
+  }
 
   return win;
 }

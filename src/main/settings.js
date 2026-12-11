@@ -28,6 +28,9 @@ const DEFAULTS = {
   companion: { closeOnClickAway: true, tasksPinned: false },
   // Pinned mini task panel position (per machine).
   tasks: { x: null, y: null },
+  // Price popup and note editor remember their last screen position.
+  price: { x: null, y: null },
+  note: { x: null, y: null, width: 680, height: 620 },
   window: { width: 420, height: 780, x: null, y: null },
   // Where the always-visible lens button sits. Per-machine, per-user.
   icon: { x: null, y: null },
@@ -134,6 +137,24 @@ function sanitize(patch) {
       if (typeof value === 'number' && Number.isFinite(value)) tasks[key] = Math.round(value);
     }
     if (Object.keys(tasks).length) clean.tasks = tasks;
+  }
+
+  if (patch.price && typeof patch.price === 'object') {
+    const price = {};
+    for (const key of ['x', 'y']) {
+      const value = patch.price[key];
+      if (typeof value === 'number' && Number.isFinite(value)) price[key] = Math.round(value);
+    }
+    if (Object.keys(price).length) clean.price = price;
+  }
+
+  if (patch.note && typeof patch.note === 'object') {
+    const note = {};
+    for (const key of ['x', 'y', 'width', 'height']) {
+      const value = patch.note[key];
+      if (typeof value === 'number' && Number.isFinite(value)) note[key] = Math.round(value);
+    }
+    if (Object.keys(note).length) clean.note = note;
   }
 
   if (patch.ui && typeof patch.ui === 'object') {

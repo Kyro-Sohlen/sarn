@@ -54,6 +54,7 @@ const {
   createTasksWindow,
   positionNearCursor,
   fitPriceWindow,
+  placeOnDisplay,
   ICON_SIZE
 } = require('./window');
 const { registerIpc } = require('./ipc');
@@ -449,7 +450,11 @@ function openNoteWindow(payload = {}) {
     return noteWindow;
   }
 
-  noteWindow = createNoteWindow({ preloadPath: PRELOAD });
+  noteWindow = createNoteWindow({
+    preloadPath: PRELOAD,
+    settings: settingsStore.get(),
+    onBoundsChange: (bounds) => settingsStore.update({ note: bounds })
+  });
   watchRenderer(noteWindow, 'note');
   // The companion is intentionally screen-saver-top above the game. While a
   // note is focused, temporarily demote it so the note (and its resize edge)
@@ -566,7 +571,11 @@ function toggleCompanion() {
 function ensurePriceWindow() {
   if (priceWindow && !priceWindow.isDestroyed()) return Promise.resolve(priceWindow);
 
-  priceWindow = createPriceWindow({ preloadPath: PRELOAD });
+  priceWindow = createPriceWindow({
+    preloadPath: PRELOAD,
+    settings: settingsStore.get(),
+    onBoundsChange: (bounds) => settingsStore.update({ price: bounds })
+  });
   watchRenderer(priceWindow, 'price');
   for (const event of ['move', 'focus', 'show']) priceWindow.on(event, keepLensOnTop);
 
@@ -662,7 +671,14 @@ async function openPriceCheck(options = {}) {
 
   // Alt+D stays the exact clipboard path. Screen OCR is a deliberate Alt+S action.
   fitPriceWindow(win, copyFailed);
-  positionNearCursor(win);
+  const savedPrice = settingsStore.get().price || {};
+  if (Number.isFinite(savedPrice.x) && Number.isFinite(savedPrice.y)) {
+    const [width, height] = win.getSize();
+    const restored = placeOnDisplay({ x: savedPrice.x, y: savedPrice.y, width, height });
+    win.setPosition(restored.x, restored.y);
+  } else {
+    positionNearCursor(win);
+  }
 
   // Send the item first and show only after the renderer has painted it, so the
   // window never appears empty and then re-draws (that read as "opening twice").
