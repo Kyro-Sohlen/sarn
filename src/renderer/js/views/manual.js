@@ -199,24 +199,51 @@ export function manualItemText(ctx) {
   return lines.join('\n');
 }
 
+function isWeaponClass(value) {
+  return /dagger|sword|axe|mace|claw|bow|crossbow|staff|quarterstaff|wand|sceptre|spear|flail|talisman|fishing/i.test(
+    String(value || '')
+  );
+}
+
+function isArmourClass(value) {
+  return /body armour|helmet|glove|boot|shield|buckler|targe|focus|armour/i.test(
+    String(value || '')
+  );
+}
+
 function propertyFieldsHtml(manual) {
   const props = manual.props || {};
+  const cls = (manual.item && manual.item.class) || (manual.unique && manual.unique.class) || '';
+  const weapon = isWeaponClass(cls);
+  const armour = isArmourClass(cls);
+  const shield = /shield|buckler|targe/i.test(cls);
   const field = (key, label, step = '1') => `<label class="manual-field manual-prop-field">${label}
       <input class="input manual-number" type="number" step="${step}" min="0" data-manual-prop="${key}" value="${esc(
         props[key] ?? ''
       )}" />
     </label>`;
+  const fields = [];
+  if (weapon) {
+    fields.push(
+      field('damageMin', 'Physical min'),
+      field('damageMax', 'Physical max'),
+      field('aps', 'Atk. speed', '0.01'),
+      field('crit', 'Crit. chance %', '0.01')
+    );
+  }
+  if (armour) {
+    fields.push(
+      field('armour', 'Armour'),
+      field('evasion', 'Evasion'),
+      field('energyShield', 'Energy Shield'),
+      field('ward', 'Ward')
+    );
+    if (shield) fields.push(field('block', 'Block %', '0.1'));
+  }
+  if (!fields.length) return '';
   return `<p class="manual-section-title">Base stats</p>
     <div class="manual-props-grid">
-      ${field('armour', 'Armour')}
-      ${field('evasion', 'Evasion')}
-      ${field('energyShield', 'Energy Shield')}
-      ${field('ward', 'Ward')}
-      ${field('block', 'Block %', '0.1')}
-      ${field('damageMin', 'Physical min')}
-      ${field('damageMax', 'Physical max')}
-      ${field('aps', 'Atk. speed', '0.01')}
-      ${field('crit', 'Crit. chance %', '0.01')}
+      ${fields.join('')}
     </div>`;
 }
 
