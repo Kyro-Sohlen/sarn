@@ -68,9 +68,11 @@ leagues), not a separate design.
   data. Unique identity comes from the GGG client, but unique → modifier layouts are
   unresolved and are not populated from POB or a trade sample. The 1.0 database stays
   gated until an authoritative layout source is chosen.
-- PoE1: bases and classes come from GGG game data. Ordinary modifiers and unique
-  definitions are still POB-sourced pending migration; they are not mixed into the PoE2
-  database.
+- PoE1: bases and classes come from GGG game data. Ordinary modifiers and **all
+  unique definitions/layouts** are POB-sourced (`data/poe1/pob/Uniques/`), not from
+  the GGG client. This is why PoE1 has unique layouts and PoE2 does not: there is no
+  equivalent complete PoE2 `Uniques/` export in our POB source. They are not mixed
+  into the PoE2 database.
 - Neither database contains rows from the other game.
 
 ## Data build

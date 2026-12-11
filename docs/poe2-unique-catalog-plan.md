@@ -3,6 +3,20 @@
 **Status:** proposed; no fake data imported
 **Current:** 517 GGG unique identities known; 29 `INCOMPLETE` placeholders removed; 65 GGG names absent from the legacy manual `unique_items` table.
 
+## Why PoE1 worked and PoE2 does not
+
+PoE1 unique layouts are **not** from GGG game files either. They come from
+`data/poe1/pob/Uniques/` in the vendored Path of Building data. PoE1 bases/classes
+come from GGG data; POB supplies the unique name → base → modifier layout relation.
+
+For PoE2, our POB source has `Bases`, `Skills`, `ModItem*` and game tables, but **no
+`Uniques/` directory**, and the client export has no equivalent relation. The
+extractor’s own `export-pob` explicitly says unique items are written by hand in POB
+and kept on the server, not in the client.
+
+So this is not a regression in the PoE2 exporter; the source that made PoE1 work
+does not exist for PoE2 yet in our data set.
+
 ## What the client actually provides
 
 The installed 1.0 client (`27312575`) has:

@@ -93,8 +93,10 @@ Triggered by **Alt+Q** (default), or by the price-check button. It sends the gam
 ## 5. Data and provenance
 
 - **Separate PoE1 and PoE2 SQLite matrices.**
-- PoE1 data comes from the local GGG/PoB-derived matrix and GGG item data.
-- PoE2 data was re-extracted from the installed 1.0 client (Steam build `27312575`); the item catalog covers all released base names.
+- PoE1 data comes from the local GGG/PoB-derived matrix and GGG item data. **PoE1
+  unique layouts are POB-sourced** (`data/poe1/pob/Uniques/`), not from the GGG
+  client, because the client has no unique→base/mod relation.
+- PoE2 data was re-extracted from the installed 1.0 client (Steam build `27312575`); the item catalog covers all released base names. There is no equivalent PoE2 POB `Uniques/` export in our data, so PoE2 layouts cannot be filled the same way.
 - No fabricated prices, campaign objectives or item layouts. Missing data stays missing.
 - Trade API is used for **live price searches only**; Sarn does not scrape the trade website or mass-crawl it.
 - No game memory, game process reading, or automatic item copying.
