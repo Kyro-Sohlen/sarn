@@ -204,6 +204,17 @@
   border-color: var(--stroke);
 }
 
+.popup-actions #league-chip {
+  height: 16px;
+  padding: 0 6px;
+  font-size: 9px;
+}
+
+.popup-actions #league-chip::after {
+  margin-left: 3px;
+  font-size: 8px;
+}
+
 .popup-actions .chip-btn:disabled {
   opacity: 0.45;
   cursor: default;

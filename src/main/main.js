@@ -405,6 +405,19 @@ function openNoteWindow(payload = {}) {
 
   noteWindow = createNoteWindow({ preloadPath: PRELOAD });
   watchRenderer(noteWindow, 'note');
+  // The companion is intentionally screen-saver-top above the game. While a
+  // note is focused, temporarily demote it so the note (and its resize edge)
+  // can sit above the companion.
+  noteWindow.on('focus', () => {
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+      companionWindow.setAlwaysOnTop(false);
+    }
+  });
+  noteWindow.on('blur', () => {
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+      companionWindow.setAlwaysOnTop(true, 'screen-saver');
+    }
+  });
   noteWindow.once('ready-to-show', () => {
     if (!noteWindow || noteWindow.isDestroyed()) return;
     noteWindow.show();
@@ -415,6 +428,9 @@ function openNoteWindow(payload = {}) {
   });
   noteWindow.on('closed', () => {
     noteWindow = null;
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+      companionWindow.setAlwaysOnTop(true, 'screen-saver');
+    }
   });
   return noteWindow;
 }
@@ -863,8 +879,11 @@ async function start() {
     // "away" — the lens toggle handler owns those, otherwise S would hide then reopen.
     if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
       const { closeOnClickAway } = settingsStore.get().companion || {};
+      const noteActive =
+        noteWindow && !noteWindow.isDestroyed() && noteWindow.isVisible();
       if (
         closeOnClickAway !== false &&
+        !noteActive &&
         !insideWindow(companionWindow) &&
         !insideWindow(iconWindow, 2) &&
         !insideWindow(noteWindow)

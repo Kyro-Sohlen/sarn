@@ -245,6 +245,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.item-median-amount {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 400;
+}
+
 .item-median .from {
   color: var(--muted);
   font-family: var(--font);

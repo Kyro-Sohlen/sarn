@@ -61,7 +61,7 @@ function priceSummaryHtml(result) {
     summary.ignored
       ? ` · ${summary.ignored} duplicate/low listing${summary.ignored === 1 ? '' : 's'} ignored`
       : ''
-  }"><span class="from">from</span> ${esc(amount)}${unit}</span>`;
+  }"><span class="from">from</span> <strong class="item-median-amount">${esc(amount)}</strong>${unit}</span>`;
 }
 
 function deltaClass(delta) {

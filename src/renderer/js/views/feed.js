@@ -77,9 +77,6 @@ function areaCard(tracker) {
   const here = Array.isArray(tracker.here) ? tracker.here : [];
   const guide = inCampaign && Array.isArray(tracker.guide) ? tracker.guide : [];
   const nextZone = inCampaign ? tracker.nextZone : null;
-  const charLine = active
-    ? [active.name, active.level ? `Level ${active.level}` : null, active.className].filter(Boolean).join(' · ')
-    : 'Waiting for your character…';
 
   let body;
   if (guide.length) {
@@ -102,9 +99,10 @@ function areaCard(tracker) {
     <section class="card guide-area-card">
       <div class="guide-top">
         <div class="guide-identity">
-          <span class="eyebrow">${esc(actName)}</span>
-          <h2 class="guide-area">${esc(areaName)}</h2>
-          <span class="guide-character">${esc(charLine)}</span>
+          <div class="guide-heading">
+            <span class="eyebrow">${esc(actName)}</span>
+            <h2 class="guide-area">${esc(areaName)}</h2>
+          </div>
         </div>
         ${unknown ? `<span class="chip">${hideout ? 'hideout' : map ? 'atlas' : 'area'}</span>` : ''}
       </div>
