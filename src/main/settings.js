@@ -33,7 +33,13 @@ const DEFAULTS = {
   ui: { notes: '', lastView: 'feed' },
   // Quest ids the player has ticked off, per game. Survives restarts.
   progress: { poe1: {}, poe2: {} },
-  trade: { league: '', restoreClipboard: true, hideOnBlur: true },
+  trade: {
+    league: '',
+    game: '',
+    leagues: { poe1: '', poe2: '' },
+    restoreClipboard: true,
+    hideOnBlur: true
+  },
   updates: { manifestUrl: '', checkedAt: null }
 };
 
@@ -148,6 +154,15 @@ function sanitize(patch) {
   if (patch.trade && typeof patch.trade === 'object') {
     const trade = {};
     if (typeof patch.trade.league === 'string' && patch.trade.league.length <= 64) trade.league = patch.trade.league;
+    if (GAMES.has(patch.trade.game)) trade.game = patch.trade.game;
+    if (patch.trade.leagues && typeof patch.trade.leagues === 'object') {
+      const leagues = {};
+      for (const game of ['poe1', 'poe2']) {
+        const value = patch.trade.leagues[game];
+        if (typeof value === 'string' && value.length <= 64) leagues[game] = value;
+      }
+      if (Object.keys(leagues).length) trade.leagues = leagues;
+    }
     if (typeof patch.trade.restoreClipboard === 'boolean') trade.restoreClipboard = patch.trade.restoreClipboard;
     if (typeof patch.trade.hideOnBlur === 'boolean') trade.hideOnBlur = patch.trade.hideOnBlur;
     if (Object.keys(trade).length) clean.trade = trade;

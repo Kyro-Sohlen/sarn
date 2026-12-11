@@ -482,6 +482,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     const b = filter.bounds;
     const uniqueRoll = result.item.rarity === 'unique';
     const perfectRoll =
+      !/\bstun\b/i.test(labelText) &&
       (Number(filter.tier) === 1 || uniqueRoll) &&
       b &&
       Number.isFinite(b.roll) &&

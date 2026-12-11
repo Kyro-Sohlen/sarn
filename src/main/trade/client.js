@@ -1241,12 +1241,14 @@ function statWeight(text, archetype) {
 
 function defaultEnabledIds(grouped, item = {}, limit = 4) {
   const archetype = archetypeFor(item);
+  const excluded = /\b(mana|attributes?|strength|dexterity|intelligence|stun)\b/i;
   const scored = grouped
     // Viscera are nothing but an implicit roll, so the implicit is the stat to price.
     .filter((group) => archetype === 'viscera' || item.rarity === 'unique' || !group.mods.every((mod) => mod.type === 'implicit'))
     // Map mods can be numberless (chilled ground, charge stealing) and still change
     // what the map is; keep them as presence filters.
     .filter((group) => archetype === 'map' || group.roll > 0 || group.bounds || group.presence)
+    .filter((group) => !excluded.test(String(group.text || '')))
     .map((group) => {
       const quality =
         group.bounds && group.bounds.max > 0 ? Math.min(1, group.roll / group.bounds.max) : 0.6;
@@ -2785,6 +2787,7 @@ async function priceCheck({
             // Every resolved unique modifier is a real GGG stat, but only
             // variable or well-rolled ones are worth filtering by default.
             const auto = (group) => {
+              if (/\bstun\b/i.test(String(group.text || ''))) return false;
               if (group.bounds) {
                 const max = Number(group.bounds.max);
                 const roll = Number(group.roll);
@@ -2807,7 +2810,7 @@ async function priceCheck({
           })()
         : item.rarity === 'rare' || viscera || grownBase || rolledMap
           ? (() => {
-              const excluded = /\b(mana|attributes?|strength|dexterity|intelligence)\b/i;
+              const excluded = /\b(mana|attributes?|strength|dexterity|intelligence|stun)\b/i;
               const ids = defaultEnabledIds(grouped, item, isMap ? 2 : 4).filter((id) => {
                 const group = grouped.find((entry) => entry.id === id);
                 return !group || !excluded.test(String(group.text || ''));

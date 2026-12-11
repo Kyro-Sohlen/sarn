@@ -34,6 +34,35 @@ async function readClipboardText() {
   return typeof value === 'string' ? value : await value;
 }
 
+/** The saved league for this game, never the other game's league. */
+function savedLeague(settings) {
+  const game = settings.gameProfile === 'poe2' ? 'poe2' : 'poe1';
+  const perGame = settings.trade?.leagues?.[game];
+  if (typeof perGame === 'string' && perGame) return perGame;
+  return settings.trade?.game === game && typeof settings.trade?.league === 'string'
+    ? settings.trade.league
+    : '';
+}
+
+function rememberLeague(ctx, settings, league) {
+  const game = settings.gameProfile === 'poe2' ? 'poe2' : 'poe1';
+  if (!league) return;
+  if (
+    settings.trade?.league === league &&
+    settings.trade?.game === game &&
+    settings.trade?.leagues?.[game] === league
+  ) {
+    return;
+  }
+  ctx.settings.update({
+    trade: {
+      league,
+      game,
+      leagues: { ...(settings.trade?.leagues || {}), [game]: league }
+    }
+  });
+}
+
 const SETTING_KEYS = new Set(['gameProfile', 'clientLogPath', 'hotkeys', 'companion', 'ui', 'window', 'icon', 'progress', 'trade', 'tasks']);
 
 function registerIpc(ctx) {
@@ -223,10 +252,8 @@ function registerIpc(ctx) {
     try {
       const requestedLeague =
         typeof payload.league === 'string' && payload.league.length <= 64 ? payload.league : null;
-      const league = await resolveLeague(requestedLeague || settings.trade?.league, settings.gameProfile);
-      if (league && league !== settings.trade?.league) {
-        ctx.settings.update({ trade: { league } });
-      }
+      const league = await resolveLeague(requestedLeague || savedLeague(settings), settings.gameProfile);
+      rememberLeague(ctx, settings, league);
       const cacheDir = path.join(app.getPath('userData'), 'cache');
       const widenLevel = Math.max(0, Math.min(4, Number(payload.widenLevel) || 0));
       const exactBase = payload.exactBase === true ? true : payload.exactBase === false ? false : undefined;
@@ -383,7 +410,8 @@ function registerIpc(ctx) {
       return { ok: false, reason: 'bad-listing' };
     }
     try {
-      const league = await resolveLeague(requestedLeague || settings.trade?.league, settings.gameProfile);
+      const league = await resolveLeague(requestedLeague || savedLeague(settings), settings.gameProfile);
+      rememberLeague(ctx, settings, league);
       const cacheDir = path.join(app.getPath('userData'), 'cache');
       const url = await listingSearchUrl(listing, { league, cacheDir, game: settings.gameProfile });
       return { ok: true, url };
