@@ -26,7 +26,7 @@ are currently closed, so Sarn uses no OAuth and no account data.
 | Rule | How Sarn complies |
 | --- | --- |
 | User aware of what is read | The feed states it in plain words; Settings repeats it in About; the read only happens on an explicit press |
-| One read per manual key press | Refresh button / `Ctrl+Shift+R` → exactly one tail read. `Alt+D` → one clipboard read; `Alt+S` → one user-selected snipping capture for OCR |
+| One read per manual key press | Refresh button / `Ctrl+Shift+R` → exactly one tail read. `Alt+Q` → one clipboard read; `Alt+S` → one user-selected snipping capture for OCR |
 | No automated invocation | No `fs.watch`, no interval, no boot-time read. The log is opened only from a user action |
 | No game interaction | No keystroke injection, no clicks, no packets, no memory access. Log, clipboard and (Alt+S) local screen capture are the only inputs |
 | No game files | `logs/Client.txt` only. Nothing else in the install directory is opened |
@@ -49,7 +49,7 @@ these lines plus zone transitions, not `/passives`.
 
 ## Auto-copy on hotkey (0.5.0)
 
-Pressing `Alt+D` sends **one** synthetic `Ctrl+C` to the game, then reads the clipboard
+Pressing `Alt+Q` sends **one** synthetic `Ctrl+C` to the game, then reads the clipboard
 once. That is the only input Sarn ever sends.
 
 Why this is acceptable under the overlay rules:

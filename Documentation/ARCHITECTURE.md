@@ -67,7 +67,7 @@ Three windows, each with one job:
 | --- | --- | --- | --- | --- |
 | `icon` | at boot | always | `focusable: false` — never steals focus from the game | `settings.icon`, dragged by the 5px rim |
 | `companion` | at boot, hidden | lens click / `Ctrl+Shift+H` | focused when opened (you need to type) | `settings.window`, clamped to its display |
-| `price` | lazily on first `Alt+D` | price hotkey | `showInactive`, focused on click | at the cursor, flipped to stay on screen |
+| `price` | lazily on first `Alt+Q` | price hotkey | `showInactive`, focused on click | at the cursor, flipped to stay on screen |
 
 - All three are `frame: false`, `transparent: true`, `alwaysOnTop` at level `screen-saver`,
   `skipTaskbar`.

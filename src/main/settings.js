@@ -21,7 +21,7 @@ const DEFAULTS = {
     toggleClickThrough: 'Control+Shift+Space',
     toggleVisibility: 'Control+Shift+H',
     refresh: 'Control+Shift+R',
-    priceCheck: 'Alt+D',
+    priceCheck: 'Alt+Q',
     screenCheck: 'Alt+S'
   },
   // Companion panel behaviour. closeOnClickAway: clicking in the game hides it.

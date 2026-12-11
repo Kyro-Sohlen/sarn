@@ -808,7 +808,7 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
 }
 
 export function render(ctx) {
-  const hotkey = ctx.state ? ctx.state.settings.hotkeys.priceCheck : 'Alt+D';
+  const hotkey = ctx.state ? ctx.state.settings.hotkeys.priceCheck : 'Alt+Q';
   const status = ctx.tradeStatus || 'idle';
   const result = ctx.trade;
 

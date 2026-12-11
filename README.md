@@ -17,7 +17,7 @@ need is always there, and the part you only need for a second gets out of the wa
 | **Lens** | while Path of Exile is focused | 56×56 | Never hides while the game is focused. Press and drag the S to move it anywhere (position is remembered); a click without movement opens the companion. Alt-tab away and the lens hides; the tray icon remains. Opacity slider in Settings. |
 | **Tray** | always | — | Tray icon with **Open Sarn** and **Exit Sarn**; tooltip distinguishes focused / running / not running. |
 | **Companion** | on demand | 420×780 | Act progress, quest checklist, notes, settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
-| **Price check** | on `Alt+D` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
+| **Price check** | on `Alt+Q` | 460 wide, fits content | Appears at your cursor with the listings, sized to its content and clamped to the screen. Closes when you click away or press `Esc`. |
 | **Screen check** | on `Alt+S` | same popup | Opens the Windows snipping overlay; drag a box around a tooltip the game will not copy (glass cases, previews) and only that image is OCR'd. |
 
 Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
@@ -53,11 +53,11 @@ whether a newer version exists, downloads it in the background, and offers
 - Companion: zone progress from `Client.txt` (manual refresh only), quest checklist,
   build notes, settings. Opens **without taking focus** from the game; clicking in the
   game closes it again unless *Close when clicking away* is switched off.
-- Price check: hover an item, press `Alt+D`. Sarn sends the game's own copy shortcut, reads
+- Price check: hover an item, press `Alt+Q`. Sarn sends the game's own copy shortcut, reads
   the clipboard once, searches, and returns the cheapest listings as expandable item cards
   with per-mod deltas against your item.
 - Screen check: press `Alt+S` and drag a box around a tooltip that cannot be copied
-  (glass-case previews). Only the selected image is OCR'd; `Alt+D` stays the exact path.
+  (glass-case previews). Only the selected image is OCR'd; `Alt+Q` stays the exact path.
 - **The popup opens with one general search, then charges nothing for fine-tuning.** Stat
   rows are ticked immediately; the `Search` button (or `Enter`) runs the single query that
   matches your selection. Rapid clicking cannot spend requests — a burst becomes one
