@@ -177,6 +177,7 @@ class MatrixEngine {
     this.cache = new Map();
     this.baseSearchRows = null;
     this.uniqueSearchRows = null;
+    this.influenceLabelRows = null;
   }
 
   close() {
@@ -580,6 +581,40 @@ class MatrixEngine {
       .sort((a, b) => a.rank - b.rank || a.row.name.localeCompare(b.row.name))
       .slice(0, capped)
       .map(({ row }) => ({ id: row.id, name: row.name, class: row.class }));
+  }
+
+  influenceStatLabels() {
+    if (this.influenceLabelRows) return this.influenceLabelRows;
+    const labels = {
+      eldritch_searing: 'searing',
+      eldritch_eater: 'eater',
+      influence_shaper: 'shaper',
+      influence_elder: 'elder',
+      influence_crusader: 'crusader',
+      influence_redeemer: 'redeemer',
+      influence_hunter: 'hunter',
+      influence_warlord: 'warlord'
+    };
+    const map = new Map();
+    try {
+      const rows = this.db
+        .prepare(
+          `SELECT mts.stat_id, md.code
+           FROM modifier_trade_stats mts
+           JOIN modifiers m ON m.id = mts.modifier_id
+           JOIN modifier_domains md ON md.id = m.domain_id
+           WHERE md.code LIKE 'eldritch_%' OR md.code LIKE 'influence_%'`
+        )
+        .all();
+      for (const row of rows) {
+        const label = labels[row.code];
+        if (label && !map.has(row.stat_id)) map.set(row.stat_id, label);
+      }
+    } catch {
+      /* older database without the domain rows */
+    }
+    this.influenceLabelRows = map;
+    return map;
   }
 
   searchGems(query, limit = 30) {

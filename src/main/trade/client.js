@@ -902,7 +902,7 @@ function cleanTradeModText(value) {
     .trim();
 }
 
-function compareMods(listingItem, userModsByText = new Map(), parsedItem) {
+function compareMods(listingItem, userModsByText = new Map(), parsedItem, influenceLabels = null) {
   const groups = [
     ['enchant', listingItem.enchantMods],
     ['implicit', listingItem.implicitMods],
@@ -923,6 +923,12 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem) {
       // Modern fetch responses describe mods as objects ({description, hash, …}).
       const rawText =
         typeof line === 'string' ? line : String(line?.description ?? line?.text ?? '');
+      const hash = typeof line === 'object' ? String(line?.hash || '') : '';
+      const statId = hash.replace(/^stat\./, '');
+      const influenceLabel =
+        influenceLabels && statId
+          ? influenceLabels.get(statId) || influenceLabels.get(hash) || null
+          : null;
       const text = cleanTradeModText(rawText);
       if (!text) continue;
       const numbers = [...text.matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
@@ -939,7 +945,9 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem) {
         label:
           type === 'enchant' && (parsedItem?.corrupted || listingItem.corrupted)
             ? 'corrupted'
-            : labels.get(normalizeText(text)) || type,
+            : influenceLabel ||
+              labels.get(normalizeText(text)) ||
+              type,
         text,
         value,
         mine: mine === undefined ? null : mine,
@@ -1003,7 +1011,7 @@ function affixesFromTradeItem(item) {
   };
 }
 
-function mapListing(entry, userModsByText) {
+function mapListing(entry, userModsByText, influenceLabels = null) {
   const listing = entry.listing || {};
   const item = entry.item || {};
   if (!listing.price) return null;
@@ -1044,7 +1052,7 @@ function mapListing(entry, userModsByText) {
     gemLevelMax: isGem && /\(max\)/i.test(levelText),
     sockets: Array.isArray(item.sockets) ? item.sockets.length : null,
     affixes: parsedItem?.affixes || affixesFromTradeItem(item),
-    mods: compareMods(item, userModsByText, parsedItem)
+    mods: compareMods(item, userModsByText, parsedItem, influenceLabels)
   };
 }
 
@@ -2024,7 +2032,19 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, game = '
     throw error;
   }
 
-  const listings = fetched.entries.map((entry) => mapListing(entry, new Map())).filter(Boolean);
+  const influenceLabels =
+    game === 'poe1'
+      ? (() => {
+          try {
+            return getMatrixEngine('poe1').influenceStatLabels();
+          } catch {
+            return null;
+          }
+        })()
+      : null;
+  const listings = fetched.entries
+    .map((entry) => mapListing(entry, new Map(), influenceLabels))
+    .filter(Boolean);
   try {
     const icons = await loadCurrencyIcons({ cacheDir, game });
     for (const listing of listings) {
@@ -3135,8 +3155,16 @@ async function priceCheck({
   }
 
   const userModsByText = modsByText(item.mods.map((mod) => ({ text: mod.text })));
+  let influenceLabels = null;
+  if (game === 'poe1') {
+    try {
+      influenceLabels = getMatrixEngine('poe1').influenceStatLabels();
+    } catch {
+      influenceLabels = null;
+    }
+  }
   const listings = fetched.entries
-    .map((entry) => mapListing(entry, userModsByText))
+    .map((entry) => mapListing(entry, userModsByText, influenceLabels))
     .filter(Boolean);
 
   // Currency icons come from GGG's static data (the same images the trade site

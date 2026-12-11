@@ -8,6 +8,7 @@ const { buildClusterPlan } = require('../src/main/trade/cluster.js');
 const { groupFilters, groupMin, propertyFilterRows, requiresCorruption } = require('../src/main/trade/client.js');
 const { normalizeText } = require('../src/main/trade/stats.js');
 const { categoryFor, isEquipment, normalizeClass } = require('../src/main/trade/categories.js');
+const { getEngine } = require('../src/main/data/matrix/engine.js');
 
 test('reduced modifiers query the increased stat as a negative max', () => {
   const item = {
@@ -266,4 +267,11 @@ test('corruption is inferred from values only possible on a corrupted item', () 
 test('PoE1 socket counts do not imply corruption', () => {
   assert.equal(requiresCorruption({ game: 'poe1', itemClass: 'Body Armours', sockets: ['S','S','S','S','S','S'] }), false);
   assert.equal(requiresCorruption({ game: 'poe1', itemClass: 'Bows' }, { 'socket.count': 6 }), false);
+});
+
+
+test('influence stat ids map to their domain labels', () => {
+  const labels = getEngine('poe1').influenceStatLabels();
+  assert.equal(labels.get('implicit.stat_3342989455'), 'eater');
+  assert.equal(labels.get('implicit.stat_1880071428'), 'searing');
 });
