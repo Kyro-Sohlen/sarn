@@ -521,7 +521,12 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           filter.baseIdentity || (filter.property && !filter.footer) || filter.fractured
       )
     : result.filters;
-  const propertyFilters = shownFilters.filter((filter) => filter.property && !filter.footer);
+  const propertyFilters = shownFilters.filter(
+    (filter) =>
+      filter.property &&
+      !filter.footer &&
+      !(result.item?.game === 'poe1' && filter.id === 'socket.links')
+  );
   const footerFilters = baseItemMode ? [] : shownFilters.filter((filter) => filter.footer);
   const corruptedFilters = shownFilters.filter(
     (filter) => !filter.property && /^corrupted/i.test(String(filter.label || ''))
@@ -682,10 +687,6 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
     item.variant ? item.variant : '',
     ...(Array.isArray(item.influences) ? item.influences.map((name) => String(name).replace(/_/g, ' ')) : []),
     item.quality ? `+${item.quality}% quality` : '',
-    item.game !== 'poe2' && item.sockets?.length
-      ? `${item.sockets.length} socket${item.sockets.length === 1 ? '' : 's'}`
-      : '',
-    item.links >= 5 ? `${item.links}L` : '',
     item.mercenaryLevel ? `Mercenary Lv ${item.mercenaryLevel}` : '',
     item.mercenaryBuild ? item.mercenaryBuild : '',
     item.visceraSlotLabel ? item.visceraSlotLabel : '',
@@ -703,8 +704,15 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const title = named ? item.name || item.baseType : item.baseType;
   const kind = named ? item.baseType : item.itemClass;
   const ilvlValue = Number.isFinite(ctx.mins?.['misc.ilvl']) ? ctx.mins['misc.ilvl'] : item.itemLevel;
+  const ilvlOn = Number.isFinite(ctx.mins?.['misc.ilvl']);
   const ilvlEditor = Number.isFinite(ilvlValue)
-    ? `<span class="inline-ilvl" title="Click the number to change the item-level filter">ilvl <input class="inline-ilvl-input" type="number" min="1" max="100" step="1" value="${esc(ilvlValue)}" data-min="misc.ilvl" aria-label="Item Level" /></span>`
+    ? `<span class="inline-ilvl ${ilvlOn ? 'is-on' : ''}">
+         <button class="socket-check" data-action="ilvl-filter" aria-pressed="${ilvlOn}" title="${ilvlOn ? 'Disable the item-level filter' : 'Enable the item-level filter'}">
+           <svg class="icon"><use href="#i-check" /></svg>
+         </button>
+         <span>ilvl</span>
+         <input class="inline-ilvl-input" type="number" min="1" max="100" step="1" value="${esc(ilvlValue)}" data-min="misc.ilvl" aria-label="Item Level" ${ilvlOn ? '' : 'disabled'} />
+       </span>`
     : '';
   const socketValue = Number.isFinite(ctx.mins?.['socket.count'])
     ? ctx.mins['socket.count']
@@ -719,7 +727,21 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
          <input class="inline-ilvl-input" type="number" min="0" max="10" step="1" value="${esc(socketValue)}" data-min="socket.count" aria-label="Minimum Socket Count" ${socketOn ? '' : 'disabled'} />
        </span>`
     : '';
-  const subtitle = [esc(kind), ilvlEditor, socketEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
+  const linksValue = Number.isFinite(ctx.mins?.['socket.links']) ? ctx.mins['socket.links'] : item.links;
+  const linksOn = Array.isArray(ctx.enabledIds)
+    ? ctx.enabledIds.includes('socket.links')
+    : item.links >= 5;
+  const linksEditor =
+    item.game === 'poe1' && item.links >= 5
+      ? `<span class="inline-links ${linksOn ? 'is-on' : ''}">
+           <button class="socket-check" data-action="links-filter" aria-pressed="${linksOn}" title="${linksOn ? 'Disable the links filter' : 'Enable the links filter'}">
+             <svg class="icon"><use href="#i-check" /></svg>
+           </button>
+           <span>Links:</span>
+           <input class="inline-ilvl-input" type="number" min="1" max="6" step="1" value="${esc(linksValue)}" data-min="socket.links" aria-label="Minimum Links" ${linksOn ? '' : 'disabled'} />
+         </span>`
+      : '';
+  const subtitle = [esc(kind), ilvlEditor, socketEditor, linksEditor, ...flags.map(esc)].filter(Boolean).join(' · ');
   const grantedSkills = Array.isArray(item.grantedSkills) ? item.grantedSkills : [];
   const grantedLabel = grantedSkills
     .map((skill) => `${skill.level ? `Level ${skill.level} ` : ''}${skill.name}`)
@@ -753,10 +775,14 @@ function summaryHtml(result, compact = false, ctx = {}, embedded = false) {
   const header = `
       <div class="item-title-row">
         ${icon}
-        <div class="item-title rarity-${esc(item.rarity)}" title="Base type: ${esc(item.baseType || title)}">${esc(title)}</div>
-        ${median}
+        <div class="item-title-copy">
+          <div class="item-title-line">
+            <div class="item-title rarity-${esc(item.rarity)}" title="Base type: ${esc(item.baseType || title)}">${esc(title)}</div>
+            ${median}
+          </div>
+          <div class="muted small item-subtitle">${subtitle}</div>
+        </div>
       </div>
-      <div class="muted small">${subtitle}</div>
       ${ctx.manualReturn ? '<button class="btn btn-ghost manual-return" data-action="manual-return">Back to builder</button>' : ''}
       ${grantedSkillHtml}
       ${stackLine}
@@ -990,6 +1016,14 @@ export function bind(panel, ctx) {
 
   panel.querySelectorAll('[data-action="socket-filter"]').forEach((button) => {
     button.addEventListener('click', () => ctx.toggleSocketFilter && ctx.toggleSocketFilter());
+  });
+
+  panel.querySelectorAll('[data-action="ilvl-filter"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleIlvlFilter && ctx.toggleIlvlFilter());
+  });
+
+  panel.querySelectorAll('[data-action="links-filter"]').forEach((button) => {
+    button.addEventListener('click', () => ctx.toggleLinksFilter && ctx.toggleLinksFilter());
   });
 
   panel.querySelectorAll('[data-action="mode-base"]').forEach((button) => {

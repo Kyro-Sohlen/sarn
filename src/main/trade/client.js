@@ -528,6 +528,64 @@ function saveBaseIconStore(store) {
   }
 }
 
+async function resolveUniqueIcon(item, { league, cacheDir, game = 'poe1' } = {}) {
+  game = normalizeGame(game);
+  const name = String(item.tradeName || item.name || '').trim();
+  const base = String(item.tradeBase || item.baseType || '').trim();
+  if (!name || !league || String(item.rarity || '').toLowerCase() !== 'unique') return null;
+
+  const key = `${game}|${league}|unique|${name.toLowerCase()}|${base.toLowerCase()}`;
+  const store = baseIconStore(cacheDir);
+  if (store.icons[key]) return store.icons[key];
+
+  try {
+    const body = {
+      query: {
+        status: { option: 'available' },
+        name,
+        ...(base ? { type: base } : {}),
+        stats: [{ type: 'and', filters: [] }]
+      },
+      sort: { price: 'asc' }
+    };
+    const { json: search } = await request(
+      `${gameConfig(game).search}/${encodeURIComponent(league)}`,
+      { method: 'POST', body, policy: SEARCH_POLICY }
+    );
+    const ids = (search.result || []).slice(0, 6);
+    if (!ids.length) return null;
+    const { json: fetched } = await request(
+      `${gameConfig(game).fetch}/${ids.join(',')}?query=${encodeURIComponent(search.id)}`,
+      { policy: FETCH_POLICY }
+    );
+    const candidates = (fetched.result || [])
+      .map((entry) => entry.item || {})
+      .filter((entry) => String(entry.name || '').toLowerCase() === name.toLowerCase());
+    const plain = candidates.filter((entry) => iconVariantKeys(entry.icon).length === 0);
+    const icon = (plain.find((entry) => !entry.unidentified) || plain[0] || candidates[0])?.icon || null;
+    if (icon) {
+      store.icons[key] = icon;
+      saveBaseIconStore(store);
+    }
+    return icon;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveResultIcon(item, presentation, options = {}) {
+  if (presentation?.icon) return presentation.icon;
+  let baseIcon = await resolveBaseIcon(item, options);
+  if (!baseIcon) {
+    // The base-art lookup is a separate trade request and can lose a race with
+    // the first result. Give it one calm retry before accepting a text-only card.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    baseIcon = await resolveBaseIcon(item, options);
+  }
+  if (baseIcon) return baseIcon;
+  return resolveUniqueIcon(item, options);
+}
+
 /**
  * Non-unique item art is the base art. The current result page often contains
  * only other bases, so look up the exact base once and cache the icon forever.
@@ -2064,7 +2122,7 @@ async function priceWithBody(item, { body, meta = {}, league, cacheDir, game = '
   }
 
   const presentation = listingPresentation(listings, item);
-  const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir, game }));
+  const icon = await resolveResultIcon(item, presentation, { league, cacheDir, game });
   return {
     ...result,
     cached: Boolean(search.__cached),
@@ -3299,7 +3357,7 @@ async function priceCheck({
     augmentUniqueBounds(filters, fetched.entries, mins, maxs);
     augmentUniquePropertyBounds(filters, fetched.entries, mins, maxs, Number(item.quality) || 0, item);
   }
-  const icon = presentation.icon || (await resolveBaseIcon(item, { league, cacheDir }));
+  const icon = await resolveResultIcon(item, presentation, { league, cacheDir, game });
   return {
     ...base,
     cached: Boolean(search.__cached) || Boolean(fetched.cached),

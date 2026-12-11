@@ -47,6 +47,8 @@ const ctx = {
   loadMore,
   toggleFilter,
   toggleSocketFilter,
+  toggleIlvlFilter,
+  toggleLinksFilter,
   toggleSkillFilter,
   toggleListing,
   setMin,
@@ -971,6 +973,37 @@ function toggleFilter(id) {
 
 function toggleSocketFilter() {
   ctx.socketEnabled = !ctx.socketEnabled;
+  markDirty();
+  void runCheck();
+}
+
+function enabledFilterIds() {
+  if (Array.isArray(ctx.enabledIds)) return new Set(ctx.enabledIds);
+  return new Set(
+    (ctx.trade?.filters || []).filter((filter) => filter.enabled).map((filter) => filter.id)
+  );
+}
+
+function toggleIlvlFilter() {
+  const mins = { ...ctx.mins };
+  if (Number.isFinite(mins['misc.ilvl'])) delete mins['misc.ilvl'];
+  else mins['misc.ilvl'] = Number.isFinite(ctx.trade?.item?.itemLevel) ? ctx.trade.item.itemLevel : 85;
+  ctx.mins = mins;
+  markDirty();
+  void runCheck();
+}
+
+function toggleLinksFilter() {
+  const ids = enabledFilterIds();
+  if (ids.has('socket.links')) {
+    ids.delete('socket.links');
+  } else {
+    ids.add('socket.links');
+    if (!Number.isFinite(ctx.mins['socket.links']) && Number.isFinite(ctx.trade?.item?.links)) {
+      ctx.mins = { ...ctx.mins, 'socket.links': ctx.trade.item.links };
+    }
+  }
+  ctx.enabledIds = [...ids];
   markDirty();
   void runCheck();
 }
