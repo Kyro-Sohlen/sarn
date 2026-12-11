@@ -11,11 +11,30 @@
 | Steam build | `27308842` |
 | Game version | `1.0.0` |
 | Game data path | `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2` |
-| Raw DAT export | `.tools\poe2-tables-1.0` — **1,011 tables**, 353.5 MB |
-| Semantic export | `.tools\poe2-data-1.0` — required matrix tables |
-| Unique details | `.tools\poe2-1.0-unique-details` |
-| Raw inventory | `.tools\poe2-audit\inventory.json` |
+| Raw DAT export | `.tools\poe2-tables-1.0` — **1,010 tables written, 0 failed**; 95 tables left out because dat-schema has no layout for them |
+| Raw inventory | `.tools\poe2-audit\inventory.json` (1,011 JSON files including the export report) |
 | Database | **not modified**; verified pre-1.0 DB restored after the experimental build |
+
+### Export completeness
+
+`export_report.json` records:
+
+- `tables_written`: **1,010**
+- `tables_failed`: **[]**
+- `tables_left_out`: **95**, all `status: "no schema"` (`dat-schema does not describe it`)
+
+This was a completed export, not a truncated one. The commands that were stopped were
+`--ls` directory listings, which hang while scanning the full index; no table export was
+stopped due to size. The semantic `characters` failure is a separate schema mismatch and
+is not used here.
+
+Only one skipped table has “unique” in its name:
+
+- `uniquesoulentrapment` — no schema; it is not a unique modifier layout table.
+
+Some skipped tables are mobile/conqueror/credit/UI data. The audit therefore says “no
+layout found in the 1,010 described tables”; it does not claim the 95 schema-less tables
+can never contain something useful.
 
 The full semantic export has one unrelated schema failure: `characters`
 (672-byte rows vs 640-byte schema). It is not used by the unique audit. The
@@ -56,9 +75,10 @@ stash category, not an item base.
   currencies, quest books and unique-base variants; there is no authoritative
   unique → base relation.
 
-**Conclusion:** exact unique base types are **absent as a relation** from the
-client data. They can be guessed from class or external catalogues, but that is
-not authoritative and was not done.
+**Conclusion:** exact unique base types are **not present as a direct relation** in the
+client data. This does not prove every individual base is impossible to derive from
+class + visual + other metadata; that needs a separate evidence pass over all 517
+uniques. No derivation was used for this audit.
 
 ## Unique modifier definitions — present, but unassigned
 
@@ -74,6 +94,9 @@ The client contains unique-generation modifier records:
 
 Each record includes stat references, `StatNValue` ranges, level, mod type,
 families, tags, and generation type.
+
+**These definitions are real GGG client data and are preserved in the audit.** They are
+not discarded merely because their unique-item assignment is missing.
 
 **However:** there is no unique-item foreign key on these rows. `Name` is empty
 for most of them; it is the affix name, not the unique item name.
@@ -107,8 +130,9 @@ Variant **modifier layouts** are not present.
 
 ## Binary / non-DAT assets
 
-- All 1,011 DAT tables were exported; no additional DAT table references the
-  unique layout.
+- All 1,010 described DAT tables were exported; no described table references the
+  unique layout. The 95 schema-less tables are recorded above; the only unique-named
+  one is `uniquesoulentrapment`, which is not a layout relation.
 - `export-pob` (the extractor’s own PoB-format export) explicitly lists
   `Uniques` as **not game data**: “unique items PoB writes by hand; the game
   keeps them on the server.”
