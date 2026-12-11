@@ -626,6 +626,26 @@ class MatrixEngine {
     return map;
   }
 
+  uniqueImplicitTexts(name) {
+    const normalized = String(name || '').trim().toLowerCase();
+    if (!normalized) return new Set();
+    try {
+      return new Set(
+        this.db
+          .prepare(
+            `SELECT DISTINCT m.text
+             FROM unique_mods m
+             JOIN unique_items u ON u.id = m.unique_id
+             WHERE lower(u.name) = ? AND m.implicit = 1`
+          )
+          .all(normalized)
+          .map((row) => normalizeStat(row.text))
+      );
+    } catch {
+      return new Set();
+    }
+  }
+
   searchGems(query, limit = 30) {
     const text = String(query || '').trim().toLowerCase();
     if (text.length < 2) return [];
