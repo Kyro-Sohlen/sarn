@@ -2386,7 +2386,7 @@ async function priceCheck({
       // PoE2 has no bundled unique layout data; GGG's own identified listings are
       // the authority. Fetch once, then use the cache. Unsupported lines remain
       // visible but are not turned into filters.
-      if (!layout && game === 'poe2' && item.mods.length) {
+      if (!layout && game === 'poe2' && item.mods.length && !previewOnly) {
         layout = await getUniqueLayout(item, { league, cacheDir, game });
       }
       if (layout) {
