@@ -1,6 +1,12 @@
 # Session log
 
-## 2026-12-11 — moved into the Deepseek workspace
+## 2026-12-11 — restored canonical location
+
+- Moved the complete repo back to `C:\AI\Projects\Sarn`.
+- The DSH GUI workspace is just a grouping; it will point at this path.
+- 90/90 matrix tests pass; installed app and `%APPDATA%\Sarn` unchanged.
+
+## 2026-12-11 — moved into the Deepseek workspace (reverted)
 
 - Moved the complete repo to `C:\Deepseek general\projects\sarn`.
 - `.git`, data, `.tools`, `node_modules` and build output moved intact; old path removed.

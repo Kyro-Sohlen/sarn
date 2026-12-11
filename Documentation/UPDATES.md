@@ -43,7 +43,7 @@ a thing this project should become.
 ## Cutting a release
 
 ```powershell
-# from C:\Deepseek general\projects\sarn
+# from C:\AI\Projects\Sarn
 npm run validate:data
 npm version patch            # or minor / major
 git push --follow-tags

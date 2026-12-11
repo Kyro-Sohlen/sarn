@@ -2,7 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
-## D-044 — Project moved into the Deepseek workspace
+## D-045 — Back to the canonical C:\AI\Projects location
+
+The DSH GUI "workspace" is only a navigation grouping; it does not require moving the
+repository. Sarn is back at `C:\AI\Projects\Sarn`, where the canonical C:\AI rules put
+standalone apps. 90/90 tests pass after the move back, and the GUI workspace now points
+at that path.
+
+## D-044 — Project moved into the Deepseek workspace (reverted by D-045)
 
 Sarn now lives at `C:\Deepseek general\projects\sarn`. The repository, `.git`, databases,
 tools and build output moved together; the old `C:\AI\Projects\Sarn` path is gone. The
@@ -332,7 +339,7 @@ Major 45 dropped `postinstall`, so the binary arrives on first `require('electro
 must not assume `node_modules/electron/dist` exists after `npm install`.
 Also: `ELECTRON_RUN_AS_NODE` must be unset in this environment or the app starts as Node.
 
-## D-002 — Project lives in `C:\AI\Projects\Sarn` (superseded by D-044)
+## D-002 — Project lives in `C:\AI\Projects\Sarn`
 
 Per the canonical router (`C:\AI\AI_Memory\ROOT_ROUTER.md`), standalone apps belong in
 `C:\AI\Projects\`. Registered in `PROJECT_INDEX.md`.
