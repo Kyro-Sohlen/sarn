@@ -154,6 +154,7 @@ CREATE TABLE IF NOT EXISTS modifier_weight_tags (
   PRIMARY KEY (modifier_id, tag)
 );
 CREATE INDEX IF NOT EXISTS idx_modifier_weight_tags_tag ON modifier_weight_tags(tag);
+CREATE INDEX IF NOT EXISTS idx_item_base_tags_tag ON item_base_tags(tag_id);
 
 -- Exact per-base eligibility, derived from spawn tags and weights.
 CREATE VIEW IF NOT EXISTS base_eligible_mods AS

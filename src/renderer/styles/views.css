@@ -505,6 +505,19 @@
 .mod-row .mod-text.mod-color-hunter { color: #8fbf6a; }
 .mod-row .mod-text.mod-color-warlord { color: #e05a5a; }
 
+.mod-row .mod-text.mod-color-synthesised { color: #8ab4ff; }
+.mod-row .mod-text.mod-color-foulborn { color: #c58be0; }
+.mod-row .mod-text.mod-color-soulcore { color: #b0d8e8; }
+.mod-row .mod-text.mod-color-augment { color: #b0d8e8; }
+.mod-row .mod-text.mod-color-perfect { color: #e5c07b; }
+
+.mod-tag-synthesised { color: #8ab4ff; border-color: rgba(138, 180, 255, 0.5); }
+.mod-tag-foulborn { color: #c58be0; border-color: rgba(197, 139, 224, 0.5); }
+.mod-tag-cluster { color: #8888ff; border-color: rgba(136, 136, 255, 0.5); }
+.mod-tag-soulcore { color: #b0d8e8; border-color: rgba(176, 216, 232, 0.5); }
+.mod-tag-augment { color: #b0d8e8; border-color: rgba(176, 216, 232, 0.5); }
+.mod-tag-perfect { color: #e5c07b; border-color: rgba(229, 192, 123, 0.5); }
+
 .mod-tag-searing,
 .mod-tag-eater,
 .mod-tag-shaper,
@@ -1411,6 +1424,12 @@
 .stat-row-redeemer .stat-name { color: #7fd9e8; }
 .stat-row-hunter .stat-name { color: #8fbf6a; }
 .stat-row-warlord .stat-name { color: #e05a5a; }
+.stat-row-synthesised .stat-name { color: #8ab4ff; }
+.stat-row-foulborn .stat-name { color: #c58be0; }
+.stat-row-cluster .stat-name { color: #8888ff; }
+.stat-row-soulcore .stat-name { color: #b0d8e8; }
+.stat-row-augment .stat-name { color: #b0d8e8; }
+.stat-row-perfect .stat-name { color: #e5c07b; }
 
 .mod-tag-corrupted {
   color: #d20000;

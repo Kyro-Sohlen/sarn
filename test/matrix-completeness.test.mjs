@@ -52,7 +52,7 @@ test('every unique variant has its own modifier rows', () => {
 });
 
 test('exact base eligibility view is populated', () => {
-  assert.ok(count('SELECT COUNT(*) n FROM base_eligible_mods') > 0);
+  assert.equal(count('SELECT COUNT(*) n FROM (SELECT 1 FROM base_eligible_mods WHERE base_id=1 LIMIT 1)'), 1);
   assert.equal(count('SELECT COUNT(*) n FROM modifier_weight_tags'), 73992);
 });
 

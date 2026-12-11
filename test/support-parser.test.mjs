@@ -145,6 +145,12 @@ test('classifies every advanced header family from the game data', () => {
     ['{ Searing Exarch Implicit Modifier (Lesser) }', 'implicit'],
     ['{ Eater of Worlds Implicit Modifier (Lesser) }', 'implicit'],
     ['{ Shaper Implicit Modifier }', 'implicit'],
+    ['{ Synthesised Implicit Modifier }', 'implicit'],
+    ['{ Delve Implicit Modifier }', 'implicit'],
+    ['{ Foulborn Prefix Modifier }', 'explicit'],
+    ['{ Cluster Jewel Notable }', 'explicit'],
+    ['{ Soul Core Modifier }', 'rune'],
+    ['{ Augment Modifier }', 'rune'],
     ['{ Master Crafted Suffix Modifier "of Craft" (Rank: 2) }', 'crafted'],
     ['{ Desecrated Prefix Modifier — Life }', 'desecrated'],
     ['{ Fractured Suffix Modifier — Resistance }', 'fractured'],
@@ -208,4 +214,14 @@ test('influence and crafted headers keep their label', () => {
   assert.equal(classifyModHeader('{ Eater of Worlds Implicit Modifier (Lesser) }').label, 'eater');
   assert.equal(classifyModHeader('{ Shaper Implicit Modifier }').label, 'shaper');
   assert.equal(classifyModHeader('{ Master Crafted Suffix Modifier "of Craft" (Rank: 2) }').label, 'crafted');
+});
+
+
+test('specific implicit and socketable headers keep their label', () => {
+  assert.equal(classifyModHeader('{ Synthesised Implicit Modifier }').label, 'synthesised');
+  assert.equal(classifyModHeader('{ Delve Implicit Modifier }').label, 'delve');
+  assert.equal(classifyModHeader('{ Foulborn Prefix Modifier }').label, 'foulborn');
+  assert.equal(classifyModHeader('{ Cluster Jewel Notable }').label, 'cluster');
+  assert.equal(classifyModHeader('{ Soul Core Modifier }').label, 'soulcore');
+  assert.equal(classifyModHeader('{ Augment Modifier }').label, 'augment');
 });

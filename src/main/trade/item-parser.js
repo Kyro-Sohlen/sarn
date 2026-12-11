@@ -15,7 +15,7 @@
  */
 
 const SEPARATOR = /^-{4,}$/;
-const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|perfect|rune|augment|sanctified|desecrated)\)\s*$/i;
+const MOD_SUFFIX = /\((implicit|crafted|enchant|fractured|scourge|veiled|delve|perfect|rune|augment|sanctified|desecrated|soul\s*core)\)\s*$/i;
 const RANGE = /^(.*?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)(.*)$/;
 const ADVANCED_HEADER = /^\{.*\}$/;
 const { classifyModHeader } = require('./mod-headers');
@@ -593,12 +593,18 @@ function parseItem(raw) {
       const implicitSection = !advanced && index === modStart;
       const sectionType =
         firstModLine || (item.twiceCorrupted && implicitSection) ? 'implicit' : null;
+      const suffixLabel = suffixMatch ? suffixMatch[1].toLowerCase().replace(/\s+/g, '') : null;
+      const suffixType =
+        suffixLabel === 'soulcore' || suffixLabel === 'augment' ? 'rune' : suffixLabel;
       if (firstModLine) firstModLine = false;
       item.mods.push({
         text,
         display: cleaned,
         condition: pendingCondition,
-        type: sectionType || (socketedSupport ? 'support' : currentHeader ? currentHeader.type : suffixMatch ? suffixMatch[1].toLowerCase() : 'explicit'),
+        type:
+          suffixType ||
+          sectionType ||
+          (socketedSupport ? 'support' : currentHeader ? currentHeader.type : 'explicit'),
         values,
         bounds,
         unscalable,
@@ -606,11 +612,7 @@ function parseItem(raw) {
         affix: currentHeader ? currentHeader.affix : null,
         affixType: currentHeader ? currentHeader.affixType : null,
         affixId: currentHeader && currentHeader.group !== undefined ? currentHeader.group : null,
-        label: currentHeader
-          ? currentHeader.label
-          : suffixMatch
-            ? suffixMatch[1].toLowerCase()
-            : null
+        label: currentHeader ? currentHeader.label : suffixLabel
       });
     }
   }
