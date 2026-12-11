@@ -466,12 +466,9 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
     ]
       .filter(Boolean)
       .join(', ');
-    const corruptedLabel = /^corrupted/i.test(label);
-    const hoverMeta = corruptedLabel
-      ? `<span class="stat-corrupt-tag" title="${esc(badgeTitle || 'Corruption')}">CORRUPTED</span>`
-      : badgeBits.length
-        ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join('·')})</span>`
-        : '';
+    const hoverMeta = badgeBits.length
+      ? `<span class="stat-hover-meta stat-tier-${esc(labelClass || (filter.fractured ? 'fractured' : 'implicit'))}" title="${esc(badgeTitle)}">(${badgeBits.join('·')})</span>`
+      : '';
     const badges = [
       filter.mercenary === 'skill' ? '<span class="stat-tier" title="Skill">skill</span>' : '',
       filter.mercenary === 'support' ? '<span class="stat-tier" title="Support">support</span>' : '',
