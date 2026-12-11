@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what, why, and what it costs.
 
+## D-046 — PoE2 campaign Acts 1-4 are unverified guidance
+
+The only available Act 1-4 source is a pre-1.0 / 0.5.5-era area guide. It was
+adapted into 75 zones with read-only guide steps and permanent-reward notes.
+`verified` stays false and the data says to check against the live 1.0 game.
+Acts 5-6 are deliberately absent; no layout, zone or reward data is invented.
+The UI does not infer completion from these guides.
+
 ## D-045 — Back to the canonical C:\AI\Projects location
 
 The DSH GUI "workspace" is only a navigation grouping; it does not require moving the

@@ -1,5 +1,12 @@
 # Session log
 
+## 2026-12-11 — PoE2 Acts 1-4 guidance
+
+- Added 4 acts, 75 zones of read-only PoE2 area guidance from the supplied
+  pre-1.0 guide; permanent rewards and 1.0 verification caveats are explicit.
+- Added a campaign-data regression test; Acts 5-6 remain pending.
+- 94/94 matrix tests pass; 0.80.32 installed.
+
 ## 2026-12-11 — restored canonical location
 
 - Moved the complete repo back to `C:\AI\Projects\Sarn`.
