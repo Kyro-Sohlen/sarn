@@ -1288,26 +1288,13 @@
   gap: 3px;
   max-width: 100%;
   padding-left: 8px;
-  background: var(--bg);
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
 }
 
-.stat-overlay.has-perfect {
-  opacity: 1;
-  background: transparent;
-}
-
 .stat-row:hover .stat-overlay {
   opacity: 1;
-  background: var(--bg);
-}
-
-.stat-row:hover .stat-overlay::before {
-  content: '…';
-  margin-right: 2px;
-  color: var(--faint);
 }
 
 .stat-overlay .stat-hover-meta {
@@ -1466,7 +1453,8 @@
 .stat-row-warlord .stat-name { color: #e05a5a; }
 .stat-row-synthesised .stat-name { color: #8ab4ff; }
 .stat-perfect {
-  margin-left: 3px;
+  margin-left: 0;
+  margin-right: 4px;
   color: #ffd45e;
   font-family: var(--font-ui);
   font-weight: 800;

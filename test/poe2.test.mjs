@@ -79,6 +79,11 @@ test('PoE2 property filters use equipment_filters and type ilvl', () => {
 });
 
 
+test('rune daggers are weapons, not rune currency', () => {
+  assert.equal(shouldPriceAsCurrency({ itemClass: 'Rune Daggers', rarity: 'unique' }), false);
+  assert.equal(shouldPriceAsCurrency({ itemClass: 'Runes', rarity: 'currency' }), true);
+});
+
 test('soul cores route as currency items', () => {
   assert.equal(shouldPriceAsCurrency({ itemClass: 'SoulCore', rarity: 'currency' }), true);
   assert.equal(shouldPriceAsCurrency({ itemClass: 'Soul Cores', rarity: 'currency' }), true);

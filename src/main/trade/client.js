@@ -2762,6 +2762,18 @@ async function priceCheck({
   // mod roll would collapse either market.
   const viscera = /^viscera$/i.test(item.itemClass || '');
   const isMap = /^maps$/i.test(item.itemClass || '');
+  // A fresh clipboard read can arrive as an empty selection from an older
+  // renderer state. For uniques that means "use the defaults", not "price with
+  // no filters"; a real manual search has values or a non-empty selection.
+  if (
+    item.rarity === 'unique' &&
+    Array.isArray(enabledIds) &&
+    enabledIds.length === 0 &&
+    Object.keys(mins).length === 0 &&
+    Object.keys(maxs).length === 0
+  ) {
+    enabledIds = undefined;
+  }
   // A normal item with explicit mods is a grown/crafted base (Simplex Amulet from a
   // Wombgift, for example); its explicit rolls are what the market prices.
   const grownBase = item.rarity === 'normal' && item.mods.some((mod) => mod.type === 'explicit');
