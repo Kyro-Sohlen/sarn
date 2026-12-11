@@ -508,7 +508,7 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label"><span class="stat-name" data-full-text="${esc(labelText)}">${esc(labelText)}</span><span class="stat-overlay">${hoverMeta}${badges}</span></div>
+          <div class="stat-label"><span class="stat-name"><span class="stat-text" data-full-text="${esc(labelText)}">${esc(labelText)}</span><span class="stat-overlay">${hoverMeta}${badges}</span></span></div>
           <div class="stat-controls">${perfectMark}${numberInput}${spinner}</div>
         </div>
       </div>`;
@@ -931,7 +931,60 @@ export function render(ctx) {
   );
 }
 
+function fitStatLabel(row) {
+  const name = row.querySelector('.stat-name');
+  const text = name && name.querySelector('.stat-text');
+  const overlay = name && name.querySelector('.stat-overlay');
+  if (!name || !text || !overlay) return;
+  const full = text.dataset.fullText || text.textContent || '';
+  const labels = overlay.textContent.replace(/\s+/g, ' ').trim();
+  if (!labels) return;
+  text.textContent = full;
+  overlay.style.display = 'none';
+  const baseHeight = name.getBoundingClientRect().height;
+  overlay.style.display = 'inline-flex';
+  if (!baseHeight) return;
+  let low = 0;
+  let high = full.length;
+  let best = '';
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const cut = middle < full.length ? `${full.slice(0, middle).trimEnd()}…` : full;
+    text.textContent = cut;
+    if (name.getBoundingClientRect().height <= baseHeight + 0.5) {
+      best = cut;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  text.textContent = best || '…';
+}
+
+function restoreStatLabel(row) {
+  const name = row.querySelector('.stat-name');
+  const text = name && name.querySelector('.stat-text');
+  const overlay = name && name.querySelector('.stat-overlay');
+  if (!text) return;
+  text.textContent = text.dataset.fullText || text.textContent;
+  if (overlay) overlay.style.display = '';
+}
+
 export function bind(panel, ctx) {
+  if (!panel.dataset.statHoverBound) {
+    panel.dataset.statHoverBound = '1';
+    panel.addEventListener('pointerover', (event) => {
+      const row = event.target.closest && event.target.closest('.stat-row');
+      if (!row || row.contains(event.relatedTarget)) return;
+      fitStatLabel(row);
+    });
+    panel.addEventListener('pointerout', (event) => {
+      const row = event.target.closest && event.target.closest('.stat-row');
+      if (!row || row.contains(event.relatedTarget)) return;
+      restoreStatLabel(row);
+    });
+  }
+
   panel.querySelectorAll('[data-action="price-check"]').forEach((button) => {
     button.addEventListener('click', () => ctx.priceCheck());
   });
