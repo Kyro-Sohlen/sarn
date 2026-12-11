@@ -2505,7 +2505,7 @@ async function priceCheck({
   }
   // Maps go through the stat pipeline like any other item: their mods are the price.
   // (priceMap remains for anything that still needs a body without stats.)
-  if (shouldPriceAsCurrency(item)) {
+  if (shouldPriceAsCurrency(item, game)) {
     return priceCurrency(item, { league, cacheDir, onProgress, game });
   }
 

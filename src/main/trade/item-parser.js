@@ -693,14 +693,16 @@ function isMercenaryWarrant(item) {
  * Warrants print "Item Class: Map Fragments" but must never take the bulk-currency
  * route; keep this decision in one place so routing order cannot regress silently.
  */
-function shouldPriceAsCurrency(item) {
+function shouldPriceAsCurrency(item, game = 'poe1') {
   if (isMercenaryWarrant(item)) return false;
-  return (
-    item.rarity === 'currency' ||
-    item.rarity === 'divination card' ||
-    /^(map fragments|misc map items)$/i.test(item.itemClass || '') ||
-    /^(?:augments?|runes?|omens?|essences?|delirium|soul\s*cores?)$/i.test(item.itemClass || '')
-  );
+  if (item.rarity === 'currency' || item.rarity === 'divination card') return true;
+  if (/^(map fragments|misc map items)$/i.test(item.itemClass || '')) return true;
+  // Runes, soul cores and augments are PoE2 item classes. Never let those rules
+  // claim a PoE1 weapon such as a Rune Dagger.
+  if (game === 'poe2') {
+    return /^(?:augments?|runes?|omens?|essences?|delirium|soul\s*cores?)$/i.test(item.itemClass || '');
+  }
+  return false;
 }
 
 module.exports = {
