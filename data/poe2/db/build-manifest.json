@@ -10,10 +10,10 @@
     "commitDate": "2026-12-09T12:11:14Z"
   },
   "counts": {
-    "items": 4682,
-    "gems": 2021,
-    "mods": 13642,
-    "uniques": 774,
+    "items": 5168,
+    "gems": 2322,
+    "mods": 13878,
+    "uniques": 756,
     "tradeItems": 679
   },
   "expectedUniques": {
@@ -89,5 +89,6 @@
       "Zalatl's Ire"
     ]
   },
-  "databaseSha256": "79e4d066641521d3a36f2e5d7130d659ea00518b6bfa1cad33e368ce33c36700"
+  "databaseSha256": "c5a35fd2b2a3c40286239c45bcd0ad8c24e34a566df8b7e5aa25296bd03a364c",
+  "updatedAt": "2026-12-11T22:19:04.729Z"
 }
