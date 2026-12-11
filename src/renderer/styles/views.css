@@ -1802,6 +1802,29 @@
   gap: 7px;
 }
 
+.manual-spinner {
+  display: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(200, 168, 96, 0.28);
+  border-top-color: var(--brass-bright);
+  border-radius: 50%;
+  animation: manual-spin 0.7s linear infinite;
+}
+
+.manual-search-card.is-searching .manual-spinner {
+  display: inline-block;
+}
+
+.manual-search-card.is-searching .manual-input {
+  border-color: rgba(200, 168, 96, 0.55);
+}
+
+@keyframes manual-spin {
+  to { transform: rotate(360deg); }
+}
+
 .manual-input {
   flex: 1;
   min-width: 0;
@@ -1896,6 +1919,22 @@
 
 .manual-number {
   width: 100%;
+}
+
+.manual-check {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.manual-check input {
+  accent-color: var(--brass);
 }
 
 .manual-mods {

@@ -39,10 +39,11 @@ This is internal; public release notes stay player-facing.
 
 - one search field across uniques, equipment bases, gems, currency and other
   obtainable base classes
+- gems are listed with their real game-data variants (base, Vaal and
+  transfigured names such as `Hexblast of Contradiction`)
 - unique results are highlighted in the unique colour
 - gems use gem level and quality; support/meta gem class is preserved
-- transfigured gems without a local row can be entered by name through the
-  free-text gem fallback
+- corrupted gems toggle the corrupted state only; they do not expose mod rows
 - currency items route through the official exchange
 - maps/tablets still need their dedicated tier/property builder and are not yet
   complete in the manual search

@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('sarn', {
   getLeagues: () => ipcRenderer.invoke('sarn:trade:leagues'),
   manualSearch: (payload) => ipcRenderer.invoke('sarn:manual:search', payload || {}),
   manualBases: (payload) => ipcRenderer.invoke('sarn:manual:bases', payload || {}),
+  manualGems: (payload) => ipcRenderer.invoke('sarn:manual:gems', payload || {}),
   manualMods: (payload) => ipcRenderer.invoke('sarn:manual:mods', payload || {}),
   manualUnique: (payload) => ipcRenderer.invoke('sarn:manual:unique', payload || {}),
   manualCorruptions: (payload) => ipcRenderer.invoke('sarn:manual:corruptions', payload || {}),

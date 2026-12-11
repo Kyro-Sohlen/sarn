@@ -309,6 +309,16 @@ function registerIpc(ctx) {
     }
   });
 
+  ipcMain.handle('sarn:manual:gems', (_event, payload = {}) => {
+    const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
+    const game = ctx.settings.get().gameProfile;
+    try {
+      return { ok: true, items: getMatrixEngine(game).searchGems(query, 30) };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  });
+
   ipcMain.handle('sarn:manual:mods', (_event, payload = {}) => {
     const query = typeof payload.query === 'string' ? payload.query.slice(0, 80) : '';
     const game = ctx.settings.get().gameProfile;

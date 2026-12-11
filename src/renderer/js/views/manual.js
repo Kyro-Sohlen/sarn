@@ -229,8 +229,7 @@ function manualKind(item) {
   return 'base';
 }
 
-function searchHtml(manual) {
-  const query = String(manual.query || '').trim();
+export function manualResultsHtml(manual) {  const query = String(manual.query || '').trim();
   const results = (manual.results || [])
     .slice(0, 20)
     .map((item) => {
@@ -261,27 +260,21 @@ function searchHtml(manual) {
       </button>`;
     })
     .join('');
-  const freeGem =
-    query.length >= 2
-      ? `<button class="manual-result manual-result-free" data-manual-free-gem="${esc(query)}">
-           <strong>Use “${esc(query)}” as a gem</strong>
-           <span>Any gem, including transfigured</span>
-         </button>`
-      : '';
+  return results;
+}
+
+function searchHtml(manual) {
+  const results = manualResultsHtml(manual);
   return `<div class="manual-search-card">
     <label class="manual-label" for="manual-query">Search any item</label>
     <div class="manual-search-line">
       <input class="input manual-input" id="manual-query" data-manual-query placeholder="Unique, base, gem, currency, transfigured…" value="${esc(manual.query || '')}" autocomplete="off" />
       <button class="btn" data-manual-search>Search</button>
+      <span class="manual-spinner" aria-hidden="true"></span>
     </div>
-    ${manual.searching ? '<p class="muted small">Searching…</p>' : ''}
-    ${
-      !manual.searching && query.length >= 2 && !results && !freeGem
-        ? `<p class="muted small">No matching items.</p>`
-        : ''
-    }
-    ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
-    ${results || freeGem ? `<div class="manual-results">${results}${freeGem}</div>` : ''}
+    <p class="muted small manual-search-message" hidden>Searching…</p>
+    ${manual.error ? `<p class="manual-error manual-search-error">${esc(manual.error)}</p>` : '<p class="manual-error manual-search-error" hidden></p>'}
+    <div class="manual-results" ${results ? '' : 'hidden'}>${results}</div>
   </div>`;
 }
 
@@ -459,6 +452,11 @@ export function manualHtml(ctx) {
             manual.quality
           )}" />
         </label>
+        ${
+          isGem
+            ? `<label class="manual-check"><input type="checkbox" data-manual-corrupted ${item.corrupted ? 'checked' : ''} /> Corrupted (level/quality only)</label>`
+            : ''
+        }
       </div>
       ${isGem || isCurrency ? '' : propertyFieldsHtml(manual)}
       ${
@@ -472,7 +470,7 @@ export function manualHtml(ctx) {
              ${modPickerHtml(manual)}`
       }
       ${
-        isCurrency
+        isGem || isCurrency
           ? ''
           : `<p class="manual-section-title">Corruption</p>
              <div class="manual-mods">${corruptionHtml(manual)}</div>`
@@ -491,6 +489,25 @@ export function manualHtml(ctx) {
   </div>`;
 }
 
+export function bindManualResults(root, ctx) {
+  root.querySelectorAll('[data-manual-pick]').forEach((button) => {
+    button.addEventListener('click', () => ctx.manualPick(Number(button.dataset.manualPick)));
+  });
+  root.querySelectorAll('[data-manual-base]').forEach((button) => {
+    button.addEventListener('click', () => ctx.manualPickBase(Number(button.dataset.manualBase)));
+  });
+  root.querySelectorAll('[data-manual-gem]').forEach((button) => {
+    button.addEventListener('click', () =>
+      ctx.manualPickGem(button.dataset.manualGem, button.dataset.manualGemClass)
+    );
+  });
+  root.querySelectorAll('[data-manual-currency]').forEach((button) => {
+    button.addEventListener('click', () =>
+      ctx.manualPickCurrency(button.dataset.manualCurrency, button.dataset.manualCurrencyClass)
+    );
+  });
+}
+
 export function bindManual(root, ctx) {
   const manual = ctx.manual;
   const on = (selector, event, handler) => {
@@ -506,18 +523,31 @@ export function bindManual(root, ctx) {
   });
   on('[data-manual-query]', 'input', (event) => {
     manual.query = event.target.value;
+    manual.searchSeq += 1;
+    manual.searching = false;
     if (manual.searchTimer) clearTimeout(manual.searchTimer);
+    const card = root.querySelector('.manual-search-card');
+    if (card) {
+      const busy = manual.query.trim().length >= 2;
+      card.classList.toggle('is-searching', busy);
+      const message = card.querySelector('.manual-search-message');
+      if (message) message.hidden = !busy;
+      const button = card.querySelector('[data-manual-search]');
+      if (button) button.disabled = busy;
+    }
     if (manual.query.trim().length < 2) {
       manual.results = [];
-      manual.searching = false;
       const resultsNode = root.querySelector('.manual-results');
-      if (resultsNode) resultsNode.innerHTML = '';
+      if (resultsNode) {
+        resultsNode.innerHTML = '';
+        resultsNode.hidden = true;
+      }
       return;
     }
     manual.searchTimer = setTimeout(() => {
       manual.searchTimer = null;
       ctx.manualSearch();
-    }, 180);
+    }, 240);
   });
   on('[data-manual-query]', 'keydown', (event) => {
     if (event.key === 'Enter') {
@@ -528,6 +558,7 @@ export function bindManual(root, ctx) {
   root.querySelectorAll('[data-manual-mode]').forEach((button) => {
     button.addEventListener('click', () => ctx.manualSetMode(button.dataset.manualMode));
   });
+  bindManualResults(root, ctx);
   on('[data-manual-add-mod]', 'click', () => {
     manual.addingMod = !manual.addingMod;
     manual.modQuery = '';
@@ -593,6 +624,9 @@ export function bindManual(root, ctx) {
   on('[data-manual-quality]', 'input', (event) => {
     manual.quality = event.target.value;
   });
+  on('[data-manual-corrupted]', 'change', (event) => {
+    if (manual.item) manual.item.corrupted = Boolean(event.target.checked);
+  });
   root.querySelectorAll('[data-manual-prop]').forEach((input) => {
     input.addEventListener('input', () => {
       if (!manual.props) manual.props = {};
@@ -602,25 +636,6 @@ export function bindManual(root, ctx) {
   on('[data-manual-price]', 'click', () => ctx.manualPrice());
   on('[data-manual-use]', 'click', () => ctx.manualUse());
 
-  root.querySelectorAll('[data-manual-pick]').forEach((button) => {
-    button.addEventListener('click', () => ctx.manualPick(Number(button.dataset.manualPick)));
-  });
-  root.querySelectorAll('[data-manual-base]').forEach((button) => {
-    button.addEventListener('click', () => ctx.manualPickBase(Number(button.dataset.manualBase)));
-  });
-  root.querySelectorAll('[data-manual-gem]').forEach((button) => {
-    button.addEventListener('click', () =>
-      ctx.manualPickGem(button.dataset.manualGem, button.dataset.manualGemClass)
-    );
-  });
-  root.querySelectorAll('[data-manual-currency]').forEach((button) => {
-    button.addEventListener('click', () =>
-      ctx.manualPickCurrency(button.dataset.manualCurrency, button.dataset.manualCurrencyClass)
-    );
-  });
-  root.querySelectorAll('[data-manual-free-gem]').forEach((button) => {
-    button.addEventListener('click', () => ctx.manualPickFreeGem(button.dataset.manualFreeGem));
-  });
   root.querySelectorAll('[data-manual-mod]').forEach((input) => {
     input.addEventListener('input', () => {
       const index = Number(input.dataset.manualMod);

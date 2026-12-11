@@ -23,6 +23,25 @@ const PACKED_POE2_DB = path.join(__dirname, '..', '..', '..', '..', 'data', 'poe
 const UNPACKED_POE2_DB = PACKED_POE2_DB.replace('app.asar', 'app.asar.unpacked');
 const POE2_DB = fs.existsSync(UNPACKED_POE2_DB) ? UNPACKED_POE2_DB : PACKED_POE2_DB;
 const DB_FILES = { poe1: DEFAULT_DB, poe2: POE2_DB };
+const GEM_VARIANTS = {
+  poe1: path.join(__dirname, '..', '..', '..', '..', 'data', 'poe1', 'gem-variants.json'),
+  poe2: path.join(__dirname, '..', '..', '..', '..', 'data', 'poe2', 'gem-variants.json')
+};
+const gemVariantsCache = new Map();
+
+function loadGemVariants(game) {
+  if (gemVariantsCache.has(game)) return gemVariantsCache.get(game);
+  let rows = [];
+  try {
+    const file = GEM_VARIANTS[game];
+    if (file && fs.existsSync(file)) rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    rows = [];
+  }
+  if (!Array.isArray(rows)) rows = [];
+  gemVariantsCache.set(game, rows);
+  return rows;
+}
 const UNIQUE_CATALOG = path.join(path.dirname(DEFAULT_DB), 'unique-catalog.json');
 
 const DOMAIN_PRIORITY = [
@@ -544,6 +563,23 @@ class MatrixEngine {
       )
       .all(`%${text}%`, text, `${text}%`, Math.max(1, Math.min(60, Number(limit) || 30)))
       .map((row) => ({ id: row.id, name: row.name, class: row.class_name }));
+  }
+
+  searchGems(query, limit = 30) {
+    const text = String(query || '').trim().toLowerCase();
+    if (text.length < 2) return [];
+    const variants = loadGemVariants(this.game);
+    const ranked = [];
+    for (const entry of variants) {
+      const name = entry.name.toLowerCase();
+      if (!name.includes(text)) continue;
+      const rank = name === text ? 0 : name.startsWith(text) ? 1 : 2;
+      ranked.push({ rank, entry });
+    }
+    ranked.sort((a, b) => a.rank - b.rank || a.entry.name.localeCompare(b.entry.name));
+    return ranked
+      .slice(0, Math.max(1, Math.min(60, Number(limit) || 30)))
+      .map(({ entry }) => ({ ...entry, kind: 'gem' }));
   }
 
   manualMods(query, limit = 30) {

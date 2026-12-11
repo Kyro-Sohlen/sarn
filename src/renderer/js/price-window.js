@@ -1,5 +1,13 @@
 import { render, bind } from './views/price.js';
-import { manualHtml, bindManual, manualItemText, visibleVariants, rollText } from './views/manual.js';
+import {
+  manualHtml,
+  bindManual,
+  manualItemText,
+  visibleVariants,
+  rollText,
+  manualResultsHtml,
+  bindManualResults
+} from './views/manual.js';
 import { toast } from './lib.js';
 
 const root = document.getElementById('price-root');
@@ -57,7 +65,6 @@ const ctx = {
   manualPickBase,
   manualPickGem,
   manualPickCurrency,
-  manualPickFreeGem,
   manualSetVariant,
   manualCorruptionSearch,
   manualAddCorruption,
@@ -324,6 +331,49 @@ function applyVariant(variantId) {
   }));
 }
 
+function setManualSearchBusy(busy) {
+  const card = root.querySelector('.manual-search-card');
+  if (!card) return;
+  card.classList.toggle('is-searching', busy);
+  const button = card.querySelector('[data-manual-search]');
+  if (button) button.disabled = busy;
+  const message = card.querySelector('.manual-search-message');
+  if (message) {
+    if (busy) message.textContent = 'Searching…';
+    message.hidden = !busy;
+  }
+}
+
+function paintManualResults() {
+  if (!ctx.manual) return;
+  const card = root.querySelector('.manual-search-card');
+  if (!card) return;
+  const results = card.querySelector('.manual-results');
+  const html = manualResultsHtml(ctx.manual);
+  if (results) {
+    results.innerHTML = html;
+    results.hidden = !html.trim();
+  }
+  const error = card.querySelector('.manual-search-error');
+  if (error) {
+    error.textContent = ctx.manual.error || '';
+    error.hidden = !ctx.manual.error;
+  }
+  const message = card.querySelector('.manual-search-message');
+  if (message) {
+    const query = String(ctx.manual.query || '').trim();
+    if (ctx.manual.searching) {
+      message.textContent = 'Searching…';
+      message.hidden = false;
+    } else {
+      message.textContent = 'No matching items.';
+      message.hidden = Boolean(html.trim()) || query.length < 2;
+    }
+  }
+  bindManualResults(root, ctx);
+  requestFit();
+}
+
 async function manualSearch() {
   if (!ctx.manual) return;
   const input = root.querySelector('[data-manual-query]');
@@ -332,23 +382,30 @@ async function manualSearch() {
   const seq = ++ctx.manual.searchSeq;
   ctx.manual.searching = true;
   ctx.manual.error = '';
+  setManualSearchBusy(true);
   try {
-    const [uniqueResponse, baseResponse] = await Promise.all([
+    const [uniqueResponse, baseResponse, gemResponse] = await Promise.all([
       window.sarn.manualSearch({ query }).catch((error) => ({ ok: false, message: error.message })),
-      window.sarn.manualBases({ query }).catch((error) => ({ ok: false, message: error.message }))
+      window.sarn.manualBases({ query }).catch((error) => ({ ok: false, message: error.message })),
+      window.sarn.manualGems({ query }).catch((error) => ({ ok: false, message: error.message }))
     ]);
     if (seq !== ctx.manual.searchSeq) return;
     const uniques = uniqueResponse && uniqueResponse.ok
       ? (uniqueResponse.items || []).map((item) => ({ ...item, kind: 'unique' }))
       : [];
+    const gems = gemResponse && gemResponse.ok ? gemResponse.items || [] : [];
+    const gemNames = new Set(gems.map((item) => String(item.name).toLowerCase()));
     const bases = baseResponse && baseResponse.ok
-      ? (baseResponse.items || []).map((item) => ({ ...item, kind: 'base' }))
+      ? (baseResponse.items || [])
+          .filter((item) => !(/gem/i.test(item.class || '') && gemNames.has(String(item.name).toLowerCase())))
+          .map((item) => ({ ...item, kind: 'base' }))
       : [];
-    ctx.manual.results = [...uniques, ...bases];
-    if (!uniques.length && !bases.length) {
+    ctx.manual.results = [...uniques, ...gems, ...bases];
+    if (!uniques.length && !gems.length && !bases.length) {
       ctx.manual.error =
         (uniqueResponse && uniqueResponse.message) ||
         (baseResponse && baseResponse.message) ||
+        (gemResponse && gemResponse.message) ||
         '';
     }
   } catch (error) {
@@ -357,12 +414,8 @@ async function manualSearch() {
   } finally {
     if (seq !== ctx.manual.searchSeq) return;
     ctx.manual.searching = false;
-    draw();
-    const next = root.querySelector('[data-manual-query]');
-    if (next) {
-      next.focus();
-      next.setSelectionRange(next.value.length, next.value.length);
-    }
+    setManualSearchBusy(false);
+    paintManualResults();
   }
 }
 
@@ -472,10 +525,6 @@ function manualPickGem(name, className = 'Skill Gems') {
     { name, class: className },
     { rarity: 'gem', gemLevel: 1, gemTransfigured: /\bof\b/i.test(name) }
   );
-}
-
-function manualPickFreeGem(name) {
-  manualPickGem(String(name || '').trim(), 'Skill Gems');
 }
 
 function manualPickCurrency(name, className = 'Stackable Currency') {
