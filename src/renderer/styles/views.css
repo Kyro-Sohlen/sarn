@@ -1096,9 +1096,9 @@
 .stat-label {
   flex: 1 1 auto;
   min-width: 0;
-  position: relative;
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 4px;
   font-size: 11.5px;
   color: var(--text);
@@ -1347,9 +1347,9 @@
   display: inline;
   flex: none;
   margin-left: 5px;
-  padding: 0 3px;
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.28);
+  padding: 0;
+  border-radius: 0;
+  background: none;
   font-family: var(--mono);
   font-size: 10px;
   line-height: 1.5;
@@ -1362,21 +1362,16 @@
 /* Hover labels sit above the end of the roll text instead of taking layout
    space. They never change the row height or wrap the stat onto new lines. */
 .stat-overlay {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: flex;
+  display: none;
+  margin-left: 2px;
   align-items: baseline;
   gap: 3px;
   max-width: 100%;
-  padding-left: 8px;
-  opacity: 0;
-  pointer-events: none;
   white-space: nowrap;
 }
 
 .stat-row:hover .stat-overlay {
-  opacity: 1;
+  display: inline-flex;
 }
 
 .stat-overlay .stat-hover-meta {

@@ -931,57 +931,7 @@ export function render(ctx) {
   );
 }
 
-function fitStatLabel(row) {
-  const name = row.querySelector('.stat-name');
-  const overlay = row.querySelector('.stat-overlay');
-  if (!name || !overlay) return;
-  const full = name.dataset.fullText || name.textContent || '';
-  const labels = overlay.textContent.replace(/\s+/g, ' ').trim();
-  if (!labels) return;
-  const height = name.getBoundingClientRect().height;
-  const overlayWidth = overlay.getBoundingClientRect().width;
-  if (!height || !overlayWidth) return;
-  name.textContent = full;
-  name.style.paddingRight = `${Math.ceil(overlayWidth) + 4}px`;
-  let low = 0;
-  let high = full.length;
-  let best = '';
-  while (low <= high) {
-    const middle = Math.floor((low + high) / 2);
-    const cut = middle < full.length ? `${full.slice(0, middle).trimEnd()}…` : full;
-    name.textContent = cut;
-    if (name.scrollHeight <= height + 0.5) {
-      best = cut;
-      low = middle + 1;
-    } else {
-      high = middle - 1;
-    }
-  }
-  name.textContent = best || '…';
-}
-
-function restoreStatLabel(row) {
-  const name = row.querySelector('.stat-name');
-  if (!name) return;
-  name.textContent = name.dataset.fullText || name.textContent;
-  name.style.paddingRight = '';
-}
-
 export function bind(panel, ctx) {
-  if (!panel.dataset.statHoverBound) {
-    panel.dataset.statHoverBound = '1';
-    panel.addEventListener('pointerover', (event) => {
-      const row = event.target.closest && event.target.closest('.stat-row');
-      if (!row || row.contains(event.relatedTarget)) return;
-      fitStatLabel(row);
-    });
-    panel.addEventListener('pointerout', (event) => {
-      const row = event.target.closest && event.target.closest('.stat-row');
-      if (!row || row.contains(event.relatedTarget)) return;
-      restoreStatLabel(row);
-    });
-  }
-
   panel.querySelectorAll('[data-action="price-check"]').forEach((button) => {
     button.addEventListener('click', () => ctx.priceCheck());
   });
