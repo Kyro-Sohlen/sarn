@@ -46,13 +46,22 @@ function priceHtml(price) {
 function priceSummaryHtml(result) {
   const summary = result.priceSummary;
   if (!summary) return '';
+  const amount = Number.isInteger(summary.amount)
+    ? String(summary.amount)
+    : Number(summary.amount).toFixed(2).replace(/0$/, '');
+  const icon = (result.listings || []).find(
+    (listing) => listing.price?.currency === summary.currency && listing.price?.icon
+  )?.price.icon;
+  const unit = icon
+    ? `<img class="coin" src="${esc(icon)}" alt="" title="${esc(summary.currency)}" />`
+    : `<em>${esc(summary.currency)}</em>`;
   return `<span class="item-median" title="Lowest of ${summary.count} listings from ${summary.sellers} seller${
     summary.sellers === 1 ? '' : 's'
   } in ${esc(summary.currency)} · range ${summary.low}–${summary.high} · median ${summary.median}${
     summary.ignored
       ? ` · ${summary.ignored} duplicate/low listing${summary.ignored === 1 ? '' : 's'} ignored`
       : ''
-  }">${esc(summary.label)}</span>`;
+  }"><span class="from">from</span> ${esc(amount)}${unit}</span>`;
 }
 
 function deltaClass(delta) {
@@ -110,7 +119,7 @@ function modRowsHtml(listing) {
     .join('')}</div>`;
 }
 
-function listingHtml(listing, openSet) {
+function listingHtml(listing, openSet, game = 'poe1') {
   const isOpen = openSet.has(listing.id);
   const corruptedChip = listing.corrupted ? `<span class="chip chip-warn">corrupted</span>` : '';
   const age = listedAgo(listing.indexed);
@@ -122,34 +131,24 @@ function listingHtml(listing, openSet) {
         .filter(Boolean)
         .join(' · ')
     : '';
+  const qualityLabel =
+    listing.gem && Number.isFinite(listing.quality) ? `${listing.quality}% quality` : '';
   const cardLabel = listing.card
     ? `Stock ${Number.isFinite(listing.stackSize) ? `×${listing.stackSize}` : '—'}`
     : '';
-  const isCluster = /^(Large|Medium|Small) Cluster Jewel$/i.test(
-    listing.baseType || listing.typeLine || ''
-  );
-  const isCraftable = ['rare', 'magic', 'normal'].includes(String(listing.rarity).toLowerCase());
-  const primary =
-    gemLabel ||
-    cardLabel ||
-    (String(listing.rarity).toLowerCase() === 'unique'
-      ? listing.name || listing.baseType
-      : isCluster
-        ? ''
-        : isCraftable
-          ? listing.baseType || listing.typeLine
-          : listing.name || listing.typeLine);
-  const ilvlLabel = Number.isFinite(listing.ilvl) ? `ilvl ${listing.ilvl}` : '';
-  const socketLabel = Number.isFinite(listing.sockets)
-    ? `${listing.sockets} socket${listing.sockets === 1 ? '' : 's'}`
-    : '';
+  const ilvlLabel =
+    !listing.gem && Number.isFinite(listing.ilvl) ? `ilvl ${listing.ilvl}` : '';
+  const socketLabel =
+    game !== 'poe1' && Number.isFinite(listing.sockets)
+      ? `${listing.sockets} socket${listing.sockets === 1 ? '' : 's'}`
+      : '';
   const ageLabel = `${listing.corrupted ? 'corrupted · ' : ''}${age}`;
 
   return `
     <article class="listing ${isOpen ? 'is-open' : ''}" data-listing="${esc(listing.id)}">
       <button class="listing-head" data-listing-toggle="${esc(listing.id)}" aria-expanded="${isOpen}">
         ${priceHtml(listing.price)}
-        <span class="listing-name rarity-${esc(listing.rarity)}" title="${esc(primary || listing.baseType || listing.typeLine)}">${esc(primary)}</span>
+        <span class="listing-meta-line">${esc(gemLabel || qualityLabel || cardLabel)}</span>
         <span class="listing-sockets">${esc(socketLabel)}</span>
         <span class="listing-ilvl">${esc(ilvlLabel)}</span>
         <span class="listing-age" ${listing.indexed ? `title="${esc(new Date(listing.indexed).toLocaleString())}"` : ''}>${esc(ageLabel)}</span>
@@ -500,14 +499,17 @@ function filtersHtml(result, ctx = {}, headerHtml = '') {
             : !filter.property && !filter.pseudo
               ? 'explicit'
               : '');
+    const perfectMark = perfectRoll
+      ? `<span class="stat-perfect" style="color:${MOD_COLORS[rowLabel] || MOD_COLORS.explicit}" title="High roll — within 10% of the maximum">!</span>`
+      : '';
     return `
       <div class="stat-row ${enabled ? '' : 'is-off'} ${filter.mercenary === 'support' ? 'stat-row-support' : ''} ${gameClass} ${rowLabel ? `stat-row-${esc(rowLabel)}` : ''}">
         <button class="check ${perfectRoll ? 'is-perfect' : ''}" data-filter="${esc(filter.id)}" aria-pressed="${enabled}" aria-label="Toggle ${esc(labelText)}"${perfectRoll ? ' title="Perfect roll — within 10% of the maximum"' : ''}>
           <svg class="icon"><use href="#i-check" /></svg>
         </button>
         <div class="stat-body ${uniqueSlider ? 'is-multipart' : ''}">
-          <div class="stat-label"><span class="stat-name">${esc(labelText)}</span><span class="stat-overlay">${hoverMeta}${badges}</span></div>
-          <div class="stat-controls">${numberInput}${spinner}</div>
+          <div class="stat-label"><span class="stat-name" data-full-text="${esc(labelText)}">${esc(labelText)}</span><span class="stat-overlay">${hoverMeta}${badges}</span></div>
+          <div class="stat-controls">${perfectMark}${numberInput}${spinner}</div>
         </div>
       </div>`;
   };
@@ -862,7 +864,7 @@ export function render(ctx) {
   // A currency check has no item stat filters; the bulk card carries the summary.
   if (result.currency) {
     const currencyListings = (result.listings || [])
-      .map((listing) => listingHtml(listing, ctx.openListings))
+      .map((listing) => listingHtml(listing, ctx.openListings, result.item?.game || 'poe1'))
       .join('');
     const listingCard = currencyListings
       ? `<section class="card">
@@ -877,7 +879,7 @@ export function render(ctx) {
   }
 
   const listings = result.listings
-    .map((listing) => listingHtml(listing, ctx.openListings))
+    .map((listing) => listingHtml(listing, ctx.openListings, result.item?.game || 'poe1'))
     .join('');
 
   // The item and its filters stay pinned (you may be adjusting them while browsing);
@@ -903,7 +905,57 @@ export function render(ctx) {
   );
 }
 
+function fitStatLabel(row) {
+  const name = row.querySelector('.stat-name');
+  const overlay = row.querySelector('.stat-overlay');
+  if (!name || !overlay) return;
+  const full = name.dataset.fullText || name.textContent || '';
+  const labels = overlay.textContent.replace(/\s+/g, ' ').trim();
+  if (!labels) return;
+  const height = name.getBoundingClientRect().height;
+  const overlayWidth = overlay.getBoundingClientRect().width;
+  if (!height || !overlayWidth) return;
+  name.textContent = full;
+  name.style.paddingRight = `${Math.ceil(overlayWidth) + 4}px`;
+  let low = 0;
+  let high = full.length;
+  let best = '';
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const cut = middle < full.length ? `${full.slice(0, middle).trimEnd()}…` : full;
+    name.textContent = cut;
+    if (name.scrollHeight <= height + 0.5) {
+      best = cut;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  name.textContent = best || '…';
+}
+
+function restoreStatLabel(row) {
+  const name = row.querySelector('.stat-name');
+  if (!name) return;
+  name.textContent = name.dataset.fullText || name.textContent;
+  name.style.paddingRight = '';
+}
+
 export function bind(panel, ctx) {
+  if (!panel.dataset.statHoverBound) {
+    panel.dataset.statHoverBound = '1';
+    panel.addEventListener('pointerover', (event) => {
+      const row = event.target.closest && event.target.closest('.stat-row');
+      if (!row || row.contains(event.relatedTarget)) return;
+      fitStatLabel(row);
+    });
+    panel.addEventListener('pointerout', (event) => {
+      const row = event.target.closest && event.target.closest('.stat-row');
+      if (!row || row.contains(event.relatedTarget)) return;
+      restoreStatLabel(row);
+    });
+  }
+
   panel.querySelectorAll('[data-action="price-check"]').forEach((button) => {
     button.addEventListener('click', () => ctx.priceCheck());
   });
