@@ -543,10 +543,15 @@ async function openPriceCheck(options = {}) {
     // On the normal Alt+D path the game is already foreground; calling the Win32
     // focus helper anyway costs ~100ms. Only focus when the watcher says the game
     // is not focused (or a Sarn window is active, e.g. after Alt+S).
-    const restored =
-      gameFocused && !ownWindow
-        ? { ok: true, skipped: true }
-        : await focusGame(settings.gameProfile);
+    let restored = { ok: false, skipped: false };
+    try {
+      restored =
+        gameFocused && !ownWindow
+          ? { ok: true, skipped: true }
+          : await focusGame(settings.gameProfile);
+    } catch (error) {
+      restored = { ok: false, skipped: false, error: error.message };
+    }
     writeHotkeyDebug({ event: 'focus-game', restored: restored.ok, skipped: Boolean(restored.skipped) });
 
     if (ownWindow) {
@@ -556,22 +561,22 @@ async function openPriceCheck(options = {}) {
     }
 
     const started = Date.now();
-    // Never leave the popup stuck on "copying": a hung hook becomes a failure.
-    let captured = await Promise.race([
-      copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
-      new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 4000))
-    ]);
-    // If we skipped focusing because the watcher said "focused" but the copy
-    // still missed, take the focus once and retry before giving up.
-    if (!captured.ok && restored.skipped) {
-      const retryFocus = await focusGame(settings.gameProfile);
-      if (retryFocus.ok) {
-        captured = await Promise.race([
-          copyHoveredItem({ restore: settings.trade.restoreClipboard !== false }),
-          new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 3000))
-        ]);
-      }
-      writeHotkeyDebug({ event: 'focus-retry', restored: retryFocus.ok, copyOk: captured.ok });
+    // Fast path: a real item copy lands in ~150 ms. Waiting 4 s + retry made a
+    // no-item press feel hung. One or two short attempts is enough; if there is
+    // no item, the window opens on the manual screen immediately afterwards.
+    let captured = { ok: false, reason: 'copy-error', attempts: 0 };
+    try {
+      captured = await Promise.race([
+        copyHoveredItem({
+          restore: settings.trade.restoreClipboard !== false,
+          timeoutMs: 250,
+          attempts: 1,
+          settleMs: 40
+        }),
+        new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout', attempts: 0 }), 700))
+      ]);
+    } catch (error) {
+      captured = { ok: false, reason: error.message || 'copy-error', attempts: 0 };
     }
     if (captured.ok) itemText = captured.text;
     else {
@@ -594,7 +599,7 @@ async function openPriceCheck(options = {}) {
   }
 
   // Alt+D stays the exact clipboard path. Screen OCR is a deliberate Alt+S action.
-  fitPriceWindow(win);
+  fitPriceWindow(win, copyFailed);
   positionNearCursor(win);
 
   // Send the item first and show only after the renderer has painted it, so the

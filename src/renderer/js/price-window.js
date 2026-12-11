@@ -28,6 +28,7 @@ const ctx = {
   compact: true,
   lastItemText: '',
   manualOpen: false,
+  manualFallback: false,
   manual: null,
   toast,
   openExternal: (url) => window.sarn.openExternal(url),
@@ -134,12 +135,44 @@ let fitTimer = null;
 // loading card is not the final size) and debounced so a burst of renders only
 // asks the main process once.
 function requestFit() {
-  if (ctx.tradeStatus === 'loading' || !ctx.trade) return;
+  if (!ctx.manualOpen && (ctx.tradeStatus === 'loading' || !ctx.trade)) return;
   if (fitTimer) clearTimeout(fitTimer);
   fitTimer = setTimeout(() => {
     fitTimer = null;
     try {
       const header = document.querySelector('.popup-head');
+
+      // The manual fallback is a compact card that grows only when its own
+      // content needs more room. Measuring .manual-scroll (not the flex-filled
+      // .manual) keeps the window at content height up to the normal maximum.
+      if (ctx.manualOpen) {
+        const manual = root.querySelector('.manual');
+        const manualHeader = manual ? manual.querySelector('.manual-header') : null;
+        const manualScroll = manual ? manual.querySelector('.manual-scroll') : null;
+        const scrollStyle = manualScroll ? getComputedStyle(manualScroll) : null;
+        const scrollPadding = scrollStyle
+          ? (parseFloat(scrollStyle.paddingTop) || 0) + (parseFloat(scrollStyle.paddingBottom) || 0)
+          : 0;
+        const children = manualScroll ? [...manualScroll.children] : [];
+        const content =
+          (manualHeader ? manualHeader.offsetHeight : 0) +
+          scrollPadding +
+          children.reduce((sum, child) => {
+            if (child.hidden || child.offsetParent === null) return sum;
+            const style = getComputedStyle(child);
+            return (
+              sum +
+              child.offsetHeight +
+              (parseFloat(style.marginTop) || 0) +
+              (parseFloat(style.marginBottom) || 0)
+            );
+          }, 0);
+        if (!content) return;
+        const height = Math.ceil((header ? header.offsetHeight : 0) + content + 18);
+        window.sarn.fitPrice(height, ctx.manualFallback === true);
+        return;
+      }
+
       const footer = document.querySelector('.popup-foot');
       const fixed = root.querySelector('.price-fixed');
       const scroller = root.querySelector('.price-scroll');
@@ -170,7 +203,7 @@ function requestFit() {
       const height = Math.ceil(
         (header ? header.offsetHeight : 0) + content + (footer ? footer.offsetHeight : 0) + 16
       );
-      window.sarn.fitPrice(height);
+      window.sarn.fitPrice(height, false);
     } catch {
       /* resizing is cosmetic */
     }
@@ -200,6 +233,7 @@ function updateFooter() {
 function openManual() {
   ctx.manual = newManual();
   ctx.manualOpen = true;
+  ctx.manualFallback = false;
   draw();
 }
 
@@ -950,13 +984,14 @@ window.sarn.onPriceBegin((payload) => {
 
   if (payload && payload.copyFailed) {
     // Nothing usable was copied: open the Manual builder instead of a dead error
-    // card. Alt+D still works as a price check when an item is present.
+    // card. This is the one path that starts compact and grows to content.
     ctx.trade = null;
     ctx.tradeStatus = 'idle';
     ctx.tradeError = '';
     ctx.lastItemText = '';
     ctx.manual = newManual();
     ctx.manualOpen = true;
+    ctx.manualFallback = true;
     draw();
     requestAnimationFrame(() => {
       try {
@@ -969,6 +1004,7 @@ window.sarn.onPriceBegin((payload) => {
   }
 
   // A failed auto-copy must not leave the previous item's text in place.
+  ctx.manualFallback = false;
   ctx.lastItemText = text;
   ctx.mins = {};
   ctx.maxs = {};
@@ -1009,6 +1045,7 @@ window.sarn.onPriceBegin((payload) => {
     leagueListPromise = null;
     ctx.league = '';
     ctx.manualOpen = false;
+    ctx.manualFallback = false;
     ctx.manual = null;
     ctx.trade = null;
     ctx.tradeStatus = 'idle';

@@ -172,7 +172,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {{pollMs?: number, timeoutMs?: number, restore?: boolean, settleMs?: number}} options
  * @returns {Promise<{ok: boolean, text?: string, reason?: string, attempts?: number}>}
  */
-async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, settleMs = 90 } = {}) {
+async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, settleMs = 90, attempts = 3 } = {}) {
   if (!available()) return { ok: false, reason: 'no-input' };
 
   const before = await readClipboardText();
@@ -183,14 +183,11 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, s
   await sleep(settleMs);
 
   let captured = null;
-  let attempts = 0;
-
-  const METHODS = [0, 1, 0];
   let usedMethod = null;
+  const methods = [0, 1, 0].slice(0, Math.max(1, Math.min(3, attempts)));
 
-  for (let attempt = 0; attempt < METHODS.length && !captured; attempt += 1) {
-    attempts += 1;
-    const method = METHODS[attempt];
+  for (let attempt = 0; attempt < methods.length && !captured; attempt += 1) {
+    const method = methods[attempt];
     if (!sendCtrlC(method)) return { ok: false, reason: 'no-input' };
 
     const deadline = Date.now() + timeoutMs;
@@ -203,17 +200,18 @@ async function copyHoveredItem({ pollMs = 40, timeoutMs = 900, restore = true, s
         break;
       }
     }
-    if (!captured) {
+    if (!captured && attempt < methods.length - 1) {
       // Retries: if Alt is still down the previous Ctrl+C was swallowed, and the
-      // explicit key-hold variant covers clients that drop fast taps.
+      // explicit key-hold variant covers clients that drop fast taps. Skipping
+      // this wait after the last attempt keeps the no-item path fast.
       await waitForAltRelease(500);
       await sleep(80);
     }
   }
 
   if (restore && before) await writeClipboardText(before);
-  if (!captured) return { ok: false, reason: 'nothing-copied', attempts };
-  return { ok: true, text: captured, attempts, method: usedMethod };
+  if (!captured) return { ok: false, reason: 'nothing-copied', attempts: methods.length };
+  return { ok: true, text: captured, attempts: methods.length, method: usedMethod };
 }
 
 /** Register a global mouse-down listener. Returns an unsubscribe function. */

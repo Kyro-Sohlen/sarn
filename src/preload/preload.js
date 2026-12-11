@@ -52,7 +52,7 @@ contextBridge.exposeInMainWorld('sarn', {
   toggleCompanion: () => ipcRenderer.invoke('sarn:companion:toggle'),
   moveIcon: (position) => ipcRenderer.send('sarn:icon:move', position),
   closePrice: () => ipcRenderer.invoke('sarn:price:close'),
-  fitPrice: (height) => ipcRenderer.invoke('sarn:price:fit', height),
+  fitPrice: (height, compact = false) => ipcRenderer.invoke('sarn:price:fit', height, compact === true),
   appInfo: () => ipcRenderer.invoke('sarn:app:info'),
   priceCheck: (payload) => ipcRenderer.invoke('sarn:trade:price-check', payload || {}),
   onPriceParsed: listen('sarn:price:parsed'),

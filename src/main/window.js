@@ -371,12 +371,15 @@ function positionNearCursor(win, margin = 24) {
  * Electron sizes are DIPs, so this is already DPI-independent; the only failure
  * mode is a work area smaller than our preferred minimums.
  */
-function fitPriceWindow(win) {
+function fitPriceWindow(win, compact = false) {
   const point = screen.getCursorScreenPoint();
   const { workArea } = screen.getDisplayNearestPoint(point);
   const available = Math.max(320, workArea.height - 72);
-  const minHeight = Math.min(PRICE.minHeight, available);
-  const height = Math.round(Math.max(minHeight, Math.min(PRICE.height, available)));
+  // The manual fallback starts as a small card and grows with its content. A
+  // normal price result still opens at the full working height.
+  const minHeight = compact ? Math.min(240, available) : Math.min(PRICE.minHeight, available);
+  const preferred = compact ? minHeight : PRICE.height;
+  const height = Math.round(Math.max(minHeight, Math.min(preferred, available)));
   const width = Math.round(Math.min(PRICE.width, Math.max(320, workArea.width - 24)));
   const [currentWidth, currentHeight] = win.getSize();
   // Only resize when it actually changes: a setSize on every hotkey forces the

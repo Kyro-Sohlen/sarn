@@ -114,7 +114,7 @@ function registerIpc(ctx) {
 
   // Fit the popup to its content, clamped to the display under the cursor. The
   // renderer measures the rendered height; the window never grows off-screen.
-  ipcMain.handle('sarn:price:fit', (_event, requested) => {
+  ipcMain.handle('sarn:price:fit', (_event, requested, compact = false) => {
     const win = ctx.getPriceWindow?.();
     if (!win || win.isDestroyed()) return false;
 
@@ -124,7 +124,7 @@ function registerIpc(ctx) {
     const point = screen.getCursorScreenPoint();
     const { workArea } = screen.getDisplayNearestPoint(point);
     const maxHeight = Math.max(320, workArea.height - 56);
-    const minHeight = Math.min(420, maxHeight);
+    const minHeight = compact ? Math.min(220, maxHeight) : Math.min(420, maxHeight);
     const nextHeight = Math.max(minHeight, Math.min(maxHeight, height));
     const maxWidth = Math.max(320, workArea.width - 16);
     const currentWidth = win.getSize()[0];
