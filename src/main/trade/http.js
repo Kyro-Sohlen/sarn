@@ -236,7 +236,7 @@ function nodeSend(url, { method, headers, body, redirects = 0 }) {
  * @param {string} url
  * @param {{method?: string, body?: object, policy?: 'search'|'fetch'|'data'|'leagues'}} options
  */
-function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
+function requestOnce(url, { method = 'GET', body = null, policy = 'data' } = {}) {
   return serialize(async () => {
     const wait = cooldownFor(policy);
     if (wait > MAX_SLEEP_MS) {
@@ -303,6 +303,29 @@ function request(url, { method = 'GET', body = null, policy = 'data' } = {}) {
     }
     return { json, rate };
   });
+}
+
+/**
+ * A 502/503 during a GGG deployment is worth one quiet retry. The request body
+ * is replayed unchanged; the limiter still records both attempts.
+ */
+function request(url, options = {}) {
+  return (async () => {
+    try {
+      return await requestOnce(url, options);
+    } catch (error) {
+      if (![502, 503, 504].includes(error.status)) throw error;
+      await sleep(1200);
+      try {
+        return await requestOnce(url, options);
+      } catch (retryError) {
+        if (retryError.status === 502) {
+          retryError.message = 'Path of Exile trade is restarting (502). Try again shortly.';
+        }
+        throw retryError;
+      }
+    }
+  })();
 }
 
 // Restore the persisted limiter history at load time. Scripts and the app then
