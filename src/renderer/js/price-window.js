@@ -128,6 +128,10 @@ function draw() {
     manualButton.title = 'Build an item manually';
   }
   manualButton.classList.toggle('is-active', ctx.manualOpen);
+  // The top Manual switch is only useful when there is no item to price.
+  manualButton.hidden = Boolean(
+    ctx.manualOpen || ctx.tradeStatus === 'loading' || (ctx.trade && ctx.trade.item)
+  );
   if (ctx.manualOpen) {
     root.innerHTML = manualHtml(ctx);
     bindManual(root, ctx);

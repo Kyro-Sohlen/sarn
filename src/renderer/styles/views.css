@@ -766,6 +766,10 @@
   align-self: center;
 }
 
+#btn-manual[hidden] {
+  display: none;
+}
+
 .manual-return {
   margin-top: 6px;
   font-size: 10px;
