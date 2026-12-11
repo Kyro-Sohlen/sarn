@@ -2109,6 +2109,14 @@ async function priceGem(
     } else {
       const mapped = catalog.gemBaseTypes?.get(String(item.baseType).toLowerCase());
       if (mapped) gemBaseType = mapped;
+      else if (/\s+of\s+/i.test(String(item.baseType || ''))) {
+        // Transfigured gems are not separate trade base types: GGG exposes the
+        // parent skill. Search the parent; the printed transfigured name stays
+        // on the item card.
+        const parent = String(item.baseType).replace(/\s+of\s+.*$/i, '').trim();
+        const parentMapped = catalog.gemBaseTypes?.get(parent.toLowerCase());
+        if (parentMapped) gemBaseType = parentMapped;
+      }
     }
   } catch {
     /* fall back to the printed name */

@@ -527,23 +527,22 @@ class MatrixEngine {
     };
   }
 
-  searchBases(query, limit = 18) {
+  searchBases(query, limit = 30) {
     const text = String(query || '').trim().toLowerCase();
     if (text.length < 2) return [];
-    const gameFilter =
-      this.game === 'poe2'
-        ? `AND c.name NOT IN ('Skill Gem','Skill Gems','Support Gem','Support Gems','Meta Gem','Meta Gems','Meta Skill Gem','Active Skill Gem','Support Skill Gem','Currency','Stackable Currency','Divination Card','Divination Cards','Quest Items','Hidden Items','Atlas Upgrade Items')`
-        : `AND c.name NOT IN ('Currency','Stackable Currency','Divination Card','Divination Cards','Quest Items','Hidden Items','Skill Gems','Support Gems','Active Skill Gems','Support Skill Gems')`;
+    // Manual/lab search must reach every real base type: gems, currency, maps,
+    // fragments and equipment. Only non-obtainable bookkeeping classes are hidden.
+    const hiddenFilter = `AND c.name NOT IN ('Hidden Items','Quest Items','Atlas Upgrade Items')`;
     return this.db
       .prepare(
         `SELECT b.id, b.name, c.name AS class_name
          FROM item_bases b LEFT JOIN item_classes c ON c.id = b.class_id
-         WHERE lower(b.name) LIKE ? ${gameFilter}
+         WHERE lower(b.name) LIKE ? ${hiddenFilter}
          ORDER BY CASE WHEN lower(b.name) = ? THEN 0 WHEN lower(b.name) LIKE ? THEN 1 ELSE 2 END,
                   b.name
          LIMIT ?`
       )
-      .all(`%${text}%`, text, `${text}%`, Math.max(1, Math.min(30, Number(limit) || 18)))
+      .all(`%${text}%`, text, `${text}%`, Math.max(1, Math.min(60, Number(limit) || 30)))
       .map((row) => ({ id: row.id, name: row.name, class: row.class_name }));
   }
 

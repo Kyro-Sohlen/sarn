@@ -85,6 +85,9 @@ whether a newer version exists, downloads it in the background, and offers
 - Unique cards show the **Kingsmarch disenchant (Thaumaturgic Dust)** estimate using the
   PoEDB value table and formula. Item level 84 is assumed when the tooltip does not print one;
   the card says so.
+- **Manual fallback** when nothing is copied: one compact search for uniques,
+  equipment bases, gems and currency, growing with its content. Transfigured gem
+  names can be entered directly. Maps/tablets still use their dedicated path.
 - **Cluster jewels** use `enchant.stat_3086156145` for passives, the exact option ID for the
   small-passive grant, `explicit.stat_*` for each notable, and `iLvl >= 84` for 12/6/3-passive
   effect bases. Cluster passives are exact: Large 8 = 8..8, 9 = 9..9, 12 = 12..12;

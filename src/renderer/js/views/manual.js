@@ -123,6 +123,10 @@ export function manualItemText(ctx) {
     : manual.mods.filter((mod) => mod.implicit);
   const explicit = manual.mods.filter((mod) => !mod.implicit);
   const rarity = String(meta.rarity || 'rare').toLowerCase();
+  const isGem = /gem/i.test(meta.class || '');
+  const isCurrency = /currency|divination|fragment|card|oil|essence|fossil|resonator|delirium|omen|rune|soulcore|idol|augment|artifact|incubator|heist/i.test(
+    meta.class || ''
+  );
   const nameLine =
     meta.name ||
     (rarity === 'rare' ? 'Sarn Rare' : rarity === 'magic' ? 'Sarn Magic' : '');
@@ -135,6 +139,12 @@ export function manualItemText(ctx) {
   ];
   const props = manual.props || {};
   const propertyLines = [];
+  if (isGem) {
+    propertyLines.push(`Level: ${Math.max(1, Math.round(Number(manual.gemLevel) || 1))}`);
+    if (Number(manual.quality) > 0) {
+      propertyLines.push(`Quality: +${Math.round(Number(manual.quality))}%`);
+    }
+  }
   if (Number.isFinite(Number(props.armour)) && Number(props.armour) > 0) {
     propertyLines.push(`Armour: ${Math.round(Number(props.armour))}`);
   }
@@ -167,14 +177,17 @@ export function manualItemText(ctx) {
     propertyLines.push(`Critical Strike Chance: ${Number(props.crit)}%`);
   }
   if (propertyLines.length) lines.push(...propertyLines, '--------');
-  lines.push(`Item Level: ${Math.max(1, Math.round(Number(manual.ilvl) || 85))}`);
-  if (Number(manual.quality) > 0) lines.push(`Quality: +${Math.round(Number(manual.quality))}%`);
+  if (!isGem && !isCurrency) {
+    lines.push(`Item Level: ${Math.max(1, Math.round(Number(manual.ilvl) || 85))}`);
+    if (Number(manual.quality) > 0) lines.push(`Quality: +${Math.round(Number(manual.quality))}%`);
+  }
+  if (isGem && manual.gemTransfigured) lines.push('Transfigured');
   if (meta.unidentified) lines.push('Unidentified');
-  if (implicit.length) {
+  if (!isGem && !isCurrency && implicit.length) {
     lines.push('--------', '{ Implicit Modifier }');
     for (const mod of implicit) if (String(mod.text || '').trim()) lines.push(mod.text.trim());
   }
-  if (explicit.length) {
+  if (!isGem && !isCurrency && explicit.length) {
     lines.push('--------', rarity === 'unique' ? '{ Unique Modifier }' : '{ Explicit Modifier }');
     for (const mod of explicit) if (String(mod.text || '').trim()) lines.push(mod.text.trim());
   }
@@ -206,38 +219,69 @@ function propertyFieldsHtml(manual) {
     </div>`;
 }
 
+function manualKind(item) {
+  if (item.kind === 'unique') return 'unique';
+  const cls = String(item.class || '');
+  if (/gem/i.test(cls)) return 'gem';
+  if (/currency|divination|fragment|card|oil|essence|fossil|resonator|delirium|omen|rune|soulcore|idol|augment|artifact|incubator|heist|map/i.test(cls)) {
+    return /map/i.test(cls) ? 'map' : 'currency';
+  }
+  return 'base';
+}
+
 function searchHtml(manual) {
+  const query = String(manual.query || '').trim();
   const results = (manual.results || [])
     .slice(0, 20)
     .map((item) => {
-      const unique = item.kind === 'unique';
-      return unique
-        ? `<button class="manual-result manual-result-unique" data-manual-pick="${item.id}">
-            <strong>${esc(item.name)}</strong>
-            <span>${esc(item.base || '')}${item.class ? ` · ${esc(item.class)}` : ''}</span>
-          </button>`
-        : `<button class="manual-result" data-manual-base="${item.id}">
-            <strong>${esc(item.name)}</strong>
-            <span>${esc(item.class || '')}</span>
-          </button>`;
+      const kind = manualKind(item);
+      const button =
+        kind === 'unique'
+          ? `data-manual-pick="${item.id}"`
+          : kind === 'gem'
+            ? `data-manual-gem="${esc(item.name)}" data-manual-gem-class="${esc(item.class || 'Skill Gems')}"`
+            : kind === 'currency' || kind === 'map'
+              ? `data-manual-currency="${esc(item.name)}" data-manual-currency-class="${esc(item.class || '')}"`
+              : `data-manual-base="${item.id}"`;
+      const cls =
+        kind === 'unique'
+          ? 'manual-result-unique'
+          : kind === 'gem'
+            ? 'manual-result-gem'
+            : kind === 'currency'
+              ? 'manual-result-currency'
+              : '';
+      return `<button class="manual-result ${cls}" ${button}>
+        <strong>${esc(item.name)}</strong>
+        <span>${
+          kind === 'unique'
+            ? `${esc(item.base || '')}${item.class ? ` · ${esc(item.class)}` : ''}`
+            : `${esc(item.class || '')}${kind === 'gem' ? ' · gem' : ''}${kind === 'map' ? ' · map' : ''}`
+        }</span>
+      </button>`;
     })
     .join('');
+  const freeGem =
+    query.length >= 2
+      ? `<button class="manual-result manual-result-free" data-manual-free-gem="${esc(query)}">
+           <strong>Use “${esc(query)}” as a gem</strong>
+           <span>Any gem, including transfigured</span>
+         </button>`
+      : '';
   return `<div class="manual-search-card">
-    <label class="manual-label" for="manual-query">Unique or base</label>
+    <label class="manual-label" for="manual-query">Search any item</label>
     <div class="manual-search-line">
-      <input class="input manual-input" id="manual-query" data-manual-query placeholder="Twyzel, Cloak of Flame, Opal Wand, …" value="${esc(manual.query || '')}" autocomplete="off" />
+      <input class="input manual-input" id="manual-query" data-manual-query placeholder="Unique, base, gem, currency, transfigured…" value="${esc(manual.query || '')}" autocomplete="off" />
       <button class="btn" data-manual-search>Search</button>
     </div>
     ${manual.searching ? '<p class="muted small">Searching…</p>' : ''}
     ${
-      !manual.searching &&
-      String(manual.query || '').trim().length >= 2 &&
-      !results
-        ? `<p class="muted small">No matching uniques or bases.</p>`
+      !manual.searching && query.length >= 2 && !results && !freeGem
+        ? `<p class="muted small">No matching items.</p>`
         : ''
     }
     ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
-    ${results ? `<div class="manual-results">${results}</div>` : ''}
+    ${results || freeGem ? `<div class="manual-results">${results}${freeGem}</div>` : ''}
   </div>`;
 }
 
@@ -388,6 +432,10 @@ export function manualHtml(ctx) {
   const subtitle = unique
     ? `${classLabel(unique.class)} · ${variant.base}`
     : `${classLabel(item.class)} · ${item.base}${item.rarity ? ` · ${item.rarity}` : ''}`;
+  const isGem = /gem/i.test(item.class || '');
+  const isCurrency = /currency|divination|fragment|card|oil|essence|fossil|resonator|delirium|omen|rune|soulcore|idol|augment|artifact|incubator|heist/i.test(
+    item.class || ''
+  );
 
   return `<div class="manual">${header}
     <div class="manual-scroll">
@@ -397,27 +445,43 @@ export function manualHtml(ctx) {
       </div>
       <div class="manual-fields ${unique ? '' : 'is-generic'}">
         ${variantField}
-        <label class="manual-field">Item level
-          <input class="input manual-number" type="number" min="1" max="100" data-manual-ilvl value="${esc(
-            manual.ilvl
-          )}" />
-        </label>
+        ${
+          isGem
+            ? `<label class="manual-field">Gem level
+                 <input class="input manual-number" type="number" min="1" max="40" data-manual-gem-level value="${esc(manual.gemLevel || 1)}" />
+               </label>`
+            : `<label class="manual-field">Item level
+                 <input class="input manual-number" type="number" min="1" max="100" data-manual-ilvl value="${esc(manual.ilvl)}" />
+               </label>`
+        }
         <label class="manual-field">Quality
           <input class="input manual-number" type="number" min="0" max="100" data-manual-quality value="${esc(
             manual.quality
           )}" />
         </label>
       </div>
-      ${propertyFieldsHtml(manual)}
-      <p class="manual-section-title">Modifiers</p>
-      <div class="manual-mods">${modsHtml(manual)}</div>
-      <button class="btn btn-ghost manual-add-mod" data-manual-add-mod>${
-        manual.addingMod ? 'Cancel modifier picker' : '+ Add modifier'
-      }</button>
-      ${modPickerHtml(manual)}
-      <p class="manual-section-title">Corruption</p>
-      <div class="manual-mods">${corruptionHtml(manual)}</div>
-      <p class="manual-hint">Values start at the middle of each roll range. Edit a line directly, or add the missing line from the item card.</p>
+      ${isGem || isCurrency ? '' : propertyFieldsHtml(manual)}
+      ${
+        isGem || isCurrency
+          ? ''
+          : `<p class="manual-section-title">Modifiers</p>
+             <div class="manual-mods">${modsHtml(manual)}</div>
+             <button class="btn btn-ghost manual-add-mod" data-manual-add-mod>${
+               manual.addingMod ? 'Cancel modifier picker' : '+ Add modifier'
+             }</button>
+             ${modPickerHtml(manual)}`
+      }
+      ${
+        isCurrency
+          ? ''
+          : `<p class="manual-section-title">Corruption</p>
+             <div class="manual-mods">${corruptionHtml(manual)}</div>`
+      }
+      ${
+        isGem || isCurrency
+          ? ''
+          : '<p class="manual-hint">Values start at the middle of each roll range. Edit a line directly, or add the missing line from the item card.</p>'
+      }
       ${manual.error ? `<p class="manual-error">${esc(manual.error)}</p>` : ''}
       <div class="manual-actions">
         <button class="btn" data-manual-use>Add item</button>
@@ -523,6 +587,9 @@ export function bindManual(root, ctx) {
   on('[data-manual-ilvl]', 'input', (event) => {
     manual.ilvl = event.target.value;
   });
+  on('[data-manual-gem-level]', 'input', (event) => {
+    manual.gemLevel = event.target.value;
+  });
   on('[data-manual-quality]', 'input', (event) => {
     manual.quality = event.target.value;
   });
@@ -540,6 +607,19 @@ export function bindManual(root, ctx) {
   });
   root.querySelectorAll('[data-manual-base]').forEach((button) => {
     button.addEventListener('click', () => ctx.manualPickBase(Number(button.dataset.manualBase)));
+  });
+  root.querySelectorAll('[data-manual-gem]').forEach((button) => {
+    button.addEventListener('click', () =>
+      ctx.manualPickGem(button.dataset.manualGem, button.dataset.manualGemClass)
+    );
+  });
+  root.querySelectorAll('[data-manual-currency]').forEach((button) => {
+    button.addEventListener('click', () =>
+      ctx.manualPickCurrency(button.dataset.manualCurrency, button.dataset.manualCurrencyClass)
+    );
+  });
+  root.querySelectorAll('[data-manual-free-gem]').forEach((button) => {
+    button.addEventListener('click', () => ctx.manualPickFreeGem(button.dataset.manualFreeGem));
   });
   root.querySelectorAll('[data-manual-mod]').forEach((input) => {
     input.addEventListener('input', () => {

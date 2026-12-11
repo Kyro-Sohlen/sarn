@@ -55,6 +55,9 @@ const ctx = {
   manualSetMode,
   manualPick,
   manualPickBase,
+  manualPickGem,
+  manualPickCurrency,
+  manualPickFreeGem,
   manualSetVariant,
   manualCorruptionSearch,
   manualAddCorruption,
@@ -79,6 +82,7 @@ function newManual() {
     variantId: null,
     ilvl: 85,
     quality: 0,
+    gemLevel: 1,
     props: {
       armour: '',
       evasion: '',
@@ -434,6 +438,49 @@ function manualPickBase(id) {
   ctx.manual.optionsIndex = null;
   ctx.manual.error = '';
   draw();
+}
+
+function startSimpleManualItem(item, extra = {}) {
+  ctx.manual.unique = null;
+  ctx.manual.item = {
+    name: '',
+    base: item.name,
+    class: item.class || '',
+    rarity: extra.rarity || 'rare',
+    corrupted: false,
+    unidentified: false
+  };
+  ctx.manual.variantId = null;
+  ctx.manual.ilvl = 85;
+  ctx.manual.quality = 0;
+  ctx.manual.gemLevel = extra.gemLevel || 1;
+  ctx.manual.gemTransfigured = Boolean(extra.gemTransfigured);
+  ctx.manual.props = {};
+  ctx.manual.mods = [];
+  ctx.manual.corruptions = [];
+  ctx.manual.addingCorruption = false;
+  ctx.manual.addingMod = false;
+  ctx.manual.modResults = [];
+  ctx.manual.optionsIndex = null;
+  ctx.manual.error = '';
+  draw();
+}
+
+function manualPickGem(name, className = 'Skill Gems') {
+  if (!ctx.manual || !name) return;
+  startSimpleManualItem(
+    { name, class: className },
+    { rarity: 'gem', gemLevel: 1, gemTransfigured: /\bof\b/i.test(name) }
+  );
+}
+
+function manualPickFreeGem(name) {
+  manualPickGem(String(name || '').trim(), 'Skill Gems');
+}
+
+function manualPickCurrency(name, className = 'Stackable Currency') {
+  if (!ctx.manual || !name) return;
+  startSimpleManualItem({ name, class: className }, { rarity: 'currency' });
 }
 
 async function manualModSearch() {

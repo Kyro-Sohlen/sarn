@@ -35,6 +35,18 @@ This is internal; public release notes stay player-facing.
 - unidentified items by base and `identified: false`
 - artefact/currency items with a GGG exchange id
 
+## Manual search
+
+- one search field across uniques, equipment bases, gems, currency and other
+  obtainable base classes
+- unique results are highlighted in the unique colour
+- gems use gem level and quality; support/meta gem class is preserved
+- transfigured gems without a local row can be entered by name through the
+  free-text gem fallback
+- currency items route through the official exchange
+- maps/tablets still need their dedicated tier/property builder and are not yet
+  complete in the manual search
+
 ## Not yet supported
 
 - PoE2 maps and tablets as price checks
