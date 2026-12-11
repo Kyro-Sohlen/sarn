@@ -372,7 +372,8 @@ class MatrixEngine {
                          WHERE v.unique_id = u.id AND lower(v.label) = 'current') AS has_current
            FROM unique_items u
            LEFT JOIN item_bases b ON b.id = u.base_id
-           LEFT JOIN item_classes c ON c.id = b.class_id`
+           LEFT JOIN item_classes c ON c.id = b.class_id
+           WHERE lower(u.name) <> 'incomplete'`
         )
         .all()
         .map((row) => ({

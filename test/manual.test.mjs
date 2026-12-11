@@ -149,3 +149,10 @@ test('manual corrupted implicits are searchable and produce valid item text', ()
   assert.equal(parsed.item.mods[0].type, 'implicit');
   assert.match(parsed.item.mods[0].text, /Lightning Damage/);
 });
+
+
+test('PoE2 manual search hides placeholder uniques', () => {
+  const engine = getEngine('poe2');
+  const results = engine.searchUniques('dagger');
+  assert.equal(results.some((item) => /^incomplete$/i.test(item.name)), false);
+});
