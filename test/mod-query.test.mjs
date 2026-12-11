@@ -270,10 +270,11 @@ test('PoE1 socket counts do not imply corruption', () => {
 });
 
 
-test('influence stat ids map to their domain labels', () => {
+test('influence stat ids are only labelled when exclusive', () => {
   const labels = getEngine('poe1').influenceStatLabels();
-  assert.equal(labels.get('implicit.stat_3342989455'), 'eater');
-  assert.equal(labels.get('implicit.stat_1880071428'), 'searing');
+  assert.equal(labels.get('implicit.stat_3342989455'), undefined);
+  assert.equal(labels.get('implicit.stat_1880071428'), undefined);
+  assert.ok(labels.size > 0);
 });
 
 
@@ -295,4 +296,13 @@ test('Foulborn uniques query the real name and mutated flag', () => {
   assert.equal(foulborn.filters.misc_filters.filters.foulborn_item, undefined);
   const normal = buildQuery({ ...base, name: "Great Old One's Ward", tradeName: undefined, variant: null }, [], { game: 'poe1' }).query;
   assert.equal(normal.filters.misc_filters, undefined);
+});
+
+
+test('influence listing labels only use exclusive stat ids', () => {
+  const labels = getEngine('poe1').influenceStatLabels();
+  // Shared by base/unique and influence domains, so it must not be labelled.
+  assert.equal(labels.get('implicit.stat_3342989455'), undefined);
+  assert.equal(labels.get('implicit.stat_1880071428'), undefined);
+  assert.ok(labels.size > 0);
 });

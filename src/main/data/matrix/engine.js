@@ -595,23 +595,32 @@ class MatrixEngine {
       influence_hunter: 'hunter',
       influence_warlord: 'warlord'
     };
-    const map = new Map();
+    // A stat id can belong to several domains. Only label it as an influence
+    // when every domain row for that id is the same influence; otherwise a
+    // unique/base stat that happens to share the id would be mislabelled.
+    const domainsByStat = new Map();
     try {
       const rows = this.db
         .prepare(
           `SELECT mts.stat_id, md.code
            FROM modifier_trade_stats mts
            JOIN modifiers m ON m.id = mts.modifier_id
-           JOIN modifier_domains md ON md.id = m.domain_id
-           WHERE md.code LIKE 'eldritch_%' OR md.code LIKE 'influence_%'`
+           JOIN modifier_domains md ON md.id = m.domain_id`
         )
         .all();
       for (const row of rows) {
-        const label = labels[row.code];
-        if (label && !map.has(row.stat_id)) map.set(row.stat_id, label);
+        const set = domainsByStat.get(row.stat_id) || new Set();
+        set.add(row.code);
+        domainsByStat.set(row.stat_id, set);
       }
     } catch {
-      /* older database without the domain rows */
+      /* older database */
+    }
+    const map = new Map();
+    for (const [statId, codes] of domainsByStat) {
+      if (codes.size !== 1) continue;
+      const label = labels[[...codes][0]];
+      if (label) map.set(statId, label);
     }
     this.influenceLabelRows = map;
     return map;

@@ -926,7 +926,7 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem, influe
       const hash = typeof line === 'object' ? String(line?.hash || '') : '';
       const statId = hash.replace(/^stat\./, '');
       const influenceLabel =
-        influenceLabels && statId
+        type === 'implicit' && influenceLabels && statId
           ? influenceLabels.get(statId) || influenceLabels.get(hash) || null
           : null;
       const text = cleanTradeModText(rawText);
