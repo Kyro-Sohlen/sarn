@@ -60,6 +60,32 @@ function deltaClass(delta) {
   return delta > 0 ? 'up' : 'down';
 }
 
+const MOD_COLORS = {
+  explicit: '#8888ff',
+  implicit: '#8888ff',
+  unique: '#8888ff',
+  rune: '#b0d8e8',
+  corrupted: '#b0d8e8',
+  crafted: '#b4b4ff',
+  enchant: '#b4b4ff',
+  fractured: '#a29162',
+  desecrated: '#c58be0',
+  sanctified: '#e5c07b',
+  searing: '#e06a3a',
+  eater: '#5fd3c4',
+  shaper: '#7aa7ff',
+  elder: '#b18cff',
+  crusader: '#e0c26a',
+  redeemer: '#7fd9e8',
+  hunter: '#8fbf6a',
+  warlord: '#e05a5a',
+  synthesised: '#8ab4ff',
+  foulborn: '#c81080',
+  soulcore: '#b0d8e8',
+  augment: '#b0d8e8',
+  perfect: '#e5c07b'
+};
+
 function modRowsHtml(listing) {
   if (!listing.mods.length) return `<p class="muted small">No mod lines returned.</p>`;
   return `<div class="mod-list">${listing.mods
@@ -76,8 +102,9 @@ function modRowsHtml(listing) {
         : rawLabel === 'prefix' || rawLabel === 'suffix' || rawLabel === 'explicit' || rawLabel === 'implicit'
           ? 'explicit'
           : rawLabel || (mod.type === 'explicit' || mod.type === 'implicit' ? 'explicit' : '');
+      const color = MOD_COLORS[colorLabel] || 'var(--text)';
       return `<div class="mod-row mod-${esc(mod.type)}">
-        <span class="mod-text mod-color-${esc(colorLabel)}">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
+        <span class="mod-text mod-color-${esc(colorLabel)}" style="color:${color}">${tagAtEnd ? '' : tag}${esc(mod.text)}${tagAtEnd ? tag : ''}</span>
         ${delta}
       </div>`;
     })
@@ -146,7 +173,7 @@ function listingHtml(listing, openSet) {
             : ''
         }
         ${modRowsHtml(listing)}
-        ${corruptedChip && !isOpen ? '' : ''}
+        ${listing.corrupted ? '<div class="listing-corrupted">Corrupted</div>' : ''}
       </div>
     </article>`;
 }

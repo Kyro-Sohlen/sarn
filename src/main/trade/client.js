@@ -929,6 +929,12 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem, influe
         type === 'implicit' && influenceLabels && statId
           ? influenceLabels.get(statId) || influenceLabels.get(hash) || null
           : null;
+      const rawFlags = typeof line === 'object' && line?.flags ? line.flags : {};
+      const variantLabel = rawFlags.mutated
+        ? 'foulborn'
+        : rawFlags.vestigial
+          ? 'vestigial'
+          : null;
       const text = cleanTradeModText(rawText);
       if (!text) continue;
       const numbers = [...text.matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
@@ -945,7 +951,8 @@ function compareMods(listingItem, userModsByText = new Map(), parsedItem, influe
         label:
           type === 'enchant' && (parsedItem?.corrupted || listingItem.corrupted)
             ? 'corrupted'
-            : influenceLabel ||
+            : variantLabel ||
+              influenceLabel ||
               labels.get(normalizeText(text)) ||
               type,
         text,
