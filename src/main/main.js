@@ -287,6 +287,36 @@ function pointInWindow(win, event, pad = 0) {
 }
 
 let lensHideTimer = null;
+let gameBlurTimer = null;
+
+function sarnWindowFocused() {
+  return [companionWindow, tasksWindow, priceWindow, noteWindow, regexPaletteWindow].some(
+    (win) => win && !win.isDestroyed() && win.isFocused()
+  );
+}
+
+function clearGameBlurTimer() {
+  if (!gameBlurTimer) return;
+  clearTimeout(gameBlurTimer);
+  gameBlurTimer = null;
+}
+
+function hideSurfacesForGameBlur() {
+  if (gameRunning && !gameFocused && !sarnWindowFocused()) {
+    for (const win of [companionWindow, tasksWindow, priceWindow, noteWindow, regexPaletteWindow]) {
+      if (win && !win.isDestroyed() && win.isVisible()) win.hide();
+    }
+    hideLensNow();
+  }
+}
+
+function scheduleGameBlurHide() {
+  clearGameBlurTimer();
+  gameBlurTimer = setTimeout(() => {
+    gameBlurTimer = null;
+    hideSurfacesForGameBlur();
+  }, 350);
+}
 
 function hideLensNow() {
   if (lensHideTimer) {
@@ -335,7 +365,7 @@ function resumeAfterCapture() {
     win.showInactive();
     if (name !== 'note') win.setAlwaysOnTop(true, 'screen-saver');
   }
-  if (previous.icon || gameRunning) revealLens();
+  if (previous.icon || gameFocused || overlayVisible()) revealLens();
 }
 
 /**
@@ -351,7 +381,7 @@ function keepLensOnTop() {
 
 function revealLens() {
   if (captureSuspended) return;
-  if (!gameRunning && !overlayVisible()) return;
+  if ((!gameRunning || !gameFocused) && !overlayVisible()) return;
   if (!iconWindow || iconWindow.isDestroyed()) return;
   if (lensHideTimer) {
     clearTimeout(lensHideTimer);
@@ -381,14 +411,14 @@ function syncLensVisibility({ delayHide = 0 } = {}) {
     clearTimeout(lensHideTimer);
     lensHideTimer = null;
   }
-  if (gameRunning || overlayVisible()) {
+  if ((gameRunning && gameFocused) || overlayVisible()) {
     revealLens();
     return;
   }
   if (delayHide > 0) {
     lensHideTimer = setTimeout(() => {
       lensHideTimer = null;
-      if (!gameRunning && !overlayVisible()) hideLensNow();
+      if ((!gameRunning || !gameFocused) && !overlayVisible()) hideLensNow();
     }, delayHide);
   } else {
     hideLensNow();
@@ -779,7 +809,8 @@ function openRegexPalette() {
   const win = ensureRegexPalette();
   const stored = settingsStore.get().regexPalette || {};
   if (!Number.isFinite(stored.x) || !Number.isFinite(stored.y)) positionNearCursor(win, 14);
-  win.showInactive();
+  win.show();
+  win.focus();
   win.webContents.send('sarn:regex:refresh');
   writeHotkeyDebug({ event: 'regex-palette' });
 }
@@ -789,10 +820,10 @@ async function pasteRegex(id) {
   if (!entry) return { ok: false, reason: 'not-found' };
   const written = clipboard.writeText(entry.body);
   if (written && typeof written.then === 'function') await written;
-  // The palette is non-activating, so the game keeps foreground. Do NOT call
-  // focusGame here: it drops the game's internal search-field focus. Ctrl+F
-  // focuses the game's search field, then Ctrl+V inserts the saved regex.
-  await new Promise((resolve) => setTimeout(resolve, 55));
+  // Clicking the palette made it focused. Return to the game, then explicitly
+  // focus its search field before pasting.
+  await focusGame(settingsStore.get().gameProfile).catch(() => {});
+  await new Promise((resolve) => setTimeout(resolve, 70));
   sendCtrlF();
   await new Promise((resolve) => setTimeout(resolve, 55));
   const sent = sendCtrlV();
@@ -1165,6 +1196,12 @@ async function start() {
       }
       if (captureSuspended) resumeAfterCapture();
       updateTray(status, { onOpen: showCompanion, onExit: () => app.quit() });
+
+      if (gameRunning && !gameFocused) {
+        scheduleGameBlurHide();
+      } else {
+        clearGameBlurTimer();
+      }
 
       if (!gameRunning) {
         // When the game exits entirely, clear the panel surfaces and the lens.
