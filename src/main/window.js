@@ -421,31 +421,28 @@ function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange =
 }
 
 /**
- * Show a window as one visual step. Setting opacity before show prevents the
- * native white first frame; the frame becomes visible after layout/paint.
+ * Show a window as one direct visual step. No opacity animation: the content is
+ * already loaded, so invalidate first and let Windows show the real frame.
  */
-function revealWindow(win, { focus = false, delay = 40 } = {}) {
+function revealWindow(win, { focus = false } = {}) {
   if (!win || win.isDestroyed()) return;
   const wasVisible = win.isVisible();
   if (!wasVisible) {
-    try {
-      win.setOpacity(0);
-    } catch {
-      /* not fatal */
-    }
-    if (focus) win.show();
-    else win.showInactive();
-  } else if (focus) {
-    win.focus();
-  }
-  setTimeout(() => {
-    if (win.isDestroyed()) return;
     try {
       win.setOpacity(1);
     } catch {
       /* not fatal */
     }
-  }, Math.max(0, delay));
+    if (focus) win.show();
+    else win.showInactive();
+    try {
+      win.webContents.invalidate();
+    } catch {
+      /* not fatal */
+    }
+  } else if (focus) {
+    win.focus();
+  }
 }
 
 /** Put the popup beside the cursor, flipped if it would leave the screen. */
