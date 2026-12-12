@@ -466,6 +466,9 @@ function showCompanion() {
 /** Show the lens if something hid it; never destroys the only way back in. */
 function hideCompanion({ refocusGame = true } = {}) {
   if (!companionWindow || companionWindow.isDestroyed()) return;
+  // The game-focus watcher may have queued a hide when the companion took focus.
+  // That timer must not fire after we deliberately close the panel.
+  clearGameBlurTimer();
   companionWindow.hide();
   // Pinned mode: closing the full panel hands over to the mini task panel.
   if (tasksPinned) showTasks();
@@ -571,6 +574,7 @@ function showTasks() {
 
 function hideTasks() {
   if (tasksWindow && !tasksWindow.isDestroyed()) tasksWindow.hide();
+  clearGameBlurTimer();
   syncLensVisibility({ delayHide: 260 });
 }
 
@@ -794,6 +798,7 @@ async function openSnipCheck() {
 
 function closePrice() {
   if (!priceWindow || priceWindow.isDestroyed()) return;
+  clearGameBlurTimer();
   priceWindow.hide();
   syncLensVisibility({ delayHide: 260 });
 }
@@ -817,6 +822,7 @@ function ensureRegexPalette() {
 
 function closeRegexPalette() {
   if (!regexPaletteWindow || regexPaletteWindow.isDestroyed()) return;
+  clearGameBlurTimer();
   regexPaletteWindow.hide();
   syncLensVisibility({ delayHide: 220 });
 }
