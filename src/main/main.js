@@ -57,6 +57,7 @@ const {
   positionNearCursor,
   fitPriceWindow,
   placeOnDisplay,
+  revealWindow,
   ICON_SIZE
 } = require('./window');
 const { registerIpc } = require('./ipc');
@@ -257,10 +258,10 @@ function setClickThrough(value, { focus = true } = {}) {
 function presentCompanion() {
   if (!companionWindow || companionWindow.isDestroyed()) return;
   if (!companionWindow.isVisible()) {
-    companionWindow.showInactive();
+    revealWindow(companionWindow, { focus: false });
     if (!companionWindow.isVisible()) {
       companionWindow.setFocusable(false);
-      companionWindow.show();
+      revealWindow(companionWindow, { focus: false });
       companionWindow.setFocusable(true);
     }
   }
@@ -362,7 +363,7 @@ function resumeAfterCapture() {
   ];
   for (const [name, win] of restore) {
     if (!previous[name] || !win || win.isDestroyed()) continue;
-    win.showInactive();
+    revealWindow(win, { focus: false });
     if (name !== 'note') win.setAlwaysOnTop(true, 'screen-saver');
   }
   if (previous.icon || gameFocused || overlayVisible()) revealLens();
@@ -504,8 +505,7 @@ function openNoteWindow(payload = {}) {
   if (noteWindow && !noteWindow.isDestroyed()) {
     if (noteWindow.isMinimized()) noteWindow.restore();
     noteWindow.webContents.send('sarn:note:data', note);
-    noteWindow.show();
-    noteWindow.focus();
+    revealWindow(noteWindow, { focus: true });
     return noteWindow;
   }
 
@@ -530,8 +530,7 @@ function openNoteWindow(payload = {}) {
   });
   noteWindow.once('ready-to-show', () => {
     if (!noteWindow || noteWindow.isDestroyed()) return;
-    noteWindow.show();
-    noteWindow.focus();
+    revealWindow(noteWindow, { focus: true });
   });
   noteWindow.webContents.once('did-finish-load', () => {
     if (noteWindow && !noteWindow.isDestroyed()) noteWindow.webContents.send('sarn:note:data', note);
@@ -568,7 +567,7 @@ function pushTasksState() {
 function showTasks() {
   const panel = ensureTasksWindow();
   pushTasksState();
-  panel.showInactive();
+  revealWindow(panel, { focus: false });
   revealLens();
 }
 
@@ -762,8 +761,7 @@ async function openPriceCheck(options = {}) {
   if (win.isVisible()) win.hide();
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
-  win.show();
-  win.focus();
+  revealWindow(win, { focus: true });
   revealLens();
   // Do not call moveTop() here: on Windows it can activate the popup and take focus
   // from the game, which makes a second Alt+D fail to copy. alwaysOnTop already
@@ -836,8 +834,7 @@ function openRegexPalette() {
   const win = ensureRegexPalette();
   const stored = settingsStore.get().regexPalette || {};
   if (!Number.isFinite(stored.x) || !Number.isFinite(stored.y)) positionNearCursor(win, 14);
-  win.show();
-  win.focus();
+  revealWindow(win, { focus: true });
   win.webContents.send('sarn:regex:refresh');
   writeHotkeyDebug({ event: 'regex-palette' });
 }

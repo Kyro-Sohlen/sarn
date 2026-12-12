@@ -420,6 +420,34 @@ function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange =
   return win;
 }
 
+/**
+ * Show a window as one visual step. Setting opacity before show prevents the
+ * native white first frame; the frame becomes visible after layout/paint.
+ */
+function revealWindow(win, { focus = false, delay = 40 } = {}) {
+  if (!win || win.isDestroyed()) return;
+  const wasVisible = win.isVisible();
+  if (!wasVisible) {
+    try {
+      win.setOpacity(0);
+    } catch {
+      /* not fatal */
+    }
+    if (focus) win.show();
+    else win.showInactive();
+  } else if (focus) {
+    win.focus();
+  }
+  setTimeout(() => {
+    if (win.isDestroyed()) return;
+    try {
+      win.setOpacity(1);
+    } catch {
+      /* not fatal */
+    }
+  }, Math.max(0, delay));
+}
+
 /** Put the popup beside the cursor, flipped if it would leave the screen. */
 function positionNearCursor(win, margin = 24) {
   const point = screen.getCursorScreenPoint();
@@ -475,6 +503,7 @@ module.exports = {
   positionNearCursor,
   fitPriceWindow,
   placeOnDisplay,
+  revealWindow,
   COMPANION,
   PRICE,
   ICON_SIZE
