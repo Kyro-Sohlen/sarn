@@ -18,7 +18,7 @@ const path = require('node:path');
 const COMPANION = { width: 420, height: 780, minWidth: 360, minHeight: 460 };
 const ICON_SIZE = 56;
 const PRICE = { width: 460, height: 840, minHeight: 560 };
-const REGEX_PALETTE = { width: 300, height: 390 };
+const REGEX_PALETTE = { width: 300, height: 390, minWidth: 210, minHeight: 150 };
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -379,24 +379,28 @@ function createPriceWindow({ preloadPath, settings = {}, onBoundsChange = null }
 
 function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange = null }) {
   const stored = settings.regexPalette || {};
+  const width = clamp(Math.round(stored.width || REGEX_PALETTE.width), REGEX_PALETTE.minWidth, 1200);
+  const height = clamp(Math.round(stored.height || REGEX_PALETTE.height), REGEX_PALETTE.minHeight, 1200);
   const position =
     Number.isFinite(stored.x) && Number.isFinite(stored.y)
       ? placeOnDisplay({
           x: stored.x,
           y: stored.y,
-          width: REGEX_PALETTE.width,
-          height: REGEX_PALETTE.height
+          width,
+          height
         })
       : {};
   const win = new BrowserWindow({
-    width: REGEX_PALETTE.width,
-    height: REGEX_PALETTE.height,
+    width,
+    height,
     ...position,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
     hasShadow: true,
-    resizable: false,
+    resizable: true,
+    minWidth: REGEX_PALETTE.minWidth,
+    minHeight: REGEX_PALETTE.minHeight,
     minimizable: false,
     maximizable: false,
     fullscreenable: false,

@@ -31,7 +31,7 @@ const DEFAULTS = {
   tasks: { x: null, y: null },
   // Price popup, note editor and regex palette remember their last screen position.
   price: { x: null, y: null },
-  regexPalette: { x: null, y: null },
+  regexPalette: { x: null, y: null, width: 300, height: 390 },
   note: { x: null, y: null, width: 680, height: 620 },
   window: { width: 420, height: 780, x: null, y: null },
   // Where the always-visible lens button sits. Per-machine, per-user.
@@ -152,7 +152,7 @@ function sanitize(patch) {
 
   if (patch.regexPalette && typeof patch.regexPalette === 'object') {
     const regexPalette = {};
-    for (const key of ['x', 'y']) {
+    for (const key of ['x', 'y', 'width', 'height']) {
       const value = patch.regexPalette[key];
       if (typeof value === 'number' && Number.isFinite(value)) regexPalette[key] = Math.round(value);
     }
