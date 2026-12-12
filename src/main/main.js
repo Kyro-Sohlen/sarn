@@ -377,6 +377,17 @@ function keepLensOnTop() {
   if (!iconWindow || iconWindow.isDestroyed() || !iconWindow.isVisible()) return;
   iconWindow.setAlwaysOnTop(true, 'screen-saver');
   iconWindow.moveTop();
+  repaintLens();
+}
+
+/** Transparent always-on-top windows can lose their first frame after show/focus. */
+function repaintLens() {
+  if (!iconWindow || iconWindow.isDestroyed()) return;
+  try {
+    iconWindow.webContents.invalidate();
+  } catch {
+    /* not fatal */
+  }
 }
 
 function revealLens() {
@@ -388,6 +399,9 @@ function revealLens() {
     lensHideTimer = null;
   }
   if (!iconWindow.isVisible()) iconWindow.showInactive();
+  // Force a fresh frame after showInactive; Windows can otherwise present the
+  // transparent lens as an empty white circle until the next paint.
+  repaintLens();
   // The game's mouse capture can swallow Chromium's pointer events; the global
   // hook owns lens clicks, but the window itself must still accept hit testing.
   try {
@@ -1170,6 +1184,7 @@ async function start() {
     onBoundsChange: (position) => settingsStore.update({ icon: position })
   });
   watchRenderer(iconWindow, 'icon');
+  iconWindow.on('show', repaintLens);
   iconWindow.once('ready-to-show', () => {
     if (gameFocused) revealLens();
   });
