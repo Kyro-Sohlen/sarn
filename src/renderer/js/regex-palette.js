@@ -1,6 +1,7 @@
 'use strict';
 
 const list = document.getElementById('regex-list');
+const close = document.getElementById('regex-close');
 let loading = false;
 
 function esc(value) {
@@ -57,11 +58,6 @@ async function paste(button) {
   }
 }
 
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    window.sarn.regexHide();
-  }
-});
+close.addEventListener('click', () => window.sarn.regexHide());
 window.sarn.onRegexRefresh(load);
 load();

@@ -758,10 +758,6 @@ function ensureRegexPalette() {
   });
   watchRenderer(regexPaletteWindow, 'regex-palette');
   for (const event of ['move', 'focus', 'show']) regexPaletteWindow.on(event, keepLensOnTop);
-  regexPaletteWindow.on('blur', () => {
-    if (SMOKE) return;
-    closeRegexPalette();
-  });
   regexPaletteWindow.on('closed', () => {
     regexPaletteWindow = null;
   });
@@ -783,8 +779,7 @@ function openRegexPalette() {
   const win = ensureRegexPalette();
   const stored = settingsStore.get().regexPalette || {};
   if (!Number.isFinite(stored.x) || !Number.isFinite(stored.y)) positionNearCursor(win, 14);
-  win.show();
-  win.focus();
+  win.showInactive();
   win.webContents.send('sarn:regex:refresh');
   writeHotkeyDebug({ event: 'regex-palette' });
 }
@@ -794,9 +789,10 @@ async function pasteRegex(id) {
   if (!entry) return { ok: false, reason: 'not-found' };
   const written = clipboard.writeText(entry.body);
   if (written && typeof written.then === 'function') await written;
-  closeRegexPalette();
+  // The palette is non-activating, so the game's search field keeps focus.
+  // Repoint it anyway in case Windows changed foreground while the click landed.
   await focusGame(settingsStore.get().gameProfile).catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 45));
+  await new Promise((resolve) => setTimeout(resolve, 70));
   const sent = sendCtrlV();
   return { ok: sent, name: entry.name };
 }

@@ -406,6 +406,7 @@ function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange =
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
+    focusable: false,
     show: false,
     title: 'Sarn — Regex',
     webPreferences: webPreferences(preloadPath)

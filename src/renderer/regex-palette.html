@@ -11,6 +11,7 @@
     <style>
       :root {
         --text: #d7d3cb;
+        --muted: #8f8a80;
         --brass: #c8a860;
         --line: rgba(200, 168, 96, 0.34);
       }
@@ -23,6 +24,7 @@
         overflow: hidden;
       }
       .palette {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -35,6 +37,23 @@
         overflow-y: auto;
         -webkit-app-region: drag;
       }
+      .close {
+        position: absolute;
+        top: 3px;
+        right: 4px;
+        z-index: 4;
+        width: 15px;
+        height: 15px;
+        padding: 0;
+        border: 0;
+        border-radius: 3px;
+        background: transparent;
+        color: var(--muted);
+        font: 13px/1 "Segoe UI", system-ui, sans-serif;
+        cursor: pointer;
+        -webkit-app-region: no-drag;
+      }
+      .close:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
       .regex {
         flex: none;
         width: 100%;
@@ -62,6 +81,7 @@
   </head>
   <body>
     <main class="palette" id="regex-list"></main>
+    <button class="close" id="regex-close" title="Close" aria-label="Close">×</button>
     <script type="module" src="./js/regex-palette.js"></script>
   </body>
 </html>

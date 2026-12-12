@@ -141,7 +141,10 @@ function sendCtrlC(method = 0) {
 function sendCtrlV() {
   if (!ensureStarted()) return false;
   const { uIOhook, UiohookKey } = hook();
-  uIOhook.keyTap(UiohookKey.V, [UiohookKey.Ctrl]);
+  uIOhook.keyToggle(UiohookKey.Ctrl, 'down');
+  setTimeout(() => uIOhook.keyToggle(UiohookKey.V, 'down'), 30);
+  setTimeout(() => uIOhook.keyToggle(UiohookKey.V, 'up'), 70);
+  setTimeout(() => uIOhook.keyToggle(UiohookKey.Ctrl, 'up'), 100);
   return true;
 }
 
