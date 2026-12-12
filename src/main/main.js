@@ -390,9 +390,9 @@ function repaintLens() {
   }
 }
 
-function revealLens() {
+function revealLens(force = false) {
   if (captureSuspended) return;
-  if ((!gameRunning || !gameFocused) && !overlayVisible()) return;
+  if (!force && (!gameRunning || !gameFocused) && !overlayVisible()) return;
   if (!iconWindow || iconWindow.isDestroyed()) return;
   if (lensHideTimer) {
     clearTimeout(lensHideTimer);
@@ -469,7 +469,14 @@ function hideCompanion({ refocusGame = true } = {}) {
   companionWindow.hide();
   // Pinned mode: closing the full panel hands over to the mini task panel.
   if (tasksPinned) showTasks();
-  syncLensVisibility({ delayHide: 900 });
+  // Closing the panel returns you to the game; the S must not vanish while
+  // Windows is still handing focus back. The blur watcher will hide it only if
+  // focus actually goes to another app.
+  if (gameRunning) {
+    revealLens(true);
+  } else {
+    syncLensVisibility({ delayHide: 900 });
+  }
   // Closing the panel always hands focus back to the game when it is running.
   // Click-away used to pass refocusGame:false, but the click can be consumed before
   // Windows gives the game focus, leaving an invisible Sarn window as foreground
