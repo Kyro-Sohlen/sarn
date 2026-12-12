@@ -37,6 +37,16 @@
         overflow-y: auto;
         -webkit-app-region: drag;
       }
+      .palette-title {
+        position: absolute;
+        top: 7px;
+        left: 8px;
+        z-index: 4;
+        color: var(--muted);
+        font: 9px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.14em;
+        -webkit-app-region: drag;
+      }
       .close {
         position: absolute;
         top: 3px;
@@ -81,6 +91,7 @@
   </head>
   <body>
     <main class="palette" id="regex-list"></main>
+    <span class="palette-title">REGEX</span>
     <button class="close" id="regex-close" title="Close" aria-label="Close">×</button>
     <script type="module" src="./js/regex-palette.js"></script>
   </body>
