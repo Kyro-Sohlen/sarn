@@ -46,7 +46,7 @@ protocol.registerSchemesAsPrivileged([
 const settingsStore = require('./settings');
 const library = require('./library');
 const tradeHttp = require('./trade/http');
-const { copyHoveredItem, sendCtrlV, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown, onMouseUp, onMouseMove } = require('./input');
+const { copyHoveredItem, sendCtrlF, sendCtrlV, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown, onMouseUp, onMouseMove } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
@@ -789,11 +789,14 @@ async function pasteRegex(id) {
   if (!entry) return { ok: false, reason: 'not-found' };
   const written = clipboard.writeText(entry.body);
   if (written && typeof written.then === 'function') await written;
-  // The palette is non-activating, so the game's search field keeps focus.
-  // Repoint it anyway in case Windows changed foreground while the click landed.
-  await focusGame(settingsStore.get().gameProfile).catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 70));
+  // The palette is non-activating, so the game keeps foreground. Do NOT call
+  // focusGame here: it drops the game's internal search-field focus. Ctrl+F
+  // focuses the game's search field, then Ctrl+V inserts the saved regex.
+  await new Promise((resolve) => setTimeout(resolve, 55));
+  sendCtrlF();
+  await new Promise((resolve) => setTimeout(resolve, 55));
   const sent = sendCtrlV();
+  writeHotkeyDebug({ event: 'regex-paste', name: entry.name, sent });
   return { ok: sent, name: entry.name };
 }
 

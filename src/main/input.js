@@ -137,6 +137,14 @@ function sendCtrlC(method = 0) {
   return true;
 }
 
+/** Focus the game search field (Ctrl+F), then paste into it. */
+function sendCtrlF() {
+  if (!ensureStarted()) return false;
+  const { uIOhook, UiohookKey } = hook();
+  uIOhook.keyTap(UiohookKey.F, [UiohookKey.Ctrl]);
+  return true;
+}
+
 /** Paste once into the focused game field (used by the regex palette). */
 function sendCtrlV() {
   if (!ensureStarted()) return false;
@@ -251,6 +259,7 @@ module.exports = {
   available,
   prepare,
   sendCtrlC,
+  sendCtrlF,
   sendCtrlV,
   copyHoveredItem,
   looksLikeItem,
