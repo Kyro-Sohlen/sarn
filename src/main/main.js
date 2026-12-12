@@ -655,6 +655,9 @@ function ensurePriceWindow() {
 async function openPriceCheck(options = {}) {
   const win = await ensurePriceWindow();
   if (!win || win.isDestroyed()) return;
+  // Drop the previous item immediately, before the clipboard/keyboard work.
+  // Otherwise the old card stays on screen for the whole copy delay.
+  if (win.isVisible()) win.hide();
 
   const settings = settingsStore.get();
   const fromScreen = Boolean(options.fromScreen);
@@ -749,8 +752,8 @@ async function openPriceCheck(options = {}) {
   });
 
   // A visible popup still shows the previous item until the renderer paints the
-  // new one. Hide it before handing over the new item.
-  if (win.isVisible()) win.hide();
+  // new one. It was hidden at the top of the hotkey; handing over the new item
+  // now keeps the copy/search path unblocked.
   win.webContents.send('sarn:price-begin', {
     itemText,
     copyFailed: copyFailed || (fromScreen && !itemText),
@@ -759,8 +762,6 @@ async function openPriceCheck(options = {}) {
   });
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
-  // Let the compositor commit the new frame before the window appears.
-  await new Promise((resolve) => setTimeout(resolve, 24));
   revealWindow(win, { focus: true });
   revealLens();
   // Do not call moveTop() here: on Windows it can activate the popup and take focus

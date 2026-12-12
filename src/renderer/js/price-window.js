@@ -88,16 +88,14 @@ const ctx = {
 };
 
 function signalPriceReady() {
-  // One rAF schedules the new DOM; the second waits for the compositor to commit
-  // it. Showing in the first rAF can present the previous item's cached frame.
+  // The window was hidden before the new item was sent, so one frame is enough
+  // to schedule the new DOM and reveal it without a stale cached frame.
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      try {
-        window.sarn.priceReady();
-      } catch {
-        /* older preload */
-      }
-    });
+    try {
+      window.sarn.priceReady();
+    } catch {
+      /* older preload */
+    }
   });
 }
 
