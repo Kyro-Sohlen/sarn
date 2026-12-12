@@ -8,7 +8,7 @@
  * use. All state lives here; renderers get snapshots.
  */
 
-const { app, Menu, globalShortcut, BrowserWindow, ipcMain, net, protocol, screen, session } = require('electron');
+const { app, Menu, globalShortcut, BrowserWindow, clipboard, ipcMain, net, protocol, screen, session } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const snip = require('./snip');
@@ -44,13 +44,15 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 const settingsStore = require('./settings');
+const library = require('./library');
 const tradeHttp = require('./trade/http');
-const { copyHoveredItem, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown, onMouseUp, onMouseMove } = require('./input');
+const { copyHoveredItem, sendCtrlV, stop: stopInput, available: inputAvailable, prepare: prepareInput, onMouseDown, onMouseUp, onMouseMove } = require('./input');
 const {
   createCompanionWindow,
   createIconWindow,
   createNoteWindow,
   createPriceWindow,
+  createRegexPaletteWindow,
   createTasksWindow,
   positionNearCursor,
   fitPriceWindow,
@@ -110,6 +112,7 @@ let tasksWindow = null;
 let noteWindow = null;
 let tasksPinned = Boolean(settingsStore.get().companion && settingsStore.get().companion.tasksPinned);
 let priceWindow = null;
+let regexPaletteWindow = null;
 
 let clickThrough = false;
 let lensDrag = null;
@@ -266,7 +269,7 @@ function presentCompanion() {
 }
 
 function overlayVisible() {
-  return [companionWindow, tasksWindow, priceWindow, noteWindow].some(
+  return [companionWindow, tasksWindow, priceWindow, noteWindow, regexPaletteWindow].some(
     (win) => win && !win.isDestroyed() && win.isVisible()
   );
 }
@@ -306,6 +309,7 @@ function suspendForCapture() {
     ['tasks', tasksWindow],
     ['price', priceWindow],
     ['note', noteWindow],
+    ['regex', regexPaletteWindow],
     ['icon', iconWindow]
   ];
   for (const [name, win] of surfaces) {
@@ -323,7 +327,8 @@ function resumeAfterCapture() {
     ['companion', companionWindow],
     ['tasks', tasksWindow],
     ['price', priceWindow],
-    ['note', noteWindow]
+    ['note', noteWindow],
+    ['regex', regexPaletteWindow]
   ];
   for (const [name, win] of restore) {
     if (!previous[name] || !win || win.isDestroyed()) continue;
@@ -741,6 +746,60 @@ function closePrice() {
   syncLensVisibility({ delayHide: 260 });
 }
 
+/* ---------------- regex palette ---------------- */
+
+function ensureRegexPalette() {
+  if (regexPaletteWindow && !regexPaletteWindow.isDestroyed()) return regexPaletteWindow;
+  regexPaletteWindow = createRegexPaletteWindow({
+    preloadPath: PRELOAD,
+    settings: settingsStore.get(),
+    onBoundsChange: (bounds) => settingsStore.update({ regexPalette: bounds })
+  });
+  watchRenderer(regexPaletteWindow, 'regex-palette');
+  for (const event of ['move', 'focus', 'show']) regexPaletteWindow.on(event, keepLensOnTop);
+  regexPaletteWindow.on('blur', () => {
+    if (SMOKE) return;
+    closeRegexPalette();
+  });
+  regexPaletteWindow.on('closed', () => {
+    regexPaletteWindow = null;
+  });
+  return regexPaletteWindow;
+}
+
+function closeRegexPalette() {
+  if (!regexPaletteWindow || regexPaletteWindow.isDestroyed()) return;
+  regexPaletteWindow.hide();
+  syncLensVisibility({ delayHide: 220 });
+}
+
+function openRegexPalette() {
+  if (!gameRunning) return;
+  if (regexPaletteWindow && !regexPaletteWindow.isDestroyed() && regexPaletteWindow.isVisible()) {
+    closeRegexPalette();
+    return;
+  }
+  const win = ensureRegexPalette();
+  const stored = settingsStore.get().regexPalette || {};
+  if (!Number.isFinite(stored.x) || !Number.isFinite(stored.y)) positionNearCursor(win, 14);
+  win.show();
+  win.focus();
+  win.webContents.send('sarn:regex:refresh');
+  writeHotkeyDebug({ event: 'regex-palette' });
+}
+
+async function pasteRegex(id) {
+  const entry = library.list('regex').find((item) => item.id === id);
+  if (!entry) return { ok: false, reason: 'not-found' };
+  const written = clipboard.writeText(entry.body);
+  if (written && typeof written.then === 'function') await written;
+  closeRegexPalette();
+  await focusGame(settingsStore.get().gameProfile).catch(() => {});
+  await new Promise((resolve) => setTimeout(resolve, 45));
+  const sent = sendCtrlV();
+  return { ok: sent, name: entry.name };
+}
+
 /* ---------------- hotkeys ---------------- */
 
 /**
@@ -783,7 +842,8 @@ function registerHotkeys() {
     },
     screenCheck: () => {
       openSnipCheck().catch((error) => writeHotkeyDebug({ event: 'fired-error', error: error.message }));
-    }
+    },
+    regexSearch: () => openRegexPalette()
   };
 
   for (const [action, accelerator] of Object.entries(hotkeys)) {
@@ -996,6 +1056,8 @@ async function start() {
     },
     tasksUnpin: () => setTasksPinned(false),
     fitTasks: fitTasksWindow,
+    regexPaste: (id) => pasteRegex(String(id || '')),
+    regexHide: () => closeRegexPalette(),
     onSettingsChanged: () => {
       registerHotkeys();
       campaignService?.restartIfNeeded();
@@ -1084,6 +1146,9 @@ async function start() {
         }
         if (tasksWindow && !tasksWindow.isDestroyed() && tasksWindow.isVisible()) tasksWindow.hide();
         if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) priceWindow.hide();
+        if (regexPaletteWindow && !regexPaletteWindow.isDestroyed() && regexPaletteWindow.isVisible()) {
+          regexPaletteWindow.hide();
+        }
         hideLensNow();
       } else {
         // Stash/loading focus blips should not make the S flicker.
@@ -1113,6 +1178,7 @@ async function runSmoke() {
   let homeReady = false;
   let tasksShown = false;
   let taskToggleWorks = false;
+  let regexShown = false;
 
   const capture = async (win, name) => {
     const image = await win.webContents.capturePage();
@@ -1170,6 +1236,15 @@ async function runSmoke() {
     if (tasksShown) await capture(tasksWindow, 'tasks');
     setTasksPinned(false);
     await wait(250);
+
+    openRegexPalette();
+    await wait(500);
+    regexShown = Boolean(
+      regexPaletteWindow && !regexPaletteWindow.isDestroyed() && regexPaletteWindow.isVisible()
+    );
+    if (regexShown) await capture(regexPaletteWindow, 'regex');
+    closeRegexPalette();
+    await wait(150);
 
     await click(companionWindow, '#btn-refresh');
     await wait(900);
@@ -1335,6 +1410,7 @@ async function runSmoke() {
       homeReady,
       tasksShown,
       taskToggleWorks,
+      regexShown,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
@@ -1366,6 +1442,7 @@ async function runSmoke() {
     if (!homeReady) throw new Error('companion home did not render');
     if (!tasksShown) throw new Error('pinned task panel did not show');
     if (!taskToggleWorks) throw new Error('manual task toggle did not round-trip');
+    if (!regexShown) throw new Error('regex palette did not show');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');

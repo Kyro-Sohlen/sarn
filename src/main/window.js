@@ -18,6 +18,7 @@ const path = require('node:path');
 const COMPANION = { width: 420, height: 780, minWidth: 360, minHeight: 460 };
 const ICON_SIZE = 56;
 const PRICE = { width: 460, height: 840, minHeight: 560 };
+const REGEX_PALETTE = { width: 300, height: 390 };
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -376,6 +377,45 @@ function createPriceWindow({ preloadPath, settings = {}, onBoundsChange = null }
   return win;
 }
 
+function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange = null }) {
+  const stored = settings.regexPalette || {};
+  const position =
+    Number.isFinite(stored.x) && Number.isFinite(stored.y)
+      ? placeOnDisplay({
+          x: stored.x,
+          y: stored.y,
+          width: REGEX_PALETTE.width,
+          height: REGEX_PALETTE.height
+        })
+      : {};
+  const win = new BrowserWindow({
+    width: REGEX_PALETTE.width,
+    height: REGEX_PALETTE.height,
+    ...position,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    title: 'Sarn — Regex',
+    webPreferences: webPreferences(preloadPath)
+  });
+
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'regex-palette.html'));
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+  if (onBoundsChange) rememberPosition(win, onBoundsChange);
+  return win;
+}
+
 /** Put the popup beside the cursor, flipped if it would leave the screen. */
 function positionNearCursor(win, margin = 24) {
   const point = screen.getCursorScreenPoint();
@@ -426,6 +466,7 @@ module.exports = {
   createIconWindow,
   createNoteWindow,
   createPriceWindow,
+  createRegexPaletteWindow,
   createTasksWindow,
   positionNearCursor,
   fitPriceWindow,

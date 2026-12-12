@@ -137,6 +137,14 @@ function sendCtrlC(method = 0) {
   return true;
 }
 
+/** Paste once into the focused game field (used by the regex palette). */
+function sendCtrlV() {
+  if (!ensureStarted()) return false;
+  const { uIOhook, UiohookKey } = hook();
+  uIOhook.keyTap(UiohookKey.V, [UiohookKey.Ctrl]);
+  return true;
+}
+
 /**
  * With an Alt+… hotkey the Alt key is still physically down right after the
  * press, and the game then sees Ctrl+Alt+C and copies nothing. Wait for the user
@@ -240,6 +248,7 @@ module.exports = {
   available,
   prepare,
   sendCtrlC,
+  sendCtrlV,
   copyHoveredItem,
   looksLikeItem,
   readClipboardText,

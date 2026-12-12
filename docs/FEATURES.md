@@ -55,10 +55,12 @@ Triggered by **Alt+Q** (default), or by the price-check button. It sends the gam
 - **Companion:** remembers position and size.
 - **Mini task panel:** remembers position.
 - **Price popup:** remembers position; first open appears at the cursor.
+- **Regex palette:** small always-on-top list of saved regex names; remembers position; click a name to paste it into the game search field.
 - **Note editor:** remembers position and size.
 - **Click-through mode:** clicks pass to the game; default hotkey `Ctrl+Shift+Space`.
 - **Show/hide overlay:** `Ctrl+Shift+H`.
 - **Refresh campaign:** `Ctrl+Shift+R`.
+- **Regex palette:** press `Alt+G` (default) for a small list of saved regex names. Click a name to copy it and paste it once into the game's focused search field.
 - **Screen check (OCR):** `Alt+S`.
 - Sarn hides its windows while the Windows snipping overlay is active, so the S lens and companion do not block screenshots.
 - Companion can close on click-away (setting); Esc hides the current panel.

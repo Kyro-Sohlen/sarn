@@ -222,6 +222,15 @@ function registerIpc(ctx) {
 
   ipcMain.handle('sarn:library:root', () => ({ path: library.root() }));
 
+  ipcMain.handle('sarn:regex:list', () => library.list('regex'));
+  ipcMain.handle('sarn:regex:paste', (_event, id) =>
+    ctx.regexPaste ? ctx.regexPaste(String(id || '')) : { ok: false, reason: 'unavailable' }
+  );
+  ipcMain.handle('sarn:regex:hide', () => {
+    ctx.regexHide?.();
+    return true;
+  });
+
   ipcMain.handle('sarn:library:choose', async () => {
     const settings = ctx.settings.get();
     const result = await dialog.showOpenDialog(getWindow(), {

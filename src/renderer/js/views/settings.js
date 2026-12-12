@@ -10,7 +10,8 @@ const HOTKEY_LABELS = {
   toggleVisibility: 'Show / hide overlay',
   refresh: 'Refresh log',
   priceCheck: 'Price check item',
-  screenCheck: 'Screen check (select area)'
+  screenCheck: 'Screen check (select area)',
+  regexSearch: 'Regex palette'
 };
 
 let updateUnsubscribe = null;

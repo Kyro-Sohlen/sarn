@@ -21,6 +21,7 @@ need is always there, and the part you only need for a second gets out of the wa
 | **Companion** | on demand | 420×780 | Current area/act, campaign guidance, notes, regex and settings. Hidden until you click the lens or press `Ctrl+Shift+H`. Remembers its position and size. |
 | **Price check** | on `Alt+Q` | 460 wide, fits content | First open appears at the cursor; afterwards it remembers its position. Shows filters, summary and listings. Closes when you click away or press `Esc`. |
 | **Screen check** | on `Alt+S` | same popup | Opens the Windows snipping overlay; drag a box around a tooltip the game will not copy (glass cases, previews) and only that image is OCR'd. |
+| **Regex palette** | on `Alt+G` | 300×390 | Small list of saved regex names. Click one to copy it and paste it into the game's focused search field. |
 
 Every window position is stored per user in `%APPDATA%\Sarn\settings.json`.
 

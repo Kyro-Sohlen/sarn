@@ -22,14 +22,16 @@ const DEFAULTS = {
     toggleVisibility: 'Control+Shift+H',
     refresh: 'Control+Shift+R',
     priceCheck: 'Alt+Q',
-    screenCheck: 'Alt+S'
+    screenCheck: 'Alt+S',
+    regexSearch: 'Alt+G'
   },
   // Companion panel behaviour. closeOnClickAway: clicking in the game hides it.
   companion: { closeOnClickAway: true, tasksPinned: false },
   // Pinned mini task panel position (per machine).
   tasks: { x: null, y: null },
-  // Price popup and note editor remember their last screen position.
+  // Price popup, note editor and regex palette remember their last screen position.
   price: { x: null, y: null },
+  regexPalette: { x: null, y: null },
   note: { x: null, y: null, width: 680, height: 620 },
   window: { width: 420, height: 780, x: null, y: null },
   // Where the always-visible lens button sits. Per-machine, per-user.
@@ -146,6 +148,15 @@ function sanitize(patch) {
       if (typeof value === 'number' && Number.isFinite(value)) price[key] = Math.round(value);
     }
     if (Object.keys(price).length) clean.price = price;
+  }
+
+  if (patch.regexPalette && typeof patch.regexPalette === 'object') {
+    const regexPalette = {};
+    for (const key of ['x', 'y']) {
+      const value = patch.regexPalette[key];
+      if (typeof value === 'number' && Number.isFinite(value)) regexPalette[key] = Math.round(value);
+    }
+    if (Object.keys(regexPalette).length) clean.regexPalette = regexPalette;
   }
 
   if (patch.note && typeof patch.note === 'object') {

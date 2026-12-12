@@ -10,7 +10,8 @@ const HOTKEY_NAMES = {
   toggleVisibility: 'show / hide overlay',
   refresh: 'refresh',
   priceCheck: 'price check',
-  screenCheck: 'screen check'
+  screenCheck: 'screen check',
+  regexSearch: 'regex palette'
 };
 
 const panels = {
