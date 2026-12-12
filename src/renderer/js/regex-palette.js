@@ -42,17 +42,15 @@ async function load() {
 
 async function paste(button) {
   const id = button.dataset.regexId;
-  if (!id) return;
-  button.disabled = true;
+  if (!id || button.disabled) return;
   const previous = button.textContent.trim();
-  button.textContent = '…';
+  button.disabled = true;
+  button.textContent = 'Pasting…';
   try {
-    const result = await window.sarn.regexPaste(id);
-    if (!result || !result.ok) {
-      button.disabled = false;
-      button.textContent = previous;
-    }
-  } catch {
+    await window.sarn.regexPaste(id);
+  } finally {
+    // The palette stays open so the same regex (and the next one) can be used
+    // again. Always restore the label and re-enable the card.
     button.disabled = false;
     button.textContent = previous;
   }
