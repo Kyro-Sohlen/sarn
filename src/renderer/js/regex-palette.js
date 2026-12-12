@@ -1,7 +1,6 @@
 'use strict';
 
 const list = document.getElementById('regex-list');
-const close = document.getElementById('regex-close');
 let loading = false;
 
 function esc(value) {
@@ -13,8 +12,7 @@ function esc(value) {
 
 function render(items) {
   if (!items || !items.length) {
-    list.innerHTML =
-      '<div class="empty"><strong>No saved regex</strong>Add them in Companion → Regex.</div>';
+    list.innerHTML = '';
     return;
   }
   list.innerHTML = items
@@ -46,7 +44,7 @@ async function paste(button) {
   if (!id) return;
   button.disabled = true;
   const previous = button.textContent.trim();
-  button.textContent = 'Pasting…';
+  button.textContent = '…';
   try {
     const result = await window.sarn.regexPaste(id);
     if (!result || !result.ok) {
@@ -59,7 +57,6 @@ async function paste(button) {
   }
 }
 
-close.addEventListener('click', () => window.sarn.regexHide());
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     event.preventDefault();

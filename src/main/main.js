@@ -707,7 +707,8 @@ async function openPriceCheck(options = {}) {
   if (win.isVisible()) win.hide();
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
-  win.showInactive();
+  win.show();
+  win.focus();
   revealLens();
   // Do not call moveTop() here: on Windows it can activate the popup and take focus
   // from the game, which makes a second Alt+D fail to copy. alwaysOnTop already
@@ -991,6 +992,14 @@ async function start() {
     }
     const insideWindow = (win, pad = 0) => pointInWindow(win, cursor, pad);
 
+    // The companion is shown without activation so opening it over a fullscreen
+    // game does not drop the game out of fullscreen. A real click inside it must
+    // still activate it; otherwise the first X/check/ESC interaction is lost.
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible() &&
+        insideWindow(companionWindow) && !companionWindow.isFocused()) {
+      companionWindow.focus();
+    }
+
     // Price popup: clicking outside dismisses it.
     if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) {
       const { hideOnBlur } = settingsStore.get().trade || {};
@@ -1179,6 +1188,7 @@ async function runSmoke() {
   let tasksShown = false;
   let taskToggleWorks = false;
   let regexShown = false;
+  let manualClickWorks = false;
 
   const capture = async (win, name) => {
     const image = await win.webContents.capturePage();
@@ -1309,6 +1319,34 @@ async function runSmoke() {
     await wait(6000);
     await capture(priceWin, 'price');
 
+    // Manual picker: async result repaint must keep its click handlers. A dead
+    // list here looks like an unresponsive popup to the player.
+    await click(priceWin, '#btn-manual');
+    await wait(300);
+    await priceWin.webContents.executeJavaScript(`(() => {
+      const input = document.querySelector('[data-manual-query]');
+      if (!input) return false;
+      input.value = 'head';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    await wait(900);
+    const manualResult = await priceWin.webContents.executeJavaScript(
+      "Boolean(document.querySelector('.manual-result'))"
+    );
+    if (manualResult) {
+      await click(priceWin, '.manual-result');
+      await wait(500);
+      manualClickWorks = await priceWin.webContents.executeJavaScript(
+        "Boolean(document.querySelector('.manual-item-head'))"
+      );
+      if (manualClickWorks) await capture(priceWin, 'manual-edit');
+      await priceWin.webContents.executeJavaScript(
+        "document.querySelector('[data-manual-back]')?.click(); true"
+      );
+      await wait(250);
+    }
+
     // Local icon cache: only assert when the file exists on this machine, so a fresh
     // checkout does not fail the smoke run.
     const chaosIconFile = path.join(app.getPath('userData'), 'cache', 'icons', 'chaos.png');
@@ -1411,6 +1449,7 @@ async function runSmoke() {
       tasksShown,
       taskToggleWorks,
       regexShown,
+      manualClickWorks,
       lensRestored,
       iconMovedPersisted,
       moveIconWorks,
@@ -1443,6 +1482,7 @@ async function runSmoke() {
     if (!tasksShown) throw new Error('pinned task panel did not show');
     if (!taskToggleWorks) throw new Error('manual task toggle did not round-trip');
     if (!regexShown) throw new Error('regex palette did not show');
+    if (!manualClickWorks) throw new Error('manual result click did not open the editor');
     if (!iconMovedPersisted) throw new Error('lens position was not persisted');
     if (!moveIconWorks) throw new Error('moveIcon did not move the lens');
     if (!closeAwayToggleWorks || !closeAwayStored) throw new Error('close-on-click-away toggle failed');

@@ -447,9 +447,10 @@ export function manualHtml(ctx) {
   const subtitle = unique
     ? `${classLabel(unique.class)} · ${variant.base}`
     : `${classLabel(item.class)} · ${item.base}${item.rarity ? ` · ${item.rarity}` : ''}`;
-  const isGem = /gem/i.test(item.class || '');
+  const itemClass = (unique && unique.class) || (item && item.class) || '';
+  const isGem = /gem/i.test(itemClass);
   const isCurrency = /currency|divination|fragment|card|oil|essence|fossil|resonator|delirium|omen|rune|soulcore|idol|augment|artifact|incubator|heist/i.test(
-    item.class || ''
+    itemClass
   );
 
   return `<div class="manual">${header}
@@ -584,7 +585,27 @@ export function bindManual(root, ctx) {
   root.querySelectorAll('[data-manual-mode]').forEach((button) => {
     button.addEventListener('click', () => ctx.manualSetMode(button.dataset.manualMode));
   });
-  bindManualResults(root, ctx);
+
+  // Results are repainted asynchronously. Delegate their clicks from the panel
+  // so a fresh result never needs a second binding pass.
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest && event.target.closest('[data-manual-pick],[data-manual-base],[data-manual-gem],[data-manual-currency]');
+    if (!button) return;
+    event.preventDefault();
+    if (button.dataset.manualPick) {
+      ctx.manualPick(Number(button.dataset.manualPick));
+    } else if (button.dataset.manualBase) {
+      ctx.manualPickBase(Number(button.dataset.manualBase));
+    } else if (button.dataset.manualGem) {
+      ctx.manualPickGem(
+        button.dataset.manualGem,
+        button.dataset.manualGemClass,
+        Number(button.dataset.manualGemMax) || 20
+      );
+    } else if (button.dataset.manualCurrency) {
+      ctx.manualPickCurrency(button.dataset.manualCurrency, button.dataset.manualCurrencyClass);
+    }
+  });
   on('[data-manual-add-mod]', 'click', () => {
     manual.addingMod = !manual.addingMod;
     manual.modQuery = '';

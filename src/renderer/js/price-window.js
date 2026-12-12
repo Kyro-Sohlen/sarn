@@ -14,6 +14,11 @@ const root = document.getElementById('price-root');
 const leagueChip = document.getElementById('league-chip');
 const manualButton = document.getElementById('btn-manual');
 
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason;
+  console.error('[price] unhandled', reason && reason.stack ? reason.stack : String(reason));
+});
+
 const ctx = {
   state: null,
   trade: null,
@@ -365,7 +370,6 @@ function paintManualResults() {
   if (results) {
     results.innerHTML = html;
     results.hidden = !html.trim();
-    bindManualResults(results, ctx);
   }
   const error = card.querySelector('.manual-search-error');
   if (error) {
