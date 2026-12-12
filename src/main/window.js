@@ -105,7 +105,7 @@ function createCompanionWindow({ preloadPath, settings, onBoundsChange }) {
     title: 'Sarn — Companion',
     webPreferences: webPreferences(preloadPath)
   });
-  disableWindowAnimations(win.getTitle());
+  disableWindowAnimations(win.getNativeWindowHandle());
 
   // 'screen-saver' level keeps the panel above a borderless-fullscreen game; the
   // default 'floating' level loses that fight as soon as focus changes.
@@ -173,7 +173,7 @@ function createIconWindow({ preloadPath, settings, onBoundsChange, autoShow = tr
     title: 'Sarn',
     webPreferences: webPreferences(preloadPath)
   });
-  disableWindowAnimations(win.getTitle());
+  disableWindowAnimations(win.getNativeWindowHandle());
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'icon.html'));
@@ -273,7 +273,7 @@ function createTasksWindow({ preloadPath, settings, onBoundsChange, anchor }) {
     title: 'Sarn — Tasks',
     webPreferences: webPreferences(preloadPath)
   });
-  disableWindowAnimations(panel.getTitle());
+  disableWindowAnimations(panel.getNativeWindowHandle());
 
   panel.setAlwaysOnTop(true, 'screen-saver');
   panel.loadFile(path.join(__dirname, '..', 'renderer', 'tasks.html'));
@@ -325,7 +325,7 @@ function createNoteWindow({ preloadPath, settings = {}, onBoundsChange = null })
     title: 'Sarn — Note',
     webPreferences: webPreferences(preloadPath)
   });
-  disableWindowAnimations(win.getTitle());
+  disableWindowAnimations(win.getNativeWindowHandle());
 
   win.loadFile(path.join(__dirname, '..', 'renderer', 'note.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -364,7 +364,7 @@ function createPriceWindow({ preloadPath, settings = {}, onBoundsChange = null }
     title: 'Sarn — Price check',
     webPreferences: webPreferences(preloadPath)
   });
-  disableWindowAnimations(win.getTitle());
+  disableWindowAnimations(win.getNativeWindowHandle());
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'price.html'));
@@ -416,7 +416,7 @@ function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange =
     title: 'Sarn — Regex',
     webPreferences: webPreferences(preloadPath)
   });
-  disableWindowAnimations(win.getTitle());
+  disableWindowAnimations(win.getNativeWindowHandle());
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, '..', 'renderer', 'regex-palette.html'));
