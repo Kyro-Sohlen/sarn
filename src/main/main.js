@@ -999,6 +999,25 @@ async function start() {
       companionWindow.focus();
     }
 
+    // Frameless drag regions can swallow the X before Chromium receives it.
+    // Treat a top-right corner click as close regardless of app-region hit testing.
+    if (regexPaletteWindow && !regexPaletteWindow.isDestroyed() && regexPaletteWindow.isVisible()) {
+      const [wx, wy] = regexPaletteWindow.getPosition();
+      const [ww] = regexPaletteWindow.getSize();
+      if (cursor.x >= wx + ww - 34 && cursor.x <= wx + ww && cursor.y >= wy && cursor.y <= wy + 31) {
+        closeRegexPalette();
+        return;
+      }
+    }
+    if (companionWindow && !companionWindow.isDestroyed() && companionWindow.isVisible()) {
+      const [wx, wy] = companionWindow.getPosition();
+      const [ww] = companionWindow.getSize();
+      if (cursor.x >= wx + ww - 34 && cursor.x <= wx + ww && cursor.y >= wy && cursor.y <= wy + 34) {
+        hideCompanion();
+        return;
+      }
+    }
+
     // Price popup: clicking outside dismisses it.
     if (priceWindow && !priceWindow.isDestroyed() && priceWindow.isVisible()) {
       const { hideOnBlur } = settingsStore.get().trade || {};
