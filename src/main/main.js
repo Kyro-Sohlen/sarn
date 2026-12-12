@@ -265,8 +265,8 @@ function presentCompanion() {
       companionWindow.setFocusable(true);
     }
   }
-  companionWindow.setAlwaysOnTop(true, 'screen-saver');
-  companionWindow.moveTop();
+  // The window is created screen-saver-top; do not moveTop() again here. That
+  // extra native call makes Windows replay the show transition.
 }
 
 function overlayVisible() {
@@ -376,9 +376,7 @@ function resumeAfterCapture() {
 function keepLensOnTop() {
   if (captureSuspended) return;
   if (!iconWindow || iconWindow.isDestroyed() || !iconWindow.isVisible()) return;
-  iconWindow.setAlwaysOnTop(true, 'screen-saver');
-  iconWindow.moveTop();
-  repaintLens();
+  if (!iconWindow.isAlwaysOnTop()) iconWindow.setAlwaysOnTop(true, 'screen-saver');
 }
 
 /** Transparent always-on-top windows can lose their first frame after show/focus. */

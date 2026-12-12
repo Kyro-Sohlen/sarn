@@ -426,20 +426,9 @@ function createRegexPaletteWindow({ preloadPath, settings = {}, onBoundsChange =
  */
 function revealWindow(win, { focus = false } = {}) {
   if (!win || win.isDestroyed()) return;
-  const wasVisible = win.isVisible();
-  if (!wasVisible) {
-    try {
-      win.setOpacity(1);
-    } catch {
-      /* not fatal */
-    }
+  if (!win.isVisible()) {
     if (focus) win.show();
     else win.showInactive();
-    try {
-      win.webContents.invalidate();
-    } catch {
-      /* not fatal */
-    }
   } else if (focus) {
     win.focus();
   }
