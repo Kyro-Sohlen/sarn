@@ -349,6 +349,9 @@ document.addEventListener('keydown', async (event) => {
   event.stopPropagation();
 
   ctx.capturing = null;
+  // Paint the chosen combination immediately; waiting for the IPC round-trip
+  // left the row stuck on "press keys…" even after the setting was saved.
+  renderActive();
   await save({ hotkeys: { [action]: accelerator } });
 
   const failure = (ctx.state.hotkeyFailures || []).find((item) => item.action === action);

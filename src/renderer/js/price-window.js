@@ -365,6 +365,7 @@ function paintManualResults() {
   if (results) {
     results.innerHTML = html;
     results.hidden = !html.trim();
+    bindManualResults(results, ctx);
   }
   const error = card.querySelector('.manual-search-error');
   if (error) {
