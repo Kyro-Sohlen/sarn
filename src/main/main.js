@@ -748,17 +748,19 @@ async function openPriceCheck(options = {}) {
     setTimeout(done, 600);
   });
 
+  // A visible popup still shows the previous item until the renderer paints the
+  // new one. Hide it before handing over the new item.
+  if (win.isVisible()) win.hide();
   win.webContents.send('sarn:price-begin', {
     itemText,
     copyFailed: copyFailed || (fromScreen && !itemText),
     errorText: options.errorText || null,
     fromScreen
   });
-  // A visible popup still shows the previous item until the renderer paints the
-  // new one. Hide it while the fresh check starts, then reveal it on first paint.
-  if (win.isVisible()) win.hide();
   writeHotkeyDebug({ event: 'begin-sent', itemChars: itemText ? itemText.length : 0, copyFailed });
   await painted;
+  // Let the compositor commit the new frame before the window appears.
+  await new Promise((resolve) => setTimeout(resolve, 24));
   revealWindow(win, { focus: true });
   revealLens();
   // Do not call moveTop() here: on Windows it can activate the popup and take focus

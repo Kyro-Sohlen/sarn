@@ -87,6 +87,20 @@ const ctx = {
   returnToManual
 };
 
+function signalPriceReady() {
+  // One rAF schedules the new DOM; the second waits for the compositor to commit
+  // it. Showing in the first rAF can present the previous item's cached frame.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      try {
+        window.sarn.priceReady();
+      } catch {
+        /* older preload */
+      }
+    });
+  });
+}
+
 function newManual() {
   return {
     open: true,
@@ -1169,13 +1183,7 @@ window.sarn.onPriceBegin((payload) => {
     ctx.manualOpen = true;
     ctx.manualFallback = true;
     draw();
-    requestAnimationFrame(() => {
-      try {
-        window.sarn.priceReady();
-      } catch {
-        /* older preload */
-      }
-    });
+    signalPriceReady();
     return;
   }
 
@@ -1210,13 +1218,7 @@ window.sarn.onPriceBegin((payload) => {
   priceCheck({ itemText: text, enabledIds: undefined, mins: {}, maxs: {}, widenLevel: 0, listingLimit: 20, immediate: true });
   // Tell the main process the first frame is painted so it can show the window
   // already filled — avoids the empty flash when it appears.
-  requestAnimationFrame(() => {
-    try {
-      window.sarn.priceReady();
-    } catch {
-      /* older preload */
-    }
-  });
+  signalPriceReady();
 });window.sarn.onState((state) => {
   const previousGame = ctx.state && ctx.state.settings && ctx.state.settings.gameProfile;
   const nextGame = state && state.settings && state.settings.gameProfile;
